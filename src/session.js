@@ -58,7 +58,7 @@ export function createSession({
     if (step().kind === "bonus") return bonusForStep();
     if (step().kind !== "duel") return null;
     try {
-      return createGame(step().beat.game);
+      return createGame(step().game);
     } catch (error) {
       reportGameError(error);
       problems.set(stepIndex, CRASHED);

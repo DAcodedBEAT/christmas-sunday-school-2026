@@ -108,12 +108,14 @@ const session = createSession({
   notify: onSessionCue,
   chooseNextStep: (stepIndex) => {
     const elapsed = paceClock.secondsSinceSessionBegan();
-    return skippingOptionalStepsToFinishOnTime(
+    const target = skippingOptionalStepsToFinishOnTime(
       steps,
       stepIndex,
       elapsed,
       sessionLimitSeconds(elapsed),
     );
+    paceClock.movedOffPlan(stepIndex, target);
+    return target;
   },
 });
 const paceClock = createPaceClock({ steps, stepIndex: () => session.snapshot().stepIndex });
@@ -126,7 +128,7 @@ function movedByHand(move) {
   return (...where) => {
     const fromIndex = session.snapshot().stepIndex;
     move(...where);
-    paceClock.movedByHand(fromIndex, session.snapshot().stepIndex);
+    paceClock.movedOffPlan(fromIndex, session.snapshot().stepIndex);
   };
 }
 const debugPanel = createDebugPanel({

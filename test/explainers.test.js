@@ -8,13 +8,14 @@ const READ_ALOUD_WORDS_PER_SECOND = 2;
 const LONGEST_EXPLANATION_SECONDS = 35;
 const beatsWithGames = beats.filter((beat) => beat.game);
 const bonusRounds = beats.flatMap((beat) => (beat.bonus ? [beat.bonus] : []));
-const gameExplainers = beatsWithGames.map((beat) => [beat.id, explainers[beat.id]]);
+const extraGames = beats.flatMap((beat) => (beat.extraGame ? [beat.extraGame] : []));
+const gameExplainers = [...beatsWithGames, ...extraGames].map(({ id }) => [id, explainers[id]]);
 const wordCount = (text) => text.split(/\s+/).length;
 
 test("every game and bonus round has an explainer and every explainer belongs to one", () => {
   assert.deepEqual(
     Object.keys(explainers).toSorted(),
-    [...beatsWithGames.map((beat) => beat.id), ...bonusRounds.map((bonus) => bonus.id)].toSorted(),
+    [...beatsWithGames, ...extraGames, ...bonusRounds].map(({ id }) => id).toSorted(),
   );
 });
 
@@ -47,6 +48,16 @@ test("the first game is the easiest, and the ratings use the whole range", () =>
   assert.equal(explainers.gabriel.difficulty, 1);
   const ratings = gameExplainers.map(([, explainer]) => explainer.difficulty);
   assert.deepEqual([...new Set(ratings)].toSorted(), [1, 2, 3]);
+});
+
+test("the extra games are easy or medium, so they need little explaining", () => {
+  assert.deepEqual(
+    extraGames.map(({ id }) => id),
+    ["leap", "tell"],
+  );
+  for (const { id } of extraGames) assert.ok(explainers[id].difficulty <= 2, id);
+  assert.match(explainers.leap.reference, /^Luke 1:41-44$/);
+  assert.match(explainers.tell.reference, /^Luke 2:17-18, 20$/);
 });
 
 test("a bonus round is for the whole room and has no difficulty rating", () => {

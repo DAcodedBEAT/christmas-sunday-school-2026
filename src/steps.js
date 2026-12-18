@@ -8,16 +8,20 @@ const PLANNED_SECONDS = {
   finale: 210,
 };
 const STORY_ONLY_SECONDS = 50;
+const EXTRA_GAME_SECONDS = 100;
 const OPTIONAL_KINDS = ["bonus", "quiz"];
 
-function isOptional(step) {
+const isExtraGame = (step) => step.kind === "duel" && Boolean(step.optional);
+
+export function isOptional(step) {
   if (!step) return false;
-  if (OPTIONAL_KINDS.includes(step.kind)) return true;
+  if (step.optional || OPTIONAL_KINDS.includes(step.kind)) return true;
   return step.kind === "story" && Boolean(step.beat) && !step.beat.game;
 }
 
 export function plannedSeconds(step) {
   if (step.kind === "story" && step.beat && !step.beat.game) return STORY_ONLY_SECONDS;
+  if (isExtraGame(step)) return EXTRA_GAME_SECONDS;
   return PLANNED_SECONDS[step.kind];
 }
 
@@ -27,8 +31,10 @@ export function plannedSecondsAfterTitle(steps, stepIndex) {
 
 const SESSION_LIMIT_SECONDS = 45 * 60;
 
-function plannedSecondsFrom(steps, stepIndex) {
-  return steps.slice(stepIndex).reduce((total, step) => total + plannedSeconds(step), 0);
+function plannedSecondsWithoutLaterExtraGames(steps, stepIndex) {
+  const [current, ...later] = steps.slice(stepIndex);
+  const kept = later.filter((step) => !isExtraGame(step));
+  return [current, ...kept].reduce((total, step) => total + plannedSeconds(step), 0);
 }
 
 export function skippingOptionalStepsToFinishOnTime(
@@ -38,36 +44,45 @@ export function skippingOptionalStepsToFinishOnTime(
   limitSeconds = SESSION_LIMIT_SECONDS,
 ) {
   const fitsInSession = (index) =>
-    elapsedSeconds + plannedSecondsFrom(steps, index) <= limitSeconds;
+    elapsedSeconds + plannedSecondsWithoutLaterExtraGames(steps, index) <= limitSeconds;
   let target = stepIndex;
   while (isOptional(steps[target]) && !fitsInSession(target)) target += 1;
   return target;
 }
 
 function stepsOfBeat(beat, beatIndex) {
+  const duel = (game, explainerId) => ({ kind: "duel", beat, beatIndex, game, explainerId });
   return [
     { kind: "story", beat, beatIndex },
-    ...(beat.game ? [{ kind: "duel", beat, beatIndex }] : []),
+    ...(beat.game ? [duel(beat.game, beat.id)] : []),
     ...(beat.bonus ? [{ kind: "bonus", beat, beatIndex }] : []),
+    ...(beat.extraGame ? [{ ...duel(beat.extraGame, beat.extraGame.id), optional: true }] : []),
   ];
 }
 
 export function buildSteps({ beats, questions }) {
+  const beatSteps = beats.flatMap(stepsOfBeat);
+  const duels = beatSteps.filter((step) => step.kind === "duel");
   return [
     { kind: "title" },
-    ...beats.flatMap(stepsOfBeat),
+    ...beatSteps,
     ...questions.map((question, index) => ({
       kind: "quiz",
       question,
       number: index + 1,
       total: questions.length,
     })),
-    { kind: "scoreboard", games: beats.filter((beat) => beat.game).map((beat) => beat.game) },
+    {
+      kind: "scoreboard",
+      games: duels.map((step) => step.game),
+      optionalGames: duels.filter((step) => step.optional).map((step) => step.game),
+    },
     { kind: "finale" },
   ];
 }
 
-const lightsItsStop = (step, beatIndex) => step.beatIndex === beatIndex && step.kind !== "bonus";
+const lightsItsStop = (step, beatIndex) =>
+  step.beatIndex === beatIndex && step.kind !== "bonus" && !step.optional;
 
 export function litBeats(steps, beatCount, stepIndex, currentStepDone) {
   return Array.from({ length: beatCount }, (_, beatIndex) => {

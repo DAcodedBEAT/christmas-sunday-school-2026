@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { leadingSeat, medallionTone, scoreboardSummary, starsPerSeat } from "../src/scoreboard.js";
+import {
+  gamesToShow,
+  leadingSeat,
+  medallionTone,
+  scoreboardSummary,
+  starsPerSeat,
+} from "../src/scoreboard.js";
 import { BOTH, NONE } from "../src/scoring.js";
 
 const mixedNight = [0, 1, BOTH, undefined, 0, NONE, 0, 1];
@@ -51,4 +57,43 @@ test("with no games played the room still finished the whole story", () => {
   assert.deepEqual(summary.seatTotals, ["Gold 0 stars", "Blue 0 stars"]);
   assert.equal(summary.crowning, "The stars are waiting for next time!");
   assert.equal(summary.together, "Together you finished the whole story.");
+});
+
+const stayCalm = { name: "Stay calm" };
+const leapForJoy = { name: "Leap for joy" };
+const nightWatch = { name: "Night watch" };
+const goAndTell = { name: "Go and tell" };
+const night = [stayCalm, leapForJoy, nightWatch, goAndTell];
+const optionalGames = [leapForJoy, goAndTell];
+const namesShown = (results) =>
+  gamesToShow(night, optionalGames, results).map(({ game }) => game.name);
+
+test("an extra game that was dropped or skipped is left off the scoreboard", () => {
+  assert.deepEqual(namesShown([0, undefined, 1, undefined]), ["Stay calm", "Night watch"]);
+  assert.deepEqual(namesShown([]), ["Stay calm", "Night watch"]);
+});
+
+test("an extra game that was played is shown with its result, even with no winner", () => {
+  const shown = gamesToShow(night, optionalGames, [0, BOTH, undefined, NONE]);
+  assert.deepEqual(
+    shown.map(({ game, result }) => [game.name, medallionTone(result)]),
+    [
+      ["Stay calm", "gold"],
+      ["Leap for joy", "both"],
+      ["Night watch", "none"],
+      ["Go and tell", "none"],
+    ],
+  );
+});
+
+test("the stars of a night with dropped extra games count only the games shown", () => {
+  const shown = gamesToShow(night, optionalGames, [0, undefined, BOTH, 1]);
+  const summary = scoreboardSummary(shown.map(({ result }) => result));
+  assert.equal(summary.tones.length, shown.length);
+  assert.deepEqual(summary.tones, ["gold", "both", "blue"]);
+  assert.deepEqual(summary.seatTotals, ["Gold 2 stars", "Blue 2 stars"]);
+});
+
+test("a scoreboard with no optional games listed shows every game", () => {
+  assert.equal(gamesToShow(night, undefined, []).length, night.length);
 });

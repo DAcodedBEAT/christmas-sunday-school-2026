@@ -840,7 +840,7 @@ body {
 .scoreboard-games {
   align-self: stretch;
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(var(--games, 8), 1fr);
   gap: calc(var(--px) * 3);
   padding: 0;
   list-style: none;
@@ -858,6 +858,7 @@ body {
 
 .scoreboard-medallion {
   width: calc(var(--px) * 26);
+  max-width: 100%;
   background: var(--lead);
 }
 

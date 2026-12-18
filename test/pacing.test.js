@@ -2,13 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createGame } from "../src/games/index.js";
 import { difficultyLevel, pacedGame } from "../src/pacing.js";
-import { plannedSeconds } from "../src/steps.js";
+import { buildSteps, plannedSeconds } from "../src/steps.js";
 import { beats } from "../src/story.js";
 
 const MINUTE = 60;
 const LEVELS = [-2, -1, 0, 1, 2];
 const PICK_PLAYERS_COUNTDOWN_AND_CHEER_SECONDS = 45 + 3 + 15;
-const games = beats.filter((beat) => beat.game).map((beat) => beat.game);
+const steps = buildSteps({ beats, questions: [] }).filter((step) => step.kind === "duel");
+const games = steps.map((step) => step.game);
 
 test("on schedule the games are left as written", () => {
   assert.equal(difficultyLevel(0), 0);
@@ -43,13 +44,15 @@ test("levels beyond the range are treated as the nearest end", () => {
 });
 
 test("every game still fits its planned time at every level", () => {
-  const duelBudget = plannedSeconds({ kind: "duel" });
-  for (const game of games) {
+  for (const step of steps) {
     for (const level of LEVELS) {
       const needed =
         PICK_PLAYERS_COUNTDOWN_AND_CHEER_SECONDS +
-        createGame(pacedGame(game, level)).longestSeconds;
-      assert.ok(needed <= duelBudget, `${game.name} at level ${level} needs ${needed}s`);
+        createGame(pacedGame(step.game, level)).longestSeconds;
+      assert.ok(
+        needed <= plannedSeconds(step),
+        `${step.game.name} at level ${level} needs ${needed}s`,
+      );
     }
   }
 });

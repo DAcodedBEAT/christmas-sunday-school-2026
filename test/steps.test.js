@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildSteps, litBeats, skippingOptionalStepsToFinishOnTime } from "../src/steps.js";
+import {
+  buildSteps,
+  isOptional,
+  litBeats,
+  plannedSeconds,
+  skippingOptionalStepsToFinishOnTime,
+} from "../src/steps.js";
 
 const beats = [
   { game: { type: "echo" } },
@@ -88,4 +94,114 @@ test("with a tight deadline a story-only card is skipped before a game is", () =
   const SHORT_LIMIT = 10 * MINUTE;
   assert.equal(skippingOptionalStepsToFinishOnTime(tight, 1, 9 * MINUTE, SHORT_LIMIT), 2);
   assert.equal(skippingOptionalStepsToFinishOnTime(tight, 1, 0, SHORT_LIMIT), 1);
+});
+
+const leap = { id: "leap", type: "leap", name: "Leap for joy" };
+const tell = { id: "tell", type: "tell", name: "Go and tell" };
+const beatsWithExtras = [
+  { id: "visit", game: null, extraGame: leap },
+  { id: "shepherds", game: { type: "watch" }, bonus: { id: "statues" }, extraGame: tell },
+  { id: "temple", game: { type: "doves" } },
+];
+const extras = buildSteps({ beats: beatsWithExtras, questions });
+const extraKinds = extras.map((step) => step.kind);
+const leapIndex = extras.findIndex((step) => step.game === leap);
+const tellIndex = extras.findIndex((step) => step.game === tell);
+const extrasBonusIndex = extraKinds.indexOf("bonus");
+const fullPlanSeconds = extras.reduce((total, step) => total + plannedSeconds(step), 0);
+
+test("a beat's extra game is an optional duel after its story, game and bonus round", () => {
+  assert.deepEqual(extraKinds, [
+    "title",
+    "story",
+    "duel",
+    "story",
+    "duel",
+    "bonus",
+    "duel",
+    "story",
+    "duel",
+    "quiz",
+    "quiz",
+    "scoreboard",
+    "finale",
+  ]);
+  assert.deepEqual(
+    extras.filter((step) => step.optional).map((step) => step.game),
+    [leap, tell],
+  );
+  assert.deepEqual([extras[leapIndex].beatIndex, extras[tellIndex].beatIndex], [0, 1]);
+  assert.equal(extras[tellIndex].beat, beatsWithExtras[1]);
+});
+
+test("every duel names its own game and explainer, and only extra games are optional", () => {
+  const duels = extras.filter((step) => step.kind === "duel");
+  assert.deepEqual(
+    duels.map((step) => step.explainerId),
+    ["leap", "shepherds", "tell", "temple"],
+  );
+  assert.deepEqual(duels.map(isOptional), [true, false, true, false]);
+});
+
+test("an extra game is planned shorter than a full game", () => {
+  assert.equal(plannedSeconds(extras[leapIndex]), 100);
+  assert.ok(plannedSeconds(extras[leapIndex]) < plannedSeconds(extras[leapIndex + 2]));
+});
+
+test("the scoreboard lists extra games in story order and says which are optional", () => {
+  const scoreboard = extras[extraKinds.indexOf("scoreboard")];
+  assert.deepEqual(scoreboard.games, [
+    leap,
+    beatsWithExtras[1].game,
+    tell,
+    beatsWithExtras[2].game,
+  ]);
+  assert.deepEqual(scoreboard.optionalGames, [leap, tell]);
+});
+
+test("a beat's stop lights without waiting for its extra game", () => {
+  assert.deepEqual(litBeats(extras, 3, leapIndex, false), [true, false, false]);
+  assert.deepEqual(litBeats(extras, 3, extrasBonusIndex, false), [true, true, false]);
+});
+
+test("with time to spare the extra games are played", () => {
+  [leapIndex, tellIndex].forEach((index) =>
+    assert.equal(skippingOptionalStepsToFinishOnTime(extras, index, 0, fullPlanSeconds), index),
+  );
+});
+
+test("an extra game that no longer fits is dropped, and the next card is shown", () => {
+  const limit = fullPlanSeconds - 1;
+  const elapsedAt = (index) =>
+    extras.slice(0, index).reduce((total, step) => total + plannedSeconds(step), 0);
+  assert.equal(
+    skippingOptionalStepsToFinishOnTime(extras, leapIndex, elapsedAt(leapIndex) + 100, limit),
+    leapIndex + 1,
+  );
+  assert.equal(
+    skippingOptionalStepsToFinishOnTime(extras, tellIndex, elapsedAt(tellIndex) + 100, limit),
+    tellIndex + 1,
+  );
+});
+
+test("when late, a later extra game is given up before the bonus round or a story card", () => {
+  const limit = fullPlanSeconds;
+  const elapsedAt = (index) =>
+    extras.slice(0, index).reduce((total, step) => total + plannedSeconds(step), 0);
+  const lateAtBonus = elapsedAt(extrasBonusIndex) + 90;
+  assert.equal(
+    skippingOptionalStepsToFinishOnTime(extras, extrasBonusIndex, lateAtBonus, limit),
+    extrasBonusIndex,
+  );
+  const lateAtTell = lateAtBonus + plannedSeconds(extras[extrasBonusIndex]);
+  assert.equal(
+    skippingOptionalStepsToFinishOnTime(extras, tellIndex, lateAtTell, limit),
+    tellIndex + 1,
+  );
+  assert.equal(skippingOptionalStepsToFinishOnTime(extras, 1, 140 + 150, limit), 1);
+});
+
+test("a dropped story-only card takes its extra game with it", () => {
+  const limit = fullPlanSeconds;
+  assert.equal(skippingOptionalStepsToFinishOnTime(extras, 1, 140 + 400, limit), leapIndex + 1);
 });

@@ -106,8 +106,9 @@ test("each beat shows a window that exists", () => {
 
 test("every game names sprites that exist", () => {
   beats
-    .filter((beat) => beat.game)
-    .forEach(({ game }) => {
+    .flatMap((beat) => [beat.game, beat.extraGame])
+    .filter(Boolean)
+    .forEach((game) => {
       const named = SPRITE_SETTINGS.map((setting) => game.settings[setting]).filter(Boolean);
       [...named, ...(game.settings.decoys ?? [])].forEach((id) =>
         assert.ok(SPRITE_IDS.includes(id), id),

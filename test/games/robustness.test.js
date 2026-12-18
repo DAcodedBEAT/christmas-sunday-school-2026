@@ -49,7 +49,7 @@ function playToTheEnd(game, inputsAt) {
   return seconds;
 }
 
-const games = beats.filter((beat) => beat.game).map((beat) => beat.game);
+const games = beats.flatMap((beat) => [beat.game, beat.extraGame]).filter(Boolean);
 
 for (const game of games) {
   test(`${game.name}: missing players are treated as idle`, () => {

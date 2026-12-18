@@ -28,11 +28,13 @@ test("the picker lists every step in order with plain labels", () => {
   const firstGameStep = steps.findIndex((step) => step.kind === "duel");
   assert.equal(
     entries[firstGameStep].label,
-    `Game ${steps[firstGameStep].beatIndex + 1}: ${steps[firstGameStep].beat.game.name}`,
+    `Game ${steps[firstGameStep].beatIndex + 1}: ${steps[firstGameStep].game.name}`,
   );
   assert.match(entries.at(-3).label, /^Quiz \d+: /);
   assert.equal(entries.at(-2).label, "Scoreboard");
   assert.ok(entries.some(({ label }) => label === "Bonus: Statues at night"));
+  assert.ok(entries.some(({ label }) => label === "Extra game 3: Leap for joy"));
+  assert.ok(entries.some(({ label }) => label === "Extra game 7: Go and tell"));
   assert.equal(entries.at(-1).label, "Closing");
   assert.deepEqual(
     entries.map(({ index }) => index),

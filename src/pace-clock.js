@@ -27,7 +27,7 @@ export function createPaceClock({ steps, stepIndex, clock = () => performance.no
     };
   }
 
-  function movedByHand(fromIndex, toIndex) {
+  function movedOffPlan(fromIndex, toIndex) {
     const plannedBefore = (index) => plannedSecondsAfterTitle(steps, index - 1);
     skewSeconds += plannedBefore(toIndex) - plannedBefore(fromIndex);
   }
@@ -40,7 +40,7 @@ export function createPaceClock({ steps, stepIndex, clock = () => performance.no
   return {
     startAfterTitle: () => stepIndex() > 0 && (startedAt ??= clock()),
     reset,
-    movedByHand,
+    movedOffPlan,
     started: () => startedAt !== null,
     secondsSinceSessionBegan,
     automaticLevel,

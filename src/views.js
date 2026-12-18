@@ -1,7 +1,7 @@
 import { stepsFor } from "./controls.js";
 import { spriteElement } from "./art/raster.js";
 import { DIFFICULTY_NAMES, WHOLE_ROOM_WORDS, explainers } from "./explainers.js";
-import { scoreboardSummary } from "./scoreboard.js";
+import { gamesToShow, scoreboardSummary } from "./scoreboard.js";
 import { BOTH, NONE } from "./scoring.js";
 import { CRASHED, OVERRAN } from "./session.js";
 import { PLAYER_COLORS, PLAYER_NAMES } from "./stage.js";
@@ -211,11 +211,11 @@ function explainerSection(explainer, steps) {
 const REMINDER_WORDS = "Let's try again! Here is how to play.";
 const RESUME_WORDS = "Press Space to carry on";
 
-function howToCard({ beat, controlModes }, phase) {
-  const explainer = explainers[beat.id];
+function howToCard({ game, explainerId, controlModes }, phase) {
+  const explainer = explainers[explainerId];
   const stuck = phase === "stuck";
   return [
-    section("game-title", [element("h2", "headline", beat.game.name), difficultyRating(explainer)]),
+    section("game-title", [element("h2", "headline", game.name), difficultyRating(explainer)]),
     ...(stuck ? [element("p", "narration", REMINDER_WORDS)] : []),
     explainerSection(explainer, stepsFor(explainer, controlModes)),
     section("ready", [
@@ -302,10 +302,14 @@ function seatTotalsLine(seatTotals) {
   return line;
 }
 
-function scoreboardCard({ games, beatResults }) {
-  const { tones, seatTotals, leader, crowning, together } = scoreboardSummary(beatResults);
+function scoreboardCard({ games, optionalGames, beatResults }) {
+  const shown = gamesToShow(games, optionalGames, beatResults);
+  const { tones, seatTotals, leader, crowning, together } = scoreboardSummary(
+    shown.map(({ result }) => result),
+  );
   const medallions = element("ol", "scoreboard-games");
-  medallions.append(...games.map((game, order) => scoreboardGame(game, tones[order], order)));
+  medallions.style.setProperty("--games", shown.length);
+  medallions.append(...shown.map(({ game }, order) => scoreboardGame(game, tones[order], order)));
   return [
     element("p", "place", SCOREBOARD_KICKER),
     element("h1", `headline ${TONE_FOR_LEADER[leader]}`, crowning),

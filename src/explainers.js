@@ -166,6 +166,51 @@ export const explainers = {
       "Streaks and gold earn extra. Wrong waves break them.",
     ],
   },
+  leap: {
+    difficulty: 1,
+    bestFor: "anyone with joy to share",
+    fromTheStory: "When Elizabeth heard Mary's greeting, the baby leaped inside her for joy.",
+    reference: "Luke 1:41-44",
+    whyThisGame: "Good news fills us with joy. Show yours!",
+    steps: [
+      {
+        motion: "Shake your Joy-Con to fill your joy meter.",
+        buttons: "Tap the direction buttons fast to fill your joy meter.",
+        keys: "Tap your left and right keys fast to fill your joy meter.",
+        mixed: "Shake your controller, or tap left and right fast, to fill your joy meter.",
+      },
+      {
+        motion: "When the glow shows, flick your Joy-Con up to leap.",
+        buttons: "When the glow shows, press a front button to leap.",
+        keys: "When the glow shows, press your middle key to leap.",
+        mixed: "When the glow shows, flick or press to leap.",
+      },
+      "Fill the meter and leap three times to win.",
+    ],
+  },
+  tell: {
+    difficulty: 2,
+    bestFor: "quick feet and good timing",
+    fromTheStory:
+      "When the shepherds had seen the baby, they spread the word about him. All who heard it were amazed.",
+    reference: "Luke 2:17-18, 20",
+    whyThisGame: "Good news is for sharing. Take it to every door.",
+    steps: [
+      {
+        motion: "Shake your Joy-Con to run along the street.",
+        buttons: "Tap the direction buttons fast to run along the street.",
+        keys: "Tap your left and right keys fast to run along the street.",
+        mixed: "Shake your controller, or tap left and right fast, to run.",
+      },
+      {
+        motion: "At each door, flick your Joy-Con to share the news.",
+        buttons: "At each door, press a front button to share the news.",
+        keys: "At each door, press your middle key to share the news.",
+        mixed: "At each door, flick or press to share the news.",
+      },
+      "Each window you light stays lit. Most lit windows wins.",
+    ],
+  },
   statues: {
     wholeRoom: true,
     fromTheStory:

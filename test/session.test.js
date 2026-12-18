@@ -6,7 +6,7 @@ import { CRASHED, OVERRAN, createSession } from "../src/session.js";
 const steps = [
   { kind: "title" },
   { kind: "story", beat: {} },
-  { kind: "duel", beat: { game: { type: "fake" } } },
+  { kind: "duel", game: { type: "fake" } },
   { kind: "quiz" },
   { kind: "finale" },
 ];
@@ -309,10 +309,10 @@ test("restarting goes back to the title and clears every star", () => {
 
 const showSteps = [
   { kind: "title" },
-  { kind: "duel", beat: { game: { type: "fake" } } },
+  { kind: "duel", game: { type: "fake" } },
   { kind: "bonus", beat: { bonus: { id: "statues" } } },
-  { kind: "duel", beat: { game: { type: "fake" } } },
-  { kind: "duel", beat: { game: { type: "fake" } } },
+  { kind: "duel", game: { type: "fake" } },
+  { kind: "duel", game: { type: "fake" } },
   { kind: "scoreboard" },
   { kind: "finale" },
 ];
@@ -515,4 +515,77 @@ test("the room cheering during a duel fills the cheer bar and counts a cheer", (
   for (let second = 0; second < 5; second += 0.1) session.tick(0.1, [busy, busy], { level: 1 });
   assert.equal(session.snapshot().cheer.count, 1);
   assert.ok(cues.includes("cheer"));
+});
+
+const extraGame = { type: "extra" };
+const stepsWithAnExtraGame = [
+  { kind: "title" },
+  { kind: "duel", game: { type: "fake" } },
+  { kind: "duel", game: extraGame, optional: true },
+  { kind: "duel", game: { type: "fake" } },
+  { kind: "scoreboard" },
+  { kind: "finale" },
+];
+
+function sessionWithAnExtraGame(gameResult, chooseNextStep) {
+  const made = [];
+  const createGame = (game) => {
+    made.push(game);
+    let result = null;
+    return { update: () => (result = gameResult), winner: () => result };
+  };
+  const session = createSession({
+    steps: stepsWithAnExtraGame,
+    createGame,
+    notify: () => {},
+    chooseNextStep,
+  });
+  return { session, made };
+}
+
+test("an extra game is made from its own step and plays like any other duel", () => {
+  const { session, made } = sessionWithAnExtraGame(1);
+  session.jumpTo(2);
+  assert.deepEqual(made.at(-1), extraGame);
+  assert.equal(session.snapshot().phase, "howTo");
+  playDuel(session);
+  assert.deepEqual([session.snapshot().phase, session.snapshot().result], ["result", 1]);
+  assert.deepEqual(session.snapshot().beatResults, [undefined, 1, undefined]);
+  assert.deepEqual(session.snapshot().starOwners, [1]);
+});
+
+test("a shared extra game gives both a star and one with no winner gives none", () => {
+  const shared = sessionWithAnExtraGame(BOTH).session;
+  shared.jumpTo(2);
+  playDuel(shared);
+  assert.deepEqual(shared.snapshot().starOwners, [0, 1]);
+  const missed = sessionWithAnExtraGame(NONE).session;
+  missed.jumpTo(2);
+  playDuel(missed);
+  assert.deepEqual(missed.snapshot().starOwners, []);
+  assert.deepEqual(missed.snapshot().beatResults, [undefined, NONE, undefined]);
+});
+
+test("an extra game dropped for time is never made and leaves no result or star", () => {
+  const dropExtraGames = (index) => (stepsWithAnExtraGame[index].optional ? index + 1 : index);
+  const { session, made } = sessionWithAnExtraGame(0, dropExtraGames);
+  session.jumpTo(1);
+  playDuel(session);
+  session.advance();
+  assert.equal(session.snapshot().stepIndex, 3);
+  assert.ok(!made.includes(extraGame));
+  assert.deepEqual(session.snapshot().beatResults, [0, undefined, undefined]);
+  assert.deepEqual(session.snapshot().starOwners, [0]);
+});
+
+test("an extra game can be awarded by hand, replayed and skipped like any duel", () => {
+  const { session } = sessionWithAnExtraGame(null);
+  session.jumpTo(2);
+  session.awardByHand(0);
+  assert.equal(session.snapshot().result, 0);
+  session.replay();
+  assert.deepEqual([session.snapshot().phase, session.snapshot().result], ["howTo", undefined]);
+  session.skip();
+  assert.equal(session.snapshot().stepIndex, 3);
+  assert.deepEqual(session.snapshot().beatResults, [undefined, undefined, undefined]);
 });

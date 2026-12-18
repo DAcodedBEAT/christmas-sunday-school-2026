@@ -25,6 +25,12 @@ export function leadingSeat([gold, blue]) {
   return gold > blue ? 0 : 1;
 }
 
+export function gamesToShow(games, optionalGames = [], beatResults = []) {
+  return games
+    .map((game, order) => ({ game, result: beatResults[order] }))
+    .filter(({ game, result }) => result !== undefined || !optionalGames.includes(game));
+}
+
 const CROWNING_FOR_LEADER = {
   0: "Gold takes the night!",
   1: "Blue takes the night!",

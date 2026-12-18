@@ -36,7 +36,7 @@ test("running far behind the plan asks for easier games", () => {
   assert.equal(pace.automaticLevel(), -2);
 });
 
-test("skipping, going back and jumping by hand never change how hard the games are", () => {
+test("skipping, going back, jumping and dropped cards never change how hard the games are", () => {
   const card = (kind) => ({ kind });
   const session = ["title", "story", "duel", "duel", "duel", "story", "finale"].map(card);
   const state = { stepIndex: 1, ms: 0 };
@@ -46,7 +46,7 @@ test("skipping, going back and jumping by hand never change how hard the games a
     clock: () => state.ms,
   });
   const moveByHand = (toIndex) => {
-    pace.movedByHand(state.stepIndex, toIndex);
+    pace.movedOffPlan(state.stepIndex, toIndex);
     state.stepIndex = toIndex;
   };
   pace.startAfterTitle();

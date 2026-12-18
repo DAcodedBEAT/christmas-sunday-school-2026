@@ -60,6 +60,13 @@ export const beats = [
     },
     moveLine: "Jump for joy, like Elizabeth's baby did!",
     roomLine: "My soul glorifies the Lord!",
+    extraGame: {
+      id: "leap",
+      type: "leap",
+      name: "Leap for joy",
+      howTo: "Shake to fill your joy meter, and leap when the glow shows.",
+      settings: {},
+    },
   },
   {
     id: "joseph",
@@ -153,6 +160,13 @@ export const beats = [
       settings: {},
     },
     bonus: { id: "statues", name: "Statues at night" },
+    extraGame: {
+      id: "tell",
+      type: "tell",
+      name: "Go and tell",
+      howTo: "Run along the street and share the news at every door.",
+      settings: {},
+    },
   },
   {
     id: "temple",

@@ -6,6 +6,8 @@ export const TUNES = [
     source: "https://en.wikipedia.org/wiki/O_Come,_All_Ye_Faithful",
     beatsPerMinute: 88,
     beatsPerBar: 4,
+    groove: "march",
+    gameBeatsPerMinute: 120,
     melody:
       "G4:1 G4:2 D4:1 G4:1 A4:2 D4:2 B4:1 A4:1 B4:1 C5:1 B4:2 A4:1 G4:1 G4:2 F#4:1 E4:1 F#4:1 G4:1 A4:1 B4:1 F#4:2 E4:1.5 D4:0.5 D4:4 D5:2 C5:1 B4:1 C5:2 B4:2 A4:1 B4:1 G4:1 A4:1 F#4:2 D4:1 G4:1 G4:1 F#4:1 G4:1 A4:1 G4:2 D4:1 B4:1 B4:1 A4:1 B4:1 C5:1 B4:2 A4:1 B4:1 C5:1 B4:1 A4:1 G4:1 F#4:2 G4:1 C5:1 B4:2 A4:1.5 G4:0.5 G4:3",
     bass: "G2:1 G2:4 D3:4 G2:4 G2:4 C3:4 D3:4 D3:4 G2:4 G2:4 C3:4 D3:4 D3:4 G2:4 G2:4 G2:4 G2:4 C3:4 D3:4 G2:4 G2:3",
@@ -17,6 +19,8 @@ export const TUNES = [
     source: "https://en.wikipedia.org/wiki/O_Come,_O_Come,_Emmanuel",
     beatsPerMinute: 66,
     beatsPerBar: 4,
+    groove: "march",
+    gameBeatsPerMinute: 100,
     melody:
       "E4:1 G4:1 B4:1 B4:1 B4:1 A4:1 C5:1 B4:1 A4:1 G4:1 A4:1 B4:1 G4:1 E4:1 G4:1 A4:1 F#4:1 E4:1 D4:1 E4:3 A4:1 A4:1 E4:1 E4:1 F#4:1 G4:2 F#4:1 E4:1 D4:3 G4:1 A4:1 B4:1 B4:1 B4:1 A4:1 C5:1 B4:1 A4:1 G4:3 D5:1 D5:2 rest:1 B4:1 B4:2 rest:1 B4:1 A4:1 C5:1 B4:1 A4:1 G4:1 A4:1 B4:1 G4:1 E4:1 G4:1 A4:1 F#4:1 E4:1 D4:1 E4:3",
     bass: "E2:4 E2:4 A2:4 E2:4 B2:4 A2:4 E2:4 E2:4 G2:4 E2:4 A2:4 G2:4 B2:4 E2:4 A2:4 E2:4 E2:4 E2:4",
@@ -28,6 +32,8 @@ export const TUNES = [
     source: "https://en.wikipedia.org/wiki/O_Little_Town_of_Bethlehem",
     beatsPerMinute: 84,
     beatsPerBar: 4,
+    groove: "march",
+    gameBeatsPerMinute: 116,
     melody:
       "A4:1 A4:1 A4:1 Ab4:1 A4:1 C5:1 Bb4:1 D4:1 G4:1 F4:1 E4:0.5 F4:0.5 G4:1 C4:1 A4:3 A4:1 A4:1 A4:1 D5:1 C5:1 C5:1 Bb4:1 D4:1 G4:1 F4:1 E4:0.5 F4:0.5 A4:1 G4:1 F4:3 A4:1 A4:1 A4:1 G4:1 F4:1 E4:2 E4:1 E4:1 D4:1 E4:1 F4:1 G4:1 A4:3 A4:1 A4:1 A4:1 Ab4:1 A4:1 C5:1 Bb4:1 D4:1 D5:1 C5:1 F4:1 A4:1.5 G4:0.5 F4:3",
     bass: "F2:1 F2:4 C3:4 F2:4 F2:4 F2:4 C3:4 F2:4 F2:4 F2:4 C3:4 Bb2:4 F2:4 F2:4 Bb2:4 F2:4 F2:3",
@@ -39,6 +45,8 @@ export const TUNES = [
     source: "https://en.wikipedia.org/wiki/Away_in_a_Manger",
     beatsPerMinute: 80,
     beatsPerBar: 3,
+    groove: "lullaby",
+    gameBeatsPerMinute: 96,
     melody:
       "C5:1 C5:1.5 Bb4:0.5 A4:1 A4:1.5 G4:0.5 F4:1 F4:1 E4:1 D4:1 C4:2 C4:1 C4:1.5 D4:0.5 C4:1 C4:1 G4:1 E4:1 D4:1 C4:1 F4:1 A4:2 C5:1 C5:1.5 Bb4:0.5 A4:1 A4:1.5 G4:0.5 F4:1 F4:1 E4:1 D4:1 C4:2 C4:1 Bb4:1.5 A4:0.5 G4:1 A4:1 G4:1 F4:1 G4:1 D4:1 E4:1 F4:2",
     bass: "F2:1 F2:3 F2:3 Bb2:3 F2:3 F2:3 C3:3 Bb2:3 F2:3 F2:3 F2:3 Bb2:3 F2:3 Bb2:3 F2:3 C3:3 F2:2",
@@ -50,6 +58,8 @@ export const TUNES = [
     source: "https://en.wikipedia.org/wiki/Angels_We_Have_Heard_on_High",
     beatsPerMinute: 104,
     beatsPerBar: 4,
+    groove: "march",
+    gameBeatsPerMinute: 132,
     melody:
       "A4:1 A4:1 A4:1 C5:1 C5:1.5 Bb4:0.5 A4:2 A4:1 G4:1 A4:1 C5:1 A4:1.5 G4:0.5 F4:2 A4:1 A4:1 A4:1 C5:1 C5:1.5 Bb4:0.5 A4:2 A4:1 G4:1 A4:1 C5:1 A4:1.5 G4:0.5 F4:2 C5:2 D5:0.5 C5:0.5 Bb4:0.5 A4:0.5 Bb4:2 C5:0.5 Bb4:0.5 A4:0.5 G4:0.5 A4:2 Bb4:0.5 A4:0.5 G4:0.5 F4:0.5 G4:1.5 C4:0.5 C4:2 F4:1 G4:1 A4:1 Bb4:1 A4:2 G4:2 C5:2 D5:0.5 C5:0.5 Bb4:0.5 A4:0.5 Bb4:2 C5:0.5 Bb4:0.5 A4:0.5 G4:0.5 A4:2 Bb4:0.5 A4:0.5 G4:0.5 F4:0.5 G4:1.5 C4:0.5 C4:2 F4:1 G4:1 A4:1 Bb4:1 A4:2 G4:2 F4:4",
     bass: "F2:4 F2:4 F2:4 F2:4 F2:4 F2:4 F2:4 F2:4 F2:4 Bb2:4 F2:4 C3:4 F2:4 F2:4 F2:4 Bb2:4 F2:4 C3:4 F2:4 F2:4 F2:4",
@@ -61,6 +71,8 @@ export const TUNES = [
     source: "https://en.wikipedia.org/wiki/Silent_Night",
     beatsPerMinute: 132,
     beatsPerBar: 6,
+    groove: "sway",
+    gameBeatsPerMinute: 156,
     melody:
       "A4:1.5 B4:0.5 A4:1 F#4:3 A4:1.5 B4:0.5 A4:1 F#4:3 E5:2 E5:1 C#5:3 D5:2 D5:1 A4:3 B4:2 B4:1 D5:1.5 C#5:0.5 B4:1 A4:1.5 B4:0.5 A4:1 F#4:3 B4:2 B4:1 D5:1.5 C#5:0.5 B4:1 A4:1.5 B4:0.5 A4:1 F#4:3 E5:2 E5:1 G5:1.5 E5:0.5 C#5:1 D5:3 F#5:2 rest:1 D5:1.5 A4:0.5 F#4:1 A4:1.5 G4:0.5 E4:1 D4:5 rest:1",
     bass: "D3:6 D3:6 A2:6 D3:6 G2:6 D3:6 G2:6 D3:6 A2:6 D3:6 D3:6 D3:6",
@@ -72,6 +84,8 @@ export const TUNES = [
     source: "https://en.wikipedia.org/wiki/We_Three_Kings",
     beatsPerMinute: 240,
     beatsPerBar: 3,
+    groove: "gallop",
+    gameBeatsPerMinute: 288,
     melody:
       "B4:2 A4:1 G4:2 E4:1 F#4:1 G4:1 F#4:1 E4:2 rest:1 B4:2 A4:1 G4:2 E4:1 F#4:1 G4:1 F#4:1 E4:2 rest:1 G4:2 G4:1 A4:2 A4:1 B4:2 B4:1 D5:1 C5:1 B4:1 A4:1 B4:1 A4:1 G4:2 F#4:1 E4:2 rest:1 F#4:2 A4:1 G4:2 G4:1 G4:2 D4:1 G4:2 E4:1 G4:2 rest:1 G4:2 G4:1 G4:2 D4:1 G4:2 E4:1 G4:2 rest:1 G4:2 G4:1 A4:2 B4:1 C5:2 B4:1 A4:2 B4:1 G4:2 G4:1 G4:2 D4:1 G4:2 E4:1 G4:3",
     bass: "E2:3 E2:3 B2:3 E2:3 E2:3 E2:3 B2:3 E2:3 E2:3 A2:3 E2:3 B2:3 A2:3 E2:3 E2:3 B2:3 E2:3 G2:3 E2:3 E2:3 E2:3 G2:3 E2:3 E2:3 E2:3 A2:3 A2:3 A2:3 E2:3 G2:3 E2:3 E2:3",
@@ -83,6 +97,8 @@ export const TUNES = [
     source: "https://en.wikipedia.org/wiki/God_Rest_You_Merry,_Gentlemen",
     beatsPerMinute: 120,
     beatsPerBar: 4,
+    groove: "shuffle",
+    gameBeatsPerMinute: 144,
     melody:
       "E4:1 E4:1 B4:1 B4:1 A4:1 G4:1 F#4:1 E4:1 D4:1 E4:1 F#4:1 G4:1 A4:1 B4:3 E4:1 E4:1 B4:1 B4:1 A4:1 G4:1 F#4:1 E4:1 D4:1 E4:1 F#4:1 G4:1 A4:1 B4:3 B4:1 C5:1 A4:1 B4:1 C5:1 D5:1 E5:1 B4:1 A4:1 G4:1 E4:1 F#4:1 G4:1 A4:2 G4:1 A4:1 B4:2 C5:1 B4:1 B4:1 A4:1 G4:1 F#4:1 E4:2 G4:0.5 F#4:0.5 E4:1 A4:2 G4:1 A4:1 B4:1 C5:1 D5:1 E5:1 B4:1 A4:1 G4:1 F#4:1 E4:3",
     bass: "E2:1 E2:4 E2:4 E2:4 E2:4 E2:4 E2:4 E2:4 E2:4 A2:4 B2:4 E2:4 A2:4 E2:4 E2:4 E2:4 A2:4 E2:4 E2:4 E2:3",
@@ -94,6 +110,8 @@ export const TUNES = [
     source: "https://en.wikipedia.org/wiki/Hark!_The_Herald_Angels_Sing",
     beatsPerMinute: 104,
     beatsPerBar: 4,
+    groove: "march",
+    gameBeatsPerMinute: 126,
     melody:
       "C4:1 F4:1 F4:1.5 E4:0.5 F4:1 A4:1 A4:1 G4:1 C5:1 C5:1 C5:1.5 Bb4:0.5 A4:1 G4:1 A4:2 C4:1 F4:1 F4:1.5 E4:0.5 F4:1 A4:1 A4:1 G4:1 C5:1 G4:1 G4:1.5 E4:0.5 E4:1 D4:1 C4:2 C5:1 C5:1 C5:1 F4:1 Bb4:1 A4:1 A4:1 G4:1 C5:1 C5:1 C5:1 F4:1 Bb4:1 A4:1 A4:1 G4:1 D5:1 D5:1 D5:1 C5:1 Bb4:1 A4:1 Bb4:2 G4:1 A4:0.5 Bb4:0.5 C5:1.5 F4:0.5 F4:1 G4:1 A4:2 D5:1.5 D5:0.5 D5:1 C5:1 Bb4:1 A4:1 Bb4:2 G4:1 A4:0.5 Bb4:0.5 C5:1.5 F4:0.5 F4:1 G4:1 F4:2",
     bass: "F2:4 F2:4 F2:4 F2:4 F2:4 F2:4 C3:4 C3:4 F2:4 F2:4 F2:4 F2:4 Bb2:4 Bb2:4 C3:4 F2:4 Bb2:4 Bb2:4 C3:4 F2:4",
@@ -105,6 +123,8 @@ export const TUNES = [
     source: "https://en.wikipedia.org/wiki/Joy_to_the_World",
     beatsPerMinute: 100,
     beatsPerBar: 2,
+    groove: "twoStep",
+    gameBeatsPerMinute: 116,
     melody:
       "D5:1 C#5:0.75 B4:0.25 A4:1.5 G4:0.5 F#4:1 E4:1 D4:1.5 A4:0.5 B4:1.5 B4:0.5 C#5:1.5 C#5:0.5 D5:3.5 D5:0.5 D5:0.5 C#5:0.5 B4:0.5 A4:0.5 A4:0.75 G4:0.25 F#4:0.5 D5:0.5 D5:0.5 C#5:0.5 B4:0.5 A4:0.5 A4:0.75 G4:0.25 F#4:0.5 F#4:0.5 F#4:0.5 F#4:0.5 F#4:0.5 F#4:0.25 G4:0.25 A4:1.5 G4:0.25 F#4:0.25 E4:0.5 E4:0.5 E4:0.5 E4:0.25 F#4:0.25 G4:1.5 F#4:0.25 E4:0.25 F#4:0.5 D5:1 B4:0.5 A4:0.75 G4:0.25 F#4:0.5 G4:0.5 F#4:1 E4:1 D4:2",
     bass: "D3:2 D3:2 D3:2 D3:2 G2:2 A2:2 D3:2 D3:2 D3:2 D3:2 D3:2 D3:2 D3:2 D3:2 A2:2 G2:2 D3:2 D3:2 D3:2 D3:2",

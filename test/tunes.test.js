@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isNoteName, lineBeats, parseLine } from "../src/music/notation.js";
+import { GROOVES } from "../src/music/arrangement.js";
 import { MOMENT_TUNES, TUNES, tuneById } from "../src/music/tunes.js";
 import { beats } from "../src/story.js";
 
@@ -30,9 +31,17 @@ test("every melody fills a whole number of bars", () => {
   }
 });
 
-test("every bass line lasts exactly as long as its melody", () => {
-  for (const tune of TUNES.filter((each) => each.bass)) {
+test("every tune has a bass line that lasts exactly as long as its melody", () => {
+  for (const tune of TUNES) {
     assert.equal(lineBeats(tune.bass), lineBeats(tune.melody), tune.id);
+  }
+});
+
+test("every tune names a groove whose drum pattern fits its bars and its loop", () => {
+  for (const tune of TUNES) {
+    const patternBeats = lineBeats(GROOVES[tune.groove].drums);
+    assert.ok(Number.isInteger(patternBeats / tune.beatsPerBar), tune.id);
+    assert.ok(Number.isInteger(lineBeats(tune.melody) / patternBeats), tune.id);
   }
 });
 

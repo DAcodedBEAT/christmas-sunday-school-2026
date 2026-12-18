@@ -10,6 +10,12 @@ const PLANNED_SECONDS = {
 const STORY_ONLY_SECONDS = 50;
 const OPTIONAL_KINDS = ["bonus", "quiz"];
 
+function isOptional(step) {
+  if (!step) return false;
+  if (OPTIONAL_KINDS.includes(step.kind)) return true;
+  return step.kind === "story" && Boolean(step.beat) && !step.beat.game;
+}
+
 export function plannedSeconds(step) {
   if (step.kind === "story" && step.beat && !step.beat.game) return STORY_ONLY_SECONDS;
   return PLANNED_SECONDS[step.kind];
@@ -25,11 +31,16 @@ function plannedSecondsFrom(steps, stepIndex) {
   return steps.slice(stepIndex).reduce((total, step) => total + plannedSeconds(step), 0);
 }
 
-export function skippingOptionalStepsToFinishOnTime(steps, stepIndex, elapsedSeconds) {
+export function skippingOptionalStepsToFinishOnTime(
+  steps,
+  stepIndex,
+  elapsedSeconds,
+  limitSeconds = SESSION_LIMIT_SECONDS,
+) {
   const fitsInSession = (index) =>
-    elapsedSeconds + plannedSecondsFrom(steps, index) <= SESSION_LIMIT_SECONDS;
+    elapsedSeconds + plannedSecondsFrom(steps, index) <= limitSeconds;
   let target = stepIndex;
-  while (OPTIONAL_KINDS.includes(steps[target]?.kind) && !fitsInSession(target)) target += 1;
+  while (isOptional(steps[target]) && !fitsInSession(target)) target += 1;
   return target;
 }
 

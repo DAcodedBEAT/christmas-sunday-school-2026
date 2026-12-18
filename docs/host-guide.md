@@ -275,3 +275,9 @@ The game compares the clock with the plan and adjusts the next games. You do not
 
 - The three story-only cards show only the Bible reference. Read that passage aloud from an NIV Bible (Luke 1:13-17, Luke 1:46-49, Matthew 2:1-2). If it comes up, say "salvation means God rescues us".
 - Joy-Con flicks need a real flick. If a player keeps jumping or waving by accident, raise `SWING_G_PER_SECOND` in `src/input/motion.js` after a rehearsal.
+
+## Finishing by a set time
+
+Sunday school may start at 9:00 or 9:15 and must end by 9:50. Open the game with the end time in the address, for example `http://localhost:8000/?endby=9:50`. The game then checks the wall clock whenever it moves to the next card. If the remaining plan will not fit before that time, it drops optional cards, in story order: the story-only cards (Zechariah, Mary's visit, the wise men in Jerusalem), the bonus round and the quiz statements. Games, the scoreboard and the closing card are never dropped. Without `endby` the limit is 45 minutes from the first card.
+
+At a 9:15 start the 35 minutes left drops the story-only cards and some of the quiz; at 9:00 everything fits. The three story-only cards are still told in the "Also in the story" lines of the cards around them.

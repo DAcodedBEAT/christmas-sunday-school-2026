@@ -81,3 +81,11 @@ test("story, game, scoreboard and closing steps are never dropped, however late"
     assert.equal(skippingOptionalStepsToFinishOnTime(steps, index, 60 * MINUTE), index),
   );
 });
+
+test("with a tight deadline a story-only card is skipped before a game is", () => {
+  const storyOnly = [{ game: null }, { game: { type: "echo" } }];
+  const tight = buildSteps({ beats: storyOnly, questions: [] });
+  const SHORT_LIMIT = 10 * MINUTE;
+  assert.equal(skippingOptionalStepsToFinishOnTime(tight, 1, 9 * MINUTE, SHORT_LIMIT), 2);
+  assert.equal(skippingOptionalStepsToFinishOnTime(tight, 1, 0, SHORT_LIMIT), 1);
+});

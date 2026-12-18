@@ -31,6 +31,7 @@ import { createSoundtrack } from "./soundtrack.js";
 import { createStoryBackdrop } from "./stage3d/index.js";
 import { SOUNDS } from "./sound.js";
 import { PLAYER_COLORS, STAGE, drawLanes, drawPlayerLabels } from "./stage.js";
+import { deadlineFrom, secondsUntil } from "./deadline.js";
 import { buildSteps, litBeats, skippingOptionalStepsToFinishOnTime } from "./steps.js";
 import { NIV_NOTICE, beats, finale, intro } from "./story.js";
 import { createViews } from "./views.js";
@@ -53,6 +54,13 @@ const PHASES_THAT_HEAR_THE_ROOM = ["telling", "shout", "playing"];
 const canvasContext = (selector) => document.querySelector(selector).getContext("2d");
 
 const steps = buildSteps({ beats, questions });
+const endBy = deadlineFrom(window.location.search);
+const DEFAULT_SESSION_LIMIT_SECONDS = 45 * 60;
+
+function sessionLimitSeconds(elapsedSeconds) {
+  if (!endBy) return DEFAULT_SESSION_LIMIT_SECONDS;
+  return Math.min(DEFAULT_SESSION_LIMIT_SECONDS, elapsedSeconds + secondsUntil(endBy));
+}
 const views = createViews(document);
 const keyboard = createKeyboardInput(window);
 const joyCons = createJoyConInput();
@@ -98,8 +106,15 @@ const session = createSession({
   createBonus: () => createStatues({ onLight: () => attempt(() => SOUNDS.chime()) }),
   reportGameError: errorLog.note,
   notify: onSessionCue,
-  chooseNextStep: (stepIndex) =>
-    skippingOptionalStepsToFinishOnTime(steps, stepIndex, paceClock.secondsSinceSessionBegan()),
+  chooseNextStep: (stepIndex) => {
+    const elapsed = paceClock.secondsSinceSessionBegan();
+    return skippingOptionalStepsToFinishOnTime(
+      steps,
+      stepIndex,
+      elapsed,
+      sessionLimitSeconds(elapsed),
+    );
+  },
 });
 const paceClock = createPaceClock({ steps, stepIndex: () => session.snapshot().stepIndex });
 function restartSession() {

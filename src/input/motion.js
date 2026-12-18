@@ -5,10 +5,12 @@ const STILLNESS_NOISE_G_PER_SECOND = 0.3;
 const FULL_SHAKE_G_PER_SECOND = 4;
 const FULL_TILT_GRAVITY_SHARE = 0.5;
 const STEERING_DEAD_ZONE = 0.15;
-const SWING_G_PER_SECOND = 10;
+const SWING_G_PER_SECOND = 30;
+const SWING_TIMES_THE_SHAKE_PEAK = 1.8;
+const SHAKE_PEAK_HALF_LIFE_SECONDS = 0.5;
 const SECONDS_BETWEEN_SWINGS = 0.35;
 
-export const STILL_SHAKE = { previous: null, rate: 0 };
+export const STILL_SHAKE = { previous: null, rate: 0, peak: 0 };
 
 export function length({ x, y, z }) {
   return Math.hypot(x, y, z);
@@ -40,16 +42,30 @@ export function calibratedSteering(gravity, level, tiltedRight) {
 }
 
 export function nextShake(shake, sample, secondsSincePrevious) {
-  if (!shake.previous || secondsSincePrevious <= 0) return { previous: sample, rate: shake.rate };
+  if (!shake.previous || secondsSincePrevious <= 0) {
+    return { previous: sample, rate: shake.rate, peak: shake.peak };
+  }
   const rate = length(difference(sample, shake.previous)) / secondsSincePrevious;
   const keptShare = decayed(1, secondsSincePrevious, SHAKE_HALF_LIFE_SECONDS);
-  return { previous: sample, rate: shake.rate * keptShare + rate * (1 - keptShare) };
+  const keptPeak = decayed(shake.peak, secondsSincePrevious, SHAKE_PEAK_HALF_LIFE_SECONDS);
+  return {
+    previous: sample,
+    rate: shake.rate * keptShare + rate * (1 - keptShare),
+    peak: Math.max(rate, keptPeak),
+  };
 }
 
-export function isSwing(sample, previous, secondsSincePrevious, secondsSinceLastSwing) {
+export function isSwing(
+  sample,
+  previous,
+  secondsSincePrevious,
+  secondsSinceLastSwing,
+  shakePeak = 0,
+) {
   if (!previous || secondsSincePrevious <= 0) return false;
   if (secondsSinceLastSwing < SECONDS_BETWEEN_SWINGS) return false;
-  return length(difference(sample, previous)) / secondsSincePrevious > SWING_G_PER_SECOND;
+  const rate = length(difference(sample, previous)) / secondsSincePrevious;
+  return rate > Math.max(SWING_G_PER_SECOND, shakePeak * SWING_TIMES_THE_SHAKE_PEAK);
 }
 
 export function shakeEnergy(shake) {

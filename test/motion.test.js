@@ -71,7 +71,36 @@ test("a swing is a fast jerk, at most once every third of a second", () => {
   const still = { x: 0, y: 0, z: 1 };
   const flicked = { x: 3, y: 0, z: 1 };
   assert.equal(isSwing(flicked, still, 0.01, 1), true);
+  assert.equal(isSwing(flicked, still, 0.01, 1, 20), true);
+  assert.equal(isSwing(flicked, still, 0.01, 1, 200), false);
   assert.equal(isSwing(flicked, still, 0.01, 0.1), false);
   assert.equal(isSwing({ x: 0.05, y: 0, z: 1 }, still, 0.01, 1), false);
   assert.equal(isSwing(flicked, null, 0.01, 1), false);
+});
+
+function swingsDuring(accelerationAt, seconds) {
+  let shake = STILL_SHAKE;
+  let previousSample = null;
+  let lastSwing = -Infinity;
+  let swings = 0;
+  for (let time = 0; time < seconds; time += SECONDS_PER_REPORT) {
+    const sample = accelerationAt(time);
+    if (isSwing(sample, previousSample, SECONDS_PER_REPORT, time - lastSwing, shake.peak)) {
+      swings += 1;
+      lastSwing = time;
+    }
+    shake = nextShake(shake, sample, SECONDS_PER_REPORT);
+    previousSample = sample;
+  }
+  return swings;
+}
+
+test("a steady hard shake is not a stream of flicks", () => {
+  const shaking = (time) => ({ x: 1.5 * Math.sin(2 * Math.PI * 4 * time), y: 0, z: 1 });
+  assert.ok(swingsDuring(shaking, 5) <= 1);
+});
+
+test("a flick after holding still is a swing", () => {
+  const flickAtOneSecond = (time) => ({ x: time > 1 && time < 1.06 ? 4 : 0, y: 0, z: 1 });
+  assert.ok(swingsDuring(flickAtOneSecond, 2) >= 1);
 });

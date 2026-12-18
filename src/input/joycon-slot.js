@@ -70,7 +70,7 @@ export function createJoyConSlot(joyCon) {
     const seconds = timeStamp / MILLISECONDS_PER_SECOND;
     const sampleInG = scaled(latestSample, 1 / gravityUnit);
     const elapsed = seconds - (lastSampleSeconds ?? seconds);
-    if (isSwing(sampleInG, shake.previous, elapsed, seconds - lastSwingSeconds)) {
+    if (isSwing(sampleInG, shake.previous, elapsed, seconds - lastSwingSeconds, shake.peak)) {
       swungSinceLastRead = true;
       lastSwingSeconds = seconds;
     }

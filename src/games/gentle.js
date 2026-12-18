@@ -1,12 +1,16 @@
 import { BOTH, clamp, higherScoreIfAnyoneScored } from "../scoring.js";
+import { PALETTE } from "../art/palette.js";
 import {
-  CAPTION_SIZE,
+  PIXEL,
   PLAYER_COLORS,
-  drawEmoji,
+  SMALL_TEXT,
   drawMeter,
   drawSecondsLeft,
+  drawSprite,
   drawText,
+  fillPanel,
   laneY,
+  snap,
 } from "../stage.js";
 
 const FULL = 1;
@@ -17,33 +21,29 @@ const TIE_MARGIN = 0.02;
 const SWAY_SPEED = 8;
 const MAX_SWAY_PIXELS = 70;
 const BABY_X = 400;
-const BABY_SIZE = 130;
-const BABY_OFFSET_Y = -14;
-const MANGER = { offsetY: 30, topHalfWidth: 92, baseHalfWidth: 64, height: 56, hayHeight: 16 };
-const MANGER_COLOR = "#8a5a2b";
-const HAY_COLOR = "#e8c15a";
+const BABY_OFFSET_Y = 10;
+const ASLEEP_MARK = { sprite: "zzz", offsetX: 70, offsetY: -50 };
 const TOO_HARD_WORDS = "Too hard!";
-const CRY_WORDS_OFFSET_Y = -100;
-const CRY_COLOR = "#ff8a5c";
+const CRY_WORDS_OFFSET_Y = -70;
+const CRY_COLOR = PALETTE.ruby;
 const BAR_X = 650;
 const BAR_WIDTH = 760;
-const SLEEP_METER_OFFSET = -66;
-const SLEEP_METER_HEIGHT = 38;
+const SLEEP_METER_OFFSET = -65;
+const SLEEP_METER_HEIGHT = 40;
 const SLEEP_ICON_GAP = 56;
 const SLEEP_ICON_OFFSET_Y = -47;
-const SLEEP_ICON_SIZE = 58;
-const GAUGE_OFFSET = 14;
+const GAUGE_OFFSET = 15;
 const GAUGE_HEIGHT = 30;
-const ZONE_WORDS_OFFSET_Y = 26;
-const ZONE_WORDS_COLOR = "#dfe4f5";
-const MARKER_COLOR = "#ffffff";
-const MARKER_STEM_WIDTH = 6;
-const MARKER_RISE = 8;
-const MARKER_REACH = GAUGE_HEIGHT + 16;
-const MARKER_HEAD = 14;
-const TOO_SOFT_COLOR = "rgba(255, 255, 255, 0.22)";
-const TOO_HARD_COLOR = "rgba(230, 70, 70, 0.7)";
-const GENTLE_COLOR = "#4cd964";
+const ZONE_WORDS_OFFSET_Y = 30;
+const ZONE_WORDS_COLOR = PALETTE.white;
+const MARKER_COLOR = PALETTE.light;
+const MARKER_STEM_WIDTH = 2 * PIXEL;
+const MARKER_RISE = 10;
+const MARKER_REACH = GAUGE_HEIGHT + 20;
+const MARKER_HEAD = 4 * PIXEL;
+const TOO_SOFT_COLOR = PALETTE.unlitMid;
+const TOO_HARD_COLOR = PALETTE.ruby;
+const GENTLE_COLOR = PALETTE.green3;
 
 export function createGentle({
   seconds = 25,
@@ -91,10 +91,9 @@ export function createGentle({
     return secondsLeft <= 0 ? higherScoreIfAnyoneScored(sleep, TIE_MARGIN) : null;
   }
 
-  function babyFace(player) {
-    if (isCrying(player)) return "😭";
-    const rockedWell = currentEnergy[player] >= gentleMin && currentEnergy[player] <= gentleMax;
-    return rockedWell ? "😴" : "👶";
+  function isRockedWell(player) {
+    const energy = currentEnergy[player];
+    return !isCrying(player) && energy >= gentleMin && energy <= gentleMax;
   }
 
   const toX = (energy) => BAR_X + BAR_WIDTH * clamp(energy, 0, FULL);
@@ -102,55 +101,48 @@ export function createGentle({
 
   function fillZone(ctx, { from, to, color }, y) {
     ctx.fillStyle = color;
-    ctx.fillRect(toX(from), y, toX(to) - toX(from), GAUGE_HEIGHT);
+    ctx.fillRect(snap(toX(from)), y, snap(toX(to)) - snap(toX(from)), GAUGE_HEIGHT);
   }
 
   function labelZone(ctx, { from, to, words }, y) {
     const wordsY = y + GAUGE_HEIGHT + ZONE_WORDS_OFFSET_Y;
-    drawText(ctx, words, (toX(from) + toX(to)) / 2, wordsY, CAPTION_SIZE, ZONE_WORDS_COLOR);
+    drawText(ctx, words, (toX(from) + toX(to)) / 2, wordsY, SMALL_TEXT, ZONE_WORDS_COLOR);
   }
 
   function drawMarker(ctx, x, y) {
-    ctx.fillStyle = MARKER_COLOR;
-    ctx.fillRect(x - MARKER_STEM_WIDTH / 2, y - MARKER_RISE, MARKER_STEM_WIDTH, MARKER_REACH);
-    ctx.beginPath();
-    ctx.moveTo(x - MARKER_HEAD, y - MARKER_RISE - MARKER_HEAD);
-    ctx.lineTo(x + MARKER_HEAD, y - MARKER_RISE - MARKER_HEAD);
-    ctx.lineTo(x, y - MARKER_RISE + MARKER_HEAD / 2);
-    ctx.fill();
+    const stemLeft = snap(x) - MARKER_STEM_WIDTH / 2;
+    fillPanel(ctx, {
+      x: stemLeft,
+      y: y - MARKER_RISE,
+      width: MARKER_STEM_WIDTH,
+      height: MARKER_REACH,
+      color: MARKER_COLOR,
+    });
+    fillPanel(ctx, {
+      x: snap(x) - MARKER_HEAD / 2,
+      y: y - MARKER_RISE - MARKER_HEAD / 2,
+      width: MARKER_HEAD,
+      height: MARKER_HEAD / 2,
+      color: MARKER_COLOR,
+    });
   }
 
   function drawGauge(ctx, player, y) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(BAR_X, y, BAR_WIDTH, GAUGE_HEIGHT, GAUGE_HEIGHT / 2);
-    ctx.clip();
+    fillPanel(ctx, { x: BAR_X, y, width: BAR_WIDTH, height: GAUGE_HEIGHT, color: TOO_SOFT_COLOR });
     zones.forEach((zone) => fillZone(ctx, zone, y));
-    ctx.restore();
     zones.forEach((zone) => labelZone(ctx, zone, y));
     drawMarker(ctx, toX(currentEnergy[player]), y);
   }
 
-  function drawManger(ctx, x, y) {
-    ctx.fillStyle = MANGER_COLOR;
-    ctx.beginPath();
-    ctx.moveTo(x - MANGER.topHalfWidth, y);
-    ctx.lineTo(x + MANGER.topHalfWidth, y);
-    ctx.lineTo(x + MANGER.baseHalfWidth, y + MANGER.height);
-    ctx.lineTo(x - MANGER.baseHalfWidth, y + MANGER.height);
-    ctx.fill();
-    ctx.fillStyle = HAY_COLOR;
-    ctx.beginPath();
-    ctx.ellipse(x, y, MANGER.topHalfWidth - 8, MANGER.hayHeight, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
   function drawBaby(ctx, player, y) {
     const sway = Math.sin(swayPhase) * currentEnergy[player] * MAX_SWAY_PIXELS;
-    drawManger(ctx, BABY_X + sway, y + MANGER.offsetY);
-    drawEmoji(ctx, babyFace(player), BABY_X + sway, y + BABY_OFFSET_Y, BABY_SIZE);
+    drawSprite(ctx, "manger", BABY_X + sway, y + BABY_OFFSET_Y);
+    if (isRockedWell(player)) {
+      const { sprite, offsetX, offsetY } = ASLEEP_MARK;
+      drawSprite(ctx, sprite, BABY_X + sway + offsetX, y + offsetY);
+    }
     if (isCrying(player)) {
-      drawText(ctx, TOO_HARD_WORDS, BABY_X, y + CRY_WORDS_OFFSET_Y, CAPTION_SIZE, CRY_COLOR);
+      drawText(ctx, TOO_HARD_WORDS, BABY_X, y + CRY_WORDS_OFFSET_Y, SMALL_TEXT, CRY_COLOR);
     }
   }
 
@@ -163,13 +155,7 @@ export function createGentle({
       fraction: meter,
       color: PLAYER_COLORS[player],
     });
-    drawEmoji(
-      ctx,
-      "💤",
-      BAR_X + BAR_WIDTH + SLEEP_ICON_GAP,
-      y + SLEEP_ICON_OFFSET_Y,
-      SLEEP_ICON_SIZE,
-    );
+    drawSprite(ctx, "zzz", BAR_X + BAR_WIDTH + SLEEP_ICON_GAP, y + SLEEP_ICON_OFFSET_Y);
   }
 
   function draw(ctx) {

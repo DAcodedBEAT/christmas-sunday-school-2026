@@ -8,12 +8,14 @@ export function createSession({
   createGame,
   notify,
   chooseNextStep = (stepIndex) => stepIndex,
+  adjustInputs = (inputs) => inputs,
 }) {
   const results = new Map();
   let stepIndex = 0;
   let phase = null;
   let game = null;
   let countdown = 0;
+  let secondsPlaying = 0;
 
   const step = () => steps[stepIndex];
   const duelUndecided = () => step().kind === "duel" && phase !== "result";
@@ -69,12 +71,14 @@ export function createSession({
     countdown -= dt;
     if (countdown <= 0) {
       phase = "playing";
+      secondsPlaying = 0;
       notify("go");
     } else if (Math.ceil(countdown) !== secondsShown) notify("tick");
   }
 
   function tickGame(dt, inputs) {
-    game.update(inputs, dt);
+    secondsPlaying += dt;
+    game.update(adjustInputs(inputs, { step: step(), secondsPlaying }), dt);
     if (game.winner() !== null) finishDuel(game.winner());
   }
 

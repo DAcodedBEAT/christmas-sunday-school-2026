@@ -133,3 +133,22 @@ test("advancing lands wherever the pacing rule sends it", () => {
   session.advance();
   assert.equal(session.snapshot().step.kind, "finale");
 });
+
+test("inputs pass through the pacing hook with the time played so far", () => {
+  const seen = [];
+  const session = createSession({
+    steps,
+    createGame: () => ({ update: (inputs) => seen.push(inputs), winner: () => null }),
+    notify: () => {},
+    adjustInputs: (inputs, { secondsPlaying }) => [...inputs, secondsPlaying],
+  });
+  reachDuel(session);
+  session.advance();
+  session.tick(3, []);
+  session.tick(0.5, ["raw"]);
+  session.tick(0.25, ["raw"]);
+  assert.deepEqual(seen, [
+    ["raw", 0.5],
+    ["raw", 0.75],
+  ]);
+});

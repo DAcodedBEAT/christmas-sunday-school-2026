@@ -12,7 +12,7 @@ export const beats = [
     id: "gabriel",
     place: "Nazareth",
     title: "An angel visits Mary",
-    scene: "👼🧍‍♀️",
+    scene: "annunciation",
     narration:
       "From high above, the star shone over Nazareth, where the angel Gabriel came to Mary. Mary was pledged to be married to Joseph. God had wonderful news for her.",
     scripture: {
@@ -24,14 +24,14 @@ export const beats = [
       type: "still",
       name: "Do not be afraid",
       howTo: "Hold perfectly still. The stillest player wins.",
-      settings: { seconds: 10, figure: "🧍‍♀️", visitor: "👼" },
+      settings: { seconds: 10, figure: "mary", visitor: "angel" },
     },
   },
   {
     id: "joseph",
     place: "A dream",
     title: "Joseph's dream",
-    scene: "😴👼💭",
+    scene: "dream",
     narration:
       "Joseph was asleep one night. An angel of the Lord came to him in a dream and told him not to be afraid to take Mary home as his wife.",
     scripture: {
@@ -43,14 +43,14 @@ export const beats = [
       type: "draw",
       name: "Wake up, Joseph",
       howTo: "Wait for the angel. Press as soon as it appears, but not before!",
-      settings: { target: "👼", decoys: [], watcher: "😴" },
+      settings: { target: "angel", decoys: [], watcher: "josephAsleep" },
     },
   },
   {
     id: "journey",
     place: "The road",
     title: "The road to Bethlehem",
-    scene: "🧔🫏🤰🛤️",
+    scene: "road",
     narration:
       "The ruler wanted to count all the people, so everyone had to go to their own town. Joseph and Mary set out on the long road to Bethlehem.",
     scripture: {
@@ -62,14 +62,14 @@ export const beats = [
       type: "race",
       name: "Road to Bethlehem",
       howTo: "Shake your controller, or tap fast, to walk. First one to Bethlehem wins!",
-      settings: { cooperative: false, seconds: 30, walker: "🫏", goal: "🏘️" },
+      settings: { cooperative: false, seconds: 30, walker: "donkey", goal: "town" },
     },
   },
   {
     id: "birth",
     place: "Bethlehem",
     title: "Jesus is born",
-    scene: "👶🌾🐑🐄",
+    scene: "nativity",
     narration:
       "In Bethlehem, there was no guest room for them. Mary had her baby boy, Jesus. She wrapped him in cloths and laid him in a manger.",
     scripture: {
@@ -88,7 +88,7 @@ export const beats = [
     id: "shepherds",
     place: "The fields",
     title: "Shepherds and the angels",
-    scene: "🐑🧑‍🌾👼✨",
+    scene: "shepherds",
     narration:
       "Out in the fields, shepherds watched their sheep at night. An angel told them the good news, and then a great crowd of angels appeared, praising God. The shepherds hurried to find the baby.",
     scripture: {
@@ -100,14 +100,14 @@ export const beats = [
       type: "draw",
       name: "Watch the sky",
       howTo: "Watch the night sky. Press only when you see the angel!",
-      settings: { target: "👼", decoys: ["🦉", "🌠", "🐑"], watcher: "🧑‍🌾" },
+      settings: { target: "angel", decoys: ["owl", "comet", "sheep"], watcher: "shepherd" },
     },
   },
   {
     id: "temple",
     place: "Jerusalem",
     title: "Simeon and Anna at the temple",
-    scene: "🏛️👴👵👶",
+    scene: "temple",
     narration:
       "Mary and Joseph brought baby Jesus to the temple in Jerusalem. Simeon, a man who loved God, held him and praised God. Anna, a prophet, thanked God and told others about the child.",
     scripture: {
@@ -121,7 +121,7 @@ export const beats = [
     id: "magi",
     place: "A house",
     title: "The Magi follow the star",
-    scene: "⭐🐪🎁🏠",
+    scene: "magi",
     narration:
       "Magi from the east saw the star and came looking for the new king. The star went ahead of them and stopped over the place where the child was. They found him in a house and gave him gifts.",
     scripture: {
@@ -133,14 +133,14 @@ export const beats = [
       type: "steer",
       name: "Follow the star",
       howTo: "Tilt or steer left and right. Stay under the star!",
-      settings: { seconds: 20, traveller: "🐪", goal: "🏠" },
+      settings: { seconds: 20, traveller: "camel", goal: "house" },
     },
   },
   {
     id: "egypt",
     place: "Egypt",
     title: "Escape to Egypt and home again",
-    scene: "🌙🧔🫏🏜️",
+    scene: "egypt",
     narration:
       "King Herod wanted to harm the child. God warned Joseph in a dream, and they escaped to Egypt. Later they came home and lived in Nazareth.",
     scripture: {
@@ -152,7 +152,7 @@ export const beats = [
       type: "race",
       name: "Get up and go",
       howTo: "Shake or tap together! Work as a team to reach Egypt before time runs out.",
-      settings: { cooperative: true, seconds: 30, walker: "🫏", goal: "🌴" },
+      settings: { cooperative: true, seconds: 30, walker: "donkey", goal: "palm" },
     },
   },
 ];

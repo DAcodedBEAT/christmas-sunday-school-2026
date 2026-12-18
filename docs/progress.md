@@ -127,3 +127,24 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 
 - A design critique of every screen, then fixes: emoji on play fields were drawing half-transparent and are now solid; lanes span the full width; the result banner no longer has a star crossing its words and its rays are quieter; earned stars stay in one row; the how-to card shows each player's keys in their colour; "Everyone say" is a small cue before the room line; random sparkles and a doubled star beam were removed.
 - Checked: all screens viewed in Chrome with no console errors; the tightest story cards measured clear of the path, and 14 earned stars measured clear of the guide star and the clock; 104 tests, lint, format and fallow pass.
+
+## 2026-12-18
+
+### Pixel stained-glass reskin
+
+- The whole game was redrawn in one art direction: pixel art with stained-glass panes. One 320x180 pixel grid, a fixed palette (a lead colour, a light colour and 16 glass tones), flat panes divided by dark lead lines, no blur or gradients.
+- 27 sprites stored as character grids replace every emoji; nine arched windows, one per story stop, are built procedurally and shown beside each story card. The Magi window shows a house, not the manger.
+- Type: Jersey 10 for titles and labels, Atkinson Hyperlegible for narration and scripture, both SIL OFL and vendored with their licences.
+- The story path is a solid band with large labels and three distinct states for done, current and upcoming stops.
+- three.js was tried as a low-poly world, then dropped because it did not match flat leaded panes. It is not in the repo.
+- Checked: every card and all five games viewed in Chrome with no console errors; all cards measured clear of the path band (lowest content 82.9, band top 86.1, in hundredths of frame height); 132 tests, lint, format and fallow pass. Not checked: the projector, and reduced motion in the live page.
+
+### Game explainers with a biblical tie-in
+
+- The card before each game now has a "From the story" pane (a paraphrase of the passage with its verse reference and one line linking it to the game) and three numbered steps on how to play and win.
+- Checked: tests that every game has an explainer with a Matthew or Luke reference and three short steps readable in about half a minute; all seven cards measured to fit. Not checked: the paraphrases against the NIV by an independent reader.
+
+### Adaptive pacing
+
+- Each game starts easier or harder depending on how far the session is behind or ahead of its plan (two steps each way), and a race or rocking game that drags on gets help after 15 seconds. The host sees "easier games" or "harder games" beside the clock.
+- Checked: tests that on-plan games are unchanged, that every game fits its time slot at every level, and the help behaviour; forcing each direction in Chrome changed the game timers as expected.

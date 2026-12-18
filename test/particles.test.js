@@ -30,7 +30,7 @@ test("repeated bursts never exceed the particle limit", () => {
 
 test("sparkles fall under gravity", () => {
   const drawn = [];
-  const ctx = { beginPath() {}, moveTo: (x, y) => drawn.push(y), quadraticCurveTo() {}, fill() {} };
+  const ctx = { fillRect: (x, y, width) => width > 5 && drawn.push(y) };
   const particles = createParticles({ random: () => 0.5 });
   particles.burst({ ...burst, count: 1, speed: 0 });
   particles.draw(ctx);

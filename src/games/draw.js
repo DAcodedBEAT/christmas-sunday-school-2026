@@ -1,33 +1,29 @@
 import { BOTH, NONE, clamp } from "../scoring.js";
-import { STAGE, drawEmoji, drawHalo, drawText, laneY } from "../stage.js";
+import { PALETTE } from "../art/palette.js";
+import { LARGE_TEXT, STAGE, drawHalo, drawSprite, drawText, laneY } from "../stage.js";
 
 const SHOWN_Y = 116;
-const SHOWN_SIZE = 170;
 const WATCHER_X = 800;
-const WATCHER_SIZE = 150;
-const ALERT_FACE = "😳";
-const OUT_FACE = "😵";
+const AWAKE_FORMS = { josephAsleep: "joseph" };
+const OUT_FORMS = { josephAsleep: "josephOut", shepherd: "shepherdOut" };
 const OUT_WORDS = "Too soon!";
-const OUT_WORDS_X_OFFSET = 290;
-const OUT_WORDS_SIZE = 60;
-const OUT_COLOR = "#ff8a5c";
-const SHOWN_HALO_RADIUS = 170;
-const SKY_LIGHT = "255, 246, 176";
+const OUT_WORDS_X_OFFSET = 330;
+const OUT_COLOR = PALETTE.ruby;
+const SHOWN_HALO_RADIUS = 120;
 const POP_IN_SECONDS = 0.18;
 const POP_IN_START_SCALE = 0.6;
 const BREATHING_SPEED = 2;
 const BREATHING_PIXELS = 5;
-const AWAKE_SIZE = 180;
-const AWAKE_HALO_RADIUS = 170;
+const AWAKE_HALO_RADIUS = 120;
 
 export function createDraw({
-  target = "👼",
+  target = "angel",
   decoys = [],
   maxDecoys = 3,
   minWait = 2,
   maxWait = 5,
   decoySeconds = 0.9,
-  watcher = "😴",
+  watcher = "josephAsleep",
   random = Math.random,
 } = {}) {
   const showings = planShowings();
@@ -48,8 +44,8 @@ export function createDraw({
 
   function planShowings() {
     const things = [
-      ...pickDecoys().map((emoji) => ({ emoji, seconds: decoySeconds })),
-      { emoji: target, seconds: Infinity, isTarget: true },
+      ...pickDecoys().map((sprite) => ({ sprite, seconds: decoySeconds })),
+      { sprite: target, seconds: Infinity, isTarget: true },
     ];
     let clock = 0;
     return things.map((thing) => {
@@ -84,16 +80,16 @@ export function createDraw({
     return pressers[1] ? 1 : null;
   }
 
-  function faceFor(player) {
-    if (out[player]) return OUT_FACE;
-    return isAwake(player) ? ALERT_FACE : watcher;
+  function formFor(player) {
+    if (out[player]) return OUT_FORMS[watcher] ?? watcher;
+    return isAwake(player) ? (AWAKE_FORMS[watcher] ?? watcher) : watcher;
   }
 
   function drawShowing(ctx, showing) {
     const arriving = clamp((elapsed - showing.start) / POP_IN_SECONDS, 0, 1);
-    const size = SHOWN_SIZE * (POP_IN_START_SCALE + (1 - POP_IN_START_SCALE) * arriving);
-    drawHalo(ctx, STAGE.width / 2, SHOWN_Y, SHOWN_HALO_RADIUS, SKY_LIGHT, 0.45 * arriving);
-    drawEmoji(ctx, showing.emoji, STAGE.width / 2, SHOWN_Y, size);
+    const spread = POP_IN_START_SCALE + (1 - POP_IN_START_SCALE) * arriving;
+    drawHalo(ctx, STAGE.width / 2, SHOWN_Y, SHOWN_HALO_RADIUS * spread);
+    drawSprite(ctx, showing.sprite, STAGE.width / 2, SHOWN_Y);
   }
 
   function isAwake(player) {
@@ -103,11 +99,10 @@ export function createDraw({
   function drawWatcher(ctx, player) {
     const y = laneY(player);
     const breathing = out[player] ? 0 : Math.sin(elapsed * BREATHING_SPEED) * BREATHING_PIXELS;
-    const size = isAwake(player) ? AWAKE_SIZE : WATCHER_SIZE;
-    if (isAwake(player)) drawHalo(ctx, WATCHER_X, y, AWAKE_HALO_RADIUS, SKY_LIGHT, 0.5);
-    drawEmoji(ctx, faceFor(player), WATCHER_X, y + breathing, size);
+    if (isAwake(player)) drawHalo(ctx, WATCHER_X, y, AWAKE_HALO_RADIUS);
+    drawSprite(ctx, formFor(player), WATCHER_X, y + breathing);
     if (out[player]) {
-      drawText(ctx, OUT_WORDS, WATCHER_X + OUT_WORDS_X_OFFSET, y, OUT_WORDS_SIZE, OUT_COLOR);
+      drawText(ctx, OUT_WORDS, WATCHER_X + OUT_WORDS_X_OFFSET, y, LARGE_TEXT, OUT_COLOR);
     }
   }
 

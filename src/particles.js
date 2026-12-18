@@ -1,7 +1,10 @@
+import { PIXEL, snap } from "./stage.js";
+
 const GRAVITY = 420;
 const DRAG_PER_SECOND = 0.35;
 const MOST_PARTICLES = 220;
 const FULL_TURN = Math.PI * 2;
+const SIZE_PER_ARM_PIXEL = 7;
 
 function between(random, low, high) {
   return low + random() * (high - low);
@@ -47,22 +50,16 @@ export function createParticles({ random = Math.random } = {}) {
 
   function drawSparkle(ctx, { x, y, size, color, age, lifetime }) {
     const fading = 1 - age / lifetime;
-    const reach = size * (0.5 + 0.5 * fading);
-    const waist = reach * 0.28;
-    ctx.globalAlpha = fading;
+    const arm = Math.ceil((size / SIZE_PER_ARM_PIXEL) * fading) * PIXEL;
+    const left = snap(x);
+    const top = snap(y);
     ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.moveTo(x, y - reach);
-    ctx.quadraticCurveTo(x + waist, y - waist, x + reach, y);
-    ctx.quadraticCurveTo(x + waist, y + waist, x, y + reach);
-    ctx.quadraticCurveTo(x - waist, y + waist, x - reach, y);
-    ctx.quadraticCurveTo(x - waist, y - waist, x, y - reach);
-    ctx.fill();
+    ctx.fillRect(left - arm, top, 2 * arm + PIXEL, PIXEL);
+    ctx.fillRect(left, top - arm, PIXEL, 2 * arm + PIXEL);
   }
 
   function draw(ctx) {
     alive.forEach((particle) => drawSparkle(ctx, particle));
-    ctx.globalAlpha = 1;
   }
 
   return { burst, update, draw, count: () => alive.length };

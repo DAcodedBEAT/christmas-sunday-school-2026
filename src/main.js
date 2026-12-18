@@ -1,16 +1,17 @@
+import { PALETTE } from "./art/palette.js";
+import { createBackdrop } from "./backdrop.js";
 import { momentOf, soundForMoment } from "./cues.js";
 import { createGame } from "./games/index.js";
 import { combineInputs } from "./input/combine.js";
 import { createGamepadInput } from "./input/gamepad.js";
 import { createJoyConInput } from "./input/joycon.js";
 import { createKeyboardInput } from "./input/keyboard.js";
+import { difficultyLevel, helpedInputs, pacedGame } from "./pacing.js";
 import { createParticles } from "./particles.js";
 import { questions } from "./quiz.js";
-import { drawScenery } from "./scenery.js";
 import { BOTH, winnersOf } from "./scoring.js";
 import { createSession } from "./session.js";
 import { createSoundtrack } from "./soundtrack.js";
-import { createSky } from "./sky.js";
 import { SOUNDS } from "./sound.js";
 import { PLAYER_COLORS, STAGE, drawLanes, drawPlayerLabels } from "./stage.js";
 import {
@@ -24,7 +25,7 @@ import { NIV_NOTICE, beats, finale, intro } from "./story.js";
 import { createViews } from "./views.js";
 
 const LONGEST_FRAME_SECONDS = 0.05;
-const STARLIGHT = "#ffe9a8";
+const STARLIGHT = PALETTE.light;
 const WIN_BURST = { x: STAGE.width / 2, y: STAGE.height / 2, count: 60, speed: 950, lifetime: 1.7 };
 const FINALE_SHOWER = {
   y: -20,
@@ -46,14 +47,15 @@ const joyCons = createJoyConInput();
 const gamepads = createGamepadInput();
 const soundtrack = createSoundtrack();
 const ctx = canvasContext("#stage");
-const skyCtx = canvasContext("#sky");
 const effectsCtx = canvasContext("#effects");
-const sky = createSky();
 const sparkles = createParticles();
 const calmMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const backdrop = createBackdrop({ canvas: document.querySelector("#sky"), calmMotion });
 const session = createSession({
   steps,
-  createGame,
+  createGame: (game) => createGame(pacedGame(game, difficultyLevel(secondsAheadOfPlan()))),
+  adjustInputs: (inputs, { step, secondsPlaying }) =>
+    helpedInputs(step.beat.game.type, inputs, secondsPlaying),
   notify: onSessionCue,
   chooseNextStep: (stepIndex) =>
     skippingQuizToFinishOnTime(steps, stepIndex, secondsSinceSessionBegan()),
@@ -61,7 +63,6 @@ const session = createSession({
 
 let sessionStartedAt = null;
 let lastFrameAt = performance.now();
-let twinkleSeconds = 0;
 let lastMoment = currentMoment();
 
 function litStops(now) {
@@ -120,6 +121,7 @@ function startClockAfterTitle(now) {
 function render() {
   const now = session.snapshot();
   showCardOrPlayField(now);
+  backdrop.follow(now);
   views.showPath(beats, litStops(now), now.step.beatIndex);
   views.showEarnedStars(now.starOwners);
   startClockAfterTitle(now);
@@ -161,18 +163,12 @@ window.addEventListener("keydown", (event) => {
   action();
 });
 
-function drawDuel({ game, step, phase, result }) {
+function drawDuel({ game, phase, result }) {
   ctx.clearRect(0, 0, STAGE.width, STAGE.height);
   if (!game || phase === "howTo") return;
-  drawScenery(ctx, step.beat.id);
   drawLanes(ctx, winnersOf(result));
   game.draw(ctx, { decided: phase === "result" });
   drawPlayerLabels(ctx);
-}
-
-function drawSky(dt) {
-  if (!calmMotion) twinkleSeconds += dt;
-  sky.draw(skyCtx, twinkleSeconds);
 }
 
 function drawEffects(dt) {
@@ -188,10 +184,17 @@ function secondsSinceSessionBegan() {
   return plannedSeconds(steps[0]) + sinceTitle;
 }
 
+function secondsAheadOfPlan() {
+  if (sessionStartedAt === null) return 0;
+  const plannedStart = plannedSecondsAfterTitle(steps, session.snapshot().stepIndex - 1);
+  return plannedStart - (performance.now() - sessionStartedAt) / 1000;
+}
+
 function showPace(now) {
   if (sessionStartedAt === null) return;
   const plannedEnd = plannedSecondsAfterTitle(steps, session.snapshot().stepIndex);
-  views.showClock((now - sessionStartedAt) / 1000, plannedEnd);
+  const level = difficultyLevel(secondsAheadOfPlan());
+  views.showClock((now - sessionStartedAt) / 1000, plannedEnd, level);
 }
 
 function frame(now) {
@@ -200,7 +203,7 @@ function frame(now) {
   const inputs = combineInputs(keyboard.read(dt), joyCons.read(), gamepads.read(dt));
   session.tick(dt, inputs);
   views.showInputReadout(inputs, { joyCons: joyCons.status(), gamepads: gamepads.status() });
-  drawSky(dt);
+  backdrop.draw(dt);
   drawDuel(session.snapshot());
   drawEffects(dt);
   showPace(now);

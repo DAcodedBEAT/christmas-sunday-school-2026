@@ -1,12 +1,14 @@
 import { clamp, higherScoreIfAnyoneScored } from "../scoring.js";
 import {
+  PIXEL,
   PLAYER_COLORS,
   STAGE,
-  drawEmoji,
-  drawHalo,
   drawMeter,
   drawSecondsLeft,
+  drawSprite,
+  fillDithered,
   laneY,
+  snap,
 } from "../stage.js";
 
 const EDGE_MARGIN = 200;
@@ -18,24 +20,22 @@ const TIE_MARGIN_SECONDS = 0.25;
 const GOAL_REVEAL_SECONDS = 1;
 const STAR_Y = 130;
 const GOAL_Y = 250;
-const STAR_SIZE = 150;
 const TRAVELLER_SIZE = 120;
-const GOAL_SIZE = 110;
-const GLOW_RADIUS = 85;
+const UNDER_STAR_FRAME = { halfSize: 75, thickness: 2 * PIXEL };
 const METER_WIDTH = 700;
-const METER_HEIGHT = 24;
-const METER_OFFSET_Y = 84;
+const METER_HEIGHT = 25;
+const METER_OFFSET_Y = 85;
 const METER_ICON_GAP = 40;
-const METER_ICON_SIZE = 44;
-const STAR_LIGHT = "255, 244, 179";
-const STAR_HALO_RADIUS = 170;
-const BEAM_FADE_IN_SHARE = 0.16;
+const BEAM_END_Y = 755;
+const BEAM_DENSITY = 0.25;
+const BEAM_CORE_SHARE = 0.4;
+const BEAM_CORE_DENSITY = 0.5;
 
 export function createSteer({
   seconds = 20,
-  traveller = "🐪",
-  star = "⭐",
-  goal = "🏠",
+  traveller = "camel",
+  star = "guideStar",
+  goal = "house",
   tolerance = 120,
   travellerSpeed = 700,
   random = Math.random,
@@ -88,35 +88,38 @@ export function createSteer({
     if (secondsLeft <= 0) result = higherScoreIfAnyoneScored(scores, TIE_MARGIN_SECONDS);
   }
 
-  function fillBeam(ctx, halfWidth, topOpacity) {
-    const beam = ctx.createLinearGradient(0, STAR_Y, 0, STAGE.height);
-    beam.addColorStop(0, `rgba(${STAR_LIGHT}, 0)`);
-    beam.addColorStop(BEAM_FADE_IN_SHARE, `rgba(${STAR_LIGHT}, ${topOpacity})`);
-    beam.addColorStop(1, `rgba(${STAR_LIGHT}, 0.03)`);
-    ctx.fillStyle = beam;
-    ctx.fillRect(starPosition - halfWidth, STAR_Y, 2 * halfWidth, STAGE.height - STAR_Y);
+  function fillBeam(ctx, halfWidth, density) {
+    fillDithered(ctx, {
+      x: snap(starPosition) - halfWidth,
+      y: STAR_Y,
+      width: 2 * halfWidth,
+      height: BEAM_END_Y - STAR_Y,
+      density,
+    });
   }
 
   function drawStar(ctx) {
-    fillBeam(ctx, tolerance, 0.28);
-    drawHalo(ctx, starPosition, STAR_Y, STAR_HALO_RADIUS, STAR_LIGHT, 0.6);
-    drawEmoji(ctx, star, starPosition, STAR_Y, STAR_SIZE);
+    fillBeam(ctx, tolerance, BEAM_DENSITY);
+    fillBeam(ctx, tolerance * BEAM_CORE_SHARE, BEAM_CORE_DENSITY);
+    drawSprite(ctx, star, starPosition, STAR_Y);
   }
 
   function drawGlow(ctx, player) {
-    drawHalo(ctx, travellerX[player], laneY(player), GLOW_RADIUS * 1.6, STAR_LIGHT, 0.45);
-    ctx.strokeStyle = PLAYER_COLORS[player];
-    ctx.lineWidth = 10;
-    ctx.beginPath();
-    ctx.arc(travellerX[player], laneY(player), GLOW_RADIUS, 0, 2 * Math.PI);
-    ctx.stroke();
+    const { halfSize, thickness } = UNDER_STAR_FRAME;
+    const left = snap(travellerX[player]) - halfSize;
+    const top = snap(laneY(player)) - halfSize;
+    ctx.fillStyle = PLAYER_COLORS[player];
+    ctx.fillRect(left, top, 2 * halfSize, thickness);
+    ctx.fillRect(left, top + 2 * halfSize - thickness, 2 * halfSize, thickness);
+    ctx.fillRect(left, top, thickness, 2 * halfSize);
+    ctx.fillRect(left + 2 * halfSize - thickness, top, thickness, 2 * halfSize);
   }
 
   function drawLane(ctx, player) {
     const meterX = (STAGE.width - METER_WIDTH) / 2;
     const meterY = laneY(player) + METER_OFFSET_Y;
     if (isUnderStar(player)) drawGlow(ctx, player);
-    drawEmoji(ctx, traveller, travellerX[player], laneY(player), TRAVELLER_SIZE);
+    drawSprite(ctx, traveller, travellerX[player], laneY(player));
     drawMeter(ctx, {
       x: meterX,
       y: meterY,
@@ -125,12 +128,12 @@ export function createSteer({
       fraction: clamp(scores[player] / seconds, 0, 1),
       color: PLAYER_COLORS[player],
     });
-    drawEmoji(ctx, star, meterX - METER_ICON_GAP, meterY + METER_HEIGHT / 2, METER_ICON_SIZE);
+    drawSprite(ctx, "spark", meterX - METER_ICON_GAP, meterY + METER_HEIGHT / 2);
   }
 
   function draw(ctx) {
     drawStar(ctx);
-    if (secondsLeft <= GOAL_REVEAL_SECONDS) drawEmoji(ctx, goal, starPosition, GOAL_Y, GOAL_SIZE);
+    if (secondsLeft <= GOAL_REVEAL_SECONDS) drawSprite(ctx, goal, starPosition, GOAL_Y);
     [0, 1].forEach((player) => drawLane(ctx, player));
     drawSecondsLeft(ctx, secondsLeft, seconds);
   }

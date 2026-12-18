@@ -1,3 +1,5 @@
+import { spriteElement } from "./art/raster.js";
+import { explainers } from "./explainers.js";
 import { BOTH, NONE } from "./scoring.js";
 import { PLAYER_COLORS, PLAYER_NAMES } from "./stage.js";
 
@@ -6,9 +8,17 @@ const CONTROLLER_HINT = "or one controller each";
 const ROOM_LINE_CUE = "Everyone say";
 
 const TITLE_KICKER = "The Christmas story, to play together";
-const ORNAMENT = "✦";
+const EARNED_STAR_SPRITES = ["goldStar", "blueStar"];
 const GO_WORDS = "Go!";
+const TIE_IN_LABEL = "From the story";
+const HOW_TO_LABEL = "How to play";
+const EASIER_WORDS = "easier games";
+const HARDER_WORDS = "harder games";
 const TONE_FOR_RESULT = { 0: "gold", 1: "blue", [BOTH]: "both", [NONE]: "none" };
+const VERDICTS = {
+  true: { sprite: "check", className: "in-the-bible", words: "In the Bible" },
+  false: { sprite: "question", className: "not-in-the-bible", words: "Not in the Bible" },
+};
 const ARRIVAL_DELAY_SECONDS = 0.45;
 const ARRIVAL_STAGGER_SECONDS = 0.18;
 
@@ -50,7 +60,6 @@ function titleCard({ intro, notice }) {
   return [
     element("p", "place", TITLE_KICKER),
     element("h1", "headline", intro.title),
-    element("p", "ornament", ORNAMENT),
     element("p", "narration", intro.narration),
     element("p", "prompt call-to-action", "Press Space to begin"),
     element("p", "notice", notice),
@@ -60,7 +69,6 @@ function titleCard({ intro, notice }) {
 function storyCard({ beat }) {
   return [
     element("p", "place", beat.place),
-    element("p", "scene", beat.scene),
     element("h2", "headline", beat.title),
     element("p", "narration", beat.narration),
     scriptureQuote(beat.scripture),
@@ -68,20 +76,44 @@ function storyCard({ beat }) {
   ];
 }
 
+function section(className, children) {
+  const block = element("section", className);
+  block.append(...children);
+  return block;
+}
+
+function storyTieIn({ fromTheStory, reference, whyThisGame }) {
+  return section("tie-in", [
+    element("p", "tie-in-label", TIE_IN_LABEL),
+    element("p", "tie-in-story", fromTheStory),
+    element("p", "reference", reference),
+    element("p", "bridge", whyThisGame),
+  ]);
+}
+
+function numberedSteps(steps) {
+  const list = element("ol", "steps");
+  list.append(...steps.map((step) => element("li", "step", step)));
+  return section("how-to", [element("p", "place", HOW_TO_LABEL), list]);
+}
+
 function howToCard({ beat }) {
+  const explainer = explainers[beat.id];
   return [
-    element("p", "place", "Game time: pick two players"),
-    element("p", "scene", beat.scene),
     element("h2", "headline", beat.game.name),
-    element("p", "narration", beat.game.howTo),
-    controlsHint(),
-    element("p", "prompt call-to-action", "Press Space when both players are ready"),
+    section("explainer", [storyTieIn(explainer), numberedSteps(explainer.steps)]),
+    section("ready", [
+      controlsHint(),
+      element("p", "prompt call-to-action", "Press Space when both players are ready"),
+    ]),
   ];
 }
 
 function verdict({ inTheBible }) {
-  if (inTheBible) return element("p", "verdict in-the-bible", "✅ In the Bible");
-  return element("p", "verdict not-in-the-bible", "🤔 Not in the Bible");
+  const { sprite, className, words } = VERDICTS[inTheBible];
+  const badge = element("p", `verdict ${className}`);
+  badge.append(spriteElement(sprite, "verdict-icon"), element("span", "", words));
+  return badge;
 }
 
 function quizCard({ question, number, total }, phase) {
@@ -102,7 +134,6 @@ function quizCard({ question, number, total }, phase) {
 function finaleCard({ finale, notice, starCount }) {
   const stars = starCount === 1 ? "star" : "stars";
   return [
-    element("p", "ornament", ORNAMENT),
     element("h1", "headline", finale.title),
     element("p", "narration", finale.narration),
     scriptureQuote(finale.scripture),
@@ -125,6 +156,11 @@ function clockTime(totalSeconds) {
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
+function difficultyWords(level) {
+  if (level === 0) return "";
+  return level < 0 ? ` · ${EASIER_WORDS}` : ` · ${HARDER_WORDS}`;
+}
+
 function resultMessage(result) {
   if (result === BOTH) return "You both win a star!";
   if (result === NONE) return "So close! Press 9 to try again.";
@@ -142,14 +178,23 @@ const BANNER_FOR_PHASE = {
 };
 
 function earnedStar(player, arrivalOrder) {
-  const star = element("span", "earned-star", "★");
-  star.style.color = PLAYER_COLORS[player];
+  const star = spriteElement(EARNED_STAR_SPRITES[player], "earned-star");
   if (arrivalOrder >= 0) {
     star.classList.add("arriving");
     const delay = ARRIVAL_DELAY_SECONDS + arrivalOrder * ARRIVAL_STAGGER_SECONDS;
     star.style.animationDelay = `${delay}s`;
   }
   return star;
+}
+
+function pathStop(beat) {
+  const stop = element("li", "stop");
+  stop.append(
+    spriteElement("medallionEmpty", "medallion unlit-art"),
+    spriteElement("medallion", "medallion lit-art"),
+    element("span", "stop-name", beat.place),
+  );
+  return stop;
 }
 
 export function createViews(root) {
@@ -187,7 +232,7 @@ export function createViews(root) {
 
   function showPath(beats, lit, currentBeatIndex) {
     if (path.children.length === 0) {
-      path.replaceChildren(...beats.map((beat) => element("li", "stop", beat.place)));
+      path.replaceChildren(...beats.map(pathStop));
     }
     [...path.children].forEach((stop, beatIndex) => {
       stop.classList.toggle("lit", lit[beatIndex]);
@@ -204,8 +249,9 @@ export function createViews(root) {
     shownOwners = owners;
   }
 
-  function showClock(elapsedSeconds, plannedEndSeconds) {
-    const reading = `${clockTime(elapsedSeconds)}  ·  be here by ${clockTime(plannedEndSeconds)}`;
+  function showClock(elapsedSeconds, plannedEndSeconds, difficulty) {
+    const pace = `${clockTime(elapsedSeconds)} · be here by ${clockTime(plannedEndSeconds)}`;
+    const reading = `${pace}${difficultyWords(difficulty)}`;
     if (clock.textContent !== reading) clock.textContent = reading;
     clock.classList.toggle("late", elapsedSeconds > plannedEndSeconds);
   }

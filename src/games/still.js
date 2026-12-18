@@ -19,9 +19,6 @@ const TIE_MARGIN = 0.02;
 const JITTER_HALF_LIFE_SECONDS = 0.2;
 const JITTER_GAIN = 3;
 const MAX_JITTER_PIXELS = 40;
-const SPARKLE_CHANCE_PER_SECOND = 2;
-const SPARKLE_LIFETIME_SECONDS = 1;
-const SPARKLE_SIZE = 70;
 const FIGURE_X = 400;
 const FIGURE_SIZE = 140;
 const VISITOR_SIZE = 150;
@@ -41,6 +38,7 @@ const WARNING_COLOR = "#ff8a5c";
 const STILLNESS_WORDS = "Wobble meter: keep it empty";
 const CAREFUL_WORDS = "Careful!";
 const MOVED_WORDS = "Moved!";
+const PROMPT_PANEL = { x: 250, width: STAGE.width - 500, height: 100, textSize: 44 };
 const PROMPT_PANEL_COLOR = "rgba(6, 11, 36, 0.88)";
 const PROMPT_COLOR = "#ffe9a8";
 const HOST_VERDICT_PROMPT = "Too close to call! Host: 1 Gold · 2 Blue · 3 both";
@@ -58,7 +56,6 @@ export function createStill({
 } = {}) {
   const wobble = [0, 0];
   const recentMovement = [0, 0];
-  let sparkles = [];
   let secondsLeft = seconds;
   let result = null;
 
@@ -75,23 +72,11 @@ export function createStill({
       decayed(recentMovement[player], dt, JITTER_HALF_LIFE_SECONDS) + movement * dt;
   }
 
-  function updateSparkles(dt) {
-    sparkles = sparkles.filter((sparkle) => (sparkle.age += dt) < SPARKLE_LIFETIME_SECONDS);
-    if (random() < SPARKLE_CHANCE_PER_SECOND * dt) {
-      sparkles.push({
-        x: random() * STAGE.width,
-        y: random() * STAGE.height,
-        age: 0,
-      });
-    }
-  }
-
   const timeIsUp = () => secondsLeft <= 0;
 
   function update(inputs, dt) {
     if (result !== null || timeIsUp()) return;
     inputs.forEach((input, player) => settle(player, movementOf(input), dt));
-    updateSparkles(dt);
     secondsLeft -= dt;
     result = resultNow();
   }
@@ -112,14 +97,6 @@ export function createStill({
   function jitterOffset(player) {
     const amount = clamp(recentMovement[player] * JITTER_GAIN, 0, 1) * MAX_JITTER_PIXELS;
     return (random() - 0.5) * 2 * amount;
-  }
-
-  function drawSparkles(ctx) {
-    sparkles.forEach((sparkle) => {
-      ctx.globalAlpha = 1 - sparkle.age / SPARKLE_LIFETIME_SECONDS;
-      drawEmoji(ctx, "✨", sparkle.x, sparkle.y, SPARKLE_SIZE);
-    });
-    ctx.globalAlpha = 1;
   }
 
   function drawVisitor(ctx) {
@@ -157,13 +134,13 @@ export function createStill({
     const y = (laneY(0) + laneY(1)) / 2;
     ctx.fillStyle = PROMPT_PANEL_COLOR;
     ctx.beginPath();
-    ctx.roundRect(60, y - 60, STAGE.width - 120, 120, 60);
+    const { x, width, height, textSize } = PROMPT_PANEL;
+    ctx.roundRect(x, y - height / 2, width, height, height / 2);
     ctx.fill();
-    drawText(ctx, HOST_VERDICT_PROMPT, STAGE.width / 2, y, 56, PROMPT_COLOR);
+    drawText(ctx, HOST_VERDICT_PROMPT, STAGE.width / 2, y, textSize, PROMPT_COLOR);
   }
 
   function draw(ctx, { decided }) {
-    drawSparkles(ctx);
     drawVisitor(ctx);
     wobble.forEach((amount, player) => {
       drawFigure(ctx, player);

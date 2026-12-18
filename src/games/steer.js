@@ -29,7 +29,6 @@ const METER_ICON_GAP = 40;
 const METER_ICON_SIZE = 44;
 const STAR_LIGHT = "255, 244, 179";
 const STAR_HALO_RADIUS = 170;
-const BEAM_CORE_SHARE = 0.45;
 const BEAM_FADE_IN_SHARE = 0.16;
 
 export function createSteer({
@@ -100,7 +99,6 @@ export function createSteer({
 
   function drawStar(ctx) {
     fillBeam(ctx, tolerance, 0.28);
-    fillBeam(ctx, tolerance * BEAM_CORE_SHARE, 0.2);
     drawHalo(ctx, starPosition, STAR_Y, STAR_HALO_RADIUS, STAR_LIGHT, 0.6);
     drawEmoji(ctx, star, starPosition, STAR_Y, STAR_SIZE);
   }

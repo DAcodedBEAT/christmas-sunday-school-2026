@@ -1,8 +1,8 @@
 import { BOTH, NONE, clamp } from "../scoring.js";
 import { STAGE, drawEmoji, drawHalo, drawText, laneY } from "../stage.js";
 
-const SHOWN_Y = 132;
-const SHOWN_SIZE = 200;
+const SHOWN_Y = 116;
+const SHOWN_SIZE = 170;
 const WATCHER_X = 800;
 const WATCHER_SIZE = 150;
 const ALERT_FACE = "😳";
@@ -11,7 +11,7 @@ const OUT_WORDS = "Too soon!";
 const OUT_WORDS_X_OFFSET = 290;
 const OUT_WORDS_SIZE = 60;
 const OUT_COLOR = "#ff8a5c";
-const SHOWN_HALO_RADIUS = 190;
+const SHOWN_HALO_RADIUS = 170;
 const SKY_LIGHT = "255, 246, 176";
 const POP_IN_SECONDS = 0.18;
 const POP_IN_START_SCALE = 0.6;

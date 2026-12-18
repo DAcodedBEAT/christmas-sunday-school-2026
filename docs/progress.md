@@ -122,3 +122,8 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - Each stage of the story plays a carol on its subject; the mapping and the reason for each are in the host guide. The music is quiet under reading and fuller during a game. Backslash turns it on or off.
 - Left out: "Gabriel's Message", because no reliable score could be fetched; the annunciation uses "O Come, O Come, Emmanuel".
 - Checked: unit tests for pitch, bar lengths, looping, the stage mapping and the level changes; in Chrome the finale schedules the opening notes of "Joy to the World" (D5, C#5, B4, A4, G4, F#4) and the audio clock advances. Not checked: how it sounds to a person, and note-for-note accuracy of every tune by ear.
+
+### Visual design review
+
+- A design critique of every screen, then fixes: emoji on play fields were drawing half-transparent and are now solid; lanes span the full width; the result banner no longer has a star crossing its words and its rays are quieter; earned stars stay in one row; the how-to card shows each player's keys in their colour; "Everyone say" is a small cue before the room line; random sparkles and a doubled star beam were removed.
+- Checked: all screens viewed in Chrome with no console errors; the tightest story cards measured clear of the path, and 14 earned stars measured clear of the guide star and the clock; 104 tests, lint, format and fallow pass.

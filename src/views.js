@@ -1,7 +1,9 @@
 import { BOTH, NONE } from "./scoring.js";
 import { PLAYER_COLORS, PLAYER_NAMES } from "./stage.js";
 
-const CONTROLS_HINT = "Gold: A · W · D     Blue: J · I · L     or one controller each";
+const PLAYER_KEYS = ["A · W · D", "J · I · L"];
+const CONTROLLER_HINT = "or one controller each";
+const ROOM_LINE_CUE = "Everyone say";
 
 const TITLE_KICKER = "The Christmas story, to play together";
 const ORNAMENT = "✦";
@@ -26,6 +28,24 @@ function scriptureQuote({ text, reference }) {
   return quote;
 }
 
+function playerKeys(name, player) {
+  const keys = element("span", "player-keys", `${name}  ${PLAYER_KEYS[player]}`);
+  keys.style.color = PLAYER_COLORS[player];
+  return keys;
+}
+
+function controlsHint() {
+  const hint = element("p", "controls");
+  hint.append(...PLAYER_NAMES.map(playerKeys), element("span", "", CONTROLLER_HINT));
+  return hint;
+}
+
+function roomLine(words) {
+  const line = element("p", "room-line", `“${words}”`);
+  line.prepend(element("span", "cue", ROOM_LINE_CUE));
+  return line;
+}
+
 function titleCard({ intro, notice }) {
   return [
     element("p", "place", TITLE_KICKER),
@@ -44,7 +64,7 @@ function storyCard({ beat }) {
     element("h2", "headline", beat.title),
     element("p", "narration", beat.narration),
     scriptureQuote(beat.scripture),
-    element("p", "room-line", `Everyone say: “${beat.roomLine}”`),
+    roomLine(beat.roomLine),
   ];
 }
 
@@ -54,7 +74,7 @@ function howToCard({ beat }) {
     element("p", "scene", beat.scene),
     element("h2", "headline", beat.game.name),
     element("p", "narration", beat.game.howTo),
-    element("p", "controls", CONTROLS_HINT),
+    controlsHint(),
     element("p", "prompt call-to-action", "Press Space when both players are ready"),
   ];
 }
@@ -106,9 +126,9 @@ function clockTime(totalSeconds) {
 }
 
 function resultMessage(result) {
-  if (result === BOTH) return "You both win a star! ⭐⭐";
+  if (result === BOTH) return "You both win a star!";
   if (result === NONE) return "So close! Press 9 to try again.";
-  return `${PLAYER_NAMES[result]} wins a star! ⭐`;
+  return `${PLAYER_NAMES[result]} wins a star!`;
 }
 
 const BANNER_FOR_PHASE = {

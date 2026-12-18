@@ -6,9 +6,12 @@ export const CAPTION_SIZE = 30;
 const LANE_CENTERS = [345, 625];
 const LANE_HALF_HEIGHT = 128;
 const LANE_LEFT = 30;
-const LANE_TINT_WIDTH = 620;
+const LANE_WIDTH = STAGE.width - 2 * LANE_LEFT;
+const LANE_CORNER_RADIUS = 16;
 const LANE_TINT_OPACITY = 0.15;
-const WINNER_GLOW_OPACITY = 0.38;
+const LANE_FAR_END_SHARE = 0.25;
+const WINNER_GLOW_OPACITY = 0.42;
+const OPAQUE = "#000000";
 const LABEL_X = 110;
 const LABEL_OFFSET_Y = -98;
 const LABEL_SIZE = 38;
@@ -31,6 +34,7 @@ export function laneY(player) {
 
 export function drawEmoji(ctx, emoji, x, y, size) {
   ctx.font = `${size}px sans-serif`;
+  ctx.fillStyle = OPAQUE;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(emoji, x, y);
@@ -99,24 +103,22 @@ function hexToRgb(hex) {
   return [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16)).join(", ");
 }
 
-function drawLaneBand(ctx, player, width, opacity) {
+function drawLaneBand(ctx, player, opacity) {
   const top = laneY(player) - LANE_HALF_HEIGHT;
   const rgb = hexToRgb(PLAYER_COLORS[player]);
-  const tint = ctx.createLinearGradient(LANE_LEFT, 0, LANE_LEFT + width, 0);
+  const tint = ctx.createLinearGradient(LANE_LEFT, 0, LANE_LEFT + LANE_WIDTH, 0);
   tint.addColorStop(0, `rgba(${rgb}, ${opacity})`);
-  tint.addColorStop(1, `rgba(${rgb}, 0)`);
+  tint.addColorStop(1, `rgba(${rgb}, ${opacity * LANE_FAR_END_SHARE})`);
   ctx.fillStyle = tint;
   ctx.beginPath();
-  ctx.roundRect(LANE_LEFT, top, width, LANE_HALF_HEIGHT * 2, 28);
+  ctx.roundRect(LANE_LEFT, top, LANE_WIDTH, LANE_HALF_HEIGHT * 2, LANE_CORNER_RADIUS);
   ctx.fill();
 }
 
 export function drawLanes(ctx, winners) {
   PLAYER_NAMES.forEach((_, player) => {
-    drawLaneBand(ctx, player, LANE_TINT_WIDTH, LANE_TINT_OPACITY);
-    if (winners.includes(player)) {
-      drawLaneBand(ctx, player, STAGE.width - 2 * LANE_LEFT, WINNER_GLOW_OPACITY);
-    }
+    const won = winners.includes(player);
+    drawLaneBand(ctx, player, won ? WINNER_GLOW_OPACITY : LANE_TINT_OPACITY);
   });
 }
 

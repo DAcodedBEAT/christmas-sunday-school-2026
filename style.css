@@ -129,15 +129,19 @@ body {
 
 #earned-stars {
   position: absolute;
-  top: 2.4cqh;
-  right: 24cqw;
+  top: 2.7cqh;
+  right: 22.5cqw;
   display: flex;
-  flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 0.6cqw;
-  width: 20cqw;
-  font-size: 4cqh;
-  line-height: 1.1;
+  gap: 0.3cqw;
+  font-size: 3.4cqh;
+  line-height: 1;
+}
+
+#earned-stars:has(.earned-star:nth-child(11)) {
+  top: 3.2cqh;
+  gap: 0.15cqw;
+  font-size: 2.5cqh;
 }
 
 .earned-star {
@@ -150,15 +154,15 @@ body {
 
 @keyframes star-arrives {
   0% {
-    transform: translate(-14cqw, 44cqh) scale(0) rotate(-140deg);
+    transform: translate(-25cqw, 26cqh) scale(0) rotate(-140deg);
     opacity: 0;
   }
   22% {
-    transform: translate(-14cqw, 44cqh) scale(5) rotate(0deg);
+    transform: translate(-25cqw, 26cqh) scale(5) rotate(0deg);
     opacity: 1;
   }
   42% {
-    transform: translate(-14cqw, 44cqh) scale(4.4) rotate(0deg);
+    transform: translate(-25cqw, 26cqh) scale(4.4) rotate(0deg);
   }
   88% {
     transform: scale(1.5);
@@ -172,7 +176,8 @@ body {
   position: absolute;
   top: 3cqh;
   right: 3cqw;
-  font-size: 2.6cqh;
+  font-size: 3cqh;
+  line-height: 1;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -312,7 +317,7 @@ body {
   width: 150cqh;
   height: 150cqh;
   translate: -50% -50%;
-  background: repeating-conic-gradient(rgb(var(--tone) / 0.22) 0 7deg, transparent 7deg 20deg);
+  background: repeating-conic-gradient(rgb(var(--tone) / 0.12) 0 7deg, transparent 7deg 20deg);
   mask-image: radial-gradient(circle, #000, transparent 64%);
   animation: rays-turn 40s linear infinite;
 }
@@ -402,8 +407,10 @@ body {
 }
 
 .scene {
+  margin-right: -0.12em;
   font-size: 9cqh;
   line-height: 1;
+  letter-spacing: 0.12em;
   filter: drop-shadow(0 0.6cqh 1.2cqh rgb(0 0 0 / 0.45));
 }
 
@@ -508,16 +515,33 @@ body {
   text-align: right;
 }
 
+[data-kind="duel"] .narration {
+  font-size: 5cqh;
+  max-width: 78cqw;
+}
+
 .room-line {
-  font-size: 4.2cqh;
+  display: flex;
+  align-items: baseline;
+  gap: 1.4cqw;
+  font-size: 4.6cqh;
   font-weight: 800;
   color: var(--gold);
   text-shadow: 0 0 2.5cqh rgb(255 183 3 / 0.35);
 }
 
+.cue {
+  font-size: 3cqh;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--starlight);
+  text-shadow: none;
+}
+
 .verdict {
   padding: 0.8cqh 3.5cqw;
-  border: 0.35cqh solid;
+  border: 0.25cqh solid;
   border-radius: 99cqh;
   font-size: 4.8cqh;
   font-weight: 800;
@@ -545,8 +569,18 @@ body {
 }
 
 .controls {
-  font-size: 3cqh;
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  font-size: 3.2cqh;
   color: var(--muted);
+}
+
+.player-keys {
+  padding: 0.6cqh 1.8cqw;
+  border: 0.25cqh solid;
+  border-radius: 99cqh;
+  font-weight: 700;
   white-space: pre;
 }
 
@@ -569,16 +603,6 @@ body {
   border-radius: 99cqh;
   background: rgb(255 233 168 / 0.08);
   color: var(--starlight);
-}
-
-#card > [data-kind="quiz"] .prompt {
-  margin-top: 1cqh;
-  font-size: 4.2cqh;
-  font-weight: 700;
-  color: var(--starlight);
-}
-
-.call-to-action {
   animation:
     card-rises 0.55s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both,
     invites 1.8s 1s ease-in-out infinite alternate;

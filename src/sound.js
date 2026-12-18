@@ -13,9 +13,17 @@ const CAROL_SPACING_SECONDS = 0.2;
 
 let audio;
 
+function audioContext() {
+  try {
+    audio ??= new AudioContext();
+  } catch {
+    audio = null;
+  }
+  return audio;
+}
+
 function tone(hertz, seconds, { delay = 0, wave = "sine", volume = VOLUME } = {}) {
-  if (soundIsOff()) return;
-  audio ??= new AudioContext();
+  if (soundIsOff() || !audioContext()) return;
   const startsAt = audio.currentTime + delay;
   const oscillator = audio.createOscillator();
   const gain = audio.createGain();

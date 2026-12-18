@@ -3,8 +3,8 @@ import { notesStartingBetween } from "./notation.js";
 import { tuneById } from "./tunes.js";
 
 const LEVELS = { reading: 0.03, playing: 0.07 };
-const SCHEDULE_EVERY_MILLISECONDS = 25;
-const LOOKAHEAD_SECONDS = 0.15;
+const SCHEDULE_EVERY_MILLISECONDS = 100;
+const LOOKAHEAD_SECONDS = 1.5;
 const LEVEL_RAMP_SECONDS = 0.5;
 const CROSSFADE_SECONDS = 0.4;
 const FIRST_NOTE_DELAY_SECONDS = 0.05;

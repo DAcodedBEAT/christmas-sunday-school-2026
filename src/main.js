@@ -17,7 +17,12 @@ import { createPreflightCheck } from "./preflight-check.js";
 import { questions } from "./quiz.js";
 import { createRoom, roomPartsFor } from "./room.js";
 import { BOTH, winnersOf } from "./scoring.js";
-import { createErrorLog, guardedLoop, listenForPageErrors } from "./safety-net.js";
+import {
+  createErrorLog,
+  createOptionalStepGuard,
+  guardedLoop,
+  listenForPageErrors,
+} from "./safety-net.js";
 import { CRASHED, createSession } from "./session.js";
 import { createSoundtrack } from "./soundtrack.js";
 import { createStoryBackdrop } from "./stage3d/index.js";
@@ -40,6 +45,7 @@ const FINALE_SHOWER = {
   colors: [STARLIGHT, ...PLAYER_COLORS],
 };
 const FINALE_SHOWER_XS = [200, 500, 800, 1100, 1400];
+const PHASES_THAT_HEAR_THE_ROOM = ["telling", "shout"];
 
 const canvasContext = (selector) => document.querySelector(selector).getContext("2d");
 
@@ -70,6 +76,7 @@ const preflight = createPreflightCheck({
 });
 const help = createHelpScreen({ target: window, doc: document });
 const errorLog = createErrorLog({ where: () => session.snapshot() });
+const attempt = createOptionalStepGuard(errorLog.note);
 const session = createSession({
   steps,
   createGame: (game) => createGame(pacedGame(game, levelInUse())),
@@ -87,11 +94,18 @@ function restartSession() {
   paceClock.reset();
   views.clearClock();
 }
+function movedByHand(move) {
+  return (...where) => {
+    const fromIndex = session.snapshot().stepIndex;
+    move(...where);
+    paceClock.movedByHand(fromIndex, session.snapshot().stepIndex);
+  };
+}
 const debugPanel = createDebugPanel({
   target: window,
   doc: document,
   steps,
-  session,
+  session: { ...session, jumpTo: movedByHand(session.jumpTo) },
   errorLog,
   restartSession,
 });
@@ -133,9 +147,9 @@ function onSessionCue(cue) {
   const moment = currentMoment();
   const sound = soundForMoment(cue, lastMoment, moment);
   lastMoment = moment;
-  SOUNDS[sound]?.();
-  celebrate(sound);
   render();
+  attempt(() => SOUNDS[sound]?.());
+  attempt(() => celebrate(sound));
 }
 
 function controlModes() {
@@ -193,12 +207,12 @@ listenToHost({
   frame: document.querySelector("#frame"),
   actions: {
     advance: session.advance,
-    back: session.back,
+    back: movedByHand(session.back),
     awardGold: () => session.awardByHand(0),
     awardBlue: () => session.awardByHand(1),
     awardBoth: () => session.awardByHand(BOTH),
     replay: session.replay,
-    skip: session.skip,
+    skip: movedByHand(session.skip),
     toggleFullScreen,
     connectJoyCon: joyCons.connect,
     calibrateLevel: joyCons.captureLevel,
@@ -208,10 +222,23 @@ listenToHost({
     toggleWindowDepth: backdrop.toggle,
   },
   debugOpen: debugPanel.isOpen,
-  overlayOpen: () => preflight.isOpen() || help.isOpen() || debugPanel.isOpen(),
+  overlayOpen,
   phase: () => session.snapshot().phase,
   after: () => session.snapshot().stepIndex > 0 && room.start(),
 });
+
+function overlayOpen() {
+  return preflight.isOpen() || help.isOpen() || debugPanel.isOpen();
+}
+
+function holdSpeechWhileAway() {
+  room.hold(document.hidden || overlayOpen());
+}
+
+function roomLevelWanted() {
+  const listening = PHASES_THAT_HEAR_THE_ROOM.includes(session.snapshot().phase);
+  return listening || preflight.isOpen() || debugPanel.isOpen() || views.readoutShown();
+}
 
 function drawGame(game, decided) {
   try {
@@ -249,22 +276,34 @@ function runFrame(now) {
   const dt = Math.min((now - lastFrameAt) / 1000, LONGEST_FRAME_SECONDS);
   lastFrameAt = now;
   const inputs = combineInputs(keyboard.read(dt), joyCons.read(), gamepads.read(dt));
-  const heard = room.heard();
+  const heard = room.heard({ withLevel: roomLevelWanted() });
   session.tick(dt, inputs, heard);
-  renderWhenControlsChange();
-  views.showRoomVolume(session.snapshot().shout);
-  views.showShoutWait(session.snapshot().shoutWaitedLong);
-  views.showInputReadout(inputs, { joyCons: joyCons.status(), gamepads: gamepads.status() }, heard);
-  preflight.update(inputs, heard, session.snapshot().shout);
-  backdrop.draw(dt, now);
   drawDuel(session.snapshot());
   drawEffects(dt);
-  showPace();
+  attempt(holdSpeechWhileAway);
+  attempt(renderWhenControlsChange);
+  attempt(() => views.showRoomVolume(session.snapshot().shout));
+  attempt(() => views.showShoutWait(session.snapshot().shoutWaitedLong));
+  attempt(() => showReadout(inputs, heard));
+  attempt(() => preflight.update(inputs, heard, session.snapshot().shout));
+  attempt(() => backdrop.draw(dt, now));
+  attempt(showPace);
+  attempt(() => showDebug(inputs, heard));
+}
+
+function showReadout(inputs, heard) {
+  const controllers = { joyCons: joyCons.status(), gamepads: gamepads.status() };
+  views.showInputReadout(inputs, controllers, heard);
+}
+
+function showDebug(inputs, heard) {
   const live = { now: session.snapshot(), pace: paceClock.pace(), inputs, heard };
   debugPanel.update({ ...live, autoLevel: paceClock.automaticLevel() });
 }
 
 listenForPageErrors(window, errorLog);
+document.addEventListener("visibilitychange", holdSpeechWhileAway);
+window.addEventListener("pagehide", room.release);
 render();
 requestAnimationFrame(frame);
 document.documentElement.dataset.ready = "true";

@@ -2,6 +2,7 @@ import { sceneShown } from "../backdrop.js";
 
 const DEEP_BY_DEFAULT = true;
 export const SLOW = { framesPerSecond: 20, seconds: 3, pauseSeconds: 1 };
+export const RETRY_AFTER_FLAT_SECONDS = 30;
 
 const STAGE_PARAM = "stage";
 const DEEP_BY_STAGE = { "3d": true, "2d": false };
@@ -27,6 +28,15 @@ export function createSlownessWatch() {
   };
 }
 
+export function showOnlyChanges(show) {
+  let shown = null;
+  return (deepShown) => {
+    if (deepShown === shown) return;
+    shown = deepShown;
+    show(deepShown);
+  };
+}
+
 export function createBackdropSwitch({ flat, createDeep, choice, show }) {
   const tooSlow = createSlownessWatch();
   let wanted = choice.deep;
@@ -34,6 +44,8 @@ export function createBackdropSwitch({ flat, createDeep, choice, show }) {
   let deep = null;
   let followed = null;
   let drawnAt = null;
+  let flatForSlownessSince = null;
+  let retried = false;
 
   function deepStage() {
     if (deep === null) {
@@ -41,6 +53,12 @@ export function createBackdropSwitch({ flat, createDeep, choice, show }) {
       if (followed !== null) deep.follow(followed);
     }
     return deep;
+  }
+
+  function abandonDeep() {
+    wanted = false;
+    deep?.dispose();
+    deep = null;
   }
 
   function follow(snapshot) {
@@ -53,10 +71,22 @@ export function createBackdropSwitch({ flat, createDeep, choice, show }) {
     const frameSeconds = (now - (drawnAt ?? now)) / MILLISECONDS_PER_SECOND;
     drawnAt = now;
     const showsWindow = followed !== null && sceneShown(followed) !== null;
-    if (checksSpeed && showsWindow && tooSlow(frameSeconds)) wanted = false;
+    if (!checksSpeed || !showsWindow || !tooSlow(frameSeconds)) return;
+    abandonDeep();
+    flatForSlownessSince = now;
+  }
+
+  function retryOnceAfterRest(now) {
+    if (flatForSlownessSince === null || retried || !checksSpeed) return;
+    if (now - flatForSlownessSince < RETRY_AFTER_FLAT_SECONDS * MILLISECONDS_PER_SECOND) return;
+    flatForSlownessSince = null;
+    retried = true;
+    wanted = true;
   }
 
   function draw(dt, now) {
+    if (deep?.gaveUp()) abandonDeep();
+    retryOnceAfterRest(now);
     const deepShown = wanted && deepStage().available();
     if (deepShown) {
       deep.draw(now);

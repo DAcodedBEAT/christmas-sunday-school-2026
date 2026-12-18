@@ -12,11 +12,13 @@ export function loudnessOf(samples) {
 export function createMicrophone(mediaDevices = globalThis.navigator?.mediaDevices) {
   let analyser = null;
   let asked = false;
+  let stream = null;
+  let audio = null;
   const samples = new Float32Array(SAMPLE_COUNT);
 
   async function openMicrophone() {
-    const stream = await mediaDevices.getUserMedia({ audio: ROOM_SOUND });
-    const audio = new AudioContext();
+    stream = await mediaDevices.getUserMedia({ audio: ROOM_SOUND });
+    audio = new AudioContext();
     analyser = audio.createAnalyser();
     analyser.fftSize = SAMPLE_COUNT;
     audio.createMediaStreamSource(stream).connect(analyser);
@@ -25,7 +27,16 @@ export function createMicrophone(mediaDevices = globalThis.navigator?.mediaDevic
   function start() {
     if (asked || !mediaDevices?.getUserMedia) return;
     asked = true;
-    openMicrophone().catch(() => (analyser = null));
+    openMicrophone().catch(release);
+  }
+
+  function release() {
+    stream?.getTracks().forEach((track) => track.stop());
+    audio?.close().catch(() => {});
+    stream = null;
+    audio = null;
+    analyser = null;
+    asked = false;
   }
 
   function level() {
@@ -34,5 +45,5 @@ export function createMicrophone(mediaDevices = globalThis.navigator?.mediaDevic
     return loudnessOf(samples);
   }
 
-  return { start, level, listening: () => analyser !== null };
+  return { start, level, release, listening: () => analyser !== null };
 }

@@ -1,7 +1,7 @@
 import { createBackdrop, sceneShown } from "../backdrop.js";
 import { stageItems } from "./frame.js";
 import { itemsKey } from "./layers.js";
-import { createBackdropSwitch, stageChoice, webglSwitchedOff } from "./switch.js";
+import { createBackdropSwitch, showOnlyChanges, stageChoice, webglSwitchedOff } from "./switch.js";
 import { loadWorld } from "./world.js";
 
 const MILLISECONDS_PER_SECOND = 1000;
@@ -60,7 +60,7 @@ export function createStage3d({ canvas, calmMotion, palette, load = loadWorld, l
     giveUp();
   }
 
-  return { follow, draw, available, dispose, unsnappedPixels: () => world.unsnappedPixels() };
+  return { follow, draw, available, gaveUp: () => gaveUp, dispose };
 }
 
 function refuseWebgl() {
@@ -75,9 +75,9 @@ export function createStoryBackdrop({ doc, search, calmMotion, palette }) {
     flat: createBackdrop({ canvas: sky, calmMotion }),
     createDeep: () => createStage3d({ canvas: world, calmMotion, palette, load }),
     choice: stageChoice(search),
-    show: (deepShown) => {
+    show: showOnlyChanges((deepShown) => {
       world.hidden = !deepShown;
       sky.hidden = deepShown;
-    },
+    }),
   });
 }

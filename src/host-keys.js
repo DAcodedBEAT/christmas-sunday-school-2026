@@ -29,6 +29,10 @@ export function hostActionFor(code, { debugOpen, shiftKey = false }) {
   return shifted ?? HOST_KEYS[code] ?? null;
 }
 
+export function withBrowserModifier({ metaKey, ctrlKey, altKey }) {
+  return Boolean(metaKey || ctrlKey || altKey);
+}
+
 export function clickAdvances(phase, { overlayOpen }) {
   return !overlayOpen && !PHASES_A_CLICK_LEAVES_ALONE.includes(phase);
 }
@@ -39,6 +43,7 @@ export function listenToHost({ target, frame, actions, debugOpen, overlayOpen, p
     after();
   }
   target.addEventListener("keydown", (event) => {
+    if (withBrowserModifier(event)) return;
     const { code, shiftKey } = event;
     const action = actions[hostActionFor(code, { debugOpen: debugOpen(), shiftKey })];
     if (!action || event.repeat || event.defaultPrevented) return;

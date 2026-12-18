@@ -35,3 +35,34 @@ test("running far behind the plan asks for easier games", () => {
   state.ms = 200_000;
   assert.equal(pace.automaticLevel(), -2);
 });
+
+test("skipping, going back and jumping by hand never change how hard the games are", () => {
+  const card = (kind) => ({ kind });
+  const session = ["title", "story", "duel", "duel", "duel", "story", "finale"].map(card);
+  const state = { stepIndex: 1, ms: 0 };
+  const pace = createPaceClock({
+    steps: session,
+    stepIndex: () => state.stepIndex,
+    clock: () => state.ms,
+  });
+  const moveByHand = (toIndex) => {
+    pace.movedByHand(state.stepIndex, toIndex);
+    state.stepIndex = toIndex;
+  };
+  pace.startAfterTitle();
+  state.ms = 90_000;
+  state.stepIndex = 2;
+  const levelBefore = pace.automaticLevel();
+  const beHereByBefore = pace.pace().plannedSeconds;
+  [3, 4, 5].forEach(moveByHand);
+  assert.equal(pace.automaticLevel(), levelBefore);
+  assert.equal(pace.secondsSinceSessionBegan(), plannedSeconds(session[0]) + 90);
+  moveByHand(2);
+  assert.equal(pace.pace().plannedSeconds, beHereByBefore);
+  moveByHand(1);
+  moveByHand(6);
+  assert.equal(pace.automaticLevel(), levelBefore);
+  pace.reset();
+  pace.startAfterTitle();
+  assert.equal(pace.pace().plannedSeconds, plannedSecondsAfterTitle(session, 6));
+});

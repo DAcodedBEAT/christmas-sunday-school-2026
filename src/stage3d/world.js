@@ -5,7 +5,6 @@ import { createSnappedOutput } from "./render-target.js";
 const THREE_MODULE = "../../vendor/three/three.module.js";
 const BRIGHTEST = 255;
 const CUTOUT_ALPHA = 0.5;
-const BYTES_PER_PIXEL = 4;
 
 function createWorld(THREE, { canvas, palette, onLost }) {
   THREE.ColorManagement.enabled = false;
@@ -80,12 +79,6 @@ function createWorld(THREE, { canvas, palette, onLost }) {
     output.show(renderer);
   }
 
-  function unsnappedPixels() {
-    const pixels = new Uint8Array(WORLD.width * WORLD.height * BYTES_PER_PIXEL);
-    renderer.readRenderTargetPixels(output.target, 0, 0, WORLD.width, WORLD.height, pixels);
-    return pixels;
-  }
-
   function dispose() {
     canvas.removeEventListener("webglcontextlost", onLost);
     textures.forEach((texture) => texture.dispose());
@@ -95,7 +88,7 @@ function createWorld(THREE, { canvas, palette, onLost }) {
     renderer.dispose();
   }
 
-  return { render, unsnappedPixels, dispose };
+  return { render, dispose };
 }
 
 export async function loadWorld(parts) {

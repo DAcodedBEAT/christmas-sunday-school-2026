@@ -85,3 +85,42 @@ test("a click on the frame moves on from a card", () => {
   frame.dispatchEvent(Object.assign(new Event("click"), { button: 0 }));
   assert.deepEqual(advances, ["advance"]);
 });
+
+test("browser shortcuts with Cmd, Ctrl or Alt are left to the browser", () => {
+  const page = new EventTarget();
+  const done = [];
+  const action = (name) => () => done.push(name);
+  listenToHost({
+    target: page,
+    frame: new EventTarget(),
+    actions: {
+      advance: action("advance"),
+      awardGold: action("awardGold"),
+      toggleWindowDepth: action("depth"),
+    },
+    debugOpen: () => false,
+    overlayOpen: () => false,
+    phase: () => "telling",
+    after: () => {},
+  });
+  const press = (code, held) => {
+    const event = Object.assign(new Event("keydown", { cancelable: true }), { code, ...held });
+    page.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  const browserShortcuts = [{ metaKey: true }, { ctrlKey: true }, { altKey: true }];
+  browserShortcuts.forEach((held) => assert.equal(press("Digit1", held), false));
+  assert.deepEqual(done, []);
+  assert.equal(press("KeyV", { shiftKey: true }), true);
+  assert.equal(press("Digit1", {}), true);
+  assert.deepEqual(done, ["depth", "awardGold"]);
+});
+
+test("browser shortcuts with Cmd, Ctrl or Alt never count as overlay or host keys", async () => {
+  const { withBrowserModifier } = await import("../src/host-keys.js");
+  assert.equal(withBrowserModifier({ metaKey: true }), true);
+  assert.equal(withBrowserModifier({ ctrlKey: true }), true);
+  assert.equal(withBrowserModifier({ altKey: true }), true);
+  assert.equal(withBrowserModifier({ shiftKey: true }), false);
+  assert.equal(withBrowserModifier({}), false);
+});

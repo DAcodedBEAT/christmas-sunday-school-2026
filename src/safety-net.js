@@ -55,3 +55,17 @@ export function guardedLoop(work, onError, schedule) {
   };
   return frame;
 }
+
+export function createOptionalStepGuard(onError) {
+  const reported = new Set();
+  return function attempt(work) {
+    try {
+      work();
+    } catch (error) {
+      const message = messageOf(error);
+      if (reported.has(message)) return;
+      reported.add(message);
+      onError(error);
+    }
+  };
+}

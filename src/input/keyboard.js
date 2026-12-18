@@ -12,6 +12,10 @@ export function createKeyboardInput(target) {
 
   target.addEventListener("keydown", (event) => {
     if (event.repeat) return;
+    if (event.metaKey) {
+      heldKeys.clear();
+      return;
+    }
     heldKeys.add(event.code);
     tappedSinceLastRead.add(event.code);
     const player = PLAYER_KEYS.findIndex((keys) => Object.values(keys).includes(event.code));

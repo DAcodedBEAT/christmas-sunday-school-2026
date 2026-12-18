@@ -367,6 +367,7 @@ export function createViews(root) {
     showClock,
     clearClock,
     toggleInputReadout,
+    readoutShown: () => !readout.hidden,
     showInputReadout,
   };
 }

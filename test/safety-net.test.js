@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createErrorLog, guardedLoop, listenForPageErrors } from "../src/safety-net.js";
+import {
+  createErrorLog,
+  createOptionalStepGuard,
+  guardedLoop,
+  listenForPageErrors,
+} from "../src/safety-net.js";
 
 function quietLog(where = { stepIndex: 2, phase: "playing" }) {
   const warned = [];
@@ -56,4 +61,21 @@ test("page errors and rejected promises land in the log", () => {
     log.entries().map(({ message }) => message),
     ["TypeError: oops", "refused"],
   );
+});
+
+test("an optional step that keeps failing is reported once and never stops the next step", () => {
+  const reported = [];
+  const attempt = createOptionalStepGuard((error) => reported.push(error.message));
+  const ran = [];
+  for (let frame = 0; frame < 3; frame += 1) {
+    attempt(() => {
+      throw new Error("backdrop broke");
+    });
+    attempt(() => {
+      throw new Error("readout broke");
+    });
+    attempt(() => ran.push(frame));
+  }
+  assert.deepEqual(reported, ["backdrop broke", "readout broke"]);
+  assert.deepEqual(ran, [0, 1, 2]);
 });

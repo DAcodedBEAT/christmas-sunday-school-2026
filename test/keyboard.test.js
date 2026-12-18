@@ -74,3 +74,15 @@ test("any of a player's keys counts as a button press", () => {
     );
   }
 });
+
+test("a key pressed with Cmd held is never stuck down, since macOS sends no keyup for it", () => {
+  const target = new EventTarget();
+  const keyboard = createKeyboardInput(target);
+  press(target, "keydown", "KeyD");
+  target.dispatchEvent(Object.assign(new Event("keydown"), { code: "KeyA", metaKey: true }));
+  keyboard.read(0);
+  assert.deepEqual(
+    keyboard.read(0).map((input) => input.pressed),
+    [false, false],
+  );
+});

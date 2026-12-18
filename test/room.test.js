@@ -64,3 +64,23 @@ test("with the flag a pretend room is heard at whatever level the page sets", ()
   assert.equal(room.listening(), true);
   assert.deepEqual([room.heard().level, room.heard().saidTheLine], [0.8, true]);
 });
+
+test("only the address flag room=fake makes a pretend room", () => {
+  for (const search of ["?room=fakeout", "?bedroom=fake", "?room=real"]) {
+    const host = { location: { search } };
+    roomPartsFor(host);
+    assert.equal("pretendRoom" in host, false, search);
+  }
+});
+
+test("the loudness is measured only when it is asked for", () => {
+  let measured = 0;
+  const room = createRoom({
+    microphone: { level: () => (measured += 1), listening: () => true },
+    lineListener: { saidTheLine: () => false },
+    speechAvailable: true,
+  });
+  assert.equal(room.heard({ withLevel: false }).level, 0);
+  assert.equal(measured, 0);
+  assert.equal(room.heard().level, 1);
+});

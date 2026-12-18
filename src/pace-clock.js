@@ -5,6 +5,7 @@ const MILLISECONDS_PER_SECOND = 1000;
 
 export function createPaceClock({ steps, stepIndex, clock = () => performance.now() }) {
   let startedAt = null;
+  let skewSeconds = 0;
 
   const secondsRunning = () =>
     startedAt === null ? 0 : (clock() - startedAt) / MILLISECONDS_PER_SECOND;
@@ -15,19 +16,31 @@ export function createPaceClock({ steps, stepIndex, clock = () => performance.no
 
   function automaticLevel() {
     if (startedAt === null) return 0;
-    return difficultyLevel(plannedSecondsAfterTitle(steps, stepIndex() - 1) - secondsRunning());
+    const plannedSoFar = plannedSecondsAfterTitle(steps, stepIndex() - 1) - skewSeconds;
+    return difficultyLevel(plannedSoFar - secondsRunning());
   }
 
   function pace() {
     return {
       elapsedSeconds: secondsRunning(),
-      plannedSeconds: plannedSecondsAfterTitle(steps, stepIndex()),
+      plannedSeconds: plannedSecondsAfterTitle(steps, stepIndex()) - skewSeconds,
     };
+  }
+
+  function movedByHand(fromIndex, toIndex) {
+    const plannedBefore = (index) => plannedSecondsAfterTitle(steps, index - 1);
+    skewSeconds += plannedBefore(toIndex) - plannedBefore(fromIndex);
+  }
+
+  function reset() {
+    startedAt = null;
+    skewSeconds = 0;
   }
 
   return {
     startAfterTitle: () => stepIndex() > 0 && (startedAt ??= clock()),
-    reset: () => (startedAt = null),
+    reset,
+    movedByHand,
     started: () => startedAt !== null,
     secondsSinceSessionBegan,
     automaticLevel,

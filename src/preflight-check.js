@@ -1,6 +1,7 @@
 import { preflightReport } from "./preflight.js";
 import { createPreflightView } from "./preflight-view.js";
 import { soundIsOff } from "./silent.js";
+import { withBrowserModifier } from "./host-keys.js";
 
 export function createPreflightCheck({ target, doc, joyCons, gamepads, room, playChime }) {
   const view = createPreflightView(doc);
@@ -28,7 +29,7 @@ export function createPreflightCheck({ target, doc, joyCons, gamepads, room, pla
   };
 
   target.addEventListener("keydown", (event) => {
-    if (event.repeat) return;
+    if (event.repeat || withBrowserModifier(event)) return;
     if (open) keysSeen.add(event.code);
     keyActions[event.code]?.();
   });

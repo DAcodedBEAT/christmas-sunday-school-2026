@@ -1,5 +1,6 @@
 import { HOST_KEY_GROUPS, PLAYER_KEY_GROUPS, TROUBLES } from "./help.js";
 import { createToggle, element } from "./overlay.js";
+import { withBrowserModifier } from "./host-keys.js";
 
 const HELP_KEY = "KeyH";
 const TITLE = "Help";
@@ -47,7 +48,7 @@ export function createHelpScreen({ target, doc }) {
   const toggle = createToggle(overlay);
   build(overlay);
   target.addEventListener("keydown", (event) => {
-    if (event.code === HELP_KEY && !event.repeat) toggle.toggle();
+    if (event.code === HELP_KEY && !event.repeat && !withBrowserModifier(event)) toggle.toggle();
   });
   return { isOpen: toggle.isOpen };
 }

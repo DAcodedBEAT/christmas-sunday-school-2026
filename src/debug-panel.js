@@ -14,6 +14,7 @@ import {
   smoothedFps,
 } from "./debug.js";
 import { createDebugView } from "./debug-view.js";
+import { withBrowserModifier } from "./host-keys.js";
 
 const STATE_LINE_COUNT = 6;
 const MILLISECONDS_PER_SECOND = 1000;
@@ -87,7 +88,7 @@ export function createDebugPanel({ target, doc, steps, session, errorLog, restar
 
   target.addEventListener("keydown", (event) => {
     const action = actions[debugKeyAction(event, view.isOpen())];
-    if (!action || event.repeat) return;
+    if (!action || event.repeat || withBrowserModifier(event)) return;
     event.preventDefault();
     action();
   });

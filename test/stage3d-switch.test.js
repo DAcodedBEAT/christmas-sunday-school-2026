@@ -4,8 +4,10 @@ import { test } from "node:test";
 import { PALETTE } from "../src/art/palette.js";
 import { createStage3d } from "../src/stage3d/index.js";
 import {
+  RETRY_AFTER_FLAT_SECONDS,
   SLOW,
   createBackdropSwitch,
+  showOnlyChanges,
   createSlownessWatch,
   stageChoice,
   webglSwitchedOff,
@@ -22,10 +24,16 @@ const storyCard = (stepIndex) => ({ step: { kind: "story", beat: beats[stepIndex
 const gameCard = { step: { kind: "duel", beat: beats[0] }, stepIndex: 1 };
 const settled = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-function fakeBackdrops({ choice, available = () => true }) {
+function fakeBackdrops({ choice, available = () => true, gaveUp = () => false }) {
   const log = [];
   const flat = { follow: () => log.push("flat follows"), draw: () => log.push("flat") };
-  const deep = { follow: () => log.push("deep follows"), draw: () => log.push("deep"), available };
+  const deep = {
+    follow: () => log.push("deep follows"),
+    draw: () => log.push("deep"),
+    dispose: () => log.push("deep disposed"),
+    available,
+    gaveUp,
+  };
   const backdrop = createBackdropSwitch({
     flat,
     choice,
@@ -38,9 +46,15 @@ function fakeBackdrops({ choice, available = () => true }) {
   return { backdrop, log };
 }
 
-function drawFrames(backdrop, count, frameMs) {
-  for (let frame = 0; frame <= count; frame += 1) backdrop.draw(frameMs / 1000, frame * frameMs);
+function drawFrames(backdrop, count, frameMs, startMs = 0) {
+  for (let frame = 0; frame <= count; frame += 1) {
+    backdrop.draw(frameMs / 1000, startMs + frame * frameMs);
+  }
+  return startMs + count * frameMs;
 }
+
+const countOf = (log, entry) => log.filter((each) => each === entry).length;
+const REST_MS = RETRY_AFTER_FLAT_SECONDS * 1000;
 
 test("the address can force the 3D windows on or off", () => {
   assert.deepEqual(stageChoice("?stage=3d"), FORCED_DEEP);
@@ -208,4 +222,48 @@ test("the pure stage modules never touch three.js or the page", () => {
     const source = readFileSync(new URL(`../src/stage3d/${name}.js`, import.meta.url), "utf8");
     assert.doesNotMatch(source, /three|THREE|document|\bwindow\./, name);
   });
+});
+
+test("a slow 3D stage is released, tried once more after 30 seconds flat, then left flat", () => {
+  const { backdrop, log } = fakeBackdrops({ choice: DEEP_BY_DEFAULT });
+  backdrop.follow(storyCard(0));
+  let nowMs = drawFrames(backdrop, 40, SLOW_FRAME_MS);
+  assert.deepEqual([log.at(-1), countOf(log, "deep disposed")], ["flat shown", 1]);
+  nowMs = drawFrames(backdrop, 10, QUICK_FRAME_MS, nowMs);
+  assert.equal(log.at(-1), "flat shown");
+  nowMs = drawFrames(backdrop, 1, REST_MS, nowMs);
+  assert.deepEqual([log.at(-1), countOf(log, "deep created")], ["deep shown", 2]);
+  nowMs = drawFrames(backdrop, 40, SLOW_FRAME_MS, nowMs);
+  drawFrames(backdrop, 3, REST_MS, nowMs);
+  assert.deepEqual([log.at(-1), countOf(log, "deep created")], ["flat shown", 2]);
+  assert.equal(countOf(log, "deep disposed"), 2);
+});
+
+test("a 3D stage the host switched by hand is not tried again after it was slow", () => {
+  const { backdrop, log } = fakeBackdrops({ choice: DEEP_BY_DEFAULT });
+  backdrop.follow(storyCard(0));
+  const nowMs = drawFrames(backdrop, 40, SLOW_FRAME_MS);
+  backdrop.toggle();
+  backdrop.toggle();
+  drawFrames(backdrop, 3, REST_MS, nowMs);
+  assert.equal(log.at(-1), "flat shown");
+});
+
+test("a 3D stage that gave up is released once and the flat backdrop stays", () => {
+  const { backdrop, log } = fakeBackdrops({
+    choice: FORCED_DEEP,
+    available: () => false,
+    gaveUp: () => true,
+  });
+  backdrop.follow(storyCard(0));
+  drawFrames(backdrop, 5, QUICK_FRAME_MS);
+  assert.deepEqual([countOf(log, "deep created"), countOf(log, "deep disposed")], [1, 1]);
+  assert.equal(log.at(-1), "flat shown");
+});
+
+test("the page is told which backdrop to show only when that changes", () => {
+  const shown = [];
+  const show = showOnlyChanges((deepShown) => shown.push(deepShown));
+  [true, true, false, false, true].forEach(show);
+  assert.deepEqual(shown, [true, false, true]);
 });

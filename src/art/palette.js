@@ -20,7 +20,6 @@ export const PALETTE = {
   gold: "#ffb703",
   blue: "#8ecae6",
   wall: "#231930",
-  wallLight: "#30243f",
   unlitDark: "#2b2139",
   unlitMid: "#3d3050",
   unlitPale: "#5c4f70",

@@ -1,5 +1,13 @@
 import { clamp, higherScoreIfAnyoneScored } from "../scoring.js";
-import { PLAYER_COLORS, STAGE, drawEmoji, drawMeter, drawSecondsLeft, laneY } from "../stage.js";
+import {
+  PLAYER_COLORS,
+  STAGE,
+  drawEmoji,
+  drawHalo,
+  drawMeter,
+  drawSecondsLeft,
+  laneY,
+} from "../stage.js";
 
 const EDGE_MARGIN = 200;
 const MIN_RETARGET_SECONDS = 1.5;
@@ -15,8 +23,14 @@ const TRAVELLER_SIZE = 120;
 const GOAL_SIZE = 110;
 const GLOW_RADIUS = 85;
 const METER_WIDTH = 700;
-const METER_HEIGHT = 16;
-const METER_OFFSET_Y = 95;
+const METER_HEIGHT = 24;
+const METER_OFFSET_Y = 84;
+const METER_ICON_GAP = 40;
+const METER_ICON_SIZE = 44;
+const STAR_LIGHT = "255, 244, 179";
+const STAR_HALO_RADIUS = 170;
+const BEAM_CORE_SHARE = 0.45;
+const BEAM_FADE_IN_SHARE = 0.16;
 
 export function createSteer({
   seconds = 20,
@@ -75,15 +89,24 @@ export function createSteer({
     if (secondsLeft <= 0) result = higherScoreIfAnyoneScored(scores, TIE_MARGIN_SECONDS);
   }
 
-  function drawBeam(ctx) {
+  function fillBeam(ctx, halfWidth, topOpacity) {
     const beam = ctx.createLinearGradient(0, STAR_Y, 0, STAGE.height);
-    beam.addColorStop(0, "rgba(255, 244, 179, 0.35)");
-    beam.addColorStop(1, "rgba(255, 244, 179, 0.04)");
+    beam.addColorStop(0, `rgba(${STAR_LIGHT}, 0)`);
+    beam.addColorStop(BEAM_FADE_IN_SHARE, `rgba(${STAR_LIGHT}, ${topOpacity})`);
+    beam.addColorStop(1, `rgba(${STAR_LIGHT}, 0.03)`);
     ctx.fillStyle = beam;
-    ctx.fillRect(starPosition - tolerance, STAR_Y, 2 * tolerance, STAGE.height - STAR_Y);
+    ctx.fillRect(starPosition - halfWidth, STAR_Y, 2 * halfWidth, STAGE.height - STAR_Y);
+  }
+
+  function drawStar(ctx) {
+    fillBeam(ctx, tolerance, 0.28);
+    fillBeam(ctx, tolerance * BEAM_CORE_SHARE, 0.2);
+    drawHalo(ctx, starPosition, STAR_Y, STAR_HALO_RADIUS, STAR_LIGHT, 0.6);
+    drawEmoji(ctx, star, starPosition, STAR_Y, STAR_SIZE);
   }
 
   function drawGlow(ctx, player) {
+    drawHalo(ctx, travellerX[player], laneY(player), GLOW_RADIUS * 1.6, STAR_LIGHT, 0.45);
     ctx.strokeStyle = PLAYER_COLORS[player];
     ctx.lineWidth = 10;
     ctx.beginPath();
@@ -92,24 +115,26 @@ export function createSteer({
   }
 
   function drawLane(ctx, player) {
+    const meterX = (STAGE.width - METER_WIDTH) / 2;
+    const meterY = laneY(player) + METER_OFFSET_Y;
     if (isUnderStar(player)) drawGlow(ctx, player);
     drawEmoji(ctx, traveller, travellerX[player], laneY(player), TRAVELLER_SIZE);
     drawMeter(ctx, {
-      x: (STAGE.width - METER_WIDTH) / 2,
-      y: laneY(player) + METER_OFFSET_Y,
+      x: meterX,
+      y: meterY,
       width: METER_WIDTH,
       height: METER_HEIGHT,
       fraction: clamp(scores[player] / seconds, 0, 1),
       color: PLAYER_COLORS[player],
     });
+    drawEmoji(ctx, star, meterX - METER_ICON_GAP, meterY + METER_HEIGHT / 2, METER_ICON_SIZE);
   }
 
   function draw(ctx) {
-    drawBeam(ctx);
-    drawEmoji(ctx, star, starPosition, STAR_Y, STAR_SIZE);
+    drawStar(ctx);
     if (secondsLeft <= GOAL_REVEAL_SECONDS) drawEmoji(ctx, goal, starPosition, GOAL_Y, GOAL_SIZE);
     [0, 1].forEach((player) => drawLane(ctx, player));
-    drawSecondsLeft(ctx, secondsLeft);
+    drawSecondsLeft(ctx, secondsLeft, seconds);
   }
 
   return {

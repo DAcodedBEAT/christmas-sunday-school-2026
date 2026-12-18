@@ -1,8 +1,10 @@
 import { BOTH, NONE, clamp, decayed, lowerScore } from "../scoring.js";
 import {
+  CAPTION_SIZE,
   PLAYER_COLORS,
   STAGE,
   drawEmoji,
+  drawHalo,
   drawMeter,
   drawSecondsLeft,
   drawText,
@@ -23,9 +25,24 @@ const SPARKLE_SIZE = 70;
 const FIGURE_X = 400;
 const FIGURE_SIZE = 140;
 const VISITOR_SIZE = 150;
+const VISITOR_Y = 100;
+const VISITOR_HALO_RADIUS = 190;
+const ANGEL_LIGHT = "255, 246, 176";
+const HOVER_SPEED = 1.6;
+const HOVER_PIXELS = 8;
 const METER_X = 560;
 const METER_WIDTH = 800;
-const METER_HEIGHT = 28;
+const METER_HEIGHT = 34;
+const CAPTION_X = METER_X + METER_WIDTH / 2;
+const CAPTION_OFFSET_Y = 52;
+const CAPTION_COLOR = "#b9c0dc";
+const CAREFUL_FROM = 0.6;
+const WARNING_COLOR = "#ff8a5c";
+const STILLNESS_WORDS = "Wobble meter: keep it empty";
+const CAREFUL_WORDS = "Careful!";
+const MOVED_WORDS = "Moved!";
+const PROMPT_PANEL_COLOR = "rgba(6, 11, 36, 0.88)";
+const PROMPT_COLOR = "#ffe9a8";
 const HOST_VERDICT_PROMPT = "Too close to call! Host: 1 Gold · 2 Blue · 3 both";
 
 function excess(value, deadZone) {
@@ -106,37 +123,54 @@ export function createStill({
   }
 
   function drawVisitor(ctx) {
-    ctx.shadowColor = "#fff6b0";
-    ctx.shadowBlur = 60;
-    drawEmoji(ctx, visitor, STAGE.width / 2, 90, VISITOR_SIZE);
-    ctx.shadowBlur = 0;
+    const hover = Math.sin((seconds - secondsLeft) * HOVER_SPEED) * HOVER_PIXELS;
+    drawHalo(ctx, STAGE.width / 2, VISITOR_Y + hover, VISITOR_HALO_RADIUS, ANGEL_LIGHT, 0.6);
+    drawEmoji(ctx, visitor, STAGE.width / 2, VISITOR_Y + hover, VISITOR_SIZE);
   }
 
-  function draw(ctx) {
+  function drawFigure(ctx, player) {
+    const x = FIGURE_X + jitterOffset(player);
+    drawEmoji(ctx, figure, x, laneY(player) + jitterOffset(player) / 2, FIGURE_SIZE);
+  }
+
+  function warningFor(amount) {
+    if (amount >= FLINCHED) return MOVED_WORDS;
+    return amount >= CAREFUL_FROM ? CAREFUL_WORDS : STILLNESS_WORDS;
+  }
+
+  function drawWobble(ctx, amount, player) {
+    const y = laneY(player);
+    const worried = amount >= CAREFUL_FROM;
+    drawMeter(ctx, {
+      x: METER_X,
+      y: y - METER_HEIGHT / 2,
+      width: METER_WIDTH,
+      height: METER_HEIGHT,
+      fraction: amount,
+      color: worried ? WARNING_COLOR : PLAYER_COLORS[player],
+    });
+    const captionColor = worried ? WARNING_COLOR : CAPTION_COLOR;
+    drawText(ctx, warningFor(amount), CAPTION_X, y + CAPTION_OFFSET_Y, CAPTION_SIZE, captionColor);
+  }
+
+  function drawHostVerdictPrompt(ctx) {
+    const y = (laneY(0) + laneY(1)) / 2;
+    ctx.fillStyle = PROMPT_PANEL_COLOR;
+    ctx.beginPath();
+    ctx.roundRect(60, y - 60, STAGE.width - 120, 120, 60);
+    ctx.fill();
+    drawText(ctx, HOST_VERDICT_PROMPT, STAGE.width / 2, y, 56, PROMPT_COLOR);
+  }
+
+  function draw(ctx, { decided }) {
     drawSparkles(ctx);
     drawVisitor(ctx);
     wobble.forEach((amount, player) => {
-      const y = laneY(player);
-      drawEmoji(
-        ctx,
-        figure,
-        FIGURE_X + jitterOffset(player),
-        y + jitterOffset(player) / 2,
-        FIGURE_SIZE,
-      );
-      drawMeter(ctx, {
-        x: METER_X,
-        y,
-        width: METER_WIDTH,
-        height: METER_HEIGHT,
-        fraction: amount,
-        color: PLAYER_COLORS[player],
-      });
+      drawFigure(ctx, player);
+      drawWobble(ctx, amount, player);
     });
-    drawSecondsLeft(ctx, secondsLeft);
-    if (timeIsUp() && result === null) {
-      drawText(ctx, HOST_VERDICT_PROMPT, STAGE.width / 2, STAGE.height / 2, 56);
-    }
+    drawSecondsLeft(ctx, secondsLeft, seconds);
+    if (timeIsUp() && !decided) drawHostVerdictPrompt(ctx);
   }
 
   return { update, draw, winner: () => result, longestSeconds: seconds };

@@ -1,15 +1,24 @@
-import { BOTH, NONE } from "../scoring.js";
-import { STAGE, drawEmoji, drawText, laneY } from "../stage.js";
+import { BOTH, NONE, clamp } from "../scoring.js";
+import { STAGE, drawEmoji, drawHalo, drawText, laneY } from "../stage.js";
 
-const SHOWN_Y = 150;
-const SHOWN_SIZE = 220;
+const SHOWN_Y = 132;
+const SHOWN_SIZE = 200;
 const WATCHER_X = 800;
 const WATCHER_SIZE = 150;
 const ALERT_FACE = "😳";
 const OUT_FACE = "😵";
 const OUT_WORDS = "Too soon!";
-const OUT_WORDS_Y_OFFSET = 110;
+const OUT_WORDS_X_OFFSET = 290;
 const OUT_WORDS_SIZE = 60;
+const OUT_COLOR = "#ff8a5c";
+const SHOWN_HALO_RADIUS = 190;
+const SKY_LIGHT = "255, 246, 176";
+const POP_IN_SECONDS = 0.18;
+const POP_IN_START_SCALE = 0.6;
+const BREATHING_SPEED = 2;
+const BREATHING_PIXELS = 5;
+const AWAKE_SIZE = 180;
+const AWAKE_HALO_RADIUS = 170;
 
 export function createDraw({
   target = "👼",
@@ -77,19 +86,35 @@ export function createDraw({
 
   function faceFor(player) {
     if (out[player]) return OUT_FACE;
-    return result === player || result === BOTH ? ALERT_FACE : watcher;
+    return isAwake(player) ? ALERT_FACE : watcher;
+  }
+
+  function drawShowing(ctx, showing) {
+    const arriving = clamp((elapsed - showing.start) / POP_IN_SECONDS, 0, 1);
+    const size = SHOWN_SIZE * (POP_IN_START_SCALE + (1 - POP_IN_START_SCALE) * arriving);
+    drawHalo(ctx, STAGE.width / 2, SHOWN_Y, SHOWN_HALO_RADIUS, SKY_LIGHT, 0.45 * arriving);
+    drawEmoji(ctx, showing.emoji, STAGE.width / 2, SHOWN_Y, size);
+  }
+
+  function isAwake(player) {
+    return result === player || result === BOTH;
+  }
+
+  function drawWatcher(ctx, player) {
+    const y = laneY(player);
+    const breathing = out[player] ? 0 : Math.sin(elapsed * BREATHING_SPEED) * BREATHING_PIXELS;
+    const size = isAwake(player) ? AWAKE_SIZE : WATCHER_SIZE;
+    if (isAwake(player)) drawHalo(ctx, WATCHER_X, y, AWAKE_HALO_RADIUS, SKY_LIGHT, 0.5);
+    drawEmoji(ctx, faceFor(player), WATCHER_X, y + breathing, size);
+    if (out[player]) {
+      drawText(ctx, OUT_WORDS, WATCHER_X + OUT_WORDS_X_OFFSET, y, OUT_WORDS_SIZE, OUT_COLOR);
+    }
   }
 
   function draw(ctx) {
     const showing = currentShowing();
-    if (showing) drawEmoji(ctx, showing.emoji, STAGE.width / 2, SHOWN_Y, SHOWN_SIZE);
-    [0, 1].forEach((player) => {
-      drawEmoji(ctx, faceFor(player), WATCHER_X, laneY(player), WATCHER_SIZE);
-      if (out[player]) {
-        const y = laneY(player) + OUT_WORDS_Y_OFFSET;
-        drawText(ctx, OUT_WORDS, WATCHER_X, y, OUT_WORDS_SIZE);
-      }
-    });
+    if (showing) drawShowing(ctx, showing);
+    [0, 1].forEach((player) => drawWatcher(ctx, player));
   }
 
   const longestSeconds = (maxDecoys + 1) * maxWait + maxDecoys * decoySeconds;

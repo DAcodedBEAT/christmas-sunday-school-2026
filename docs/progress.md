@@ -77,3 +77,12 @@ Finished work only, newest last. Each entry says what was done and how it was ch
   - Mashing or shaking during the countdown carried into the round; inputs are cleared at "go".
 - Also: travellers stay fully on screen in follow-the-star, and the last race says it is a team game.
 - Checked: new unit tests for each behaviour fix; every card measured in Chrome to sit below the star and above the path; 61 tests, lint, format and fallow pass.
+
+### Visual and sound polish
+
+- One always-on night sky with twinkling stars, hills and horizon glow behind both cards and play fields; a silhouette scene for each beat (Nazareth, a sleeping town, Bethlehem, the stable, the fields, the house, the desert).
+- Display serif titles, pull-quote scripture, card entrances, a weighted countdown, a ray-and-sparkle burst on wins in the winner's colour, earned stars flying into the sky, path stops lighting with a chime.
+- Play fields: ring timer, rounded meters, lane tints, mangers, a labelled "soft / just right / too hard" gauge, captions for flinches and early presses.
+- Softer synthesized sounds, with cues for a lit stop, a quiz reveal and the finale.
+- The guide star is still a plain star. Story and quiz text were not touched.
+- Checked: every card type and all five games viewed in play in Chrome with no console errors; all 41 card states measured clear of the star and the path; about 119 frames a second; 73 tests, lint, format and fallow pass. Not checked: sound by ear, reduced-motion mode, full screen on the projector.

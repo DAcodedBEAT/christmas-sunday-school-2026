@@ -1,28 +1,61 @@
+import { momentOf, soundForMoment } from "./cues.js";
 import { createGame } from "./games/index.js";
 import { combineInputs } from "./input/combine.js";
 import { createJoyConInput } from "./input/joycon.js";
 import { createKeyboardInput } from "./input/keyboard.js";
+import { createParticles } from "./particles.js";
 import { questions } from "./quiz.js";
+import { drawScenery } from "./scenery.js";
+import { BOTH, winnersOf } from "./scoring.js";
 import { createSession } from "./session.js";
-import { playGo, playMiss, playTick, playWin } from "./sound.js";
-import { BOTH } from "./scoring.js";
-import { STAGE, drawBackdrop, drawPlayerLabels } from "./stage.js";
+import { createSky } from "./sky.js";
+import { SOUNDS } from "./sound.js";
+import { PLAYER_COLORS, STAGE, drawLanes, drawPlayerLabels } from "./stage.js";
 import { buildSteps, litBeats, plannedSecondsAfterTitle } from "./steps.js";
 import { NIV_NOTICE, beats, finale, intro } from "./story.js";
-import { createViews, resultMessage } from "./views.js";
+import { createViews } from "./views.js";
 
 const LONGEST_FRAME_SECONDS = 0.05;
-const SOUND_FOR_CUE = { tick: playTick, go: playGo, win: playWin, miss: playMiss };
+const STARLIGHT = "#ffe9a8";
+const WIN_BURST = { x: STAGE.width / 2, y: STAGE.height / 2, count: 60, speed: 950, lifetime: 1.7 };
+const FINALE_SHOWER = {
+  y: -20,
+  count: 26,
+  speed: 520,
+  lifetime: 3,
+  heading: Math.PI / 2,
+  spread: Math.PI,
+  colors: [STARLIGHT, ...PLAYER_COLORS],
+};
+const FINALE_SHOWER_XS = [200, 500, 800, 1100, 1400];
+
+const canvasContext = (selector) => document.querySelector(selector).getContext("2d");
 
 const steps = buildSteps({ beats, questions });
 const views = createViews(document);
 const keyboard = createKeyboardInput(window);
 const joyCons = createJoyConInput();
-const ctx = document.querySelector("#stage").getContext("2d");
+const ctx = canvasContext("#stage");
+const skyCtx = canvasContext("#sky");
+const effectsCtx = canvasContext("#effects");
+const sky = createSky();
+const sparkles = createParticles();
+const calmMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const session = createSession({ steps, createGame, notify: onSessionCue });
 
 let sessionStartedAt = null;
 let lastFrameAt = performance.now();
+let twinkleSeconds = 0;
+let lastMoment = currentMoment();
+
+function litStops(now) {
+  return litBeats(steps, beats.length, now.stepIndex, now.phase === "result");
+}
+
+function currentMoment() {
+  const now = session.snapshot();
+  return momentOf(now, litStops(now).filter(Boolean).length);
+}
 
 function settleInputsAtGo(cue) {
   if (cue !== "go") return;
@@ -30,22 +63,31 @@ function settleInputsAtGo(cue) {
   joyCons.settle();
 }
 
-function onSessionCue(cue) {
-  settleInputsAtGo(cue);
-  SOUND_FOR_CUE[cue]?.();
-  render();
+const CELEBRATIONS = {
+  win: () =>
+    winnersOf(session.snapshot().result).forEach((player) => {
+      sparkles.burst({ ...WIN_BURST, colors: [PLAYER_COLORS[player], STARLIGHT] });
+    }),
+  finale: () => FINALE_SHOWER_XS.forEach((x) => sparkles.burst({ ...FINALE_SHOWER, x })),
+};
+
+function celebrate(sound) {
+  if (!calmMotion) CELEBRATIONS[sound]?.();
 }
 
-function bannerText({ phase, countdownShown, result }) {
-  if (phase === "countdown") return String(countdownShown);
-  return phase === "result" ? resultMessage(result) : "";
+function onSessionCue(cue) {
+  settleInputsAtGo(cue);
+  const moment = currentMoment();
+  const sound = soundForMoment(cue, lastMoment, moment);
+  lastMoment = moment;
+  SOUNDS[sound]?.();
+  celebrate(sound);
+  render();
 }
 
 function showCardOrPlayField(now) {
   const duelUnderWay = now.game && now.phase !== "howTo";
-  if (duelUnderWay) {
-    return views.showPlay(bannerText(now), { coversPlayField: now.phase === "result" });
-  }
+  if (duelUnderWay) return views.showPlay(now);
   return views.showCard(now.step, now.phase, {
     intro,
     finale,
@@ -61,8 +103,7 @@ function startClockAfterTitle(now) {
 function render() {
   const now = session.snapshot();
   showCardOrPlayField(now);
-  const lit = litBeats(steps, beats.length, now.stepIndex, now.phase === "result");
-  views.showPath(beats, lit, now.step.beatIndex);
+  views.showPath(beats, litStops(now), now.step.beatIndex);
   views.showEarnedStars(now.starOwners);
   startClockAfterTitle(now);
 }
@@ -95,11 +136,25 @@ window.addEventListener("keydown", (event) => {
   action();
 });
 
-function drawDuel(game) {
-  if (!game) return;
-  drawBackdrop(ctx);
-  game.draw(ctx);
+function drawDuel({ game, step, phase, result }) {
+  ctx.clearRect(0, 0, STAGE.width, STAGE.height);
+  if (!game || phase === "howTo") return;
+  drawScenery(ctx, step.beat.id);
+  drawLanes(ctx, winnersOf(result));
+  game.draw(ctx, { decided: phase === "result" });
   drawPlayerLabels(ctx);
+}
+
+function drawSky(dt) {
+  if (!calmMotion) twinkleSeconds += dt;
+  sky.draw(skyCtx, twinkleSeconds);
+}
+
+function drawEffects(dt) {
+  if (sparkles.count() === 0) return;
+  sparkles.update(dt);
+  effectsCtx.clearRect(0, 0, STAGE.width, STAGE.height);
+  sparkles.draw(effectsCtx);
 }
 
 function showPace(now) {
@@ -114,8 +169,9 @@ function frame(now) {
   const inputs = combineInputs(keyboard.read(dt), joyCons.read());
   session.tick(dt, inputs);
   views.showInputReadout(inputs, joyCons.status());
-  ctx.clearRect(0, 0, STAGE.width, STAGE.height);
-  drawDuel(session.snapshot().game);
+  drawSky(dt);
+  drawDuel(session.snapshot());
+  drawEffects(dt);
   showPace(now);
   requestAnimationFrame(frame);
 }

@@ -3,6 +3,13 @@ import { PLAYER_COLORS, PLAYER_NAMES } from "./stage.js";
 
 const CONTROLS_HINT = "Gold: A · W · D     Blue: J · I · L     or one Joy-Con each";
 
+const TITLE_KICKER = "The Christmas story, to play together";
+const ORNAMENT = "✦";
+const GO_WORDS = "Go!";
+const TONE_FOR_RESULT = { 0: "gold", 1: "blue", [BOTH]: "both", [NONE]: "none" };
+const ARRIVAL_DELAY_SECONDS = 0.45;
+const ARRIVAL_STAGGER_SECONDS = 0.18;
+
 const READOUT_HELP = "- connect   [ hold level   ] tilt right";
 
 function element(tag, className, text = "") {
@@ -20,9 +27,11 @@ function scriptureQuote({ text, reference }) {
 
 function titleCard({ intro, notice }) {
   return [
+    element("p", "place", TITLE_KICKER),
     element("h1", "headline", intro.title),
+    element("p", "ornament", ORNAMENT),
     element("p", "narration", intro.narration),
-    element("p", "prompt", "Press Space to begin"),
+    element("p", "prompt call-to-action", "Press Space to begin"),
     element("p", "notice", notice),
   ];
 }
@@ -45,8 +54,13 @@ function howToCard({ beat }) {
     element("h2", "headline", beat.game.name),
     element("p", "narration", beat.game.howTo),
     element("p", "controls", CONTROLS_HINT),
-    element("p", "prompt", "Press Space when both players are ready"),
+    element("p", "prompt call-to-action", "Press Space when both players are ready"),
   ];
+}
+
+function verdict({ inTheBible }) {
+  if (inTheBible) return element("p", "verdict in-the-bible", "✅ In the Bible");
+  return element("p", "verdict not-in-the-bible", "🤔 Not in the Bible");
 }
 
 function quizCard({ question, number, total }, phase) {
@@ -58,18 +72,20 @@ function quizCard({ question, number, total }, phase) {
     return [...asking, element("p", "prompt", "Hands up if it is in the Bible!")];
   return [
     ...asking,
-    element("p", "verdict", question.inTheBible ? "✅ In the Bible" : "🤔 Not in the Bible"),
+    verdict(question),
     element("p", "narration", question.explanation),
     element("p", "reference", question.reference),
   ];
 }
 
 function finaleCard({ finale, notice, starCount }) {
+  const stars = starCount === 1 ? "star" : "stars";
   return [
+    element("p", "ornament", ORNAMENT),
     element("h1", "headline", finale.title),
     element("p", "narration", finale.narration),
     scriptureQuote(finale.scripture),
-    element("p", "room-line", `Together you lit ${starCount} stars.`),
+    element("p", "room-line", `Together you lit ${starCount} ${stars}.`),
     element("p", "notice", notice),
   ];
 }
@@ -88,10 +104,31 @@ function clockTime(totalSeconds) {
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
-export function resultMessage(result) {
+function resultMessage(result) {
   if (result === BOTH) return "You both win a star! ⭐⭐";
   if (result === NONE) return "So close! Press 9 to try again.";
   return `${PLAYER_NAMES[result]} wins a star! ⭐`;
+}
+
+const BANNER_FOR_PHASE = {
+  countdown: ({ countdownShown }) => ({ kind: "countdown", text: String(countdownShown) }),
+  playing: () => ({ kind: "go", text: GO_WORDS }),
+  result: ({ result }) => ({
+    kind: "result",
+    text: resultMessage(result),
+    tone: TONE_FOR_RESULT[result],
+  }),
+};
+
+function earnedStar(player, arrivalOrder) {
+  const star = element("span", "earned-star", "★");
+  star.style.color = PLAYER_COLORS[player];
+  if (arrivalOrder >= 0) {
+    star.classList.add("arriving");
+    const delay = ARRIVAL_DELAY_SECONDS + arrivalOrder * ARRIVAL_STAGGER_SECONDS;
+    star.style.animationDelay = `${delay}s`;
+  }
+  return star;
 }
 
 export function createViews(root) {
@@ -103,41 +140,52 @@ export function createViews(root) {
   const clock = root.querySelector("#clock");
   const readout = root.querySelector("#readout");
 
-  function showCard(step, phase, extras) {
-    frame.dataset.mode = "card";
-    card.dataset.kind = step.kind;
-    card.replaceChildren(...CARDS[step.kind]({ ...step, ...extras }, phase));
+  let shownOwners = [];
+
+  function clearBanner() {
+    banner.dataset.kind = "";
+    banner.replaceChildren();
   }
 
-  function showPlay(bannerText, { coversPlayField }) {
+  function showCard(step, phase, extras) {
+    frame.dataset.mode = "card";
+    frame.dataset.card = step.kind;
+    card.dataset.kind = step.kind;
+    card.replaceChildren(...CARDS[step.kind]({ ...step, ...extras }, phase));
+    clearBanner();
+  }
+
+  function showPlay(now) {
+    const { kind, text, tone = "" } = BANNER_FOR_PHASE[now.phase](now);
     frame.dataset.mode = "play";
-    banner.textContent = bannerText;
-    banner.classList.toggle("covers-play-field", coversPlayField);
+    if (banner.dataset.kind === kind && banner.textContent === text) return;
+    banner.dataset.kind = kind;
+    banner.dataset.tone = tone;
+    banner.replaceChildren(element("span", "banner-text", text));
   }
 
   function showPath(beats, lit, currentBeatIndex) {
-    path.replaceChildren(
-      ...beats.map((beat, beatIndex) => {
-        const stop = element("li", "stop", beat.place);
-        stop.classList.toggle("lit", lit[beatIndex]);
-        stop.classList.toggle("current", beatIndex === currentBeatIndex);
-        return stop;
-      }),
-    );
+    if (path.children.length === 0) {
+      path.replaceChildren(...beats.map((beat) => element("li", "stop", beat.place)));
+    }
+    [...path.children].forEach((stop, beatIndex) => {
+      stop.classList.toggle("lit", lit[beatIndex]);
+      stop.classList.toggle("current", beatIndex === currentBeatIndex);
+    });
   }
 
   function showEarnedStars(owners) {
+    if (owners.join() === shownOwners.join()) return;
+    const firstArrival = owners.length > shownOwners.length ? shownOwners.length : owners.length;
     earnedStars.replaceChildren(
-      ...owners.map((player) => {
-        const star = element("span", "earned-star", "★");
-        star.style.color = PLAYER_COLORS[player];
-        return star;
-      }),
+      ...owners.map((player, index) => earnedStar(player, index - firstArrival)),
     );
+    shownOwners = owners;
   }
 
   function showClock(elapsedSeconds, plannedEndSeconds) {
-    clock.textContent = `${clockTime(elapsedSeconds)}  ·  be here by ${clockTime(plannedEndSeconds)}`;
+    const reading = `${clockTime(elapsedSeconds)}  ·  be here by ${clockTime(plannedEndSeconds)}`;
+    if (clock.textContent !== reading) clock.textContent = reading;
     clock.classList.toggle("late", elapsedSeconds > plannedEndSeconds);
   }
 

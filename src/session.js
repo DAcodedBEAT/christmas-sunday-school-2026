@@ -1,8 +1,7 @@
-import { BOTH, NONE, clamp } from "./scoring.js";
+import { NONE, clamp, winnersOf } from "./scoring.js";
 
 const COUNTDOWN_SECONDS = 3;
 const FIRST_PHASE = { duel: "howTo", quiz: "ask" };
-const STARS_FOR_RESULT = { 0: [0], 1: [1], [BOTH]: [0, 1], [NONE]: [] };
 
 export function createSession({ steps, createGame, notify }) {
   const results = new Map();
@@ -88,7 +87,7 @@ export function createSession({ steps, createGame, notify }) {
       game,
       countdownShown: Math.ceil(countdown),
       result: results.get(stepIndex),
-      starOwners: [...results.values()].flatMap((result) => STARS_FOR_RESULT[result]),
+      starOwners: [...results.values()].flatMap(winnersOf),
     };
   }
 

@@ -1,6 +1,12 @@
 export const BOTH = "both";
 export const NONE = "none";
 
+const WINNERS_FOR_RESULT = { 0: [0], 1: [1], [BOTH]: [0, 1], [NONE]: [] };
+
+export function winnersOf(result) {
+  return WINNERS_FOR_RESULT[result] ?? [];
+}
+
 export function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }

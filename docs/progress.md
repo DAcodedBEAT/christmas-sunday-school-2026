@@ -336,3 +336,19 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - `showCheer` in `src/views.js` was split in two because the quality check was failing on it before this pass.
 - Assessment of further minigames is in `docs/ideas/more-games.md`: none before Sunday.
 - Verified: 546 tests, lint, format and fallow pass. Seen on screen in a silent tab by drawing each game directly: the road glow, the gifts arrow, the Stay calm verdicts, the Two doves "+1" and the Statues town. Not checked: the sparkles during a live duel in the browser, the Rock the baby glow, the Night watch reminder on screen, or anything on real Joy-Cons or the projector.
+
+## Carols with a beat
+
+- Every carol now has two arrangements, chosen by the moment. Story: the carol as written, original tempo, held bass, no drums (story, how-to and result cards, the finale). Game: 20 to 50 percent faster, a drum track (kick, snare and hi-hat made from a sine sweep and filtered noise), a bass that bounces root, octave and fifth, and a shorter, accented lead (countdown, games, bonus round, quiz, scoreboard, title).
+- Six grooves in `src/music/arrangement.js` (march, shuffle, twoStep, gallop, sway, lullaby); each tune names its `groove` and `gameBeatsPerMinute` in `src/music/tunes.js`. The march and shuffle kicks are syncopated; God Rest Ye Merry, Gentlemen swings. Drums and bass are generated from the written bass, so loops stay seamless and tunes with a pickup keep the kick on beat one. Melodies are untouched.
+- The carol restarts from the top when the arrangement changes (for example at the countdown and at the result).
+- Not done: in-key stingers and ducking the music under sound cues. The existing win, miss and countdown sounds are unchanged.
+- Verified: 567 tests (new: transposing, swing, drum hits, arrangement data for all ten tunes, drum scheduling with a fake audio context, arrangement choice per moment, a mix bound far below clipping), lint, format and fallow pass.
+- NOT heard by ear, and not run in a browser. Listen at rehearsal for:
+  - drum loudness against the melody (`KICK` and `NOISE_DRUMS` volumes in `src/music/player.js`), and whether the kick is audible at all on the projector speakers;
+  - game tempos (`gameBeatsPerMinute`), above all We Three Kings at 288 and Silent Night at 156;
+  - whether the swing on God Rest Ye Merry, Gentlemen suits it (`swing` in the shuffle groove; remove it for straight time);
+  - whether the bouncing bass fifth sounds wrong under any chord;
+  - whether the title with a beat is welcome, or should be gentle (`KINDS_WITH_A_BEAT` in `src/soundtrack.js`);
+  - the restart of the carol at the countdown and at the result card;
+  - overall level: master levels are unchanged, but drums add energy.

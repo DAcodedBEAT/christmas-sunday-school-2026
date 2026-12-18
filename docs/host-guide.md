@@ -179,6 +179,8 @@ After the last quiz statement comes the scoreboard, before the closing card. It 
 
 Each part of the story has its own carol, played as a quiet chiptune. It stays soft while people read and comes up during the countdown and the game. Press backslash (\\) to turn it off or on.
 
+Each carol has two arrangements. Story cards, how-to cards, result cards and the closing card play it gently, as written, with no drums. The countdown, the games, the bonus round, the quiz, the scoreboard and the title play it faster with a drum beat and a bouncing bass. The carol starts again from the top when the arrangement changes. No key or setting changed.
+
 | Part                         | Carol                        | Why it fits                     |
 | ---------------------------- | ---------------------------- | ------------------------------- |
 | Title                        | O Come, All Ye Faithful      | an invitation to come and see   |

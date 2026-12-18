@@ -329,8 +329,8 @@ export function createDoves({
       lit[player] += 1;
       streaks[player] += 1;
       welcomes += 1;
-      events.push(GOOD, player);
-      if (group.golden || streaks[player] % CHEER_STREAK === 0) events.push(BIG, player);
+      events.push(GOOD, player, POINTS.x);
+      if (group.golden || streaks[player] % CHEER_STREAK === 0) events.push(BIG, player, POINTS.x);
     });
     stillLeft = STILL_SECONDS;
   }
@@ -339,7 +339,7 @@ export function createDoves({
     scores[player] = Math.max(0, scores[player] - 1);
     streaks[player] = 0;
     lockedUntil[player] = elapsed + LOCK_SECONDS;
-    events.push(BAD, player);
+    events.push(BAD, player, POINTS.x);
   }
 
   function judge(presses) {

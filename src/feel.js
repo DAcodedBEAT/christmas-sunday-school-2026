@@ -13,6 +13,7 @@ export function createFeel({
   rumblers,
   calmMotion,
   onError,
+  onEvent = () => {},
   now = () => performance.now(),
   wait = setTimeout,
 }) {
@@ -44,8 +45,10 @@ export function createFeel({
     );
   }
 
-  function feel({ kind, player }) {
+  function feel(event) {
+    const { kind, player } = event;
     if (!CUES[kind]) return;
+    attempt(() => onEvent(event));
     rumble(player ?? null, kind);
     if (!cueDue(kind)) return;
     attempt(() => playSound(CUES[kind]));

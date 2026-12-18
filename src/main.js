@@ -9,6 +9,7 @@ import { createFeel } from "./feel.js";
 import { createGamepadInput } from "./input/gamepad.js";
 import { createJoyConInput } from "./input/joycon.js";
 import { createKeyboardInput } from "./input/keyboard.js";
+import { sparkleFor } from "./event-sparkles.js";
 import { createDebugPanel } from "./debug-panel.js";
 import { createHelpScreen } from "./help-view.js";
 import { listenToHost } from "./host-keys.js";
@@ -79,12 +80,17 @@ const preflight = createPreflightCheck({
 const help = createHelpScreen({ target: window, doc: document });
 const errorLog = createErrorLog({ where: () => session.snapshot() });
 const attempt = createOptionalStepGuard(errorLog.note);
+function sparkleForEvent(event) {
+  const sparkle = calmMotion ? null : sparkleFor(event);
+  if (sparkle) sparkles.burst(sparkle);
+}
 const feel = createFeel({
   frame: document.querySelector("#frame"),
   playSound: (cue) => SOUNDS[cue]?.(),
   rumblers: [joyCons, gamepads],
   calmMotion,
   onError: errorLog.note,
+  onEvent: sparkleForEvent,
 });
 const session = createSession({
   steps,

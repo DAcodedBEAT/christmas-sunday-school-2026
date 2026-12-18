@@ -410,7 +410,7 @@ export function createGifts({
     caravan.steady = 0;
     caravan.boostLeft = 0;
     enterPhase(caravan, FALLEN);
-    events.push(BAD, playerOf(caravan));
+    events.push(BAD, playerOf(caravan), CAMEL_X);
   }
 
   function meetBumps(caravan, from, to) {
@@ -454,7 +454,7 @@ export function createGifts({
     if (caravan.steady < STEADY_FOR_BOOST) return;
     caravan.steady = 0;
     caravan.boostLeft = BOOST_SECONDS;
-    events.push(BIG, playerOf(caravan));
+    events.push(BIG, playerOf(caravan), CAMEL_X);
   }
 
   function onTime(caravan) {
@@ -469,7 +469,7 @@ export function createGifts({
     }
     caravan.lean -= caravan.lastKick;
     caravan.lastKick = 0;
-    events.push(GOOD, playerOf(caravan));
+    events.push(GOOD, playerOf(caravan), CAMEL_X);
     steadyStep(caravan);
   }
 
@@ -486,7 +486,7 @@ export function createGifts({
     if (caravan.phase === STOOPING && caravan.phaseSeconds >= caravan.pickUpSeconds) {
       caravan.lean = caravan.fallSide * LEAN_AFTER_PICK_UP;
       enterPhase(caravan, WALKING);
-      events.push(GOOD, playerOf(caravan));
+      events.push(GOOD, playerOf(caravan), CAMEL_X);
     }
   }
 
@@ -496,7 +496,7 @@ export function createGifts({
 
   function noteStretch(caravan, dt) {
     const stretch = stretchAt(caravan.distance);
-    if (stretch !== caravan.stretch) events.push(BIG, playerOf(caravan));
+    if (stretch !== caravan.stretch) events.push(BIG, playerOf(caravan), CAMEL_X);
     caravan.sinceStretch = stretch === caravan.stretch ? caravan.sinceStretch + dt : 0;
     caravan.stretch = stretch;
   }

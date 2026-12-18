@@ -388,7 +388,7 @@ export function createWatch({
     lane.caughtAt = elapsed;
     lane.streak = 0;
     loseOneFromFold(lane);
-    events.push(BAD, playerOf(lane));
+    events.push(BAD, playerOf(lane), lane.shepherdX);
   }
 
   function walk(lane, input, dt) {
@@ -437,8 +437,10 @@ export function createWatch({
     lane.turnedBack += caught.length;
     lane.streak += 1;
     const player = playerOf(lane);
-    events.push(GOOD, player);
-    if (lane.streak % MILESTONE_STREAK === 0 || caught.length > 1) events.push(BIG, player);
+    events.push(GOOD, player, lane.shepherdX);
+    if (lane.streak % MILESTONE_STREAK === 0 || caught.length > 1) {
+      events.push(BIG, player, lane.shepherdX);
+    }
   }
 
   function hook(lane) {
@@ -462,7 +464,7 @@ export function createWatch({
   function loseStray(lane, sheep) {
     sheep.state = LOST;
     lane.streak = 0;
-    events.push(BAD, playerOf(lane));
+    events.push(BAD, playerOf(lane), sheep.x);
   }
 
   function comeHome(lane, sheep, dt) {
@@ -471,7 +473,7 @@ export function createWatch({
     sheep.state = HOME;
     lane.safe += 1;
     sheepBroughtHome += 1;
-    if (!sheep.hooked) events.push(GOOD, playerOf(lane));
+    if (!sheep.hooked) events.push(GOOD, playerOf(lane), FOLD_X);
   }
 
   function moveSheep(lane, sheep, dt) {

@@ -297,18 +297,18 @@ export function createRoad({
 
   function clearObstacle(traveler, player) {
     traveler.clears += 1;
-    events.push(GOOD, player);
+    events.push(GOOD, player, GROUP_X);
     if (traveler.clears < CLEARS_FOR_BOOST) return;
     traveler.clears = 0;
     traveler.boostLeft = BOOST_SECONDS;
-    events.push(BIG, player);
+    events.push(BIG, player, GROUP_X);
   }
 
   function stumble(traveler, player) {
     traveler.clears = 0;
     traveler.boostLeft = 0;
     traveler.stumbleLeft = STUMBLE_SECONDS;
-    events.push(BAD, player);
+    events.push(BAD, player, GROUP_X);
   }
 
   function meetObstacle(traveler, from, to, player) {
@@ -327,7 +327,7 @@ export function createRoad({
 
   function noteStretch(traveler, dt, player) {
     const stretch = stretchAt(traveler.distance);
-    if (stretch !== traveler.stretch) events.push(BIG, player);
+    if (stretch !== traveler.stretch) events.push(BIG, player, GROUP_X);
     traveler.sinceStretch = stretch === traveler.stretch ? traveler.sinceStretch + dt : 0;
     traveler.stretch = stretch;
   }

@@ -170,7 +170,7 @@ export function createCradle({
   const isAwake = (player) => awakeLeft[player] > 0;
 
   function wake(player, knock) {
-    if (!isAwake(player)) events.push(BAD, player);
+    if (!isAwake(player)) events.push(BAD, player, MANGER.x);
     combos[player] = 0;
     sleep[player] = Math.max(sleep[player] - knock, 0);
     awakeLeft[player] = AWAKE_SECONDS;
@@ -213,7 +213,7 @@ export function createCradle({
 
   function perfectRock(player) {
     combos[player] += 1;
-    events.push(GOOD, player);
+    events.push(GOOD, player, COMBO_MARK.x);
     if (combos[player] % SWEET_DREAMS_EVERY === 0) sweetDreams(player);
   }
 
@@ -221,7 +221,7 @@ export function createCradle({
     sleep[player] = clamp(sleep[player] + SWEET_DREAMS_BONUS, 0, 1);
     best[player] = Math.max(best[player], sleep[player]);
     sweetDreamsLeft[player] = SWEET_DREAMS_SECONDS;
-    events.push(BIG, player);
+    events.push(BIG, player, MANGER.x);
   }
 
   function activeInterruption() {
@@ -231,7 +231,7 @@ export function createCradle({
   function hush(player) {
     const interruption = activeInterruption();
     if (interruption) {
-      if (!interruption.hushed[player]) events.push(GOOD, player);
+      if (!interruption.hushed[player]) events.push(GOOD, player, ANIMAL.x);
       interruption.hushed[player] = true;
     } else wake(player, NEEDLESS_HUSH_KNOCK);
   }

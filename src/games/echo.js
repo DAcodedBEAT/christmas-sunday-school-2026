@@ -191,7 +191,7 @@ export function createEcho({
     else if (attempt.entered.length === sequence.length) attempt.status = REMEMBERED;
     if (attempt.status === REMEMBERED) rememberRound(player);
     if (attempt.status === OOPS) streaks[player] = 0;
-    events.push(FEEL_OF_ENTRY[attempt.status], player);
+    events.push(FEEL_OF_ENTRY[attempt.status], player, SLOTS_CENTER_X);
   }
 
   function rememberRound(player) {

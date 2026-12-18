@@ -108,9 +108,9 @@ export function createStill({
 
   function feelRoundEnd(winners) {
     wobble.forEach((amount, player) => {
-      if (amount >= FLINCHED) events.push(BAD, player);
+      if (amount >= FLINCHED) events.push(BAD, player, FIGURE_X);
     });
-    winners.forEach((player) => events.push(GOOD, player));
+    winners.forEach((player) => events.push(GOOD, player, FIGURE_X));
   }
 
   function endRound(winners) {

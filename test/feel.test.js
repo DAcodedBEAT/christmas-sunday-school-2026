@@ -145,3 +145,24 @@ test("the countdown ticks rumble both players softly", () => {
     [1, "tick"],
   ]);
 });
+
+test("every game event is handed on, even when its sound is skipped for being too soon", () => {
+  const seen = [];
+  const feel = createFeel({
+    frame: fakeFrame(),
+    playSound: () => {},
+    rumblers: [],
+    calmMotion: false,
+    onError: () => {},
+    onEvent: (event) => seen.push(event),
+    now: () => 0,
+    wait: () => {},
+  });
+  const events = [
+    { kind: "good", player: 0, x: 300 },
+    { kind: "good", player: 1, x: 300 },
+  ];
+  feel.feelGame({ takeEvents: () => events.splice(0) });
+  assert.equal(seen.length, 2);
+  assert.equal(seen[1].player, 1);
+});

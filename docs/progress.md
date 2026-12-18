@@ -103,3 +103,8 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 
 - When the host advances into the quiz, the game drops as many quiz statements as needed for the closing card and wrap-up to fit inside 45 minutes. Story slides and games are never dropped.
 - Checked: unit tests for on-time, slightly late and very late sessions, and for the session flow honouring the rule.
+
+### Sound signal
+
+- Checked: a sound cue's tone, rendered offline in Chrome with the same envelope the game uses, peaks at 0.156 of full scale and stays above a quiet threshold for about a quarter of a second, so the cues are short chimes at a moderate level.
+- Not checked: live audio output and full screen. The automated game tab runs in the background of the owner's Chrome window, where Chrome does not advance the audio clock, and full screen needs a real key press.

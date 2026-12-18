@@ -38,7 +38,7 @@ export const TEMPLE = {
     ".VV#VVV#VV.",
     ".VV#VVV#VV.",
     ".VV#VVV#VV.",
-    ".VV#FFF#VV.",
+    ".VV#VVV#VV.",
     ".VV#aaa#VV.",
     ".VV#VVV#VV.",
     ".VV#VVV#VV.",

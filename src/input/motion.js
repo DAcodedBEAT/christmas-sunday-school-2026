@@ -5,6 +5,8 @@ const STILLNESS_NOISE_G_PER_SECOND = 0.3;
 const FULL_SHAKE_G_PER_SECOND = 4;
 const FULL_TILT_GRAVITY_SHARE = 0.5;
 const STEERING_DEAD_ZONE = 0.15;
+const SWING_G_PER_SECOND = 6;
+const SECONDS_BETWEEN_SWINGS = 0.35;
 
 export const STILL_SHAKE = { previous: null, rate: 0 };
 
@@ -42,6 +44,12 @@ export function nextShake(shake, sample, secondsSincePrevious) {
   const rate = length(difference(sample, shake.previous)) / secondsSincePrevious;
   const keptShare = decayed(1, secondsSincePrevious, SHAKE_HALF_LIFE_SECONDS);
   return { previous: sample, rate: shake.rate * keptShare + rate * (1 - keptShare) };
+}
+
+export function isSwing(sample, previous, secondsSincePrevious, secondsSinceLastSwing) {
+  if (!previous || secondsSincePrevious <= 0) return false;
+  if (secondsSinceLastSwing < SECONDS_BETWEEN_SWINGS) return false;
+  return length(difference(sample, previous)) / secondsSincePrevious > SWING_G_PER_SECOND;
 }
 
 export function shakeEnergy(shake) {

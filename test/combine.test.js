@@ -19,16 +19,16 @@ test("pressed from either source counts", () => {
 
 test("the stronger steering and the higher energy win for each player", () => {
   const keyboard = [
-    { pressed: false, action: false, x: 1, energy: 0.2 },
-    { pressed: false, action: false, x: -0.3, energy: 0.9 },
+    { pressed: false, action: false, swing: false, x: 1, energy: 0.2 },
+    { pressed: false, action: false, swing: false, x: -0.3, energy: 0.9 },
   ];
   const joyCons = [
-    { pressed: false, action: false, x: -0.4, energy: 0.6 },
-    { pressed: false, action: false, x: -0.8, energy: 0.1 },
+    { pressed: false, action: false, swing: false, x: -0.4, energy: 0.6 },
+    { pressed: false, action: false, swing: false, x: -0.8, energy: 0.1 },
   ];
   assert.deepEqual(combineInputs(keyboard, joyCons), [
-    { pressed: false, action: false, x: 1, energy: 0.6 },
-    { pressed: false, action: false, x: -0.8, energy: 0.9 },
+    { pressed: false, action: false, swing: false, x: 1, energy: 0.6 },
+    { pressed: false, action: false, swing: false, x: -0.8, energy: 0.9 },
   ]);
 });
 

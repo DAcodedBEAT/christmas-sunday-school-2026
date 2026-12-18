@@ -6,6 +6,7 @@ function mergedInput(first, second) {
   return {
     pressed: first.pressed || second.pressed,
     action: first.action || second.action,
+    swing: first.swing || second.swing,
     x: strongerSteering(first.x, second.x),
     energy: Math.max(first.energy, second.energy),
   };

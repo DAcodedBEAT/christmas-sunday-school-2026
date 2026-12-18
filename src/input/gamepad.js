@@ -59,11 +59,13 @@ export function createGamepadInput(
     const pad = pads.find((candidate) => candidate.index === seat.padIndex);
     if (!pad) return IDLE_INPUT;
     const down = anyButtonDown(pad);
-    if (down && !seat.wasDown) seat.mash.tap();
+    const fresh = down && !seat.wasDown;
+    if (fresh) seat.mash.tap();
     seat.wasDown = down;
     return {
       pressed: down,
       action: actionButtonDown(pad),
+      swing: fresh && actionButtonDown(pad),
       x: steeringOf(pad),
       energy: seat.mash.read(dt),
     };

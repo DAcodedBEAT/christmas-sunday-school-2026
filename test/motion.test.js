@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { isSwing, test } from "node:test";
 import { nextShake, shakeEnergy, STILL_SHAKE, tiltSteering } from "../src/input/motion.js";
 
 const SECONDS_PER_REPORT = 0.015;
@@ -65,4 +65,13 @@ test("small tilts fall inside the dead zone and steering stays within -1..1", ()
   assert.equal(tiltSteering(tiltedGravity(-3), "x", 1), 0);
   assert.equal(tiltSteering(tiltedGravity(90), "x", 1), 1);
   assert.equal(tiltSteering({ x: 0, y: 0, z: 0 }, "x", 1), 0);
+});
+
+test("a swing is a fast jerk, at most once every third of a second", () => {
+  const still = { x: 0, y: 0, z: 1 };
+  const flicked = { x: 3, y: 0, z: 1 };
+  assert.equal(isSwing(flicked, still, 0.01, 1), true);
+  assert.equal(isSwing(flicked, still, 0.01, 0.1), false);
+  assert.equal(isSwing({ x: 0.05, y: 0, z: 1 }, still, 0.01, 1), false);
+  assert.equal(isSwing(flicked, null, 0.01, 1), false);
 });

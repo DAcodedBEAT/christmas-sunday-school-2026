@@ -1,5 +1,6 @@
 import {
   calibratedSteering,
+  isSwing,
   length,
   nextShake,
   scaled,
@@ -30,7 +31,7 @@ const UNCALIBRATED_STEERING_SIGN = { left: 1, right: -1 };
 const UNCALIBRATED_GRAVITY_UNIT = 1;
 const MILLISECONDS_PER_SECOND = 1000;
 
-export const IDLE_INPUT = { pressed: false, action: false, x: 0, energy: 0 };
+export const IDLE_INPUT = { pressed: false, action: false, swing: false, x: 0, energy: 0 };
 
 function averageAcceleration(accelerometers) {
   const averageOf = (axis) =>
@@ -48,6 +49,9 @@ export function createJoyConSlot(joyCon) {
   let pressedSinceLastRead = false;
   let shake = STILL_SHAKE;
   let lastSampleSeconds = null;
+  let lastSwingSeconds = -Infinity;
+  let swungSinceLastRead = false;
+  let buttonWasDown = false;
   let latestSample = null;
   let level = null;
   let tiltedRight = null;
@@ -56,6 +60,8 @@ export function createJoyConSlot(joyCon) {
   function updateButtons(buttonStatus) {
     pressed = anyButtonDown(buttonStatus);
     pressedSinceLastRead ||= pressed;
+    if (pressed && !buttonWasDown) swungSinceLastRead = true;
+    buttonWasDown = pressed;
   }
 
   function updateMotion(accelerometers, timeStamp) {
@@ -63,7 +69,12 @@ export function createJoyConSlot(joyCon) {
     latestSample = averageAcceleration(accelerometers);
     const seconds = timeStamp / MILLISECONDS_PER_SECOND;
     const sampleInG = scaled(latestSample, 1 / gravityUnit);
-    shake = nextShake(shake, sampleInG, seconds - (lastSampleSeconds ?? seconds));
+    const elapsed = seconds - (lastSampleSeconds ?? seconds);
+    if (isSwing(sampleInG, shake.previous, elapsed, seconds - lastSwingSeconds)) {
+      swungSinceLastRead = true;
+      lastSwingSeconds = seconds;
+    }
+    shake = nextShake(shake, sampleInG, elapsed);
     lastSampleSeconds = seconds;
   }
 
@@ -92,7 +103,15 @@ export function createJoyConSlot(joyCon) {
   function read() {
     const pressedNow = pressed || pressedSinceLastRead;
     pressedSinceLastRead = false;
-    return { pressed: pressedNow, action: pressedNow, x: steering(), energy: shakeEnergy(shake) };
+    const swing = swungSinceLastRead;
+    swungSinceLastRead = false;
+    return {
+      pressed: pressedNow,
+      action: pressedNow,
+      swing,
+      x: steering(),
+      energy: shakeEnergy(shake),
+    };
   }
 
   function settle() {

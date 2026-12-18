@@ -70,7 +70,7 @@ test("each new button press adds energy and holding does not", () => {
 test("an unplugged controller gives its seat back", () => {
   const { gamepads, readNext } = inputWith([pad(0, { down: [0] })], []);
   readNext();
-  assert.deepEqual(readNext()[0], { pressed: false, action: false, x: 0, energy: 0 });
+  assert.deepEqual(readNext()[0], { pressed: false, action: false, swing: false, x: 0, energy: 0 });
   assert.deepEqual(gamepads.status(), ["none", "none"]);
 });
 
@@ -82,4 +82,12 @@ test("direction buttons steer without counting as the action button", () => {
   );
   readNext();
   assert.deepEqual([readNext()[0].action, readNext()[0].action], [false, true]);
+});
+
+test("a swing is a fresh press of an action button, not a held one", () => {
+  const { readNext } = inputWith([pad(0, { down: [0] })], [pad(0, { down: [0] })], []);
+  assert.deepEqual(
+    [readNext()[0].swing, readNext()[0].swing, readNext()[0].swing],
+    [true, false, false],
+  );
 });

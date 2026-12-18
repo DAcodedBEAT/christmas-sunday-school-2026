@@ -1,10 +1,10 @@
+import { calmMotionWanted } from "../motion.js";
 import { poseAt } from "../art/actor.js";
 import { drawActor } from "../art/actor-draw.js";
 import { spritePixels } from "../art/pixels.js";
 import { PIXEL } from "../stage.js";
 
-const CALM_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
-const calmMotion = globalThis.matchMedia?.(CALM_MOTION_QUERY).matches ?? false;
+const calmMotion = calmMotionWanted();
 
 export function castPose({ x, feet, ...actor }, clocks = 0) {
   const placed = { ...actor, x: Math.round(x / PIXEL), y: Math.round(feet / PIXEL) };

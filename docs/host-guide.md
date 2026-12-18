@@ -10,6 +10,7 @@ Run sheet for one 45-minute session. Keep this page open or printed.
 - [ ] Open Google Chrome. Go to http://localhost:8000
 - [ ] Internet is not needed to play. It is only used by the "Everyone say" speech listening (see "How each round runs").
 - [ ] If the screen looks wrong after an update (for example a tiny picture in the corner), press Cmd+Shift+R in Chrome to reload fully.
+- [ ] Check the Mac's setting System Settings > Accessibility > Display > Reduce motion is OFF. When it is on, the game deliberately shows still pictures (no animation, no glide) and can look broken. To rehearse that calm mode on purpose, open the page with `?motion=calm`.
 - [ ] Press the equals key (=) for full screen. If that does nothing, use Chrome's own full screen: View > Enter Full Screen.
 - [ ] Ten minutes early, press P for the Pre-flight check (see below).
 - [ ] Test once: press Space, check the clock appears, check both player keys work.
@@ -213,6 +214,7 @@ The game compares the clock with the plan and adjusts the next games. You do not
 - You skipped a game on purpose (time, or a stuck game): press 0. The beat gets no star, but the path still lights.
 - You went past a story card by mistake: press Left arrow to return to it.
 - The screen looks wrong: press Cmd+Shift+R in Chrome to reload fully.
+- Everything is still and nothing animates: the Mac's Reduce motion setting is on (see "Before the session").
 - The windows look wrong or the screen is slow: press Shift+V to switch the 3D windows off.
 
 ### If you get stuck

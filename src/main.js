@@ -1,3 +1,4 @@
+import { calmMotionWanted } from "./motion.js";
 import { playerControlModes } from "./controls.js";
 import { PALETTE } from "./art/palette.js";
 import { momentOf, soundForMoment } from "./cues.js";
@@ -51,7 +52,7 @@ const soundtrack = createSoundtrack();
 const ctx = canvasContext("#stage");
 const effectsCtx = canvasContext("#effects");
 const sparkles = createParticles();
-const calmMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const calmMotion = calmMotionWanted();
 const backdrop = createStoryBackdrop({
   doc: document,
   search: window.location.search,

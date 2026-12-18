@@ -7,6 +7,30 @@ const ROOM_NOISE_FOLLOW_SECONDS = 3;
 const SECONDS_OF_SHOUTING_NEEDED = 0.7;
 const SECONDS_TO_EMPTY_WHEN_QUIET = 2;
 
+const SHORTEST_KEY_WORD = 4;
+const WORDS_TOO_COMMON_TO_COUNT = ["have", "your", "were", "they", "with", "that"];
+
+function plainWords(text) {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z\s]/g, "")
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+export function keyWordsOf(line) {
+  return plainWords(line).filter(
+    (word) => word.length >= SHORTEST_KEY_WORD && !WORDS_TOO_COMMON_TO_COUNT.includes(word),
+  );
+}
+
+export function saysTheLine(transcript, line) {
+  const heard = plainWords(transcript);
+  const keyWords = keyWordsOf(line);
+  if (keyWords.length > 0) return keyWords.some((word) => heard.includes(word));
+  return heard.join(" ").includes(plainWords(line).join(" "));
+}
+
 export function createShoutMeter() {
   let roomNoise = 0;
   let filled = 0;
@@ -28,6 +52,7 @@ export function createShoutMeter() {
     listenToRoom,
     hear,
     startOver: () => (filled = 0),
+    hearTheLine: () => (filled = 1),
     filled: () => filled,
     reached: () => filled >= 1,
     loudnessShare: (level) => clamp(level / loudEnough(), 0, 1),

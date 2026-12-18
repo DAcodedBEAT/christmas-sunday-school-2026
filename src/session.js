@@ -3,6 +3,7 @@ import { createShoutMeter } from "./shout.js";
 
 const COUNTDOWN_SECONDS = 3;
 const SECONDS_TO_ENJOY_A_GOOD_SHOUT = 1.2;
+const QUIET_ROOM = { level: 0, saidTheLine: false };
 const FIRST_PHASE = { story: "telling", duel: "howTo", quiz: "ask" };
 
 export function createSession({
@@ -100,8 +101,9 @@ export function createSession({
     if (game.winner() !== null) finishDuel(game.winner());
   }
 
-  function tickShout(dt, inputs, roomLevel) {
-    shout.hear(roomLevel, dt);
+  function tickShout(dt, inputs, room) {
+    shout.hear(room.level, dt);
+    if (room.saidTheLine) shout.hearTheLine();
     if (!shout.reached()) return;
     phase = "shouted";
     secondsSinceShout = 0;
@@ -114,16 +116,16 @@ export function createSession({
   }
 
   const TICK_IN_PHASE = {
-    telling: (dt, inputs, roomLevel) => shout.listenToRoom(roomLevel, dt),
+    telling: (dt, inputs, room) => shout.listenToRoom(room.level, dt),
     shout: tickShout,
     shouted: tickAfterShout,
     countdown: tickCountdown,
     playing: tickGame,
   };
 
-  function tick(dt, inputs, roomLevel = 0) {
-    roomLoudness = shout.loudnessShare(roomLevel);
-    TICK_IN_PHASE[phase]?.(dt, inputs, roomLevel);
+  function tick(dt, inputs, room = QUIET_ROOM) {
+    roomLoudness = shout.loudnessShare(room.level);
+    TICK_IN_PHASE[phase]?.(dt, inputs, room);
   }
 
   function snapshot() {

@@ -171,11 +171,11 @@ test("with a microphone, the host cues the room and a loud shout moves the story
   const { session, cues } = listeningSession();
   session.advance();
   assert.equal(session.snapshot().phase, "shout");
-  session.tick(0.5, [], 0.2);
+  session.tick(0.5, [], { level: 0.2, saidTheLine: false });
   assert.equal(session.snapshot().phase, "shout");
-  session.tick(1, [], SHOUTING);
+  session.tick(1, [], { level: SHOUTING, saidTheLine: false });
   assert.deepEqual([session.snapshot().phase, cues.at(-1)], ["shouted", "cheer"]);
-  session.tick(2, [], 0);
+  session.tick(2, []);
   assert.equal(session.snapshot().step.kind, "duel");
 });
 
@@ -189,8 +189,15 @@ test("the host can move on without waiting for the room", () => {
 test("the snapshot reports how full the shout meter is", () => {
   const { session } = listeningSession();
   session.advance();
-  session.tick(0.35, [], SHOUTING);
+  session.tick(0.35, [], { level: SHOUTING, saidTheLine: false });
   const { filled, loudness } = session.snapshot().shout;
   assert.ok(filled > 0.4 && filled < 0.6);
   assert.equal(loudness, 1);
+});
+
+test("hearing the words of the line moves the story on even when the room is quiet", () => {
+  const { session } = listeningSession();
+  session.advance();
+  session.tick(0.1, [], { level: 0.3, saidTheLine: true });
+  assert.equal(session.snapshot().phase, "shouted");
 });

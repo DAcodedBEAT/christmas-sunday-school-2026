@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { loudnessOf } from "../src/input/microphone.js";
-import { createShoutMeter } from "../src/shout.js";
+import { createShoutMeter, keyWordsOf, saysTheLine } from "../src/shout.js";
 
 const FRAME = 1 / 60;
 const QUIET = 0.25;
@@ -57,4 +57,26 @@ test("loudness is 0 for silence, rises with volume and tops out at 1", () => {
   assert.ok(loudnessOf(tone(0.01)) < loudnessOf(tone(0.1)));
   assert.ok(loudnessOf(tone(0.1)) < loudnessOf(tone(0.5)));
   assert.equal(loudnessOf(tone(4)), 1);
+});
+
+test("the words worth listening for are the longer, distinctive ones in the line", () => {
+  assert.deepEqual(keyWordsOf("Do not be afraid!"), ["afraid"]);
+  assert.deepEqual(keyWordsOf("Glory to God in the highest heaven!"), [
+    "glory",
+    "highest",
+    "heaven",
+  ]);
+  assert.deepEqual(keyWordsOf("My eyes have seen your salvation!"), ["eyes", "seen", "salvation"]);
+  assert.deepEqual(keyWordsOf("Get up and go!"), []);
+});
+
+test("one distinctive word is enough to count as saying the line", () => {
+  assert.equal(saysTheLine("do not be afraid", "Do not be afraid!"), true);
+  assert.equal(saysTheLine("um don't be Afraid.", "Do not be afraid!"), true);
+  assert.equal(saysTheLine("do not be a frog", "Do not be afraid!"), false);
+});
+
+test("a line of only short words has to be heard in full", () => {
+  assert.equal(saysTheLine("okay get up and go", "Get up and go!"), true);
+  assert.equal(saysTheLine("get up", "Get up and go!"), false);
 });

@@ -9,6 +9,7 @@ import { MARKERS } from "./sprites/markers.js";
 import { PEOPLE } from "./sprites/people.js";
 import { SYMBOLS } from "./sprites/symbols.js";
 import { TEMPLE } from "./sprites/temple.js";
+import { TRAVELLERS } from "./sprites/travellers.js";
 import { THINGS } from "./sprites/things.js";
 import { WATCH } from "./sprites/watch.js";
 
@@ -33,6 +34,7 @@ const DRAWINGS = {
   ...GIFTS,
   ...TEMPLE,
   ...MARKERS,
+  ...TRAVELLERS,
 };
 
 const VARIANTS = {

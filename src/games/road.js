@@ -78,16 +78,10 @@ const STRETCHES = [
 
 const ROAD_TOP = 70;
 const RIVER_TOP = 40;
-const FEET = 90;
-const GROUP_X = 300;
+const FEET = 105;
+const GROUP_X = 310;
 const HIT_X = 340;
-const DONKEY_X = GROUP_X;
-const MARY_X = GROUP_X - 20;
-const MARY_SEAT = 50;
-const MARY_SHOWN_ROWS = 15;
-const JOSEPH_X = GROUP_X + 55;
-const JOSEPH_FEET = 95;
-const JUMP_HEIGHT = 60;
+const JUMP_HEIGHT = 55;
 const STRIDE_LENGTH = 40;
 const STUMBLE_SHAKE_SECONDS = 0.1;
 
@@ -99,8 +93,8 @@ const STARS = [
   { x: 1430, y: -100 },
   { x: 1530, y: -60 },
 ];
-const ROAD_MARK_TOP = 105;
-const ROCK_SHAPE = { base: { width: 80, height: 35 }, cap: { width: 50, height: 20 } };
+const ROAD_MARK_TOP = 115;
+const ROCK_SHAPE = { base: { width: 80, height: 28 }, cap: { width: 50, height: 14 } };
 const STREAM_COLOR = PALETTE.blue;
 const STREAM_BANK = 15;
 const STREAM_REACHES = [
@@ -196,13 +190,7 @@ function drawStream(ctx, x, centre) {
 function drawTravellers(ctx, centre, traveller) {
   const shift = stumbleShake(traveller);
   const lift = jumpLift(traveller) + (airborne(traveller) ? 0 : strideBob(traveller));
-  drawStandingSprite(ctx, "mary", {
-    x: MARY_X + shift,
-    feet: centre + MARY_SEAT - lift,
-    rows: MARY_SHOWN_ROWS,
-  });
-  drawStandingSprite(ctx, "donkey", { x: DONKEY_X + shift, feet: centre + FEET - lift });
-  drawStandingSprite(ctx, "joseph", { x: JOSEPH_X + shift, feet: centre + JOSEPH_FEET - lift });
+  drawStandingSprite(ctx, "travellers", { x: GROUP_X + shift, feet: centre + FEET - lift });
 }
 
 function drawStrip(ctx, travellers, roadLength) {

@@ -198,3 +198,9 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - Specific fixes: the road has rounded hills, brook-shaped streams and rocks that show at night, with its progress strip moved up out of the path band; the cradle's sway marker is a lantern instead of a star; the Magi game has rounded hills and a star beside the house; Night watch has full-size fold sheep and a clearer headcloth; Two doves has a larger baby and Simeon in front; Lamp and donkey has a lit dawn; Remember the message shows a symbol in each answer slot.
 - Added `?sound=off` to the page address, which silences every cue and the music, for testing without noise.
 - Checked: each game viewed in at least two states; the road, Two doves and Night watch viewed again in the real game; 268 tests, lint, format and fallow pass. Not checked: reduced motion, real controllers, real children. Known weak: the road's travellers are still about half the lane height, because a larger group would need a new, taller sprite.
+
+### Host guide and road travellers
+
+- The host guide was rewritten for the eight games, the shout meter and its microphone permission, the controller chips, adaptive timing and silent rehearsal. Four stale statements were corrected (the old "too close to call" advice, the old help-after-15-seconds line, "no internet needed", and the tune count).
+- The road's travellers are a new combined sprite about 70% of the lane height (was about 50%), with the jump lowered so the head clears the lane top.
+- Checked: the road viewed in the real game walking and mid-jump with no console errors; 268 tests, lint, format and fallow pass.

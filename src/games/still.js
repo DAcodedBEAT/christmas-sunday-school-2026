@@ -12,6 +12,7 @@ import {
   drawText,
   laneY,
 } from "../stage.js";
+import { bothPlayers } from "./inputs.js";
 
 const FLINCHED = 1;
 const WOBBLE_PER_MOVEMENT_SECOND = 1.1;
@@ -127,7 +128,8 @@ export function createStill({
     if (timeIsUp()) startRound();
   }
 
-  function update(inputs, dt) {
+  function update(givenInputs, dt) {
+    const inputs = bothPlayers(givenInputs);
     if (result !== null) return;
     if (phase === PLAYING) updatePlay(inputs, dt);
     else updateRest(dt);

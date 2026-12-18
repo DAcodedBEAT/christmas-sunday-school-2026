@@ -1,15 +1,15 @@
 export const MARKERS = {
   swayBob: ["..aaa..", ".aLLLa.", "aLLLLLa", "aLLLLLa", "aLLLLLa", ".aLLLa.", "..aaa.."],
-  markStar: [
-    "....O....",
-    "....O....",
-    "...OOO...",
-    "OOOOOOOOO",
-    ".OOOOOOO.",
-    "..OOOOO..",
-    "..OOOOO..",
-    ".OOO.OOO.",
-    ".O.....O.",
+  markLamp: [
+    "......a..",
+    ".....aLa.",
+    ".....aLa.",
+    "......O..",
+    "..OO.OOO.",
+    "OOOOOOOO.",
+    "O.OOOOOO.",
+    ".OOOOOO..",
+    "..OOOO...",
   ],
   markHeart: [
     ".RR...RR.",

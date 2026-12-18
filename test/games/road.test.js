@@ -9,6 +9,9 @@ const STUMBLE_SECONDS = 1;
 const STEADY = 0.3;
 const NO_OBSTACLES = { obstacleSpacing: 1e9 };
 const SPREAD = [0.2, 0.7, 0.5, 0.9, 0.1, 0.4];
+const STEADY_SPEED = 156.25;
+const LATE_START_SECONDS = 6;
+const MOST_CATCH_UP = 0.12;
 
 const idle = { pressed: false, action: false, x: 0, energy: 0 };
 
@@ -63,11 +66,17 @@ test("a player who walks and jumps beats one who only walks", () => {
   assert.equal(game.winner(), 0);
 });
 
-test("steady tapping while jumping reaches Bethlehem in about 40 to 50 seconds", () => {
-  const game = road();
-  const arrival = play(game, [walkAndKeepJumping(), still]);
+test("steady tapping on a clear road reaches Bethlehem in about 40 to 50 seconds", () => {
+  const game = road(NO_OBSTACLES);
+  const arrival = play(game, [walk(), still]);
   assert.equal(game.winner(), 0);
   assert.ok(arrival >= 40 && arrival <= 50, String(arrival));
+});
+
+test("jumping again needs a landing and a short rest, so jumping nonstop meets obstacles", () => {
+  const clearRoad = play(road(NO_OBSTACLES), [walk(), still]);
+  const nonstop = play(road(), [walkAndKeepJumping(), still]);
+  assert.ok(nonstop >= clearRoad + STUMBLE_SECONDS, `${nonstop} vs ${clearRoad}`);
 });
 
 test("a player who never moves gets nowhere", () => {
@@ -104,10 +113,21 @@ test("both players meet the same obstacles", () => {
   assert.equal(together.winner(), BOTH);
 });
 
-test("the catch-up bonus closes a gap for the player behind", () => {
-  const game = road({ ...NO_OBSTACLES, seconds: 20 });
-  play(game, [walk(), startingAfter(0.5, walk())]);
-  assert.equal(game.winner(), BOTH);
+test("the catch-up bonus closes a large gap for the player behind", () => {
+  const game = road({ ...NO_OBSTACLES, seconds: 30 });
+  play(game, [walk(), startingAfter(LATE_START_SECONDS, walk())]);
+  const [leader, trailer] = game.distances();
+  assert.ok(leader - trailer < LATE_START_SECONDS * STEADY_SPEED, `${leader} vs ${trailer}`);
+});
+
+test("the catch-up bonus is modest and ignores a small gap", () => {
+  const small = road({ ...NO_OBSTACLES, seconds: 20 });
+  play(small, [walk(), startingAfter(0.5, walk())]);
+  assert.equal(small.winner(), 0);
+  const large = road({ ...NO_OBSTACLES, seconds: 20 });
+  play(large, [walk(), startingAfter(10, walk())]);
+  const [leader, trailer] = large.distances();
+  assert.ok(trailer <= (leader / 2) * (1 + MOST_CATCH_UP), `${leader} vs ${trailer}`);
 });
 
 test("the catch-up bonus never lets a player win by doing less", () => {

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createWatch } from "../../src/games/watch.js";
+import { createMashMeter } from "../../src/input/mash.js";
 import { BOTH, NONE } from "../../src/scoring.js";
 
 const FRAME = 1 / 64;
@@ -10,7 +11,8 @@ const SEEDS = [1, 2, 3, 4, 5];
 
 const idle = { pressed: false, action: false, x: 0, energy: 0 };
 const pressing = { ...idle, pressed: true, action: true };
-const shaking = { ...idle, energy: 0.8 };
+const TAPS_PER_SECOND = 8;
+const LONGEST_LIGHT_SECONDS = 3;
 const steadyTilt = { ...idle, x: 0.1, energy: 0.05 };
 
 function seeded(seed) {
@@ -50,6 +52,21 @@ function always(input) {
   return () => input;
 }
 
+function shaking(time) {
+  return { ...idle, energy: Math.round(time / FRAME) % 2 === 0 ? 0.6 : 0.8 };
+}
+
+function tappingUntilTheLight() {
+  const meter = createMashMeter();
+  return (time, game) => {
+    const tapTime =
+      Math.floor(time * TAPS_PER_SECOND) !== Math.floor((time - FRAME) * TAPS_PER_SECOND);
+    const tapping = tapTime && !game.lightShining();
+    if (tapping) meter.tap();
+    return { ...idle, pressed: tapping, action: tapping, energy: meter.read(FRAME) };
+  };
+}
+
 function jiggling(time) {
   return { ...idle, pressed: true, x: Math.round(time / FRAME) % 2 === 0 ? 1 : -1 };
 }
@@ -74,12 +91,19 @@ test("an untended sheep is lost at the edge and stays lost", () => {
 });
 
 test("moving, pressing or shaking in the light costs exactly one sheep per light", () => {
-  [pressing, shaking].forEach((input) => {
+  [always(pressing), shaking].forEach((chooser) => {
     const game = createWatch({ strayEvery: 100, lights: 3, random: seeded(2) });
-    play(game, [always(input), stand]);
+    play(game, [chooser, stand]);
     const [moved, still] = game.safeSheep();
-    assert.equal(still - moved, 3, JSON.stringify(input));
+    assert.equal(still - moved, 3);
   });
+});
+
+test("key presses that stopped before the light are not counted as moving", () => {
+  const game = createWatch({ strayEvery: 100, lights: 3, random: seeded(2) });
+  play(game, [tappingUntilTheLight(), stand]);
+  const [tapped, still] = game.safeSheep();
+  assert.equal(tapped, still);
 });
 
 test("steering back and forth in the light costs one sheep per light", () => {
@@ -95,6 +119,20 @@ test("staying still in the light costs nothing, and steady tilt in the dead zone
   const [tilted, still] = game.safeSheep();
   assert.equal(tilted, still);
   assert.ok(still >= 7);
+});
+
+test("no light lasts longer than a late stray takes to reach the edge", () => {
+  SEEDS.forEach((seed) => {
+    const game = createWatch({ random: seeded(seed) });
+    let shining = 0;
+    let longest = 0;
+    while (game.winner() === null) {
+      game.update([idle, idle], FRAME);
+      shining = game.lightShining() ? shining + FRAME : 0;
+      longest = Math.max(longest, shining);
+    }
+    assert.ok(longest <= LONGEST_LIGHT_SECONDS + FRAME, String(longest));
+  });
 });
 
 test("both players get the same straying and the same lights", () => {

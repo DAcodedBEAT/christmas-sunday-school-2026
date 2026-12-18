@@ -25,13 +25,15 @@ import {
   laneY,
   snap,
 } from "../stage.js";
+import { bothPlayers } from "./inputs.js";
+import { catchUpShare } from "./blend.js";
 
 const RESTING_ENERGY = 0.05;
 const STRIDING_ENERGY = 0.45;
 const TOP_SPEED = 250;
-const CATCH_UP_LIMIT = 0.3;
-const CATCH_UP_PER_SHARE_BEHIND = 1.5;
+const CATCH_UP = { limit: 0.12, deadBand: 250 };
 const JUMP_SECONDS = 0.6;
+const JUMP_RECOVERY_SECONDS = 0.4;
 const STUMBLE_SECONDS = 1;
 const STUMBLE_SETBACK = 110;
 const TIE_SHARE_OF_ROAD = 0.01;
@@ -125,10 +127,6 @@ function walkingSpeed(energy) {
   return TOP_SPEED * clamp(effort, 0, 1);
 }
 
-function catchUpShare(gap, roadLength) {
-  return clamp((CATCH_UP_PER_SHARE_BEHIND * gap) / roadLength, 0, CATCH_UP_LIMIT);
-}
-
 function newTraveller() {
   return {
     distance: 0,
@@ -143,6 +141,10 @@ function newTraveller() {
 
 function airborne(traveller) {
   return traveller.sinceJump < JUMP_SECONDS;
+}
+
+function readyToJump(traveller) {
+  return traveller.sinceJump >= JUMP_SECONDS + JUMP_RECOVERY_SECONDS && traveller.stumbleLeft <= 0;
 }
 
 function jumpLift(traveller) {
@@ -257,12 +259,12 @@ export function createRoad({
   function startJumpOnFreshPress(traveller, action) {
     const fresh = action && !traveller.actionHeld;
     traveller.actionHeld = action;
-    if (fresh && !airborne(traveller) && traveller.stumbleLeft <= 0) traveller.sinceJump = 0;
+    if (fresh && readyToJump(traveller)) traveller.sinceJump = 0;
   }
 
   function stride(traveller, energy, gap, dt) {
     if (traveller.stumbleLeft > 0) return 0;
-    return walkingSpeed(energy) * (1 + catchUpShare(gap, roadLength)) * dt;
+    return walkingSpeed(energy) * (1 + catchUpShare(gap, roadLength, CATCH_UP)) * dt;
   }
 
   function meetObstacle(traveller, from, to) {
@@ -301,7 +303,8 @@ export function createRoad({
     return higherScoreIfAnyoneScored(distances, roadLength * TIE_SHARE_OF_ROAD);
   }
 
-  function update(inputs, dt) {
+  function update(givenInputs, dt) {
+    const inputs = bothPlayers(givenInputs);
     if (result !== null) return;
     const lead = Math.max(...travellers.map((traveller) => traveller.distance));
     travellers.forEach((traveller, player) => {
@@ -379,5 +382,11 @@ export function createRoad({
     drawSecondsLeft(ctx, secondsLeft, seconds);
   }
 
-  return { update, draw, winner: () => result, longestSeconds: seconds };
+  return {
+    update,
+    draw,
+    winner: () => result,
+    distances: () => travellers.map((traveller) => traveller.distance),
+    longestSeconds: seconds,
+  };
 }

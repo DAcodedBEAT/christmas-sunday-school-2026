@@ -18,6 +18,7 @@ import {
   laneY,
   snap,
 } from "../stage.js";
+import { bothPlayers } from "./inputs.js";
 
 const GOLD = 0;
 const BLUE = 1;
@@ -281,7 +282,8 @@ export function createLamp({
     settle();
   }
 
-  function update(inputs, dt) {
+  function update(givenInputs, dt) {
+    const inputs = bothPlayers(givenInputs);
     if (result !== null) return;
     const fresh = freshActions(inputs);
     if (swapLeft > 0) swapLeft -= dt;

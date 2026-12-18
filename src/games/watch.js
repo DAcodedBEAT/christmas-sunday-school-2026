@@ -13,6 +13,8 @@ import {
   laneY,
   snap,
 } from "../stage.js";
+import { bothPlayers } from "./inputs.js";
+import { lerp } from "./blend.js";
 
 const LEFT = -1;
 const RIGHT = 1;
@@ -44,7 +46,6 @@ const LIGHTS_FROM_SECONDS = 8;
 const LIGHTS_END_MARGIN_SECONDS = 1.5;
 const WARNING_SECONDS = 0.6;
 const LIGHT_SECONDS = 3;
-const LAST_LIGHT_SECONDS = 4.5;
 const LIGHT_GAP_SECONDS = 1.5;
 const LIGHT_GRACE_SECONDS = 0.15;
 
@@ -103,25 +104,16 @@ const GRAZE_STAGGER = 1.2;
 const STARTLE_HOP = { kind: "hop", height: 3 };
 const SHEPHERD_BREATH = { kind: "breathe", every: 0.8 };
 
-function lerp(from, to, share) {
-  return from + (to - from) * share;
-}
-
-function lightDuration(index, count) {
-  return index === count - 1 ? LAST_LIGHT_SECONDS : LIGHT_SECONDS;
-}
-
 function lightSchedule({ seconds, lights, random }) {
   const span = seconds - LIGHTS_FROM_SECONDS - LIGHTS_END_MARGIN_SECONDS;
-  const needed = WARNING_SECONDS + LAST_LIGHT_SECONDS + LIGHT_GAP_SECONDS;
+  const needed = WARNING_SECONDS + LIGHT_SECONDS + LIGHT_GAP_SECONDS;
   const count = clamp(Math.floor(span / needed), 0, lights);
   const slot = span / count;
   return Array.from({ length: count }, (_, index) => {
-    const duration = lightDuration(index, count);
-    const slack = slot - WARNING_SECONDS - duration - LIGHT_GAP_SECONDS;
+    const slack = slot - needed;
     const warnAt = LIGHTS_FROM_SECONDS + index * slot + random() * slack;
     const shineAt = warnAt + WARNING_SECONDS;
-    return { warnAt, shineAt, endAt: shineAt + duration };
+    return { warnAt, shineAt, endAt: shineAt + LIGHT_SECONDS };
   });
 }
 
@@ -154,9 +146,16 @@ function skyAt(lights, time) {
   return { phase: time < light.shineAt ? WARNING : LIGHT, index, light };
 }
 
-function moving(input) {
+function shaking(energy, energyBefore) {
+  return energy > STILL_ENERGY && energy > energyBefore;
+}
+
+function moving(input, energyBefore) {
   return (
-    input.pressed || input.action || Math.abs(input.x) > STILL_TILT || input.energy > STILL_ENERGY
+    input.pressed ||
+    input.action ||
+    Math.abs(input.x) > STILL_TILT ||
+    shaking(input.energy, energyBefore)
   );
 }
 
@@ -191,6 +190,7 @@ function freshLane(flockSize) {
     caughtInLight: -1,
     caughtAt: -Infinity,
     turnedBack: 0,
+    energy: 0,
   };
 }
 
@@ -349,7 +349,7 @@ export function createWatch({
 
   function watchForMovement(lane, input, sky) {
     const settling = elapsed - sky.light.shineAt < LIGHT_GRACE_SECONDS;
-    if (settling || lane.caughtInLight === sky.index || !moving(input)) return;
+    if (settling || lane.caughtInLight === sky.index || !moving(input, lane.energy)) return;
     lane.caughtInLight = sky.index;
     lane.caughtAt = elapsed;
     loseOneFromFold(lane);
@@ -397,11 +397,13 @@ export function createWatch({
   function tend(lane, input, sky, dt) {
     if (sky.phase === LIGHT) watchForMovement(lane, input, sky);
     else walk(lane, input, dt);
+    lane.energy = input.energy;
     lane.field.forEach((sheep) => moveSheep(lane, sheep, dt));
     lane.field = lane.field.filter(stillInField);
   }
 
-  function update(inputs, dt) {
+  function update(givenInputs, dt) {
+    const inputs = bothPlayers(givenInputs);
     if (result !== null) return;
     elapsed += dt;
     const sky = skyAt(lightTimes, elapsed);

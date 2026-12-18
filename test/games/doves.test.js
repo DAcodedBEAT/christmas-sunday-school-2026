@@ -4,7 +4,10 @@ import { createDoves } from "../../src/games/doves.js";
 import { BOTH, NONE } from "../../src/scoring.js";
 
 const FRAME = 1 / 64;
-const LOCK_SECONDS = 1.5;
+const LOCK_SECONDS = 0.9;
+const SHORTEST_DWELL_SECONDS = 1.1;
+const TAP_AGAIN_AFTER_SECONDS = 1;
+const HARDEST_PACE = { startInterval: 2.6, endInterval: 1.1 };
 const SEEDS = [1, 2, 3, 4, 5];
 
 const idle = { pressed: false, action: false, x: 0, energy: 0 };
@@ -124,6 +127,43 @@ test("a press on an empty gate locks the player out, so the family then scores n
   tap(game, [down, idle]);
   step(game, [idle, down]);
   assert.deepEqual(game.scores(), [0, 1]);
+});
+
+test("every group stands in the gateway long enough for a child to react", () => {
+  SEEDS.forEach((seed) => {
+    [{}, HARDEST_PACE].forEach((settings) => {
+      const game = createDoves({ random: seeded(seed), ...settings });
+      let since = 0;
+      let previous = null;
+      while (game.winner() === null) {
+        step(game, [idle, idle]);
+        const now = game.inGateway();
+        if (now !== previous && previous !== null) {
+          assert.ok(since >= SHORTEST_DWELL_SECONDS - FRAME, `${since}s`);
+        }
+        since = now === previous ? since + FRAME : FRAME;
+        previous = now;
+      }
+    });
+  });
+});
+
+test("a wrong press locks a player out for less time than a family stays", () => {
+  const firstFamily = arrivals(createDoves({ random: seeded(4) })).find(
+    ({ kind }) => kind === "family",
+  );
+  const game = createDoves({ random: seeded(4) });
+  const missAt = firstFamily.time - SHORTEST_DWELL_SECONDS / 2;
+  let time = 0;
+  while (time < missAt) {
+    step(game, [idle, idle]);
+    time += FRAME;
+  }
+  tap(game, [down, idle]);
+  runUntil(game, () => (time += FRAME) >= missAt + TAP_AGAIN_AFTER_SECONDS);
+  assert.equal(game.inGateway(), "family");
+  tap(game, [down, idle]);
+  assert.deepEqual(game.scores(), [1, 0]);
 });
 
 test("a button held from before does not count", () => {

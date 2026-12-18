@@ -11,7 +11,7 @@ const STANDARD = {
   draw: { maxDecoys: 3, maxWait: 5 },
   steer: { seconds: 20, tolerance: 120 },
   still: { seconds: 12 },
-  echo: { showSeconds: 0.6 },
+  echo: { showSeconds: 0.6, firstLength: 3 },
   cradle: { swaysPerMinute: 30, interruptionEvery: 5 },
   road: { obstacleSpacing: 600, roadLength: 6600 },
   watch: { strayEvery: 4 },
@@ -26,7 +26,7 @@ const CHANGE_PER_LEVEL = {
   draw: { maxDecoys: 1 },
   steer: { seconds: 2.5, tolerance: -15 },
   still: { seconds: 1.5 },
-  echo: { showSeconds: -0.1 },
+  echo: { showSeconds: -0.1, firstLength: 1 },
   cradle: { swaysPerMinute: 4.5, interruptionEvery: -0.75 },
   road: { obstacleSpacing: -75, roadLength: 400 },
   watch: { strayEvery: -0.75 },
@@ -35,6 +35,7 @@ const CHANGE_PER_LEVEL = {
   doves: { startInterval: -0.5, endInterval: -0.25 },
 };
 
+const SETTING_RANGES = { echo: { firstLength: [2, 4] } };
 const QUICKER_WAIT_PER_EASIER_LEVEL = 1;
 const HELP_STARTS_AFTER_SECONDS = { race: 15, gentle: 15 };
 const SECONDS_TO_FULL_HELP = 10;
@@ -51,12 +52,17 @@ export function difficultyLevel(secondsAheadOfPlan) {
   return harder - easier;
 }
 
+function withinRange(type, name, value) {
+  const range = SETTING_RANGES[type]?.[name];
+  return range ? clamp(value, ...range) : value;
+}
+
 function scaledSettings(type, settings, level) {
   const changes = Object.entries(CHANGE_PER_LEVEL[type] ?? {});
   return Object.fromEntries(
     changes.map(([name, perLevel]) => [
       name,
-      (settings[name] ?? STANDARD[type][name]) + perLevel * level,
+      withinRange(type, name, (settings[name] ?? STANDARD[type][name]) + perLevel * level),
     ]),
   );
 }

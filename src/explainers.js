@@ -27,7 +27,7 @@ export const explainers = {
     reference: "Matthew 1:20, 24",
     whyThisGame: "Joseph did what the angel told him. Can you remember the message?",
     steps: [
-      "Watch the angel's message: star, heart, house.",
+      "Watch the angel's message: lamp, heart, house.",
       {
         motion: "Repeat it: tilt left, press a button, or tilt right.",
         buttons: "Repeat it: stick left, press a button, or stick right.",

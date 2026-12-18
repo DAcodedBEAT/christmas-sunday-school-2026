@@ -14,9 +14,10 @@ import {
   fillPanel,
   laneY,
 } from "../stage.js";
+import { bothPlayers } from "./inputs.js";
 
 const SYMBOLS = [
-  { sprite: "messageStar", mark: "markStar" },
+  { sprite: "messageLamp", mark: "markLamp" },
   { sprite: "messageHeart", mark: "markHeart" },
   { sprite: "messageHouse", mark: "markHouse" },
 ];
@@ -210,7 +211,8 @@ export function createEcho({
     }
   }
 
-  function update(inputs, dt) {
+  function update(givenInputs, dt) {
+    const inputs = bothPlayers(givenInputs);
     if (result !== null) return;
     const presses = freshPresses(inputs);
     phaseElapsed += dt;

@@ -5,8 +5,6 @@ import { BOTH, NONE } from "../../src/scoring.js";
 
 const FRAME = 1 / 64;
 const SETTLE = 2 * FRAME;
-const SWAYS_PER_SECOND = 30 / 60;
-const VERSE_TEMPOS = [[1], [1.25], [1.4, 1.75, 1.3]];
 const GENTLE_ENERGY = 0.2;
 const ROUGH_ENERGY = 1;
 const ROUGH_SECONDS = 0.3;
@@ -15,33 +13,9 @@ const TINY_SLIP = { from: 5, seconds: 0.2 };
 const SPARSE_INTERRUPTIONS = { interruptionEvery: 12, random: () => 0.5 };
 const SPARSE_INTERRUPTION_TIMES = [27, 37.2];
 const HUSH_DELAY = 0.3;
+const MASH_EVERY_SECONDS = 0.5;
 
 const idle = { pressed: false, action: false, x: 0, energy: 0 };
-
-function tempoAt(time, seconds) {
-  const verseSeconds = seconds / 3;
-  const verse = Math.min(Math.floor(time / verseSeconds), 2);
-  const tempos = VERSE_TEMPOS[verse];
-  const share = time / verseSeconds - verse;
-  return tempos[Math.min(Math.floor(share * tempos.length), tempos.length - 1)];
-}
-
-function createGuide(seconds) {
-  let phase = 0;
-  let time = 0;
-  return {
-    advance() {
-      time += FRAME;
-      phase += FRAME * SWAYS_PER_SECOND * tempoAt(time, seconds) * 2 * Math.PI;
-    },
-    get sway() {
-      return Math.sin(phase);
-    },
-    get time() {
-      return time;
-    },
-  };
-}
 
 const tilting = (sway) => ({ ...idle, pressed: true, x: sway, energy: GENTLE_ENERGY });
 const keying = (sway) => ({ ...tilting(sway), x: Math.abs(sway) < 0.5 ? 0 : Math.sign(sway) });
@@ -65,17 +39,21 @@ function hushingAt(times) {
   };
 }
 
+function hushingEvery(seconds) {
+  return (sway, time) => ({ ...tilting(sway), action: time % seconds < SETTLE });
+}
+
 function holdingAction(sway) {
   return { ...tilting(sway), action: true };
 }
 
 function play(players, settings = {}) {
   const game = createCradle({ random: () => 0.5, ...settings });
-  const guide = createGuide(settings.seconds ?? 45);
+  let time = 0;
   while (game.winner() === null) {
-    const inputs = players.map((player) => player(guide.sway, guide.time));
+    const inputs = players.map((player) => player(game.sway(), time));
     game.update(inputs, FRAME);
-    guide.advance();
+    time += FRAME;
   }
   return game.winner();
 }
@@ -103,6 +81,13 @@ test("a hushed interruption costs nothing and an ignored one costs meter", () =>
   assert.equal(play([tilting, slip], SPARSE_INTERRUPTIONS), 1);
 });
 
+test("a hush with no animal calling knocks the meter, so mashing hush loses to hushing on cue", () => {
+  const strayHush = hushingAt([SLIP.from]);
+  assert.equal(play([strayHush, tilting], { interruptionEvery: Infinity }), 1);
+  const masher = hushingEvery(MASH_EVERY_SECONDS);
+  assert.equal(play([masher, hushingAt(SPARSE_INTERRUPTION_TIMES)], SPARSE_INTERRUPTIONS), 1);
+});
+
 test("an action button held from before an interruption does not hush it", () => {
   assert.equal(play([holdingAction, tilting], SPARSE_INTERRUPTIONS), BOTH);
   assert.equal(
@@ -128,11 +113,7 @@ test("update does nothing after a result", () => {
   const game = createCradle({ seconds: 3 });
   for (let time = 0; time < 4; time += FRAME) game.update([idle, idle], FRAME);
   assert.equal(game.winner(), NONE);
-  const guide = createGuide(3);
-  for (let time = 0; time < 20; time += FRAME) {
-    game.update([tilting(guide.sway), idle], FRAME);
-    guide.advance();
-  }
+  for (let time = 0; time < 20; time += FRAME) game.update([tilting(game.sway()), idle], FRAME);
   assert.equal(game.winner(), NONE);
 });
 

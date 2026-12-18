@@ -45,6 +45,14 @@ test("an easier quick-draw has fewer decoys and a shorter wait", () => {
   assert.equal(pacedGame(watch, 2).settings.maxWait, undefined);
 });
 
+test("an easier message game starts with shorter messages, never shorter than two", () => {
+  const echo = { type: "echo", settings: {} };
+  assert.deepEqual(
+    LEVELS.map((level) => pacedGame(echo, level).settings.firstLength),
+    [2, 2, 3, 4, 4],
+  );
+});
+
 test("levels beyond the range are treated as the nearest end", () => {
   const still = { type: "still", settings: { seconds: 10 } };
   assert.deepEqual(pacedGame(still, 9), pacedGame(still, 2));

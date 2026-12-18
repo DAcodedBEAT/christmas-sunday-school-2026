@@ -28,6 +28,8 @@ import {
   laneY,
   snap,
 } from "../stage.js";
+import { bothPlayers } from "./inputs.js";
+import { catchUpShare, lerp } from "./blend.js";
 
 const WALKING = "walking";
 const FALLEN = "fallen";
@@ -36,13 +38,13 @@ const ARRIVED = "arrived";
 
 const WALK_SPEED = 190;
 const CATCH_UP_LIMIT = 0.25;
-const CATCH_UP_PER_SHARE_BEHIND = 1.5;
 const LEAN_LIMIT = 1;
 const FALL_RATE = 0.7;
 const PUSH_RATE = 1.3;
 const TILT_DEAD_ZONE = 0.1;
 const FALL_SECONDS = 0.4;
-const PICK_UP_SECONDS = 1;
+const PICK_UP_SECONDS = 1.5;
+const LEAN_AFTER_PICK_UP = 0.35;
 const TIE_SHARE_OF_ROAD = 0.01;
 const SPACING_JITTER = 0.4;
 const CLEAR_ROAD_BEFORE_HOUSE = 500;
@@ -148,21 +150,12 @@ function steering(x) {
   return Math.abs(x) <= TILT_DEAD_ZONE ? 0 : clamp(x, -1, 1);
 }
 
-function catchUpShare(gap, roadLength) {
-  return clamp((CATCH_UP_PER_SHARE_BEHIND * gap) / roadLength, 0, CATCH_UP_LIMIT);
-}
-
-function lerp(from, to, share) {
-  return from + (to - from) * share;
-}
-
 function newCaravan() {
   return {
     distance: 0,
     lean: 0,
     phase: WALKING,
     phaseSeconds: 0,
-    actionHeld: false,
     nextBump: 0,
     sinceBump: Infinity,
     stretch: 0,
@@ -404,7 +397,7 @@ export function createGifts({
 
   function walk(caravan, input, gap, dt) {
     const from = caravan.distance;
-    const speed = WALK_SPEED * (1 + catchUpShare(gap, roadLength));
+    const speed = WALK_SPEED * (1 + catchUpShare(gap, roadLength, { limit: CATCH_UP_LIMIT }));
     caravan.distance = Math.min(from + speed * dt, roadLength);
     noteGust(caravan);
     sway(caravan, input, dt);
@@ -413,19 +406,18 @@ export function createGifts({
     else if (caravan.distance >= roadLength) enterPhase(caravan, ARRIVED);
   }
 
-  function pickUp(caravan, freshPress) {
-    if (caravan.phase === FALLEN && freshPress) enterPhase(caravan, STOOPING);
+  function pickUp(caravan, action) {
+    if (caravan.phase === FALLEN && action) enterPhase(caravan, STOOPING);
     if (caravan.phase === STOOPING && caravan.phaseSeconds >= PICK_UP_SECONDS) {
+      caravan.lean = caravan.fallSide * LEAN_AFTER_PICK_UP;
       enterPhase(caravan, WALKING);
     }
   }
 
   function noteInput(caravan, input) {
     const action = Boolean(input.action);
-    const freshPress = action && !caravan.actionHeld;
-    caravan.actionHeld = action;
     if (action || steering(input.x) !== 0) caravan.tended = true;
-    return freshPress;
+    return action;
   }
 
   function noteStretch(caravan, dt) {
@@ -435,12 +427,12 @@ export function createGifts({
   }
 
   function travel(caravan, input, gap, dt) {
-    const freshPress = noteInput(caravan, input);
+    const action = noteInput(caravan, input);
     caravan.phaseSeconds += dt;
     caravan.sinceBump += dt;
     caravan.sinceGust += dt;
     if (caravan.phase === WALKING) walk(caravan, input, gap, dt);
-    else pickUp(caravan, freshPress);
+    else pickUp(caravan, action);
     noteStretch(caravan, dt);
   }
 
@@ -456,7 +448,8 @@ export function createGifts({
     return higherScoreIfAnyoneScored(caravans.map(progress), roadLength * TIE_SHARE_OF_ROAD);
   }
 
-  function update(inputs, dt) {
+  function update(givenInputs, dt) {
+    const inputs = bothPlayers(givenInputs);
     if (result !== null) return;
     const lead = Math.max(...caravans.map((caravan) => caravan.distance));
     caravans.forEach((caravan, player) => {

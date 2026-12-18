@@ -13,6 +13,8 @@ import {
   fillPanel,
   laneY,
 } from "../stage.js";
+import { bothPlayers } from "./inputs.js";
+import { lerp } from "./blend.js";
 
 const FAMILY = "family";
 const ONE_DOVE = "oneDove";
@@ -25,15 +27,16 @@ const NEAR_MISSES = [ONE_DOVE, NO_BABY];
 const STAGES = [
   { from: 0, nearMissChance: 0 },
   { from: 0.35, nearMissChance: 0.5 },
-  { from: 0.7, nearMissChance: 0.85 },
+  { from: 0.7, nearMissChance: 0.65 },
 ];
 
 const DWELL_SHARE = 0.5;
+const SHORTEST_DWELL_SECONDS = 1.1;
 const CLOSE_WALK_SHARE = 0.25;
 const PAIRS_FROM_PROGRESS = 0.75;
 const END_MARGIN_SECONDS = 0.5;
 const STILL_SECONDS = 1.2;
-const LOCK_SECONDS = 1.5;
+const LOCK_SECONDS = 0.9;
 
 const SCENE_TOP = 60;
 const SCENE = {
@@ -106,10 +109,6 @@ const WAIT_WORDS = "Wait";
 const WAIT_OFFSET_Y = 85;
 const WAIT_X = 135;
 
-function lerp(from, to, share) {
-  return from + (to - from) * share;
-}
-
 function stageAt(progress) {
   return STAGES.findLast((stage) => progress >= stage.from);
 }
@@ -124,7 +123,8 @@ function nextTiming(walkFrom, index, { seconds, startInterval, endInterval }) {
   const closeBehind = progress >= PAIRS_FROM_PROGRESS && index % 2 === 1;
   const walk = interval * (1 - DWELL_SHARE) * (closeBehind ? CLOSE_WALK_SHARE : 1);
   const arriveAt = walkFrom + walk;
-  return { walkFrom, arriveAt, leaveAt: arriveAt + interval * DWELL_SHARE, progress };
+  const dwell = Math.max(interval * DWELL_SHARE, SHORTEST_DWELL_SECONDS);
+  return { walkFrom, arriveAt, leaveAt: arriveAt + dwell, progress };
 }
 
 function groupTimings(settings) {
@@ -304,7 +304,8 @@ export function createDoves({
     else if (!group.claimed) welcome(group, pressers);
   }
 
-  function update(inputs, dt) {
+  function update(givenInputs, dt) {
+    const inputs = bothPlayers(givenInputs);
     if (result !== null) return;
     const presses = freshPresses(inputs);
     elapsed += dt;

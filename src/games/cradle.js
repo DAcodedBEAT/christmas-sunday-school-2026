@@ -15,6 +15,7 @@ import {
   laneY,
   snap,
 } from "../stage.js";
+import { bothPlayers } from "./inputs.js";
 
 const VERSE_WORDS = ["First verse", "Second verse", "Third verse"];
 const VERSE_TEMPOS = [[1], [1.25], [1.4, 1.75, 1.3]];
@@ -30,6 +31,7 @@ const DRAIN_SHARE = 0.5;
 const ROUGH_ENERGY = 0.6;
 const WAKE_KNOCK = 0.15;
 const STIR_KNOCK = 0.12;
+const NEEDLESS_HUSH_KNOCK = 0.05;
 const AWAKE_SECONDS = 1.5;
 const HUSH_WINDOW_SECONDS = 1.5;
 const SHORTEST_GAP_SECONDS = HUSH_WINDOW_SECONDS + 0.5;
@@ -182,6 +184,7 @@ export function createCradle({
   function hush(player) {
     const interruption = activeInterruption();
     if (interruption) interruption.hushed[player] = true;
+    else wake(player, NEEDLESS_HUSH_KNOCK);
   }
 
   function settle(interruption) {
@@ -200,7 +203,8 @@ export function createCradle({
     return higherScoreIfAnyoneScored(scores, TIE_MARGIN);
   }
 
-  function update(inputs, dt) {
+  function update(givenInputs, dt) {
+    const inputs = bothPlayers(givenInputs);
     if (result !== null) return;
     const hushes = freshHushes(inputs);
     elapsed += dt;
@@ -340,5 +344,11 @@ export function createCradle({
     drawSecondsLeft(ctx, seconds - elapsed, seconds);
   }
 
-  return { update, draw, winner: () => result, longestSeconds: seconds };
+  return {
+    update,
+    draw,
+    winner: () => result,
+    sway: () => Math.sin(phase),
+    longestSeconds: seconds,
+  };
 }

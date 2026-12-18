@@ -5,7 +5,10 @@ import { BOTH, NONE } from "../../src/scoring.js";
 
 const FRAME = 1 / 64;
 const SETTLE = 2 * FRAME;
-const PICK_UP_SECONDS = 1;
+const PICK_UP_SECONDS = 1.5;
+const LEAN_AFTER_PICK_UP = 0.35;
+const FLAIL_EVERY_SECONDS = 0.3;
+const FLAILING_SHARE_OF_ROAD = 0.8;
 const SEEDS = [1, 2, 3, 4, 5];
 const ROAD_LENGTH = 8000;
 const STRETCH_COUNT = 3;
@@ -67,6 +70,11 @@ const keys = tapping(KEY_DEAD_ZONE);
 const still = () => idle;
 const steadyLate = waitingFor(IGNORE_SECONDS, steady);
 const holdingAction = (time, lean) => ({ ...steadyLate(time, lean), action: true });
+
+function flailing(time) {
+  const side = Math.floor(time / FLAIL_EVERY_SECONDS) % 3;
+  return { ...idle, pressed: true, x: side - 1, action: pressingNowAndThen(time) };
+}
 
 function waitingFor(seconds, script) {
   return (time, lean) => (time < seconds ? idle : script(time, lean));
@@ -134,13 +142,39 @@ test("ignoring the lean drops a gift, and a drop costs time", () => {
   assert.ok(late >= clean + PICK_UP_SECONDS, `${late} vs ${clean}`);
 });
 
-test("a gift is only picked up by a fresh press of the action button", () => {
+test("a held action button picks the gift up as well as a fresh press", () => {
   const game = gifts({ seconds: 20 });
   play(game, [holdingAction, steadyLate]);
   const [held, pressed] = game.distances();
   assert.equal(game.drops()[0], 1);
-  assert.ok(pressed > held, `${pressed} vs ${held}`);
-  assert.equal(game.winner(), 1);
+  assert.ok(held >= pressed, `${held} vs ${pressed}`);
+});
+
+test("after a pick-up the load still leans towards the side it fell", () => {
+  const game = gifts();
+  let leanBeforeDrop = 0;
+  let leanAfterPickUp = 0;
+  play(game, [(time) => ({ ...still(time), action: true }), still], {
+    limit: IGNORE_SECONDS * 2,
+    onFrame: () => {
+      const lean = game.leans()[0];
+      if (game.drops()[0] === 0) leanBeforeDrop = lean;
+      else if (leanAfterPickUp === 0) leanAfterPickUp = lean;
+    },
+  });
+  assert.equal(Math.sign(leanAfterPickUp), Math.sign(leanBeforeDrop));
+  assert.ok(Math.abs(leanAfterPickUp) >= LEAN_AFTER_PICK_UP, String(leanAfterPickUp));
+});
+
+test("flailing at the keys drops gifts often and falls far short of the house", () => {
+  SEEDS.forEach((seed) => {
+    const game = createGifts({ random: seeded(seed) });
+    play(game, [flailing, still]);
+    assert.ok(
+      game.distances()[0] < ROAD_LENGTH * FLAILING_SHARE_OF_ROAD,
+      String(game.distances()[0]),
+    );
+  });
 });
 
 test("both players meet the same bumps and the same wind", () => {

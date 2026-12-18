@@ -28,10 +28,13 @@ export function createPreflightCheck({ target, doc, joyCons, gamepads, room, pla
     KeyT: whenOpen(playTestChime),
   };
 
-  target.addEventListener("keydown", (event) => {
-    if (event.repeat || withBrowserModifier(event)) return;
+  function handleKey(event) {
     if (open) keysSeen.add(event.code);
     keyActions[event.code]?.();
+  }
+
+  target.addEventListener("keydown", (event) => {
+    if (!event.repeat && !withBrowserModifier(event)) handleKey(event);
   });
 
   function update(inputs, heard, shout) {

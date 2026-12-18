@@ -360,3 +360,24 @@ test("flicking at the wrong moment locks bracing for a moment", () => {
   });
   assert.equal(boosted, false);
 });
+
+test("a load leaning far shows which way to go, against the lean, before it drops", () => {
+  const game = gifts();
+  const warned = [];
+  play(game, [still, still], {
+    limit: IGNORE_SECONDS * 2,
+    onFrame: () => {
+      const [warning] = game.leanWarnings();
+      if (game.drops()[0] === 0 && warning !== 0) warned.push(warning * Math.sign(game.leans()[0]));
+    },
+  });
+  assert.ok(game.drops()[0] >= 1);
+  assert.ok(warned.length > 0);
+  assert.ok(warned.every((againstLean) => againstLean === -1));
+});
+
+test("a steady load shows no warning", () => {
+  const game = gifts(NO_BUMPS);
+  game.update([idle, idle], FRAME);
+  assert.deepEqual(game.leanWarnings(), [0, 0]);
+});

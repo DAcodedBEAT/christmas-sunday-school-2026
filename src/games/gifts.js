@@ -6,6 +6,7 @@ import {
   LANE_SCENE_RIGHT,
   PROGRESS_GOAL,
   clipToLaneScene,
+  drawChevron,
   drawHillRange,
   drawProgressStrip,
   drawRoadMarks,
@@ -155,6 +156,9 @@ const WIND_WORDS_SECONDS = 1.5;
 const PICK_UP_WORDS = "Scoop it!";
 const BRACE_WORDS = "Brace!";
 const BOOST_WORDS = "Star speed!";
+const LEAN_WARNING_FROM = 0.5;
+const LEAN_WARNING_WORDS = { [-1]: "Go left!", 1: "Go right!" };
+const LEAN_ARROW = { x: 900, reach: 250, offsetY: -60 };
 const SPARKLES = [
   { behind: 150, height: 40, phase: 0 },
   { behind: 190, height: 90, phase: 2 },
@@ -309,6 +313,18 @@ function drawSparkles(ctx, center, caravan) {
     const wobble = Math.sin(caravan.boostLeft * SPARKLE_SPEED + phase) * SPARKLE_WOBBLE;
     drawSprite(ctx, "spark", CAMEL_X - behind, center + FEET - height + wobble);
   });
+}
+
+function leanWarning(caravan) {
+  const leaningFar = caravan.phase === WALKING && Math.abs(caravan.lean) >= LEAN_WARNING_FROM;
+  return leaningFar ? -Math.sign(caravan.lean) : 0;
+}
+
+function drawLeanArrow(ctx, center, caravan) {
+  const direction = leanWarning(caravan);
+  if (direction === 0) return;
+  const x = LEAN_ARROW.x + direction * LEAN_ARROW.reach;
+  drawChevron(ctx, x, center + LEAN_ARROW.offsetY, direction, WORD_COLORS.warning);
 }
 
 function drawGauge(ctx, center, caravan, player) {
@@ -584,6 +600,7 @@ export function createGifts({
     drawCamel(ctx, center, caravan);
     drawStack(ctx, center, caravan);
     drawLooseGift(ctx, center, caravan);
+    drawLeanArrow(ctx, center, caravan);
     if (caravan.phase !== ARRIVED) drawGauge(ctx, center, caravan, player);
     ctx.restore();
   }
@@ -601,8 +618,11 @@ export function createGifts({
 
   function captionFor(caravan) {
     if (caravan.phase === FALLEN) return { words: PICK_UP_WORDS, color: WORD_COLORS.warning };
-    if (boosting(caravan)) return { words: BOOST_WORDS };
     if (braceable(caravan)) return { words: BRACE_WORDS };
+    if (leanWarning(caravan) !== 0) {
+      return { words: LEAN_WARNING_WORDS[leanWarning(caravan)], color: WORD_COLORS.warning };
+    }
+    if (boosting(caravan)) return { words: BOOST_WORDS };
     const words = headline(caravan);
     return words ? { words } : null;
   }
@@ -630,6 +650,7 @@ export function createGifts({
     distances: () => caravans.map((caravan) => caravan.distance),
     leans: () => caravans.map((caravan) => caravan.lean),
     drops: () => caravans.map((caravan) => caravan.drops),
+    leanWarnings: () => caravans.map(leanWarning),
     boosts: () => caravans.map((caravan) => caravan.boostLeft),
     takeEvents: events.take,
     longestSeconds: seconds,

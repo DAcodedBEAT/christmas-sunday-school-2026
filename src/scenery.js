@@ -17,6 +17,16 @@ const ROCK_COLORS = { base: PALETTE.stone, cap: PALETTE.white };
 const STRIP = { left: 260, right: 1280, y: 100, height: 20 };
 const STRIP_MARKER = { size: 30, ys: [70, 150] };
 
+const CHEVRON = { size: 4 * PIXEL, rows: 3 };
+
+export function drawChevron(ctx, x, y, direction, color) {
+  ctx.fillStyle = color;
+  for (let row = -CHEVRON.rows; row <= CHEVRON.rows; row += 1) {
+    const inset = (CHEVRON.rows - Math.abs(row)) * CHEVRON.size * direction;
+    ctx.fillRect(snap(x + inset), snap(y + row * CHEVRON.size), CHEVRON.size, CHEVRON.size);
+  }
+}
+
 export function wrapped(value, period) {
   return ((value % period) + period) % period;
 }

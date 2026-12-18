@@ -18,6 +18,7 @@ import {
   laneY,
   snap,
 } from "../stage.js";
+import { drawChevron } from "../scenery.js";
 import { BAD, BIG, GOOD, createEventLog } from "./events.js";
 import { lerp } from "./blend.js";
 import { bothPlayers } from "./inputs.js";
@@ -102,7 +103,7 @@ const ROLE_ICON = { offsetY: 45, scale: 2, readyHaloRadius: 50 };
 const ROLE_X = 135;
 const OIL_METER = { x: 55, offsetY: 105, width: 160, height: 15 };
 const HINT_Y = SCENE.y + SKY_HEIGHT / 2;
-const CHEVRON = { gap: 270, size: 4 * PIXEL, rows: 3 };
+const CHEVRON_GAP = 270;
 const SWAP_Y = 330;
 const SWAP_LINE_GAP = 75;
 const OPENING_HINT_SECONDS = 2.5;
@@ -163,14 +164,6 @@ function fillSpan(ctx, y, left, right, color) {
   if (right <= left) return;
   ctx.fillStyle = color;
   ctx.fillRect(snap(left), y, snap(right) - snap(left), PIXEL);
-}
-
-function drawChevron(ctx, x, y, direction, color) {
-  ctx.fillStyle = color;
-  for (let row = -CHEVRON.rows; row <= CHEVRON.rows; row += 1) {
-    const inset = (CHEVRON.rows - Math.abs(row)) * CHEVRON.size * direction;
-    ctx.fillRect(snap(x + inset), snap(y + row * CHEVRON.size), CHEVRON.size, CHEVRON.size);
-  }
 }
 
 function drawScoreRow(ctx, count) {
@@ -565,7 +558,7 @@ export function createLamp({
 
   function drawBackArrow(ctx, color) {
     const direction = pathX(traveled) > familyX ? 1 : -1;
-    const x = sceneX(familyX) + direction * CHEVRON.gap;
+    const x = sceneX(familyX) + direction * CHEVRON_GAP;
     drawChevron(ctx, x, FEET_Y - PERSON_HALF_HEIGHT, -direction, color);
   }
 

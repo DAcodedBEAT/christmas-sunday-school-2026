@@ -3,6 +3,8 @@ import { PLAYER_COLORS, PLAYER_NAMES } from "./stage.js";
 
 const CONTROLS_HINT = "Gold: A · W · D     Blue: J · I · L     or one Joy-Con each";
 
+const READOUT_HELP = "- connect   [ hold level   ] tilt right";
+
 function element(tag, className, text = "") {
   const node = document.createElement(tag);
   node.className = className;
@@ -143,13 +145,13 @@ export function createViews(root) {
     readout.hidden = !readout.hidden;
   }
 
-  function showInputReadout(inputs, joyConCount) {
+  function showInputReadout(inputs, joyConStatus) {
     if (readout.hidden) return;
     const lines = inputs.map(
       ({ pressed, x, energy }, player) =>
-        `${PLAYER_NAMES[player]}  press ${pressed ? "■" : "□"}  steer ${x.toFixed(2)}  energy ${energy.toFixed(2)}`,
+        `${PLAYER_NAMES[player]}  Joy-Con ${joyConStatus[player]}  press ${pressed ? "■" : "□"}  steer ${x.toFixed(2)}  energy ${energy.toFixed(2)}`,
     );
-    readout.textContent = [`Joy-Cons connected: ${joyConCount}`, ...lines].join("\n");
+    readout.textContent = [READOUT_HELP, ...lines].join("\n");
   }
 
   return {

@@ -30,6 +30,7 @@ Host keys (for you):
 | =                    | Full screen on or off.                                                             |
 | - (minus)            | Connect one Joy-Con. Press once per controller.                                    |
 | ` (backtick)         | Show or hide the live controller readout, for testing.                             |
+| [ then ]             | Calibrate Joy-Cons: `[` while held level, `]` while tilted right.                  |
 
 Player keys (for the two players):
 
@@ -47,8 +48,10 @@ The keyboard always works. Joy-Cons add shaking and tilting.
 1. Pair each Joy-Con with the Mac first: hold the small sync button on its rail until the lights run, then choose it in System Settings > Bluetooth. Pair one at a time.
 2. In the game, press the minus key (-). Chrome shows a list. Choose the Joy-Con and click Connect.
 3. The first Joy-Con connected is Gold. Press minus again for the second; it is Blue.
-4. Press the backtick key (`) to see the live readout. Check that pressing a button, tilting and shaking each change the numbers for the right player.
-5. Each player holds one Joy-Con sideways. Any button is the action button.
+4. Press the backtick key (`) to see the live readout.
+5. Calibrate. Both players hold their Joy-Con flat and still: press `[`. Then both tilt to the right, as far as feels comfortable: press `]`. The readout shows "calibrated" for each player.
+6. Check the readout: tilting right makes "steer" go up to 1, tilting left down to -1; holding still gives "energy" 0; shaking pushes it towards 1.
+7. Each player holds one Joy-Con sideways. Any button is the action button. Calibrate again if a player changes how they hold it.
 
 After the session, re-attach the Joy-Cons to the Switch to pair them with it again.
 

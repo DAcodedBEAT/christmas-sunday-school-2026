@@ -76,6 +76,8 @@ const HOST_KEYS = {
   Digit0: session.skip,
   Equal: toggleFullScreen,
   Minus: joyCons.connect,
+  BracketLeft: joyCons.captureLevel,
+  BracketRight: joyCons.captureTiltedRight,
   Backquote: views.toggleInputReadout,
 };
 
@@ -104,7 +106,7 @@ function frame(now) {
   lastFrameAt = now;
   const inputs = combineInputs(keyboard.read(dt), joyCons.read());
   session.tick(dt, inputs);
-  views.showInputReadout(inputs, joyCons.connectedCount());
+  views.showInputReadout(inputs, joyCons.status());
   ctx.clearRect(0, 0, STAGE.width, STAGE.height);
   drawDuel(session.snapshot().game);
   showPace(now);

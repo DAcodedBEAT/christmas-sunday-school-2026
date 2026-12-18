@@ -59,3 +59,9 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - Key taps shorter than one frame were being missed, so quick-draw could ignore a press. Keyboard and Joy-Con presses are now latched until the next read.
 - NIV copyright notice set to the exact wording from Bible Gateway's Copyright tab; quoting limits confirmed on Biblica's terms page.
 - Checked: a scripted run in Chrome played every step in order with all seven duels reaching a real result, 8 stars earned, all 8 path stops lit, the quiz and finale shown, and no console errors. Machine time for the whole flow was 2 minutes 10 seconds, so the session length is set by reading and discussion, which the pace clock budgets at 40.8 minutes. 53 tests, lint, format and fallow pass.
+
+### Joy-Con calibration
+
+- Tilt axis, tilt direction and acceleration units are no longer assumed: the host presses `[` with the controllers held level and `]` with them tilted right, and steering and shake are measured against those two captures.
+- Controller report handling moved to `src/input/joycon-slot.js`.
+- Checked: unit tests feed simulated controller reports in the library's own shape, in raw units and on an axis the old code did not expect, and confirm steering reaches -1 and 1, stillness reads 0 energy, shaking reads above 0.9, short presses are caught, and the other half's undefined buttons are ignored. No Joy-Con is paired with this Mac, so nothing was checked on real controllers.

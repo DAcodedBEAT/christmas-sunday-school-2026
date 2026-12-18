@@ -8,12 +8,33 @@ const STEERING_DEAD_ZONE = 0.15;
 
 export const STILL_SHAKE = { previous: null, rate: 0 };
 
-function length({ x, y, z }) {
+export function length({ x, y, z }) {
   return Math.hypot(x, y, z);
 }
 
 function difference(first, second) {
   return { x: first.x - second.x, y: first.y - second.y, z: first.z - second.z };
+}
+
+export function scaled({ x, y, z }, factor) {
+  return { x: x * factor, y: y * factor, z: z * factor };
+}
+
+function dot(first, second) {
+  return first.x * second.x + first.y * second.y + first.z * second.z;
+}
+
+function sidewaysPart(vector, level) {
+  const alongLevel = dot(vector, level) / dot(level, level);
+  return difference(vector, scaled(level, alongLevel));
+}
+
+export function calibratedSteering(gravity, level, tiltedRight) {
+  const rightward = sidewaysPart(tiltedRight, level);
+  const fullTilt = dot(rightward, rightward);
+  if (fullTilt === 0) return 0;
+  const tiltShare = dot(gravity, rightward) / fullTilt;
+  return withDeadZone(clamp(tiltShare, -1, 1));
 }
 
 export function nextShake(shake, sample, secondsSincePrevious) {

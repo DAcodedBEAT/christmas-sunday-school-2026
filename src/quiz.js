@@ -17,7 +17,7 @@ export const questions = [
     statement: "Three wise men visited Jesus.",
     inTheBible: false,
     explanation:
-      "Fun fact: the Bible never says how many Magi came. We picture three because there were three gifts.",
+      "Fun fact: the Bible never says how many Magi came. We picture three, probably because there were three gifts.",
     reference: "Matthew 2:1, 11",
   },
   {

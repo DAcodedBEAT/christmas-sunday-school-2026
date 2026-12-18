@@ -14,7 +14,7 @@ export const beats = [
     title: "An angel visits Mary",
     scene: "👼🧍‍♀️",
     narration:
-      "From high above, the star shone over Nazareth, where the angel Gabriel came to a young woman named Mary. Mary was pledged to be married to Joseph. God had wonderful news for her.",
+      "From high above, the star shone over Nazareth, where the angel Gabriel came to Mary. Mary was pledged to be married to Joseph. God had wonderful news for her.",
     scripture: {
       text: "Do not be afraid, Mary; you have found favor with God. You will conceive and give birth to a son, and you are to call him Jesus.",
       reference: "Luke 1:30-31",
@@ -90,7 +90,7 @@ export const beats = [
     title: "Shepherds and the angels",
     scene: "🐑🧑‍🌾👼✨",
     narration:
-      "Out in the fields, shepherds watched their sheep at night. An angel told them the good news, and then many angels filled the sky. The shepherds hurried to find the baby.",
+      "Out in the fields, shepherds watched their sheep at night. An angel told them the good news, and then a great crowd of angels appeared, praising God. The shepherds hurried to find the baby.",
     scripture: {
       text: "Suddenly a great company of the heavenly host appeared with the angel, praising God and saying, “Glory to God in the highest heaven, and on earth peace to those on whom his favor rests.”",
       reference: "Luke 2:13-14",
@@ -109,7 +109,7 @@ export const beats = [
     title: "Simeon and Anna at the temple",
     scene: "🏛️👴👵👶",
     narration:
-      "Mary and Joseph brought baby Jesus to the temple in Jerusalem. Old Simeon held him and praised God. Anna, a prophet, thanked God and told others about the child.",
+      "Mary and Joseph brought baby Jesus to the temple in Jerusalem. Simeon, a man who loved God, held him and praised God. Anna, a prophet, thanked God and told others about the child.",
     scripture: {
       text: "For my eyes have seen your salvation, which you have prepared in the sight of all nations: a light for revelation to the Gentiles, and the glory of your people Israel.",
       reference: "Luke 2:30-32",

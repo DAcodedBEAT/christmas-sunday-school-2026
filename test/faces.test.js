@@ -39,20 +39,21 @@ function headRows(grid, columns) {
   return end;
 }
 
+function isFeatureDot(grid, x, y) {
+  const color = cellAt(grid, x, y);
+  const left = cellAt(grid, x - 1, y);
+  const right = cellAt(grid, x + 1, y);
+  const framedByNeighbors = left === right && left !== color && left !== null && left !== "lead";
+  const paintedNonSkin = color !== null && color !== SKIN && color !== "lead";
+  return framedByNeighbors && paintedNonSkin;
+}
+
 function featurePixels(id) {
   const grid = spritePixels(id);
   const columns = FIGURE_COLUMNS[id] ?? grid.width;
-  const found = [];
-  for (let y = 0; y < headRows(grid, columns); y += 1) {
-    for (let x = 1; x < columns - 1; x += 1) {
-      const color = cellAt(grid, x, y);
-      const left = cellAt(grid, x - 1, y);
-      const right = cellAt(grid, x + 1, y);
-      const isDot = left === right && left !== color && left !== null && left !== "lead";
-      if (isDot && color !== null && color !== SKIN && color !== "lead") found.push([x, y]);
-    }
-  }
-  return found;
+  const rows = Array.from({ length: headRows(grid, columns) }, (_, y) => y);
+  const inside = Array.from({ length: columns - 2 }, (_, index) => index + 1);
+  return rows.flatMap((y) => inside.filter((x) => isFeatureDot(grid, x, y)).map((x) => [x, y]));
 }
 
 test("no figure has dots between neighbors in its head that could read as eyes or a nose", () => {

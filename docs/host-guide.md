@@ -148,7 +148,7 @@ Story order. Pair similar ages for the duels (two first graders, or two teens, o
 
 Notes:
 
-- Stay calm: the room whispers, then cheers, to try to make the players wobble. This is allowed and fun: tell the room to whisper, then cheer.
+- Stay calm: the game does not hear the room. Each round the movement it allows gets smaller. For fun you can tell the room to whisper, then cheer, to try to make the players wobble.
 - Two doves is the temple beat. It used to have no game.
 - Lamp and donkey is co-operative. Both players win or lose together. "Dawn came" means no star, so press 9 to try again.
 - Times are the longest a game can run. Adaptive difficulty changes them a little.

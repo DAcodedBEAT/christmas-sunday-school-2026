@@ -109,8 +109,9 @@ function render() {
 }
 
 function toggleFullScreen() {
-  if (document.fullscreenElement) document.exitFullscreen();
-  else document.documentElement.requestFullscreen();
+  const browserRefused = () => {};
+  if (document.fullscreenElement) document.exitFullscreen().catch(browserRefused);
+  else document.documentElement.requestFullscreen().catch(browserRefused);
 }
 
 const HOST_KEYS = {

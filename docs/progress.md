@@ -86,3 +86,8 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - Softer synthesized sounds, with cues for a lit stop, a quiz reveal and the finale.
 - The guide star is still a plain star. Story and quiz text were not touched.
 - Checked: every card type and all five games viewed in play in Chrome with no console errors; all 41 card states measured clear of the star and the path; about 119 frames a second; 73 tests, lint, format and fallow pass. Not checked: sound by ear, reduced-motion mode, full screen on the projector.
+
+### Sound, reduced motion and full screen
+
+- Checked in Chrome: after a key press the audio context is running and tones are scheduled (12 by the end of the first duel); with reduced motion forced on, a duel plays, awards its star and moves on with no errors.
+- Full screen: the key reaches the game and the request is made, but Chrome refuses it for automated key presses, so it was not seen working. A refusal is now silent, and the host guide gives Chrome's own full screen as a fallback.

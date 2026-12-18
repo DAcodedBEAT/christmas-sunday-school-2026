@@ -8,7 +8,7 @@ Run sheet for one 45-minute session. Keep this page open or printed.
 - [ ] Open Terminal. Go to the project folder.
 - [ ] Type `npm run serve` and press Return. Leave this window open.
 - [ ] Open Google Chrome. Go to http://localhost:8000
-- [ ] Press the equals key (=) for full screen.
+- [ ] Press the equals key (=) for full screen. If that does nothing, use Chrome's own full screen: View > Enter Full Screen.
 - [ ] Test once: press Space, check the clock appears, check both player keys work.
 - [ ] Pick two players for each game (see the beat table). Aim for everyone to play about twice.
 - [ ] Set out jingle bells for the infant.

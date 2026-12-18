@@ -319,3 +319,5 @@ What to expect (modeled, with `?endby=9:50`, 90-second closing words):
 On a bad day after a 9:15 start, the cards that are never dropped take more than 35 minutes by themselves. The game cannot fix that. If the clock shows you 3 minutes or more behind by the shepherds, skip one main game with 0 (Lamp and donkey or Two doves save the most, about 2 minutes each). Without `endby` the limit is 45 minutes from the first card.
 
 - Joy-Con flicks are now detected as a sharp spike that stands out from steady shaking (`SWING_G_PER_SECOND` and `SWING_TIMES_THE_SHAKE_PEAK` in `src/input/motion.js`). Hard shaking used to fire flicks all the time. The values are modeled, not measured: check at rehearsal that shaking does not jump and a clear flick does. A controller button always counts as a flick.
+
+- Last resort: if even with every optional card dropped the remaining plan cannot finish before the end time (a very slow room), the game skips the next main game (the story card is still told) until it fits. The closing card and scoreboard are never skipped. You can also press 0 to skip a game yourself.

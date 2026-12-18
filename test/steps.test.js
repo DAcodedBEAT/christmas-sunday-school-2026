@@ -96,8 +96,8 @@ test("very late, the bonus round and the whole quiz go and the scoreboard comes 
   );
 });
 
-test("story, game, scoreboard and closing steps are never dropped, however late", () => {
-  [1, 2, scoreboardIndex, scoreboardIndex + 1].forEach((index) =>
+test("a game story card, the scoreboard and the closing are never dropped, however late", () => {
+  [1, scoreboardIndex, scoreboardIndex + 1].forEach((index) =>
     assert.equal(skippingOptionalStepsToFinishOnTime(steps, index, 60 * MINUTE), index),
   );
 });
@@ -218,4 +218,22 @@ test("when late, a later extra game is given up before the bonus round or a stor
 test("a dropped story-only card takes its extra game with it", () => {
   const limit = fullPlanSeconds;
   assert.equal(skippingOptionalStepsToFinishOnTime(extras, 1, 140 + 400, limit), leapIndex + 1);
+});
+
+test("as a last resort, when even the required plan cannot fit, the next game is skipped", () => {
+  const plan = buildSteps({
+    beats: [{ game: { type: "echo" } }, { game: { type: "still" } }],
+    questions: [],
+  });
+  const firstGame = plan.findIndex((step) => step.kind === "duel");
+  const tightLimit = 6 * MINUTE;
+  assert.ok(skippingOptionalStepsToFinishOnTime(plan, firstGame, 0, 60 * MINUTE) === firstGame);
+  assert.ok(
+    skippingOptionalStepsToFinishOnTime(plan, firstGame, 5 * MINUTE, tightLimit) > firstGame,
+  );
+  const scoreboard = plan.findIndex((step) => step.kind === "scoreboard");
+  assert.equal(
+    skippingOptionalStepsToFinishOnTime(plan, scoreboard, 90 * MINUTE, tightLimit),
+    scoreboard,
+  );
 });

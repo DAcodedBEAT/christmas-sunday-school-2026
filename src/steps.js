@@ -46,16 +46,29 @@ function plannedSecondsOfStepAndLaterStepsThatOutrankIt(steps, stepIndex) {
   return [current, ...kept].reduce((total, step) => total + plannedSeconds(step), 0);
 }
 
+const isRequiredGame = (step) => step?.kind === "duel" && !step.optional;
+
+function plannedSecondsOfRequiredStepsFrom(steps, stepIndex) {
+  return steps
+    .slice(stepIndex)
+    .filter((step) => !isOptional(step))
+    .reduce((total, step) => total + plannedSeconds(step), 0);
+}
+
 export function skippingOptionalStepsToFinishOnTime(
   steps,
   stepIndex,
   elapsedSeconds,
   limitSeconds = SESSION_LIMIT_SECONDS,
 ) {
-  const fitsInSession = (index) =>
+  const optionalFits = (index) =>
     elapsedSeconds + plannedSecondsOfStepAndLaterStepsThatOutrankIt(steps, index) <= limitSeconds;
+  const requiredFits = (index) =>
+    elapsedSeconds + plannedSecondsOfRequiredStepsFrom(steps, index) <= limitSeconds;
+  const shouldSkip = (step, index) =>
+    (isOptional(step) && !optionalFits(index)) || (isRequiredGame(step) && !requiredFits(index));
   let target = stepIndex;
-  while (isOptional(steps[target]) && !fitsInSession(target)) target += 1;
+  while (shouldSkip(steps[target], target)) target += 1;
   return target;
 }
 

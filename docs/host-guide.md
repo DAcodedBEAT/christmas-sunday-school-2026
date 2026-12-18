@@ -171,9 +171,24 @@ How to run it:
 
 To skip it, press 0 or Space at any time. When the session is running late, the game drops the bonus round by itself (before any quiz statement). The path stays on the shepherds' stop during the round.
 
+## Two extra games (optional)
+
+Two short games for two players sit beside the eight main games. Each is planned at 100 seconds: about 35 seconds of play, plus picking players, the how-to card and the countdown. They use the same shake and flick the children know from The long road, so each card adds one new idea. They run like any other game: a star for the winner, a shared star on a tie, 9 to play again, 0 to skip.
+
+| After                              | Game         | Bible ref        | How it plays                                                                 | How it is won                                                        | Level  | Secs |
+| ---------------------------------- | ------------ | ---------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------ | ---- |
+| Mary visits Elizabeth (story card) | Leap for joy | Luke 1:41-44     | Shake or tap to fill the joy meter; flick or press when the heart glows      | First to fill the meter and leap three times; else the most joy      | Easy   | 35   |
+| Statues at night                   | Go and tell  | Luke 2:17-18, 20 | Shake or tap to run along a Bethlehem street; flick or press at each doorway | Most lit windows when both reach the end of the street or time is up | Medium | 35   |
+
+- Leap for joy: the glow comes every three seconds and lasts a little over one second. A leap outside the glow does not count and costs nothing. The player behind fills a little faster.
+- Go and tell: a window stays lit once it is lit. A door that is passed cannot be tried again. The player behind runs a little faster and can reach a door from a little farther away.
+- They are optional. The game drops them by itself when the remaining plan will not fit, and it gives them up before it drops a story-only card, the bonus round or a quiz statement. With a 9:15 start and `?endby=9:50` both are dropped; with a 9:00 start on plan both are played.
+- A dropped or skipped extra game does not appear on the scoreboard and counts for nothing. In the debug picker they are listed as "Extra game".
+- The path stays on the same stop during an extra game, and the carol of that story card keeps playing.
+
 ## Scoreboard
 
-After the last quiz statement comes the scoreboard, before the closing card. It shows a medallion for each game in story order, colored by its result: gold, blue, half and half for a shared star, or plain for no star or a skipped game. Below are the stars per color ("Gold 4 stars, Blue 3 stars"), a line for the leading color ("Gold takes the night!", or a shared line on a tie), and the line for everyone: "Together you lit 7 stars and finished the whole story." Gold and Blue are seats, not people, so cheer for the colors and for the room. Press Space to go on to the closing card.
+After the last quiz statement comes the scoreboard, before the closing card. It shows a medallion for each game in story order, colored by its result: gold, blue, half and half for a shared star, or plain for no star or a skipped game. An extra game that was not played has no medallion. Below are the stars per color ("Gold 4 stars, Blue 3 stars"), a line for the leading color ("Gold takes the night!", or a shared line on a tie), and the line for everyone: "Together you lit 7 stars and finished the whole story." Gold and Blue are seats, not people, so cheer for the colors and for the room. Press Space to go on to the closing card.
 
 ## Music
 
@@ -209,23 +224,24 @@ All ten melodies are public domain and are played by the game itself; there are 
 
 The measured estimate was about 39 minutes before the bonus round and the scoreboard were added; with them it is about 40 minutes (worked out, not measured). It uses generous allowances for rules, reading, picking players and cheering. It has not been tried with a real group.
 
-The planned schedule on the pace clock is about 40.7 minutes:
+The planned schedule on the pace clock is about 44 minutes with everything in it. The steps that are never dropped (title, eight story cards, eight games, scoreboard, closing) add up to 33.7 minutes:
 
-| Part                          | Planned  |
-| ----------------------------- | -------- |
-| Title and rules               | 2.3 min  |
-| Eight story cards (70 s each) | 9.3 min  |
-| Three story-only cards (50 s) | 2.5 min  |
-| Eight games (2.25 min each)   | 18 min   |
-| Bonus round, with its card    | 1.2 min  |
-| Quiz (40 seconds a statement) | 3.3 min  |
-| Scoreboard                    | 0.5 min  |
-| Closing                       | 3.5 min  |
-| Total                         | 40.7 min |
+| Part                          | Planned |
+| ----------------------------- | ------- |
+| Title and rules               | 2.3 min |
+| Eight story cards (70 s each) | 9.3 min |
+| Three story-only cards (50 s) | 2.5 min |
+| Eight games (2.25 min each)   | 18 min  |
+| Bonus round, with its card    | 1.2 min |
+| Two extra games (100 s each)  | 3.3 min |
+| Quiz (40 seconds a statement) | 3.3 min |
+| Scoreboard                    | 0.5 min |
+| Closing                       | 3.5 min |
+| Total                         | 44 min  |
 
 - The clock is in the top-right corner. It starts when you leave the title screen.
 - Next to it is "be here by": the time you should have reached by the end of the current card. The clock turns amber when you are behind.
-- When you are late, the game drops the bonus round first, then quiz statements, so the closing card still arrives inside 45 minutes. The scoreboard is never dropped. You can also skip the bonus round or any statement with 0.
+- When you are late, the game drops the extra games first, then the bonus round, then quiz statements, so the closing card still arrives inside 45 minutes. The scoreboard is never dropped. You can also skip the bonus round or any statement with 0.
 - Read the story cards. If you are very late, you may skip a story-only card with the skip key.
 
 ## Adaptive difficulty
@@ -280,6 +296,6 @@ The game compares the clock with the plan and adjusts the next games. You do not
 
 ## Finishing by a set time
 
-Sunday school may start at 9:00 or 9:15 and must end by 9:50. Open the game with the end time in the address, for example `http://localhost:8000/?endby=9:50`. The game then checks the wall clock whenever it moves to the next card. If the remaining plan will not fit before that time, it drops optional cards, in story order: the story-only cards (Zechariah, Mary's visit, the wise men in Jerusalem), the bonus round and the quiz statements. Games, the scoreboard and the closing card are never dropped. Without `endby` the limit is 45 minutes from the first card.
+Sunday school may start at 9:00 or 9:15 and must end by 9:50. Open the game with the end time in the address, for example `http://localhost:8000/?endby=9:50`. The game then checks the wall clock whenever it moves to the next card. If the remaining plan will not fit before that time, it drops optional cards, in story order: the story-only cards (Zechariah, Mary's visit, the wise men in Jerusalem), the two extra games (Leap for joy, Go and tell), the bonus round and the quiz statements. An extra game is given up before any other optional card: the game keeps a story-only card, the bonus round or a quiz statement whenever leaving out the extra games still to come makes it fit. The eight main games, the scoreboard and the closing card are never dropped. A 9:15 start leaves 35 minutes: the steps that are never dropped take 33.7 minutes on plan, so both extra games and nearly every other optional card are dropped. A 9:00 start leaves 45 minutes, and the whole 44-minute plan fits while the room keeps to the clock. Without `endby` the limit is 45 minutes from the first card.
 
 At a 9:15 start the 35 minutes left drops the story-only cards and some of the quiz; at 9:00 everything fits. The three story-only cards are still told in the "Also in the story" lines of the cards around them.

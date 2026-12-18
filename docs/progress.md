@@ -352,3 +352,18 @@ Finished work only, newest last. Each entry says what was done and how it was ch
   - whether the title with a beat is welcome, or should be gentle (`KINDS_WITH_A_BEAT` in `src/soundtrack.js`);
   - the restart of the carol at the countdown and at the result card;
   - overall level: master levels are unchanged, but drums add energy.
+
+## Two optional extra games
+
+- A beat can now carry `extraGame`. `buildSteps` turns it into a duel step with `optional: true`, placed after the beat's story, game and bonus round. Every duel step now names its own `game` and `explainerId`, so the session, how-to card and debug picker no longer read `beat.game`.
+- Leap for joy (`src/games/leap.js`, after Mary visits Elizabeth, Luke 1:41-44): shake to fill a joy meter, flick when the heart glows to leap. First to a full meter and three leaps wins; at 35 seconds the most joy and leaps wins. A leap outside the glow costs nothing, because hard shaking can set off a flick on a Joy-Con.
+- Go and tell (`src/games/tell.js`, after the shepherds, Luke 2:17-18, 20): shake to run along a Bethlehem street of eight doors, flick at a door to light its windows. Lit windows stay lit; most lit wins; equal is shared. It ends when both reach the end or at 35 seconds.
+- Catch-up: the player behind fills or runs up to 15 or 12 percent faster, and in Go and tell reaches a door from farther away.
+- Planned at 100 seconds each. The full plan is now 44 minutes; the steps that are never dropped take 33.7 minutes.
+- Skipping: `isOptional` covers extra games. A card is kept if the plan fits once the extra games still to come are left out, so extra games are given up before story-only cards, the bonus round or the quiz. On plan, a 9:15 start with `?endby=9:50` drops both; a 9:00 start plays both.
+- Cards dropped for time no longer count as being ahead of the plan, so a short session does not make the games harder (`movedOffPlan` in `src/pace-clock.js`, called from `chooseNextStep` in `src/main.js`).
+- Scoreboard: `gamesToShow` leaves out an optional game with no result; the grid takes its column count from the games shown. A beat's stop on the path lights without waiting for its extra game. The music keeps the parent beat's carol; no music file changed.
+- The extra games are not scaled by adaptive difficulty.
+- Verified: 622 tests, lint, format and fallow pass. New tests: both games with scripted players, feel events, robustness, step plan, skipping at 35 and 45 minutes, scoreboard with dropped games, session with an optional duel, debug picker labels, explainers.
+- Seen in a silent browser tab (`?sound=off&room=fake`) with scripted key presses: both how-to cards, both games played to a result, the glow, the door cue, lit windows, the debug picker entries, and the scoreboard with one extra game played and one left out.
+- Not checked: real Joy-Cons (above all whether hard shaking sets off flicks, which would light every door in Go and tell), the projector, a real first grader against a teen, and a live `?endby` run against the wall clock.

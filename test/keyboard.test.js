@@ -12,8 +12,15 @@ test("each player reads only their own keys", () => {
   press(target, "keydown", "KeyD");
   press(target, "keydown", "KeyI");
   const [gold, blue] = keyboard.read(0);
-  assert.deepEqual([gold.x, gold.pressed], [1, false]);
+  assert.deepEqual([gold.x, gold.pressed], [1, true]);
   assert.deepEqual([blue.x, blue.pressed], [0, true]);
+  press(target, "keyup", "KeyD");
+  press(target, "keyup", "KeyI");
+  keyboard.read(0);
+  assert.deepEqual(
+    keyboard.read(0).map((input) => input.pressed),
+    [false, false],
+  );
 });
 
 test("mashing builds energy and resting lets it fade", () => {
@@ -54,4 +61,16 @@ test("settling clears energy built up before the round starts", () => {
   for (let taps = 0; taps < 5; taps += 1) press(target, "keydown", "KeyA");
   keyboard.settle();
   assert.equal(keyboard.read(0)[0].energy, 0);
+});
+
+test("any of a player's keys counts as a button press", () => {
+  for (const code of ["KeyA", "KeyW", "KeyD"]) {
+    const target = new EventTarget();
+    const keyboard = createKeyboardInput(target);
+    press(target, "keydown", code);
+    assert.deepEqual(
+      keyboard.read(0).map((input) => input.pressed),
+      [true, false],
+    );
+  }
 });

@@ -17,7 +17,7 @@ export const explainers = {
     whyThisGame: "When Joseph woke up, he obeyed. Be ready to act.",
     steps: [
       "It is a quiet night. Wait.",
-      "When the angel appears, press your button.",
+      "When the angel appears, press any button.",
       "First to press wins. Press too early and you are out.",
     ],
   },
@@ -50,7 +50,7 @@ export const explainers = {
     steps: [
       "Watch the night sky.",
       "Other things will appear. Do not press for those.",
-      "Press only when you see the angel. First to press wins.",
+      "Press any button only when you see the angel. First to press wins.",
     ],
   },
   magi: {

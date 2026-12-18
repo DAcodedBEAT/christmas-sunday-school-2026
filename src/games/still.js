@@ -1,4 +1,5 @@
 import { clamp, decayed, higherScoreIfAnyoneScored, lowerScore, winnersOf } from "../scoring.js";
+import { drawCast, feetBelow } from "./cast.js";
 import {
   PLAYER_COLORS,
   WORD_COLORS,
@@ -25,8 +26,7 @@ const FIGURE_SCALE = 2;
 const VISITOR_X = 1470;
 const VISITOR_Y = 130;
 const VISITOR_HALO_RADIUS = 60;
-const HOVER_SPEED = 1.6;
-const HOVER_PIXELS = 5;
+const HOVERING = [{ kind: "bob", every: 0.6 }];
 const METER_X = 560;
 const METER_WIDTH = 800;
 const METER_HEIGHT = 40;
@@ -139,9 +139,12 @@ export function createStill({
   }
 
   function drawVisitor(ctx) {
-    const hover = Math.sin(elapsedSeconds() * HOVER_SPEED) * HOVER_PIXELS;
-    drawHalo(ctx, VISITOR_X, VISITOR_Y + hover, VISITOR_HALO_RADIUS);
-    drawSprite(ctx, visitor, VISITOR_X, VISITOR_Y + hover);
+    drawHalo(ctx, VISITOR_X, VISITOR_Y, VISITOR_HALO_RADIUS);
+    drawCast(
+      ctx,
+      { sprite: visitor, x: VISITOR_X, feet: feetBelow(visitor, VISITOR_Y), motions: HOVERING },
+      elapsedSeconds(),
+    );
   }
 
   function elapsedSeconds() {

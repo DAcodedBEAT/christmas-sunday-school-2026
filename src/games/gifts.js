@@ -14,6 +14,7 @@ import {
   fillLeadedLaneBand,
   wrapped,
 } from "../scenery.js";
+import { castPose, drawPose, liftOf } from "./cast.js";
 import {
   PIXEL,
   PLAYER_COLORS,
@@ -99,8 +100,15 @@ const GIFT_IDS = ["giftGold", "giftFrankincense", "giftMyrrh"];
 const GIFT_OVERLAP = PIXEL;
 const TOP_GIFT_SHIFT = 90;
 const FALLEN_GIFT_REACH = 190;
-const STRIDE_LENGTH = 45;
-const BUMP_LIFT = 2 * PIXEL;
+const CAMEL_GAIT = { kind: "walk", clock: "strides", stepSeconds: 90, stride: 0 };
+const CAMEL_BUMP = {
+  kind: "hop",
+  clock: "sinceBump",
+  seconds: BUMP_LIFT_SECONDS,
+  height: 1,
+  windUp: 0,
+};
+const CAMEL_STARTLE = { kind: "shiver", clock: "phase", seconds: FALL_SECONDS };
 const ROCK_SHAPE = { base: { width: 60, height: 20 }, cap: { width: 30, height: 10 } };
 const ROCK_UNDER_FOOT = 35;
 const ROAD_MARK_TOP = 100;
@@ -203,12 +211,30 @@ function kneeling(caravan) {
   return caravan.phase === STOOPING || caravan.phase === ARRIVED;
 }
 
-function camelLift(caravan) {
-  if (kneeling(caravan)) return 0;
-  const bumped = caravan.sinceBump < BUMP_LIFT_SECONDS ? BUMP_LIFT : 0;
-  const stride =
-    caravan.phase === WALKING && Math.floor(caravan.distance / STRIDE_LENGTH) % 2 === 1;
-  return bumped + (stride ? PIXEL : 0);
+function camelMotions(caravan) {
+  if (caravan.phase === FALLEN) return [CAMEL_STARTLE];
+  return caravan.phase === WALKING ? [CAMEL_GAIT, CAMEL_BUMP] : [];
+}
+
+function camelPose(centre, caravan) {
+  const camel = {
+    sprite: "camel",
+    x: CAMEL_X,
+    feet: centre + FEET,
+    scale: CAMEL_SCALE,
+    rows: kneeling(caravan) ? KNEELING_ROWS : null,
+    shadow: true,
+    motions: camelMotions(caravan),
+  };
+  return castPose(camel, {
+    strides: caravan.distance,
+    sinceBump: caravan.sinceBump,
+    phase: caravan.phaseSeconds,
+  });
+}
+
+function camelLift(centre, caravan) {
+  return liftOf(camelPose(centre, caravan), centre + FEET);
 }
 
 function camelDrop(caravan) {
@@ -217,12 +243,7 @@ function camelDrop(caravan) {
 }
 
 function drawCamel(ctx, centre, caravan) {
-  drawStandingSprite(ctx, "camel", {
-    x: CAMEL_X,
-    feet: centre + FEET - camelLift(caravan),
-    scale: CAMEL_SCALE,
-    rows: kneeling(caravan) ? KNEELING_ROWS : undefined,
-  });
+  drawPose(ctx, camelPose(centre, caravan));
 }
 
 function stackedGifts(caravan) {
@@ -231,7 +252,7 @@ function stackedGifts(caravan) {
 }
 
 function drawStack(ctx, centre, caravan) {
-  let feet = centre + STACK_BASE + camelDrop(caravan) - camelLift(caravan);
+  let feet = centre + STACK_BASE + camelDrop(caravan) - camelLift(centre, caravan);
   const gifts = stackedGifts(caravan);
   gifts.forEach((id, level) => {
     const shift = (caravan.lean * TOP_GIFT_SHIFT * (level + 1)) / GIFT_IDS.length;

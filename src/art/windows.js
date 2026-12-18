@@ -1,7 +1,8 @@
-import { castAt } from "./animation.js";
+import { poseAt } from "./actor.js";
+import { SHADOW_ROWS_BEHIND_FEET, posedPixels, shadowPixels } from "./actor-pixels.js";
+import { sceneActors } from "./animation.js";
 import { createGlass } from "./glass.js";
-import { forEachCell, setCell, stamp } from "./grid.js";
-import { spritePixels } from "./pixels.js";
+import { stamp } from "./grid.js";
 import { seededRandom } from "./random.js";
 import { below, both, ellipse, pointedArch, polygon, rect, ridge } from "./shapes.js";
 
@@ -9,6 +10,7 @@ export const WINDOW = { width: 100, height: 150, radius: 70 };
 
 const FRAME_WIDTH = 2;
 const LEAD = "lead";
+const FRAMED_AS = { outside: () => null, frame: () => LEAD, glass: (color) => color };
 const SKY_SECTORS = 16;
 const SKY_RINGS = [8, 17, 29, 43, 59, 79, 103];
 const SKY_TONES = ["light", "sand", "night4", "night3", "night3", "night2", "night2", "night1"];
@@ -20,6 +22,7 @@ const LAND_STEP = 34;
 const SHADED_SHARE = 0.35;
 const DEFAULT_STAR = [50, 26];
 const STAR_FOOT_BELOW_CENTER = 8;
+const FACING_LEFT = -1;
 
 const RAMPS = {
   farHills: ["violet", "violet", "night1", "violet", "night1"],
@@ -51,7 +54,7 @@ function litBy([starX, starY], ramp, random) {
 function createScene(seed, star = DEFAULT_STAR) {
   const glass = createGlass(WINDOW.width, WINDOW.height);
   const random = seededRandom(seed);
-  const cast = [{ id: "star", centerX: star[0], footY: star[1] + STAR_FOOT_BELOW_CENTER }];
+  const cast = [{ sprite: "star", x: star[0], y: star[1] + STAR_FOOT_BELOW_CENTER }];
 
   glass.rays(isInsideWindow, {
     center: star,
@@ -70,8 +73,12 @@ function createScene(seed, star = DEFAULT_STAR) {
     panes(below(ridge(points)), ramp, cell);
   }
 
-  function stand(id, centerX, footY) {
-    cast.push({ id, centerX, footY });
+  function place(sprite, x, y, facing = 1) {
+    cast.push({ sprite, x, y, facing });
+  }
+
+  function stand(sprite, x, y, facing = 1) {
+    cast.push({ sprite, x, y, facing, shadow: true });
   }
 
   function building({ left, top, width, height, wall = "white", dome = false }) {
@@ -85,7 +92,7 @@ function createScene(seed, star = DEFAULT_STAR) {
 
   const staged = () => ({ glazing: glass.leaded(), cast });
 
-  return { glass, panes, land, stand, building, staged };
+  return { glass, panes, land, place, stand, building, staged };
 }
 
 function nearEdge(x, y) {
@@ -97,12 +104,18 @@ function nearEdge(x, y) {
   return false;
 }
 
+function framePart(x, y) {
+  if (!isInsideWindow(x, y)) return "outside";
+  return nearEdge(x, y) ? "frame" : "glass";
+}
+
+let frameParts = null;
+
 function framed(grid) {
-  forEachCell(grid, (x, y) => {
-    if (!isInsideWindow(x, y)) setCell(grid, x, y, null);
-    else if (nearEdge(x, y)) setCell(grid, x, y, LEAD);
-  });
-  return grid;
+  frameParts ??= grid.cells.map((_, index) =>
+    framePart(index % grid.width, Math.floor(index / grid.width)),
+  );
+  return { ...grid, cells: grid.cells.map((color, index) => FRAMED_AS[frameParts[index]](color)) };
 }
 
 function rollingHills(scene) {
@@ -132,13 +145,13 @@ function meadow(scene, ramp = "grass") {
 
 function titleWindow(scene) {
   rollingHills(scene);
-  scene.stand("town", 64, 101);
+  scene.place("town", 64, 101);
   meadow(scene);
-  scene.stand("cypress", 14, 124);
-  scene.stand("cypress", 24, 128);
-  scene.stand("palm", 84, 140);
+  scene.place("cypress", 14, 124);
+  scene.place("cypress", 24, 128);
+  scene.place("palm", 84, 140);
   scene.stand("sheep", 46, 142);
-  scene.stand("sheepFacingLeft", 26, 146);
+  scene.stand("sheep", 26, 146, FACING_LEFT);
 }
 
 function annunciation(scene) {
@@ -147,28 +160,28 @@ function annunciation(scene) {
   scene.glass.pane("brown", rect(66, 104, 6, 14));
   scene.glass.pane("amber2", rect(78, 102, 6, 7));
   meadow(scene);
-  scene.stand("cypress", 12, 122);
+  scene.place("cypress", 12, 122);
   scene.stand("angel", 28, 136);
   scene.stand("mary", 68, 143);
-  scene.stand("exclaim", 68, 116);
+  scene.place("exclaim", 68, 116);
 }
 
 function dream(scene) {
   rollingHills(scene);
-  scene.stand("moon", 20, 60);
+  scene.place("moon", 20, 60);
   scene.building({ left: 10, top: 90, width: 80, height: 60, wall: "brown" });
   scene.panes(rect(10, 91, 80, 59), "shadow", 17);
   scene.glass.pane("night4", rect(18, 98, 14, 16));
   scene.panes(rect(0, 140, 100, 10), "sand", 12);
-  scene.stand("angel", 66, 124);
+  scene.place("angel", 66, 124);
   scene.stand("josephAsleep", 44, 146);
-  scene.stand("zzz", 40, 132);
-  scene.stand("exclaim", 34, 132);
+  scene.place("zzz", 40, 132);
+  scene.place("exclaim", 34, 132);
 }
 
 function road(scene) {
   rollingHills(scene);
-  scene.stand("town", 72, 96);
+  scene.place("town", 72, 96);
   meadow(scene);
   scene.glass.pane(
     "sand",
@@ -181,9 +194,9 @@ function road(scene) {
       [56, 128],
     ]),
   );
-  scene.stand("cypress", 10, 126);
-  scene.stand("palm", 90, 134);
-  scene.stand("mary", 59, 134);
+  scene.place("cypress", 10, 126);
+  scene.place("palm", 90, 134);
+  scene.place("mary", 59, 134);
   scene.stand("donkey", 60, 144);
   scene.stand("joseph", 34, 144);
 }
@@ -215,23 +228,23 @@ function nativity(scene) {
   scene.panes(rect(0, 140, 100, 10), "sand", 11);
   scene.stand("mary", 30, 143);
   scene.stand("joseph", 73, 143);
-  scene.stand("manger", 51, 145);
+  scene.place("manger", 51, 145);
 }
 
 function shepherds(scene) {
   rollingHills(scene);
   meadow(scene);
-  scene.stand("angel", 32, 92);
-  scene.stand("spark", 60, 62);
-  scene.stand("spark", 76, 78);
-  scene.stand("spark", 12, 70);
+  scene.place("angel", 32, 92);
+  scene.place("spark", 60, 62);
+  scene.place("spark", 76, 78);
+  scene.place("spark", 12, 70);
   scene.stand("shepherd", 66, 141);
   scene.stand("shepherd", 84, 145);
-  scene.stand("exclaim", 64, 114);
-  scene.stand("exclaim", 82, 118);
-  scene.stand("sheepFacingLeft", 20, 138);
+  scene.place("exclaim", 64, 114);
+  scene.place("exclaim", 82, 118);
+  scene.stand("sheep", 20, 138, FACING_LEFT);
   scene.stand("sheep", 42, 146);
-  scene.stand("fire", 50, 132);
+  scene.place("fire", 50, 132);
 }
 
 function temple(scene) {
@@ -316,10 +329,10 @@ function egypt(scene) {
     "sand",
     15,
   );
-  scene.stand("moon", 22, 62);
-  scene.stand("palm", 88, 140);
-  scene.stand("mary", 57, 134);
-  scene.stand("donkeyFacingLeft", 56, 144);
+  scene.place("moon", 22, 62);
+  scene.place("palm", 88, 140);
+  scene.place("mary", 57, 134);
+  scene.stand("donkey", 56, 144, FACING_LEFT);
   scene.stand("joseph", 26, 144);
 }
 
@@ -350,19 +363,34 @@ function stagedScene(sceneId) {
     const { paint, seed, star } = SCENES[sceneId];
     const scene = createScene(seed, star);
     paint(scene);
-    stagedScenes.set(sceneId, scene.staged());
+    const { glazing, cast } = scene.staged();
+    stagedScenes.set(sceneId, { glazing, actors: sceneActors(sceneId, cast) });
   }
   return stagedScenes.get(sceneId);
 }
 
-function standOn(grid, { id, centerX, footY }) {
-  const sprite = spritePixels(id);
-  stamp(grid, sprite, Math.round(centerX - sprite.width / 2), footY - sprite.height + 1);
+function castShadow(grid, { shadow }) {
+  if (shadow === null) return;
+  const top = shadow.y + 1 - SHADOW_ROWS_BEHIND_FEET;
+  stamp(grid, shadowPixels(shadow), shadow.x - shadow.halfWidth, top);
 }
 
-export function windowPixels(sceneId, beat = Infinity) {
-  const { glazing, cast } = stagedScene(sceneId);
+function standOn(grid, pose) {
+  const posed = posedPixels(pose);
+  stamp(grid, posed, pose.x - Math.floor(posed.width / 2), pose.y - posed.height + 1);
+}
+
+export function windowPoses(sceneId, seconds = Infinity, { calmMotion = false } = {}) {
+  const still = calmMotion || seconds === Infinity;
+  return stagedScene(sceneId)
+    .actors.map((actor) => poseAt(actor, Math.max(seconds, 0), { calmMotion: still }))
+    .filter((pose) => !pose.hidden);
+}
+
+export function windowPixels(sceneId, poses = windowPoses(sceneId)) {
+  const { glazing } = stagedScene(sceneId);
   const grid = { ...glazing, cells: [...glazing.cells] };
-  castAt(sceneId, cast, beat).forEach((member) => standOn(grid, member));
+  poses.forEach((pose) => castShadow(grid, pose));
+  poses.forEach((pose) => standOn(grid, pose));
   return framed(grid);
 }

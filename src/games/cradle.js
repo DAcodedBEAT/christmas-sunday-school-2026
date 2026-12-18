@@ -1,5 +1,6 @@
 import { clamp, higherScoreIfAnyoneScored } from "../scoring.js";
 import { PALETTE } from "../art/palette.js";
+import { drawCast, feetBelow } from "./cast.js";
 import {
   PIXEL,
   PLAYER_COLORS,
@@ -58,6 +59,11 @@ const SLEEP_METER = { offsetY: -100, height: 35 };
 const BEST_TICK = { width: 2 * PIXEL, rise: 10, color: PALETTE.light };
 const ANIMAL = { x: 1440, offsetY: 25, scale: 2 };
 const ALERT = { words: "!", offsetY: -85, color: WORD_COLORS.warning };
+const HUSHED_FORMS = { sheep: "sheepGrazing", donkey: "donkeyNodding" };
+const ANIMAL_ARRIVES = [
+  { kind: "enter", from: "unfold" },
+  { kind: "shiver", at: 0.3 },
+];
 const HUSHED_MARK = { sprite: "check", offsetY: -75, scale: 2 };
 
 function verseTempo(verse, shareOfVerse) {
@@ -296,10 +302,24 @@ export function createCradle({
     );
   }
 
+  function animalActor(interruption, player, y) {
+    const hushed = interruption.hushed[player];
+    const sprite = hushed
+      ? (HUSHED_FORMS[interruption.animal] ?? interruption.animal)
+      : interruption.animal;
+    return {
+      sprite,
+      x: ANIMAL.x,
+      feet: feetBelow(sprite, y + ANIMAL.offsetY, ANIMAL.scale),
+      scale: ANIMAL.scale,
+      motions: hushed ? [] : ANIMAL_ARRIVES,
+    };
+  }
+
   function drawAnimal(ctx, player, y) {
     const interruption = activeInterruption();
     if (!interruption || result !== null) return;
-    drawSprite(ctx, interruption.animal, ANIMAL.x, y + ANIMAL.offsetY, ANIMAL.scale);
+    drawCast(ctx, animalActor(interruption, player, y), elapsed - interruption.at);
     if (interruption.hushed[player]) {
       drawSprite(ctx, HUSHED_MARK.sprite, ANIMAL.x, y + HUSHED_MARK.offsetY, HUSHED_MARK.scale);
     } else {

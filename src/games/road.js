@@ -12,6 +12,7 @@ import {
   fillLaneBand,
   fillLeadedLaneBand,
 } from "../scenery.js";
+import { drawCast } from "./cast.js";
 import {
   PIXEL,
   WORD_COLORS,
@@ -83,7 +84,13 @@ const GROUP_X = 310;
 const HIT_X = 340;
 const JUMP_HEIGHT = 55;
 const STRIDE_LENGTH = 40;
-const STUMBLE_SHAKE_SECONDS = 0.1;
+const JUMP_SQUASH = { kind: "hop", clock: "sinceJump", seconds: JUMP_SECONDS, height: 0 };
+const STUMBLE_SHAKE = {
+  kind: "shiver",
+  clock: "sinceStumble",
+  seconds: STUMBLE_SECONDS,
+  every: 0.1,
+};
 
 const HILL_PARALLAX = 0.3;
 const STARS = [
@@ -144,13 +151,28 @@ function jumpLift(traveller) {
   return snap(4 * share * (1 - share) * JUMP_HEIGHT);
 }
 
-function stumbleShake(traveller) {
-  if (traveller.stumbleLeft <= 0) return 0;
-  return Math.floor(traveller.stumbleLeft / STUMBLE_SHAKE_SECONDS) % 2 === 0 ? PIXEL : -PIXEL;
+function gait(traveller) {
+  if (airborne(traveller)) return [];
+  return [{ kind: "walk", clock: "strides", stepSeconds: 2 * STRIDE_LENGTH }];
 }
 
-function strideBob(traveller) {
-  return Math.floor(traveller.distance / STRIDE_LENGTH) % 2 === 0 ? 0 : PIXEL;
+function travellersActor(centre, traveller) {
+  return {
+    sprite: "travellers",
+    x: GROUP_X,
+    feet: centre + FEET,
+    hop: jumpLift(traveller) / PIXEL,
+    shadow: true,
+    motions: [...gait(traveller), JUMP_SQUASH, STUMBLE_SHAKE],
+  };
+}
+
+function travellerClocks(traveller) {
+  return {
+    strides: traveller.distance,
+    sinceJump: traveller.sinceJump,
+    sinceStumble: STUMBLE_SECONDS - traveller.stumbleLeft,
+  };
 }
 
 function drawStars(ctx, centre) {
@@ -188,9 +210,7 @@ function drawStream(ctx, x, centre) {
 }
 
 function drawTravellers(ctx, centre, traveller) {
-  const shift = stumbleShake(traveller);
-  const lift = jumpLift(traveller) + (airborne(traveller) ? 0 : strideBob(traveller));
-  drawStandingSprite(ctx, "travellers", { x: GROUP_X + shift, feet: centre + FEET - lift });
+  drawCast(ctx, travellersActor(centre, traveller), travellerClocks(traveller));
 }
 
 function drawStrip(ctx, travellers, roadLength) {

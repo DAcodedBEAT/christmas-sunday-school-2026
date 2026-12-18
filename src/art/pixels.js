@@ -83,9 +83,16 @@ function outlined(grid) {
   return result;
 }
 
-export function spritePixels(id) {
+function drawnSprite(id) {
   const { of, swaps = {}, faces, tone } = recipeFor(id);
   const drawn = outlined(painted(DRAWINGS[of], swaps));
   const facing = MIRRORED_FACINGS.includes(faces) ? flipped(drawn) : drawn;
   return tone === "unlit" ? mapCells(facing, unlit) : facing;
+}
+
+const drawnSprites = new Map();
+
+export function spritePixels(id) {
+  if (!drawnSprites.has(id)) drawnSprites.set(id, drawnSprite(id));
+  return drawnSprites.get(id);
 }

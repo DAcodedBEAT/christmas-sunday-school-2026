@@ -1,5 +1,6 @@
 import { higherScoreIfAnyoneScored } from "../scoring.js";
 import { PALETTE } from "../art/palette.js";
+import { drawCast } from "./cast.js";
 import {
   PIXEL,
   SHARED_SCENE,
@@ -72,28 +73,34 @@ const LOOK_FOR = {
 const SIMEON = { x: 1410, feet: FEET_Y + 15, haloRadius: 230, haloRise: 190 };
 const FAMILY_HALO = { radius: 330, rise: 190 };
 
-const WOMAN = { sprite: "mary", dx: -120, rise: 0 };
-const MAN = { sprite: "joseph", dx: 120, rise: 0 };
-const BABY = { sprite: "templeBaby", dx: -120, rise: 105, scale: FIGURE_SCALE };
-const FIRST_DOVE = { sprite: "templeDove", dx: 0, rise: 240, scale: PROP_SCALE };
-const SECOND_DOVE = { sprite: "templeDove", dx: 245, rise: 240, scale: PROP_SCALE };
+const STEP_SECONDS = 0.8;
+const LEFT_FOOT = [{ kind: "walk", stepSeconds: STEP_SECONDS, stride: 0 }];
+const RIGHT_FOOT = [{ kind: "walk", stepSeconds: STEP_SECONDS, stride: 0, at: -STEP_SECONDS / 2 }];
+const HOVERING = [{ kind: "bob", every: 0.6 }];
+const WOMAN = { sprite: "mary", dx: -120, rise: 0, walking: LEFT_FOOT };
+const MAN = { sprite: "joseph", dx: 120, rise: 0, walking: RIGHT_FOOT };
+const BABY = { sprite: "templeBaby", dx: -120, rise: 105, scale: FIGURE_SCALE, walking: LEFT_FOOT };
+const FIRST_DOVE = { sprite: "templeDove", dx: 0, rise: 240, scale: PROP_SCALE, always: HOVERING };
+const SECOND_DOVE = { ...FIRST_DOVE, dx: 245 };
 const GROUP_PARTS = {
   [FAMILY]: [WOMAN, MAN, BABY, FIRST_DOVE, SECOND_DOVE],
   [ONE_DOVE]: [WOMAN, MAN, BABY, FIRST_DOVE],
   [NO_BABY]: [WOMAN, MAN, FIRST_DOVE, SECOND_DOVE],
   [LAMB]: [
-    { sprite: "shepherd", dx: -100, rise: 0 },
-    { sprite: "sheep", dx: 110, rise: 0, scale: PROP_SCALE },
+    { sprite: "shepherd", dx: -100, rise: 0, walking: LEFT_FOOT },
+    { sprite: "sheep", dx: 110, rise: 0, scale: PROP_SCALE, walking: RIGHT_FOOT },
   ],
   [BASKET]: [
-    { sprite: "basketCarrier", dx: 0, rise: 0 },
-    { sprite: "templeBasket", dx: 0, rise: 335, scale: PROP_SCALE },
+    { sprite: "basketCarrier", dx: 0, rise: 0, walking: LEFT_FOOT },
+    { sprite: "templeBasket", dx: 0, rise: 335, scale: PROP_SCALE, walking: LEFT_FOOT },
   ],
   [TRAVELLERS]: [
-    { sprite: "templeTraveller", dx: -110, rise: 0 },
-    { sprite: "templeTraveller", dx: 110, rise: 0 },
+    { sprite: "templeTraveller", dx: -110, rise: 0, walking: LEFT_FOOT },
+    { sprite: "templeTraveller", dx: 110, rise: 0, walking: RIGHT_FOOT },
   ],
 };
+const SIMEON_BREATH = { kind: "breathe", every: 1.6 };
+const SIMEON_LIFTS = { kind: "flip", clock: "thanking", into: "elderLifting", mirrors: false };
 
 const WAIT_WORDS = "Wait";
 const WAIT_OFFSET_Y = 85;
@@ -223,10 +230,21 @@ function drawLookFor(ctx) {
   );
 }
 
-function drawGroup(ctx, kind, x) {
-  GROUP_PARTS[kind].forEach(({ sprite, dx, rise, scale = FIGURE_SCALE }) => {
-    drawStandingSprite(ctx, sprite, { x: x + dx, feet: FEET_Y - rise, scale });
-  });
+function partActor(part, x, isWalking) {
+  const { sprite, dx, rise, scale = FIGURE_SCALE, walking = [], always = [] } = part;
+  return {
+    sprite,
+    x: x + dx,
+    feet: FEET_Y - rise,
+    scale,
+    shadow: rise === 0,
+    motions: [...always, ...(isWalking ? walking : [])],
+  };
+}
+
+function drawGroup(ctx, kind, place, seconds) {
+  const x = GATE_X + place * WALK_DISTANCE;
+  GROUP_PARTS[kind].forEach((part) => drawCast(ctx, partActor(part, x, place !== 0), seconds));
 }
 
 function clipToScene(ctx) {
@@ -300,7 +318,7 @@ export function createDoves({
   function drawQueue(ctx) {
     groups.forEach((group) => {
       const place = placeInQueue(group, queueTime);
-      if (place !== null) drawGroup(ctx, group.kind, GATE_X + place * WALK_DISTANCE);
+      if (place !== null) drawGroup(ctx, group.kind, place, queueTime);
     });
   }
 
@@ -311,11 +329,15 @@ export function createDoves({
   }
 
   function drawSimeon(ctx) {
-    drawStandingSprite(ctx, stillLeft > 0 ? "elderLifting" : "templeSimeon", {
+    const simeon = {
+      sprite: "templeSimeon",
       x: SIMEON.x,
       feet: SIMEON.feet,
       scale: FIGURE_SCALE,
-    });
+      shadow: true,
+      motions: stillLeft > 0 ? [SIMEON_LIFTS] : [SIMEON_BREATH],
+    };
+    drawCast(ctx, simeon, { seconds: elapsed, thanking: STILL_SECONDS - stillLeft });
   }
 
   function drawScene(ctx) {

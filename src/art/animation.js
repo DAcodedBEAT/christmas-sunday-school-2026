@@ -1,100 +1,111 @@
-const BEAT_SECONDS = 0.25;
-const AT_REST = { dx: 0, dy: 0, hidden: false };
-const STILL = [{ from: 0 }];
-const HALF_A_STRIDE = 0.5;
+import { endOf, looping } from "./actor.js";
 
-function arriving({ strides, stride: [strideX, strideY], begins = 1, hop = 0 }) {
-  const beatsPerStride = hop > 0 ? 2 : 1;
-  const offset = (stridesLeft, lift = 0) => ({
-    dx: Math.round(-stridesLeft * strideX),
-    dy: Math.round(-stridesLeft * strideY) - lift,
-  });
-  const steps = Array.from({ length: strides }, (_, taken) => {
-    const liftsAt = begins + taken * beatsPerStride;
-    const stridesLeft = strides - taken - 1;
-    const landing = { from: liftsAt + beatsPerStride - 1, ...offset(stridesLeft) };
-    const lifted = { from: liftsAt, ...offset(stridesLeft + HALF_A_STRIDE, hop) };
-    return hop > 0 ? [lifted, landing] : [landing];
-  });
-  return [{ from: 0, ...offset(strides) }, ...steps.flat()];
-}
+export const IDLE_FROM_SECONDS = 4.8;
 
-function appearing(at) {
-  return [
-    { from: 0, hidden: true },
-    { from: at },
-    { from: at + 1, hidden: true },
-    { from: at + 2 },
-  ];
-}
+const IDLE_CYCLE_SECONDS = 6.4;
+const IDLE_STAGGER_SECONDS = 0.8;
+const IDLE_TURNS = IDLE_CYCLE_SECONDS / IDLE_STAGGER_SECONDS;
+const HOVER_STEP_SECONDS = 0.8;
+const BREATH_SECONDS = 1.6;
+const SWAY_STEP_SECONDS = 1.6;
+const GRAZE_SECONDS = 2.4;
+const DONKEY_NOD_SECONDS = 1.6;
+const STARTLE_SECONDS = 1.25;
 
-function showing(from, until) {
-  return [
-    { from: 0, hidden: true },
-    { from },
-    { from: until, hidden: true },
-    { from: until + 1 },
-    { from: until + 2, hidden: true },
-  ];
-}
+const hovering = [{ kind: "bob", every: HOVER_STEP_SECONDS }];
+const breathing = [{ kind: "breathe", every: BREATH_SECONDS }];
+const swaying = [{ kind: "sway", every: SWAY_STEP_SECONDS, reach: 1 }];
+const grazing = [{ kind: "nod", seconds: GRAZE_SECONDS, sprite: "sheepGrazing" }];
+const nodding = [{ kind: "nod", seconds: DONKEY_NOD_SECONDS, sprite: "donkeyNodding" }];
 
-const walkingEast = arriving({ strides: 4, stride: [2, 0], hop: 1 });
-const walkingWest = arriving({ strides: 4, stride: [-2, 0], hop: 1 });
-const followingTheStar = arriving({ strides: 4, stride: [2, 0], hop: 1, begins: 4 });
+const IDLES = {
+  angel: hovering,
+  mary: swaying,
+  anna: swaying,
+  joseph: breathing,
+  josephAsleep: breathing,
+  shepherd: breathing,
+  magus: breathing,
+  magusGreen: breathing,
+  magusBlue: breathing,
+  camel: breathing,
+  sheep: grazing,
+  donkey: nodding,
+};
+
+const walkingIn = (direction, at = 0.25) => [
+  { kind: "walk", at, steps: 4, stride: 2, stepSeconds: 0.5, direction },
+];
+const walkingEast = walkingIn(1);
+const walkingWest = walkingIn(-1);
+const followingTheStar = walkingIn(1, 1);
+const poppingIn = (at) => [{ kind: "enter", from: "unfold", at, frameSeconds: 0.1 }];
+const startled = (at) => [{ kind: "shiver", at }];
+const exclaiming = (at) => [{ kind: "glimpse", at, seconds: STARTLE_SECONDS }];
+const wandering = ({ facing }) => [
+  { kind: "walk", at: 0.25, steps: 3, stepSeconds: 0.5, direction: facing },
+];
 
 const SCRIPTS = {
   annunciation: {
-    angel: arriving({ strides: 4, stride: [0, 4] }),
-    exclaim: showing(6, 11),
+    angel: poppingIn(0.5),
+    exclaim: exclaiming(1.5),
+    mary: startled(1.5),
   },
   dream: {
-    zzz: showing(0, 6),
-    angel: appearing(3),
-    exclaim: showing(8, 12),
+    zzz: [{ kind: "glimpse", seconds: 1.5 }],
+    angel: poppingIn(0.75),
+    exclaim: exclaiming(2),
+    josephAsleep: startled(2),
   },
   road: { mary: walkingEast, donkey: walkingEast, joseph: walkingEast },
   nativity: {
     star: [
-      { from: 0, sprite: "spark", dy: -4 },
-      { from: 4 },
-      { from: 8, sprite: "starBright", dy: 4 },
+      { kind: "become", sprite: "spark", dy: -4, seconds: 1 },
+      { kind: "become", at: 2, sprite: "starBright", dy: 4 },
     ],
   },
   shepherds: {
-    sheep: arriving({ strides: 3, stride: [1, 0] }),
-    sheepFacingLeft: arriving({ strides: 3, stride: [-1, 0], begins: 2 }),
-    angel: appearing(5),
-    spark: appearing(6),
-    exclaim: showing(8, 12),
+    sheep: wandering,
+    angel: poppingIn(1.25),
+    spark: poppingIn(1.5),
+    exclaim: exclaiming(2),
+    shepherd: startled(2),
   },
-  temple: { elder: [{ from: 0 }, { from: 5, sprite: "elderLifting" }] },
+  temple: {
+    elder: [{ kind: "flip", at: 1.25, into: "elderLifting", mirrors: false }],
+  },
   magi: {
-    star: arriving({ strides: 7, stride: [6, 0] }),
+    star: [{ kind: "enter", from: "left", distance: 42, frames: 7, frameSeconds: 0.25 }],
     camel: followingTheStar,
     magus: followingTheStar,
     magusGreen: followingTheStar,
     magusBlue: followingTheStar,
   },
-  egypt: { mary: walkingWest, donkeyFacingLeft: walkingWest, joseph: walkingWest },
+  egypt: { mary: walkingWest, donkey: walkingWest, joseph: walkingWest },
 };
 
-function lastBeat(sceneId) {
-  const tracks = Object.values(SCRIPTS[sceneId] ?? {});
-  return Math.max(0, ...tracks.flat().map(({ from }) => from));
+function scriptFor(sceneId, member) {
+  const script = SCRIPTS[sceneId]?.[member.sprite] ?? [];
+  return typeof script === "function" ? script(member) : script;
 }
 
-export function beatAt(sceneId, seconds) {
-  const beat = Math.max(0, Math.floor(seconds / BEAT_SECONDS));
-  return Math.min(beat, lastBeat(sceneId));
+function idleFor({ sprite }, turn) {
+  if (!(sprite in IDLES)) return [];
+  const at = IDLE_FROM_SECONDS + (turn % IDLE_TURNS) * IDLE_STAGGER_SECONDS;
+  return [looping(IDLES[sprite], { every: IDLE_CYCLE_SECONDS, at })];
 }
 
-function posed({ id, centerX, footY }, track, beat) {
-  const pose = { ...AT_REST, ...track.findLast(({ from }) => from <= beat) };
-  if (pose.hidden) return [];
-  return [{ id: pose.sprite ?? id, centerX: centerX + pose.dx, footY: footY + pose.dy }];
+export function sceneActors(sceneId, cast) {
+  return cast.map((member, turn) => ({
+    ...member,
+    motions: [...scriptFor(sceneId, member), ...idleFor(member, turn)],
+  }));
 }
 
-export function castAt(sceneId, cast, beat) {
-  const script = SCRIPTS[sceneId] ?? {};
-  return cast.flatMap((member) => posed(member, script[member.id] ?? STILL, beat));
+export function scriptSeconds(sceneId) {
+  const motions = Object.values(SCRIPTS[sceneId] ?? {}).flatMap((script) =>
+    typeof script === "function" ? script({ facing: 1 }) : script,
+  );
+  return Math.max(0, ...motions.map(endOf).filter(Number.isFinite));
 }

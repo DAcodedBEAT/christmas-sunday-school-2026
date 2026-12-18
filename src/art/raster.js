@@ -3,9 +3,15 @@ import { spritePixels } from "./pixels.js";
 
 const OPAQUE = 255;
 const canvases = new Map();
+const bytesByColor = new Map();
 
 function channels(hex) {
   return [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
+}
+
+function opaqueBytes(color) {
+  if (!bytesByColor.has(color)) bytesByColor.set(color, [...channels(PALETTE[color]), OPAQUE]);
+  return bytesByColor.get(color);
 }
 
 export function canvasOf({ width, height, cells }) {
@@ -15,8 +21,7 @@ export function canvasOf({ width, height, cells }) {
   const ctx = canvas.getContext("2d");
   const image = ctx.createImageData(width, height);
   cells.forEach((color, index) => {
-    if (color === null) return;
-    image.data.set([...channels(PALETTE[color]), OPAQUE], index * 4);
+    if (color !== null) image.data.set(opaqueBytes(color), index * 4);
   });
   ctx.putImageData(image, 0, 0);
   return canvas;

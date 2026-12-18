@@ -1,3 +1,4 @@
+import { BAYER_CELLS, BAYER_ORDER } from "./art/bayer.js";
 import { PALETTE } from "./art/palette.js";
 import { remembered, spriteCanvas } from "./art/raster.js";
 
@@ -36,8 +37,6 @@ export const WORD_COLORS = {
 export const UNLIT_PANE_COLOR = PALETTE.unlitMid;
 export const SHARED_SCENE = { x: 240, y: 215, width: 1325, height: 540 };
 
-const DITHER_ORDER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-const DITHER_CELLS = 4;
 const HALO_INNER_SHARE = 0.55;
 const HALO_OUTER_DENSITY = 0.25;
 const HALO_INNER_DENSITY = 0.5;
@@ -90,14 +89,14 @@ export function drawText(ctx, text, x, y, color = PALETTE.white) {
 
 function ditherTile(color, density) {
   const tile = document.createElement("canvas");
-  tile.width = DITHER_CELLS * PIXEL;
-  tile.height = DITHER_CELLS * PIXEL;
+  tile.width = BAYER_CELLS * PIXEL;
+  tile.height = BAYER_CELLS * PIXEL;
   const tileCtx = tile.getContext("2d");
   tileCtx.fillStyle = color;
-  DITHER_ORDER.forEach((rank, cell) => {
-    if (rank >= density * DITHER_ORDER.length) return;
-    const column = cell % DITHER_CELLS;
-    const row = Math.floor(cell / DITHER_CELLS);
+  BAYER_ORDER.forEach((rank, cell) => {
+    if (rank >= density * BAYER_ORDER.length) return;
+    const column = cell % BAYER_CELLS;
+    const row = Math.floor(cell / BAYER_CELLS);
     tileCtx.fillRect(column * PIXEL, row * PIXEL, PIXEL, PIXEL);
   });
   return tile;

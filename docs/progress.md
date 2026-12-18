@@ -210,3 +210,11 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - Two doves ran to its result in the real game (52 seconds, with a locked-out player, the right family, decoys and Simeon on screen); the road's stumble and jump states were seen with the larger travellers.
 - Every card in the session was stepped through in the real game with no console errors; the lowest content on any card ended at 82.0% of the screen height against the path band at 86.1%.
 - Not checked: Joy-Cons on real hardware, a real microphone and speech recognition, sound by ear, full screen on the projector, and a run with real children.
+
+### Help, debug, overrides, pre-flight and sprite actors
+
+- Pre-flight check (P): keyboard, Joy-Con and controller per player, microphone with a live level bar, speech recognition, sound test and full screen, with one verdict line. A silent rehearsal with `sound=off` still counts as ready.
+- Help screen (H) with every key and plain "if something goes wrong" advice; debug panel (Shift+D) to jump to any card, pin the difficulty (Shift+L), see live state, restart behind a second press, and copy a report.
+- More ways to move on: PageDown and Enter advance, PageUp goes back, a click advances on cards but never during a game, Space in the countdown starts the game, a stuck game ends itself shortly after its longest length, and an error inside a game shows a plain message and the session keeps running.
+- Every figure in the nine story windows and the eight games is now its own small animated actor (bob, sway, hop with squash, nod, card-turn flip, entrances, walk, startle, dithered shadows), in whole pixels only; idle motion is 1 to 2 pixels, one step every 0.4 to 0.8 seconds.
+- Checked: all gates (333 tests); help, debug and pre-flight screens in Chrome; the actor layer compared against the previous build in the same browser (39.9 ms against 39.5 ms per frame on the title, 39.9 against 38.5 on a story window; this test Chrome window is throttled to about 30 fps, so the comparison, not the absolute number, is the result). Not checked: reduced motion in the live page, the stuck-game timeout and an error thrown inside a game's update in the browser, a real clipboard copy, real controllers.

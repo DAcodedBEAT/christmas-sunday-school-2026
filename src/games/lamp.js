@@ -1,5 +1,6 @@
 import { BOTH, NONE, clamp } from "../scoring.js";
 import { PALETTE } from "../art/palette.js";
+import { drawCast, feetBelow } from "./cast.js";
 import {
   PIXEL,
   PLAYER_COLORS,
@@ -84,7 +85,8 @@ const LAMP_OFFSET = { x: -60, y: -270 };
 const LAMP_HALO_LEAST = 60;
 const LAMP_HALO_PER_OIL = 50;
 const STRIDE_LENGTH = 30;
-const STRIDE_LIFT = 2 * PIXEL;
+const DONKEY_GAIT = [{ kind: "walk", stepSeconds: 2 * STRIDE_LENGTH, stride: 0 }];
+const JOSEPH_GAIT = [{ ...DONKEY_GAIT[0], at: -STRIDE_LENGTH }];
 
 const PROGRESS = { x: 1200, y: 92, width: 300, height: 25, color: PALETTE.light };
 const ROLE_WORD_OFFSET_Y = -30;
@@ -390,8 +392,18 @@ export function createLamp({
     );
   }
 
-  function strideLift() {
-    return Math.floor(travelled / STRIDE_LENGTH) % 2 === 0 ? 0 : STRIDE_LIFT;
+  function walker(sprite, x, centreY, gait) {
+    return {
+      sprite,
+      x,
+      feet: feetBelow(sprite, centreY, FAMILY_SCALE),
+      scale: FAMILY_SCALE,
+      motions: result === null && swapLeft <= 0 ? gait : [],
+    };
+  }
+
+  function donkeySprite() {
+    return oil > 0 && isOnPath() ? "donkey" : "donkeyNodding";
   }
 
   function lampSpot(x) {
@@ -405,14 +417,15 @@ export function createLamp({
 
   function drawFamily(ctx) {
     const x = sceneX(snap(familyX));
-    const lift = result === null ? strideLift() : 0;
     const donkeyX = x + DONKEY_OFFSET_X;
-    const maryX = donkeyX - MARY_OFFSET.x;
     const lamp = lampSpot(x);
+    const family = [
+      walker("mary", donkeyX - MARY_OFFSET.x, FEET_Y + MARY_OFFSET.y, DONKEY_GAIT),
+      walker(donkeySprite(), donkeyX, FEET_Y - DONKEY_HALF_HEIGHT, DONKEY_GAIT),
+      walker("joseph", x + JOSEPH_OFFSET_X, FEET_Y - PERSON_HALF_HEIGHT, JOSEPH_GAIT),
+    ];
     drawLampGlow(ctx, x);
-    drawSprite(ctx, "mary", maryX, FEET_Y + MARY_OFFSET.y - lift, FAMILY_SCALE);
-    drawSprite(ctx, "donkey", donkeyX, FEET_Y - DONKEY_HALF_HEIGHT - lift, FAMILY_SCALE);
-    drawSprite(ctx, "joseph", x + JOSEPH_OFFSET_X, FEET_Y - PERSON_HALF_HEIGHT, FAMILY_SCALE);
+    family.forEach((member) => drawCast(ctx, member, travelled));
     drawSprite(ctx, "lamp", lamp.x, lamp.y, FAMILY_SCALE);
   }
 

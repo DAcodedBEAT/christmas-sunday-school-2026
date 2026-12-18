@@ -1,13 +1,14 @@
+import { looping } from "../art/actor.js";
 import { clamp, higherScoreIfAnyoneScored } from "../scoring.js";
 import { PALETTE } from "../art/palette.js";
 import { LANE_SCENE, LANE_SCENE_RIGHT, clipToLaneScene } from "../scenery.js";
+import { drawCast } from "./cast.js";
 import {
   PIXEL,
   PLAYER_COLORS,
   WORD_COLORS,
   drawLaneCaption,
   drawSecondsLeft,
-  drawStandingSprite,
   drawText,
   laneY,
   snap,
@@ -95,6 +96,12 @@ const BRING_WORDS = "Bring them back";
 const STILL_WORDS = "Be still";
 const HINT_COLOR = PALETTE.light;
 const HINT_IN_LIGHT_COLOR = PALETTE.night1;
+const SHEEP_TROT = { kind: "walk", stepSeconds: 0.3, stride: 0 };
+const GRAZE = { kind: "nod", seconds: 2.4, sprite: "sheepGrazing" };
+const GRAZE_EVERY = 9.6;
+const GRAZE_STAGGER = 1.2;
+const STARTLE_HOP = { kind: "hop", height: 3 };
+const SHEPHERD_BREATH = { kind: "breathe", every: 0.8 };
 
 function lerp(from, to, share) {
   return from + (to - from) * share;
@@ -203,10 +210,36 @@ function fillLeaded(ctx, block) {
   fillBlock(ctx, block);
 }
 
-function sheepSprite(sheep) {
-  const facingRight = sheep.state === RETURNING ? sheep.side === LEFT : sheep.side === RIGHT;
-  if (sheep.state === LOST) return facingRight ? "sheepOut" : "sheepOutFacingLeft";
-  return facingRight ? "sheep" : "sheepFacingLeft";
+function fieldSheep(sheep, middle) {
+  const lost = sheep.state === LOST;
+  return {
+    sprite: lost ? "sheepOut" : "sheep",
+    x: sheep.x,
+    feet: middle + (lost ? LOST_FEET_OFFSET : FEET_OFFSET),
+    scale: SHEEP_SCALE,
+    facing: sheep.state === RETURNING ? -sheep.side : sheep.side,
+    shadow: !lost,
+    motions: lost ? [] : [SHEEP_TROT],
+  };
+}
+
+function foldSheep({ x, row, index }, middle, grazes) {
+  return {
+    sprite: "sheep",
+    x,
+    feet: middle + FOLD_ROW_FEET[row],
+    scale: SHEEP_SCALE,
+    motions: grazes ? [looping([GRAZE], { every: GRAZE_EVERY, at: index * GRAZE_STAGGER })] : [],
+  };
+}
+
+function shepherdMotions(lane, sky) {
+  if (sky.phase === LIGHT) return [{ ...STARTLE_HOP, at: sky.light.shineAt }, caughtShiver(lane)];
+  return [SHEPHERD_BREATH, caughtShiver(lane)];
+}
+
+function caughtShiver(lane) {
+  return { kind: "shiver", at: lane.caughtAt };
 }
 
 function drawSky(ctx, top, phase) {
@@ -383,18 +416,12 @@ export function createWatch({
     const column = index % columns;
     const row = Math.floor(index / columns);
     const stagger = row * FOLD_BACK_ROW_SHIFT;
-    return { x: left + (column + 0.5) * FOLD_SLOT_WIDTH + stagger, row };
+    return { x: left + (column + 0.5) * FOLD_SLOT_WIDTH + stagger, row, index };
   }
 
-  function drawFoldSheep(ctx, lane, middle) {
+  function drawFoldSheep(ctx, lane, middle, sky) {
     const slots = Array.from({ length: lane.safe }, (_, index) => foldSlot(index)).reverse();
-    slots.forEach(({ x, row }) => {
-      drawStandingSprite(ctx, "sheep", {
-        x,
-        feet: middle + FOLD_ROW_FEET[row],
-        scale: SHEEP_SCALE,
-      });
-    });
+    slots.forEach((slot) => drawCast(ctx, foldSheep(slot, middle, sky.phase === NIGHT), elapsed));
   }
 
   function drawFence(ctx, middle) {
@@ -410,24 +437,23 @@ export function createWatch({
     });
   }
 
-  function drawFieldSheep(ctx, sheep, feet) {
-    drawStandingSprite(ctx, sheepSprite(sheep), { x: sheep.x, feet, scale: SHEEP_SCALE });
-  }
-
   function drawField(ctx, lane, middle) {
     const [lost, near] = [true, false].map((isLost) =>
       lane.field.filter((sheep) => (sheep.state === LOST) === isLost),
     );
-    lost.forEach((sheep) => drawFieldSheep(ctx, sheep, middle + LOST_FEET_OFFSET));
-    near.forEach((sheep) => drawFieldSheep(ctx, sheep, middle + FEET_OFFSET));
+    [...lost, ...near].forEach((sheep) => drawCast(ctx, fieldSheep(sheep, middle), elapsed));
   }
 
-  function drawShepherd(ctx, lane, middle) {
-    drawStandingSprite(ctx, "watchShepherd", {
+  function drawShepherd(ctx, lane, middle, sky) {
+    const shepherd = {
+      sprite: "watchShepherd",
       x: lane.shepherdX,
       feet: middle + FEET_OFFSET,
-      mirrored: lane.facing === LEFT,
-    });
+      facing: lane.facing,
+      shadow: true,
+      motions: shepherdMotions(lane, sky),
+    };
+    drawCast(ctx, shepherd, elapsed);
   }
 
   function messageFor(lane, sky) {
@@ -457,10 +483,10 @@ export function createWatch({
     ctx.save();
     clipToLaneScene(ctx, middle);
     drawBackdrop(ctx, middle, sky.phase);
-    drawFoldSheep(ctx, lane, middle);
+    drawFoldSheep(ctx, lane, middle, sky);
     drawFence(ctx, middle);
     drawField(ctx, lane, middle);
-    drawShepherd(ctx, lane, middle);
+    drawShepherd(ctx, lane, middle, sky);
     drawWords(ctx, lane, sky, player);
     ctx.restore();
   }

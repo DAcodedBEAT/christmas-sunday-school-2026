@@ -1,5 +1,6 @@
 import { higherScoreIfAnyoneScored } from "../scoring.js";
 import { PALETTE } from "../art/palette.js";
+import { drawCast, feetBelow } from "./cast.js";
 import {
   SHARED_SCENE,
   UNLIT_PANE_COLOR,
@@ -43,7 +44,16 @@ const PAUSE_SECONDS = 1;
 const LISTEN_WORDS = "Listen";
 const REPEAT_WORDS = "Your turn";
 const LISTEN_WINDOW = { ...SHARED_SCENE, color: PALETTE.night1 };
-const ANGEL = { x: 420, y: 475, scale: 2 };
+const ANGEL = {
+  sprite: "angel",
+  x: 420,
+  feet: feetBelow("angel", 475, 2),
+  scale: 2,
+  motions: [
+    { kind: "enter", from: "unfold", clock: "listening" },
+    { kind: "bob", every: 0.6 },
+  ],
+};
 const SHOWN_XS = [760, 1050, 1340];
 const SHOWN_Y = 465;
 const SHOWN_PANE_SIZE = 260;
@@ -129,6 +139,7 @@ export function createEcho({
   let round = 0;
   let phase = LISTEN;
   let phaseElapsed = 0;
+  let elapsed = 0;
   let result = null;
 
   function pickSymbol(sequence) {
@@ -203,6 +214,7 @@ export function createEcho({
     if (result !== null) return;
     const presses = freshPresses(inputs);
     phaseElapsed += dt;
+    elapsed += dt;
     if (phase === REPEAT) {
       presses.forEach((symbols, player) => symbols.forEach((symbol) => enter(player, symbol)));
     }
@@ -231,7 +243,7 @@ export function createEcho({
     const current = lit ? sequence[index] : null;
     fillPanel(ctx, LISTEN_WINDOW);
     drawHeading(ctx, LISTEN_WORDS);
-    drawSprite(ctx, "angel", ANGEL.x, ANGEL.y, ANGEL.scale);
+    drawCast(ctx, ANGEL, { seconds: elapsed, listening: phaseElapsed });
     SYMBOL_IDS.forEach((position) =>
       drawShownSymbol(ctx, current === position ? current : null, position),
     );

@@ -1,9 +1,8 @@
-import { beatAt } from "./art/animation.js";
 import { cellAt, createGrid, forEachCell, setCell } from "./art/grid.js";
 import { PALETTE } from "./art/palette.js";
 import { seededRandom } from "./art/random.js";
 import { canvasOf, remembered } from "./art/raster.js";
-import { WINDOW, isInsideWindow, sceneFor, windowPixels } from "./art/windows.js";
+import { WINDOW, isInsideWindow, sceneFor, windowPixels, windowPoses } from "./art/windows.js";
 
 const WORLD = { width: 320, height: 180 };
 const WINDOW_AT = { left: 6, top: 3 };
@@ -81,9 +80,9 @@ export function createBackdrop({ canvas, calmMotion }) {
 
   const wall = (niche) => remembered(`wall:${niche}`, () => canvasOf(wallPixels({ niche })));
   const windowGrid = (id) => remembered(`windowGrid:${id}`, () => windowPixels(id));
-  const stillBeat = (id) => beatAt(id, Infinity);
-  const windowCanvas = (id, beat) =>
-    remembered(`window:${id}:${beat}`, () => canvasOf(windowPixels(id, beat)));
+  const stillPoses = (id) => windowPoses(id, Infinity);
+  const windowCanvas = (id, poses) =>
+    remembered(`window:${id}:${JSON.stringify(poses)}`, () => canvasOf(windowPixels(id, poses)));
   const spotsOf = (id) => remembered(`spots:${id}`, () => glassSpots(windowGrid(id)));
 
   function follow(now) {
@@ -101,10 +100,10 @@ export function createBackdrop({ canvas, calmMotion }) {
     }
   }
 
-  function drawWipe(revealed, beat) {
-    const incoming = windowCanvas(scene, beat);
+  function drawWipe(revealed, poses) {
+    const incoming = windowCanvas(scene, poses);
     const outgoing = previousScene
-      ? windowCanvas(previousScene, stillBeat(previousScene))
+      ? windowCanvas(previousScene, stillPoses(previousScene))
       : incoming;
     ctx.drawImage(outgoing, WINDOW_AT.left, WINDOW_AT.top);
     if (revealed > 0) drawBands(incoming, revealed);
@@ -121,10 +120,10 @@ export function createBackdrop({ canvas, calmMotion }) {
     }
   }
 
-  function paint(revealed, beat, glintTick) {
+  function paint(revealed, poses, glintTick) {
     ctx.drawImage(wall(scene !== null), 0, 0);
     if (scene === null) return;
-    drawWipe(revealed, beat);
+    drawWipe(revealed, poses);
     if (!calmMotion && revealed === WIPE.bandHeight) drawGlints(glintTick);
   }
 
@@ -133,11 +132,11 @@ export function createBackdrop({ canvas, calmMotion }) {
     secondsSinceChange += dt;
     const revealed = rowsRevealed(secondsSinceChange);
     const glintTick = Math.floor(seconds / GLINT.seconds);
-    const beat = beatAt(scene, secondsSinceChange - WIPE_SECONDS);
-    const wanted = `${scene}:${previousScene}:${revealed}:${beat}:${glintTick}`;
+    const poses = scene === null ? [] : windowPoses(scene, secondsSinceChange - WIPE_SECONDS);
+    const wanted = `${scene}:${previousScene}:${revealed}:${JSON.stringify(poses)}:${glintTick}`;
     if (wanted === painted) return;
     painted = wanted;
-    paint(revealed, beat, glintTick);
+    paint(revealed, poses, glintTick);
   }
 
   return { follow, draw };

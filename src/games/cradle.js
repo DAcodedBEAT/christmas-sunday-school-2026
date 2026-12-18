@@ -17,9 +17,10 @@ import {
 } from "../stage.js";
 import { BAD, BIG, GOOD, createEventLog } from "./events.js";
 import { bothPlayers } from "./inputs.js";
+import { drawTwinkles } from "./twinkle.js";
 
 const VERSE_WORDS = ["First verse", "Second verse", "Third verse"];
-const VERSE_TEMPOS = [[1], [1.25], [1.4, 1.75, 1.3]];
+const VERSE_TEMPOS = [[1], [1.15], [1.25, 1.4, 1.2]];
 const VERSE_INTERRUPTION_SPACING = [Infinity, 1, 0.6];
 const VERSE_COUNT = VERSE_WORDS.length;
 const SECONDS_PER_MINUTE = 60;
@@ -72,11 +73,17 @@ const IN_STEP_HALO_RADIUS = 50;
 const SLEEP_METER = { offsetY: -100, height: 35 };
 const BEST_TICK = { width: 2 * PIXEL, rise: 10, color: PALETTE.light };
 const ANIMAL = { x: 1440, offsetY: 25, scale: 2 };
-const ALERT = { words: "!", offsetY: -85, color: WORD_COLORS.warning };
+const ALERT = { words: "Flick!", offsetY: -85, color: WORD_COLORS.warning };
 const HUSHED_FORMS = { sheep: "sheepGrazing", donkey: "donkeyNodding" };
 const ANIMAL_ARRIVES = [
   { kind: "enter", from: "unfold" },
   { kind: "shiver", at: 0.3 },
+];
+const MANGER_STARS = [
+  { x: 250, y: -85 },
+  { x: 330, y: -125 },
+  { x: 440, y: -95 },
+  { x: 500, y: -130 },
 ];
 const HUSHED_MARK = { sprite: "check", offsetY: -75, scale: 2 };
 
@@ -312,6 +319,11 @@ export function createCradle({
   function drawManger(ctx, player, y) {
     const x = MANGER.x + rocking[player] * MANGER.rockReach;
     const stirring = isAwake(player) && result === null;
+    drawTwinkles(
+      ctx,
+      MANGER_STARS.map((star) => ({ x: star.x, y: y + star.y })),
+      elapsed + player,
+    );
     drawSwell(ctx, player, x, y);
     drawSprite(ctx, stirring ? "mangerStirring" : "manger", x, y + MANGER.offsetY, MANGER.scale);
     if (stirring) {

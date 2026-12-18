@@ -17,6 +17,7 @@ import {
 import { BAD, BIG, GOOD, createEventLog } from "./events.js";
 import { bothPlayers } from "./inputs.js";
 import { lerp } from "./blend.js";
+import { drawTwinkles } from "./twinkle.js";
 
 const FAMILY = "family";
 const ONE_DOVE = "oneDove";
@@ -44,7 +45,7 @@ const GOLDEN_POINTS = 3;
 const STREAK_BONUS_EVERY = 2;
 const MOST_STREAK_BONUS = 2;
 const CHEER_STREAK = 3;
-const COMEBACK_GAP = 4;
+const COMEBACK_GAP = 3;
 const COMEBACK_POINTS = 1;
 const GOLDEN_FROM_END = 2;
 
@@ -83,6 +84,17 @@ const LOOK_FOR = {
     { sprite: "templeDove", x: 1065, feet: 185 },
   ],
 };
+const SKY_STARS = [
+  [300, 85],
+  [450, 150],
+  [570, 100],
+  [1230, 95],
+  [1340, 160],
+  [1480, 105],
+  [1100, 175],
+  [380, 185],
+].map(([x, y]) => ({ x, y }));
+const REMINDER_HALO = { radius: 340, color: PALETTE.ruby };
 const SIMEON = { x: 1410, feet: FEET_Y + 15, haloRadius: 230, haloRise: 190 };
 const FAMILY_HALO = { radius: 330, rise: 190 };
 const GOLDEN_HALO = { radius: 420, color: PALETTE.gold };
@@ -381,6 +393,12 @@ export function createDoves({
     drawHalo(ctx, SIMEON.x, SIMEON.feet - SIMEON.haloRise, SIMEON.haloRadius);
   }
 
+  function drawReminder(ctx) {
+    if (!lockedOut(0) && !lockedOut(1)) return;
+    const { x, y, width, height } = LOOK_FOR.panel;
+    drawHalo(ctx, x + width / 2, y + height / 2, REMINDER_HALO.radius, REMINDER_HALO.color);
+  }
+
   function drawSimeon(ctx) {
     const simeon = {
       sprite: "templeSimeon",
@@ -398,6 +416,8 @@ export function createDoves({
     ctx.save();
     clipToScene(ctx);
     drawSky(ctx);
+    drawTwinkles(ctx, SKY_STARS, elapsed);
+    drawReminder(ctx);
     drawLookFor(ctx);
     drawWall(ctx);
     drawFloor(ctx);

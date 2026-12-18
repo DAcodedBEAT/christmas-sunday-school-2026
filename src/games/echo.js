@@ -17,6 +17,7 @@ import {
 } from "../stage.js";
 import { BAD, BIG, GOOD, createEventLog } from "./events.js";
 import { bothPlayers } from "./inputs.js";
+import { drawTwinkles } from "./twinkle.js";
 
 const SYMBOLS = [
   { sprite: "messageLamp", mark: "markLamp" },
@@ -83,6 +84,17 @@ const VERDICT_WORDS = { [REMEMBERED]: "Remembered!", [OOPS]: "Oops!" };
 const STREAK_WORDS = "Streak x";
 const STREAK_OFFSET_Y = 95;
 const SWING_LABEL = { words: "flick", offsetY: 100 };
+const LISTEN_STARS = [
+  [300, 250],
+  [560, 300],
+  [900, 245],
+  [1180, 280],
+  [1480, 250],
+  [1500, 650],
+  [650, 690],
+].map(([x, y]) => ({ x, y }));
+const RESET_WORDS = "Tilt back to middle";
+const RESET_OFFSET_Y = 100;
 const SHOWN_LIT_COLOR = PALETTE.night3;
 const SHOWN_OUTER_HALO_RADIUS = 210;
 const VERDICT_COLORS = { [REMEMBERED]: WORD_COLORS.praise, [OOPS]: WORD_COLORS.warning };
@@ -287,6 +299,7 @@ export function createEcho({
     const { index, lit } = shownIndex();
     const current = lit ? sequence[index] : null;
     fillPanel(ctx, LISTEN_WINDOW);
+    drawTwinkles(ctx, LISTEN_STARS, elapsed);
     drawHeading(ctx, LISTEN_WORDS);
     drawCast(ctx, ANGEL, { seconds: elapsed, listening: phaseElapsed });
     SYMBOL_IDS.forEach((position) =>
@@ -309,6 +322,19 @@ export function createEcho({
       BUTTON_XS[MIDDLE],
       y + SWING_LABEL.offsetY,
       PLAYER_COLORS[player],
+    );
+  }
+
+  function needsReset(player) {
+    const { entered, status } = attempts[player];
+    const last = entered.at(-1);
+    const next = sequences[round][entered.length];
+    return (
+      status === ENTERING &&
+      last !== undefined &&
+      last === next &&
+      last !== MIDDLE &&
+      held?.[player][last] === true
     );
   }
 
@@ -363,6 +389,15 @@ export function createEcho({
       drawButtons(ctx, player);
       drawSlots(ctx, player);
       drawStreak(ctx, player);
+      if (needsReset(player)) {
+        drawText(
+          ctx,
+          RESET_WORDS,
+          SLOTS_CENTER_X,
+          laneY(player) + RESET_OFFSET_Y,
+          WORD_COLORS.hint,
+        );
+      }
     });
   }
 
@@ -394,6 +429,7 @@ export function createEcho({
       scores.reduce((sum, each) => sum + each, 0) * SCORE_WEIGHT +
       attempts.reduce((sum, each) => sum + each.entered.length, 0),
     streak: (player) => streaks[player],
+    needsReset,
     takeEvents: events.take,
     longestSeconds: longestRunSeconds(lengths, showSeconds),
   };

@@ -251,3 +251,14 @@ test("each symbol shown in the listen part gives a cue", () => {
   }
   assert.equal(kinds.length, 3);
 });
+
+test("a tilt held while the same side comes next says to tilt back", () => {
+  const game = createEcho({ rounds: 1, firstLength: 2, random: () => 0 });
+  const clock = createClock(game);
+  clock.runUntil(listenSeconds(2) + SETTLE, [idle, idle]);
+  assert.equal(game.needsReset(0), false);
+  game.update([left, idle], FRAME);
+  assert.equal(game.needsReset(0), true);
+  game.update([idle, idle], FRAME);
+  assert.equal(game.needsReset(0), false);
+});

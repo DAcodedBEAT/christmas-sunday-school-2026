@@ -1,6 +1,6 @@
 # Follow the Story
 
-A two-player Christmas party game for a Sunday school, played in the browser. The room follows the Nativity story from Luke 1-2 and Matthew 1-2 across eight story cards. Each card is followed by a short minigame for two players (Gold and Blue), then a quiz asks "In the Bible, or not?" and a scoreboard closes the session. It runs from plain ES modules with no build step. The session is made to fit inside 45 minutes.
+A two-player Christmas party game for a Sunday school, played in the browser. The room follows the Nativity story from Luke 1-2 and Matthew 1-2 across eleven story cards. Each card is followed by a short minigame for two players (Gold and Blue), then a quiz asks "In the Bible, or not?" and a scoreboard closes the session. It runs from plain ES modules with no build step. The session is made to fit inside 45 minutes.
 
 ## Requirements
 

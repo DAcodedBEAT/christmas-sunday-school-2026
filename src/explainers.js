@@ -88,7 +88,7 @@ export const explainers = {
     difficulty: 2,
     bestFor: "quick feet and calm hands",
     fromTheStory:
-      "Shepherds were keeping watch over their flocks at night. An angel appeared, and the glory of the Lord shone around them.",
+      "Shepherds were keeping watch over their flocks at night. An angel appeared, and a bright light shone around them.",
     reference: "Luke 2:8-9",
     whyThisGame: "Keep watch like the shepherds. When the light shines, be still.",
     steps: [
@@ -145,7 +145,7 @@ export const explainers = {
         keys: "Guide: use left and right to stay on the lit path.",
         mixed: "Guide: steer to keep the donkey on the lit path.",
       },
-      "Fill the team meter together. Swap jobs halfway. Reach Egypt before dawn.",
+      "Fill the team meter together. Swap jobs halfway. Reach Egypt safely.",
     ],
   },
   temple: {
@@ -169,7 +169,7 @@ export const explainers = {
   statues: {
     wholeRoom: true,
     fromTheStory:
-      "Shepherds watched their flocks at night. The glory of the Lord shone around them, and they were terrified. Then they hurried off and found Mary, Joseph and the baby.",
+      "Shepherds watched their flocks at night. A bright light shone around them, and they were terrified. Then they hurried off and found Mary, Joseph and the baby.",
     reference: "Luke 2:8-9, 15-16",
     whyThisGame: "The shepherds hurried to the baby. Can you get to Bethlehem?",
     steps: [

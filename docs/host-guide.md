@@ -131,7 +131,7 @@ Running a round:
 4. The game runs. The first winner gets a star in their colour. If both win together, both get a star. If the game ends with no winner, the screen says "So close!" and you can press 9 to try again.
 5. Press Space to go on. The star is added to the earned stars on screen, and the stop on the path lights.
 
-## The eight beats and games
+## The eleven story cards (eight have games)
 
 Story order. Pair similar ages for the duels (two first graders, or two teens, or two adults).
 
@@ -198,7 +198,7 @@ All ten melodies are public domain and are played by the game itself; there are 
 
 ## Quiz
 
-- Eight statements. Each asks: is it in the Bible, or not?
+- Five statements. Each asks: is it in the Bible, or not?
 - Read the statement aloud. Ask everyone to raise their hands if it is in the Bible.
 - Press Space to show the answer. The card says "In the Bible", "The Bible doesn't say" (for traditions the text is silent about, such as three wise men or a donkey) or "The Bible says something different", with a short explanation and reference.
 - Press Space again for the next statement.
@@ -207,23 +207,24 @@ All ten melodies are public domain and are played by the game itself; there are 
 
 The measured estimate was about 39 minutes before the bonus round and the scoreboard were added; with them it is about 40 minutes (worked out, not measured). It uses generous allowances for rules, reading, picking players and cheering. It has not been tried with a real group.
 
-The planned schedule on the pace clock is about 44.8 minutes:
+The planned schedule on the pace clock is about 40.7 minutes:
 
-| Part                             | Planned  |
-| -------------------------------- | -------- |
-| Title and rules                  | 3 min    |
-| Eight story cards (1.5 min each) | 12 min   |
-| Eight games (2.25 min each)      | 18 min   |
-| Bonus round, with its card       | 1.2 min  |
-| Quiz (50 seconds a statement)    | 6.7 min  |
-| Scoreboard                       | 0.5 min  |
-| Closing                          | 3.5 min  |
-| Total                            | 44.8 min |
+| Part                          | Planned  |
+| ----------------------------- | -------- |
+| Title and rules               | 2.3 min  |
+| Eight story cards (70 s each) | 9.3 min  |
+| Three story-only cards (50 s) | 2.5 min  |
+| Eight games (2.25 min each)   | 18 min   |
+| Bonus round, with its card    | 1.2 min  |
+| Quiz (40 seconds a statement) | 3.3 min  |
+| Scoreboard                    | 0.5 min  |
+| Closing                       | 3.5 min  |
+| Total                         | 40.7 min |
 
 - The clock is in the top-right corner. It starts when you leave the title screen.
 - Next to it is "be here by": the time you should have reached by the end of the current card. The clock turns amber when you are behind.
 - When you are late, the game drops the bonus round first, then quiz statements, so the closing card still arrives inside 45 minutes. The scoreboard is never dropped. You can also skip the bonus round or any statement with 0.
-- Do not skip story cards. Read them all.
+- Read the story cards. If you are very late, you may skip a story-only card with the skip key.
 
 ## Adaptive difficulty
 
@@ -271,3 +272,6 @@ The game compares the clock with the plan and adjusts the next games. You do not
 - The folder runs unchanged from GitHub Pages: paths are relative and there is no build step.
 - Open the page in Chrome. The microphone and Joy-Con features need it.
 - The NIV quotations are within Biblica's stated limit of 500 verses. The copyright notice is shown on the title and closing cards.
+
+- The three story-only cards show only the Bible reference. Read that passage aloud from an NIV Bible (Luke 1:13-17, Luke 1:46-49, Matthew 2:1-2). If it comes up, say "salvation means God rescues us".
+- Joy-Con flicks need a real flick. If a player keeps jumping or waving by accident, raise `SWING_G_PER_SECOND` in `src/input/motion.js` after a rehearsal.

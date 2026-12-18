@@ -7,10 +7,11 @@ export const questions = [
     reference: "Matthew 2:1, 11",
   },
   {
-    statement: "The wise men brought gold, frankincense and myrrh.",
-    inTheBible: true,
-    explanation: "Yes! Those are the three gifts they gave to the child.",
-    reference: "Matthew 2:11",
+    statement: "An innkeeper told Mary and Joseph there was no room.",
+    inTheBible: false,
+    explanation:
+      "Fun fact: the Bible only says there was no guest room available. It never mentions an innkeeper.",
+    reference: "Luke 2:7",
   },
   {
     statement: "The wise men found Jesus in the stable with the shepherds.",
@@ -24,7 +25,7 @@ export const questions = [
     statement: "Mary and Joseph rode into Bethlehem on a donkey.",
     inTheBible: false,
     explanation:
-      "Fun fact: the Bible doesn't mention a donkey. It says Joseph went to Bethlehem with Mary, so we often picture one.",
+      "Fun fact: the Bible doesn't mention a donkey. It says Joseph went to Bethlehem with Mary, so we often picture one, like in our game.",
     reference: "Luke 2:4-5",
   },
   {

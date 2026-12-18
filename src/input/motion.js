@@ -5,7 +5,7 @@ const STILLNESS_NOISE_G_PER_SECOND = 0.3;
 const FULL_SHAKE_G_PER_SECOND = 4;
 const FULL_TILT_GRAVITY_SHARE = 0.5;
 const STEERING_DEAD_ZONE = 0.15;
-const SWING_G_PER_SECOND = 6;
+const SWING_G_PER_SECOND = 10;
 const SECONDS_BETWEEN_SWINGS = 0.35;
 
 export const STILL_SHAKE = { previous: null, rate: 0 };

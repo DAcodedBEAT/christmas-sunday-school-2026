@@ -377,7 +377,7 @@ body {
 }
 
 .also-in-the-story {
-  font-size: 2.8cqh;
+  font-size: 3cqh;
   line-height: 1.25;
   text-wrap: pretty;
 }
@@ -700,7 +700,7 @@ body {
 }
 
 .notice {
-  font-size: 1.8cqh;
+  font-size: 2.2cqh;
   line-height: 1.25;
   color: var(--stone);
 }

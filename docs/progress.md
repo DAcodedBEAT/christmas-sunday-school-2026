@@ -309,3 +309,8 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 ## Buffer time
 
 - Planned session now 40.7 minutes (was 44.8) so a slow room has about four minutes in hand. Story slides 70 s (story-only beats 50 s), title 140 s, quiz down to 5 statements. Slide text trimmed to fit. The late-running logic still drops the bonus round and quiz first.
+
+## Adversarial review fixes
+
+- Four reviewers (fun for every age, games, accuracy, running it live). Fixed: swing threshold raised to 10 g/s (still unverified on hardware), easier Remember the message (starts at 2 symbols, slower), "before dawn" and "glory of the Lord" wording softened, Simeon room line now "Thank you, God!", Zechariah's silence explained, shorter read-aloud passages for the story-only cards, an innkeeper quiz statement, larger notice and side-line text, host guide timing table and card counts corrected.
+- Not changed, noted for the host: the star appears outside Matthew 2 as the narrator's viewpoint by design; clicking advances cards (kept as a host convenience); Joy-Con dropout does not pause the game; the pace clock assumes the title takes 140 s.

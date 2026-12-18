@@ -17,7 +17,7 @@ export const beats = [
       "An old man named Zechariah was serving in the temple. An angel told him his wife Elizabeth would have a son named John, who would help people get ready for the Lord.",
     scripture: { reference: "Luke 1:13-17" },
     alsoInTheStory: {
-      text: "When the baby was born, Zechariah wrote that his name is John, and he praised God.",
+      text: "Zechariah could not talk until the baby was born. Then he wrote that his name is John, and he praised God.",
       reference: "Luke 1:18-20, 57-64",
     },
     roomLine: "Do not be afraid, Zechariah!",
@@ -28,7 +28,7 @@ export const beats = [
     title: "An angel visits Mary",
     scene: "annunciation",
     narration:
-      "From high above, the star shone over Nazareth, where the angel Gabriel came to Mary. Mary was pledged to be married to Joseph. God had wonderful news for her.",
+      "From high above, the star shone over Nazareth, where the angel Gabriel came to Mary. Mary was going to marry Joseph. God had wonderful news for her.",
     scripture: {
       text: "Do not be afraid, Mary; you have found favor with God. You will conceive and give birth to a son, and you are to call him Jesus.",
       reference: "Luke 1:30-31",
@@ -52,7 +52,7 @@ export const beats = [
     scene: "road",
     narration:
       "Mary hurried to visit her relative Elizabeth. When Mary said hello, Elizabeth's baby leaped inside her, and Elizabeth blessed Mary. Then Mary sang a song of praise to God.",
-    scripture: { reference: "Luke 1:46-55" },
+    scripture: { reference: "Luke 1:46-49" },
     alsoInTheStory: {
       text: "Mary stayed with Elizabeth for about three months, and then went home.",
       reference: "Luke 1:39-45, 56",
@@ -74,12 +74,12 @@ export const beats = [
       text: "The angel said to name the baby Jesus, because he would save his people. He would be called Immanuel, which means God with us.",
       reference: "Matthew 1:21-23",
     },
-    roomLine: "Joseph, wake up!",
+    roomLine: "Wake up, Joseph!",
     game: {
       type: "echo",
       name: "Remember the message",
       howTo: "Watch the angel's message, then repeat it in the same order.",
-      settings: {},
+      settings: { firstLength: 2, showSeconds: 0.8 },
     },
   },
   {
@@ -167,7 +167,7 @@ export const beats = [
       text: "Eight days after he was born, the baby was named Jesus, as the angel had said. Anna, who prayed at the temple, thanked God and spoke about the child.",
       reference: "Luke 2:21, 36-38",
     },
-    roomLine: "My eyes have seen your salvation!",
+    roomLine: "Thank you, God!",
     game: {
       type: "doves",
       name: "Two doves",
@@ -182,7 +182,7 @@ export const beats = [
     scene: "title",
     narration:
       "Wise men from the east came to Jerusalem. They had seen a star rise, and they asked where the new king was born. The priests said the prophet had written about Bethlehem.",
-    scripture: { reference: "Matthew 2:1-6" },
+    scripture: { reference: "Matthew 2:1-2" },
     alsoInTheStory: {
       text: "King Herod asked the wise men to tell him when they found the child.",
       reference: "Matthew 2:7-8",
@@ -231,7 +231,7 @@ export const beats = [
     game: {
       type: "lamp",
       name: "Lamp and donkey",
-      howTo: "One keeps the lamp lit, one guides the donkey. Reach Egypt before dawn.",
+      howTo: "One keeps the lamp lit, one guides the donkey. Reach Egypt safely.",
       settings: {},
     },
   },

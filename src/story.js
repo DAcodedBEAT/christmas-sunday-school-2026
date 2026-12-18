@@ -79,7 +79,7 @@ export const beats = [
     roomLine: "Jesus is born!",
     game: {
       type: "cradle",
-      name: "Rock the cradle",
+      name: "Rock the baby",
       howTo: "Rock in time with the lullaby and hush the animals. Too rough wakes the baby!",
       settings: {},
     },
@@ -126,10 +126,10 @@ export const beats = [
   {
     id: "magi",
     place: "A house",
-    title: "The Magi follow the star",
+    title: "The wise men follow the star",
     scene: "magi",
     narration:
-      "Magi from the east saw the star and came looking for the new king. The star went ahead of them and stopped over the place where the child was. They found him in a house and gave him gifts.",
+      "Wise men from the east saw the star and came looking for the new king. The star went ahead of them and stopped over the place where the child was. They found him in a house and gave him gifts.",
     scripture: {
       text: "After they had heard the king, they went on their way, and the star they had seen when it rose went ahead of them until it stopped over the place where the child was. When they saw the star, they were overjoyed.",
       reference: "Matthew 2:9-10",

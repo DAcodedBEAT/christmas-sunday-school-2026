@@ -17,7 +17,7 @@ export const questions = [
     statement: "Three wise men visited Jesus.",
     inTheBible: false,
     explanation:
-      "Fun fact: the Bible never says how many Magi came. We picture three, probably because there were three gifts.",
+      "Fun fact: the Bible never says how many wise men came. We picture three, probably because there were three gifts.",
     reference: "Matthew 2:1, 11",
   },
   {
@@ -29,15 +29,16 @@ export const questions = [
   {
     statement: "The wise men found Jesus in the stable with the shepherds.",
     inTheBible: false,
+    differs: true,
     explanation:
-      "Fun fact: the Magi came later. They found the child with his mother Mary in a house.",
+      "Fun fact: the wise men came later. They found the child with his mother Mary in a house.",
     reference: "Matthew 2:11",
   },
   {
     statement: "Shepherds hurried to see the baby in the manger.",
     inTheBible: true,
     explanation:
-      "Yes! Fun fact: only Luke's Gospel tells about the shepherds. Matthew tells about the Magi instead.",
+      "Yes! Fun fact: only Luke's Gospel tells about the shepherds. Matthew tells about the wise men instead.",
     reference: "Luke 2:15-16",
   },
   {

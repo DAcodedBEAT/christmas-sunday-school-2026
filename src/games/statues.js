@@ -34,7 +34,7 @@ const NIGHT_LOOK = {
   sky: [PALETTE.night1, PALETTE.night2],
   land: PALETTE.green1,
   stars: true,
-  words: ["Creep..."],
+  words: ["Tiptoe..."],
   wordColor: PALETTE.light,
   timerColor: PALETTE.light,
 };

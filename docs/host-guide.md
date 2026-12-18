@@ -136,13 +136,13 @@ Story order. Pair similar ages for the duels (two first graders, or two teens, o
 
 | #   | Beat                          | Game                 | Bible ref        | How it plays                                                                    | How it is won                                                    | Level  | Best for                                 | Secs | Pair                                |
 | --- | ----------------------------- | -------------------- | ---------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------ | ---------------------------------------- | ---- | ----------------------------------- |
-| 1   | An angel visits Mary          | Stay calm            | Luke 1:28-30     | Hold still for three rounds while the room distracts                            | Win the most rounds; a flinch loses the round                    | Easy   | anyone, a good first game                | 42   | Similar ages                        |
+| 1   | An angel visits Mary          | Stay calm            | Luke 1:28-30     | Hold still for three rounds while the room distracts                            | Win the most rounds; moving loses the round                      | Easy   | anyone, a good first game                | 42   | Similar ages                        |
 | 2   | Joseph's dream                | Remember the message | Matthew 1:20, 24 | Watch the angel's lamp, heart, house; repeat in order                           | Remember the most messages (four rounds, longer each)            | Medium | a good memory                            | 52   | Similar ages                        |
 | 3   | The road to Bethlehem         | The long road        | Luke 2:1-5       | Shake or tap to walk; jump rocks and streams; wait a moment after landing       | First to Bethlehem; else the farther walker                      | Medium | lots of energy                           | 55   | Similar ages                        |
-| 4   | Jesus is born                 | Rock the cradle      | Luke 2:7         | Rock in time with the lullaby; hush noisy animals (hushing none stirs the baby) | The sleepiest baby; too rough wakes it                           | Tricky | a steady hand; younger players often win | 45   | First graders                       |
+| 4   | Jesus is born                 | Rock the baby        | Luke 2:7         | Rock in time with the lullaby; hush noisy animals (hushing none stirs the baby) | The sleepiest baby; too rough wakes it                           | Tricky | a steady hand; younger players often win | 45   | First graders                       |
 | 5   | Shepherds and the angels      | Night watch          | Luke 2:8-9       | Walk to straying sheep and send them to the fold                                | Most sheep in the fold; be still when the sky lights (3 seconds) | Medium | quick feet and calm hands                | 50   | Similar ages                        |
 | 6   | Simeon and Anna at the temple | Two doves            | Luke 2:22-28     | Watch families cross the gate; press for baby + 2 doves                         | Most points; a wrong press makes you wait about a second         | Medium | sharp eyes                               | 57   | Similar ages                        |
-| 7   | The Magi follow the star      | Gifts on the road    | Matthew 2:9-11   | Lean against the tilt to balance three gifts on a camel                         | First to the house with all gifts; else the farther              | Tricky | a steady hand and good balance           | 55   | Similar ages                        |
+| 7   | The wise men follow the star  | Gifts on the road    | Matthew 2:9-11   | Lean against the tilt to balance three gifts on a camel                         | First to the house with all gifts; else the farther              | Tricky | a steady hand and good balance           | 55   | Similar ages                        |
 | 8   | Escape to Egypt and home      | Lamp and donkey      | Matthew 2:13-14  | One keeps the lamp lit, one guides the donkey; swap                             | Co-operative: both win by reaching Egypt before dawn             | Medium | two players who work well together       | 57   | First grader with a teen, as a team |
 
 Notes:
@@ -162,7 +162,7 @@ How to run it:
 
 1. Read the card aloud. Stand at the far side of the room: you are Bethlehem. Everyone else lines up at the other side.
 2. Press Space to start. The round lasts 55 seconds. There is no countdown.
-3. When the screen is dark and says "Creep...", everyone creeps towards you.
+3. When the screen is dark and says "Tiptoe...", everyone tiptoes towards you.
 4. The sky brightens in steps for a moment, then the light floods the screen with "FREEZE!" and a soft chime. Everyone freezes like a statue.
 5. Anyone you see moving in the light goes back to the start. The dark gets shorter as the round goes on.
 6. The first person to reach you wins. Say who. The game keeps no score for this round: there is no star and it is not on the scoreboard.
@@ -178,20 +178,20 @@ After the last quiz statement comes the scoreboard, before the closing card. It 
 
 Each part of the story has its own carol, played as a quiet chiptune. It stays soft while people read and comes up during the countdown and the game. Press backslash (\\) to turn it off or on.
 
-| Part                     | Carol                        | Why it fits                     |
-| ------------------------ | ---------------------------- | ------------------------------- |
-| Title                    | O Come, All Ye Faithful      | an invitation to come and see   |
-| An angel visits Mary     | O Come, O Come, Emmanuel     | the promised child is announced |
-| Joseph's dream           | O Come, O Come, Emmanuel     | the dream names him Immanuel    |
-| The road to Bethlehem    | O Little Town of Bethlehem   | the road to Bethlehem           |
-| Jesus is born            | Away in a Manger             | the baby laid in a manger       |
-| Shepherds and the angels | Angels We Have Heard on High | angels sing to the shepherds    |
-| Simeon and Anna          | Silent Night                 | a quiet moment of wonder        |
-| The Magi follow the star | We Three Kings               | the Magi follow the star        |
-| Escape to Egypt          | God Rest Ye Merry, Gentlemen | kept safe on the night escape   |
-| Quiz                     | Hark! The Herald Angels Sing | the angels' news retold         |
-| Scoreboard               | Joy to the World             | the whole room celebrates       |
-| Closing                  | Joy to the World             | joy that the Saviour has come   |
+| Part                         | Carol                        | Why it fits                     |
+| ---------------------------- | ---------------------------- | ------------------------------- |
+| Title                        | O Come, All Ye Faithful      | an invitation to come and see   |
+| An angel visits Mary         | O Come, O Come, Emmanuel     | the promised child is announced |
+| Joseph's dream               | O Come, O Come, Emmanuel     | the dream names him Immanuel    |
+| The road to Bethlehem        | O Little Town of Bethlehem   | the road to Bethlehem           |
+| Jesus is born                | Away in a Manger             | the baby laid in a manger       |
+| Shepherds and the angels     | Angels We Have Heard on High | angels sing to the shepherds    |
+| Simeon and Anna              | Silent Night                 | a quiet moment of wonder        |
+| The wise men follow the star | We Three Kings               | the wise men follow the star    |
+| Escape to Egypt              | God Rest Ye Merry, Gentlemen | kept safe on the night escape   |
+| Quiz                         | Hark! The Herald Angels Sing | the angels' news retold         |
+| Scoreboard                   | Joy to the World             | the whole room celebrates       |
+| Closing                      | Joy to the World             | joy that the Saviour has come   |
 
 All ten melodies are public domain and are played by the game itself; there are no recordings. Open the page with `?sound=off` to silence everything.
 
@@ -199,7 +199,7 @@ All ten melodies are public domain and are played by the game itself; there are 
 
 - Eight statements. Each asks: is it in the Bible, or not?
 - Read the statement aloud. Ask everyone to raise their hands if it is in the Bible.
-- Press Space to show the answer. The card says "In the Bible" or "Not in the Bible", with a short explanation and reference.
+- Press Space to show the answer. The card says "In the Bible", "The Bible doesn't say" (for traditions the text is silent about, such as three wise men or a donkey) or "The Bible says something different", with a short explanation and reference.
 - Press Space again for the next statement.
 
 ## Timing

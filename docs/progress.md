@@ -266,3 +266,10 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - The shout phase used to start only if the microphone was already listening; when it was not (permission unanswered, denied or dismissed), Space silently skipped past the meter. Now Space on a story card always cues the room, the meter and speech check always run, and a missing microphone is shown on the card ("Microphone is off. Press P then M and click Allow, or press Space to move on") and on the title screen.
 - The microphone is requested as soon as the page opens, so the prompt is answered before the session; every later host key press retries and wakes the audio context if it was suspended.
 - Checked: denied microphone in a sandboxed frame (notice shown, Space moves on); pretend room (hint, meter fills, "We heard you!", moves to the game card); 492 tests, lint, format and fallow pass. Not checked: a real microphone and real speech recognition.
+
+### Word-choice pass
+
+- Replaced words that were sinister, unfamiliar or inaccurate in player-facing text: "Creep..." in the bonus round is now "Tiptoe..." (the shepherds "hurried"); "Flinch and you lose" is now "If you move, you lose"; "Rock the cradle" is now "Rock the baby" (Luke says manger); "Magi" in story, quiz and explainer text is now "wise men" (kids know it).
+- The quiz verdict no longer says "Not in the Bible" for everything: it now says "In the Bible", "The Bible doesn't say" (for traditions the text is silent about, such as three wise men or a donkey) or "The Bible says something different" (the wise men did not find Jesus in the stable).
+- A test fails if player-facing strings use words that sound sinister, babyish or unkind (creep, flinch and similar).
+- Checked: 496 tests, lint, format and fallow pass; the longest card now ends at 84.1% of the screen height against the path band at 86.1%.

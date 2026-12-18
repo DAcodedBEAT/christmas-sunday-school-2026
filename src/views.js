@@ -39,8 +39,13 @@ const SEAT_TONES = ["gold", "blue"];
 const TONE_FOR_LEADER = { 0: "gold", 1: "blue", [BOTH]: "both", [NONE]: "none" };
 const TONE_FOR_RESULT = { 0: "gold", 1: "blue", [BOTH]: "both", [NONE]: "none" };
 const VERDICTS = {
-  true: { sprite: "check", className: "in-the-bible", words: "In the Bible" },
-  false: { sprite: "question", className: "not-in-the-bible", words: "Not in the Bible" },
+  says: { sprite: "check", className: "in-the-bible", words: "In the Bible" },
+  silent: { sprite: "question", className: "not-in-the-bible", words: "The Bible doesn't say" },
+  differs: {
+    sprite: "question",
+    className: "not-in-the-bible",
+    words: "The Bible says something different",
+  },
 };
 const PROBLEM_MESSAGES = {
   [CRASHED]: "That game hit a problem. Press 0 to skip it or 9 to try again.",
@@ -202,8 +207,13 @@ function bonusCard({ beat }) {
   ];
 }
 
-function verdict({ inTheBible }) {
-  const { sprite, className, words } = VERDICTS[inTheBible];
+function verdictKind({ inTheBible, differs }) {
+  if (inTheBible) return "says";
+  return differs ? "differs" : "silent";
+}
+
+function verdict(question) {
+  const { sprite, className, words } = VERDICTS[verdictKind(question)];
   const badge = element("p", `verdict ${className}`);
   badge.append(spriteElement(sprite, "verdict-icon"), element("span", "", words));
   return badge;

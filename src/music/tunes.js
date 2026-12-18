@@ -119,7 +119,7 @@ export const MOMENT_TUNES = {
   birth: { tune: "away-in-a-manger", fits: "the baby laid in a manger" },
   shepherds: { tune: "angels-we-have-heard-on-high", fits: "angels sing to the shepherds" },
   temple: { tune: "silent-night", fits: "a quiet moment of wonder" },
-  magi: { tune: "we-three-kings", fits: "the Magi follow the star" },
+  magi: { tune: "we-three-kings", fits: "the wise men follow the star" },
   egypt: { tune: "god-rest-ye-merry-gentlemen", fits: "kept safe on the night escape" },
   quiz: { tune: "hark-the-herald-angels-sing", fits: "the angels' news retold" },
   scoreboard: { tune: "joy-to-the-world", fits: "the whole room celebrates together" },

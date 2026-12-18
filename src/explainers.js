@@ -18,7 +18,7 @@ export const explainers = {
         mixed: "Hold your controller still. On keys, hands off!",
       },
       "Three rounds. The room may whisper, then cheer, to make you wobble.",
-      "Flinch and you lose the round. Win the most rounds to win.",
+      "If you move, you lose the round. Win the most rounds to win.",
     ],
   },
   joseph: {
@@ -106,7 +106,7 @@ export const explainers = {
     difficulty: 3,
     bestFor: "a steady hand and good balance",
     fromTheStory:
-      "The star went ahead of the Magi until it stopped over the place where the child was. They came to the house and gave him gold, frankincense and myrrh.",
+      "The star went ahead of the wise men until it stopped over the place where the child was. They gave him gold, frankincense and myrrh.",
     reference: "Matthew 2:9-11",
     whyThisGame: "They carried precious gifts a long way. Keep yours safe.",
     steps: [
@@ -171,10 +171,10 @@ export const explainers = {
     fromTheStory:
       "Shepherds watched their flocks at night. The glory of the Lord shone around them, and they were terrified. Then they hurried off and found Mary, Joseph and the baby.",
     reference: "Luke 2:8-9, 15-16",
-    whyThisGame: "Creep like the shepherds. When the light shines, freeze!",
+    whyThisGame: "The shepherds hurried to the baby. Can you get to Bethlehem?",
     steps: [
-      "The host is Bethlehem. Everyone starts at the far side.",
-      "Creep forward in the dark. Freeze in the light!",
+      "The host is Bethlehem. Start at the far side.",
+      "Tiptoe forward in the dark. Freeze in the light!",
       "Caught moving? Back to the start. First to Bethlehem wins.",
     ],
   },

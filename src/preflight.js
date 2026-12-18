@@ -29,6 +29,7 @@ const SOUND_OFF_ADVICE = "Sound is switched off in the address (sound=off).";
 const SOUND_PRESS_ADVICE = "Press T. You should hear a chime.";
 const SOUND_DONE_ADVICE =
   "You pressed T. If you heard the chime, sound works. If not, turn the volume up.";
+const RUMBLE_ADVICE = "Press B. Each connected controller should buzz.";
 const FULL_SCREEN_ADVICE =
   "Press = for full screen. If nothing happens, use View > Enter Full Screen in Chrome.";
 const FULL_SCREEN_ON_ADVICE = "The page is full screen.";
@@ -84,6 +85,12 @@ function gamepadRow(gamepadState, player) {
   );
 }
 
+function rumbleRow({ joyCons, gamepads, rumbleTested }) {
+  const seated = [...joyCons, ...gamepads].some((state) => state !== "none");
+  const tested = rumbleTested ? OK : CHECK;
+  return row("rumble", "Rumble", seated ? tested : MISSING, RUMBLE_ADVICE, true);
+}
+
 function microphoneRow(listening) {
   if (listening) return row("microphone", "Microphone", OK, MICROPHONE_ADVICE);
   return row("microphone", "Microphone", MISSING, MICROPHONE_MISSING_ADVICE);
@@ -131,6 +138,7 @@ export function preflightReport(facts) {
     keyboardRow(facts.keysSeen),
     ...facts.joyCons.map(joyConRow),
     ...facts.gamepads.map(gamepadRow),
+    rumbleRow(facts),
     microphoneRow(facts.microphoneListening),
     speechRow(facts.speechAvailable),
     soundRow(facts),

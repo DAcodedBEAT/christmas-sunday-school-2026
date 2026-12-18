@@ -9,6 +9,7 @@ const ALL_GOOD = {
   microphoneListening: true,
   speechAvailable: true,
   soundTestPlayed: true,
+  rumbleTested: true,
   soundOff: false,
   fullScreen: true,
 };
@@ -105,6 +106,27 @@ test("optional rows are flagged and required rows are not", () => {
   const optional = preflightReport(ALL_GOOD).rows.filter((each) => each.optional);
   assert.deepEqual(
     optional.map((each) => each.id),
-    ["joycon-gold", "joycon-blue", "gamepad-gold", "gamepad-blue", "speech", "fullscreen"],
+    [
+      "joycon-gold",
+      "joycon-blue",
+      "gamepad-gold",
+      "gamepad-blue",
+      "rumble",
+      "speech",
+      "fullscreen",
+    ],
   );
+});
+
+test("rumble is missing with no controller, a check until B is pressed, then OK", () => {
+  const noControllers = { joyCons: ["none", "none"], gamepads: ["none", "none"] };
+  assert.equal(statusOf({ ...ALL_GOOD, ...noControllers }, "rumble"), MISSING);
+  assert.equal(statusOf({ ...ALL_GOOD, rumbleTested: false }, "rumble"), CHECK);
+  assert.equal(statusOf(ALL_GOOD, "rumble"), OK);
+  assert.match(
+    preflightReport(ALL_GOOD).rows.find((each) => each.id === "rumble").advice,
+    /Press B\. Each connected controller should buzz\./,
+  );
+  assert.match(verdictOf({ rumbleTested: false }), /^READY/);
+  assert.equal(verdictOf(noControllers), "READY: all checked inputs work");
 });

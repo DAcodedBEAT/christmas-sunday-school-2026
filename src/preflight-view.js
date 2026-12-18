@@ -5,7 +5,8 @@ const PLAYER_NAMES = ["Gold", "Blue"];
 const PLAYER_CLASSES = ["gold", "blue"];
 const SHOUT_BAR_HELP = "Full bar is loud enough to count as a shout.";
 const VERDICT_TITLE = "Pre-flight check";
-const CLOSE_HELP = "P closes this. M asks for the microphone. T plays a test chime.";
+const CLOSE_HELP =
+  "P closes this. M asks for the microphone. T plays a test chime. B buzzes the controllers.";
 const LEFT_COLUMN_IDS = ["keyboard", "joycon-gold", "joycon-blue", "gamepad-gold", "gamepad-blue"];
 
 function bar(label) {

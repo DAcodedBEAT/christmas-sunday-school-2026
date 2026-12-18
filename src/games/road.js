@@ -25,6 +25,7 @@ import {
   laneY,
   snap,
 } from "../stage.js";
+import { BAD, BIG, GOOD, createEventLog } from "./events.js";
 import { bothPlayers } from "./inputs.js";
 import { catchUpShare } from "./blend.js";
 
@@ -233,6 +234,7 @@ export function createRoad({
   const travellers = [newTraveller(), newTraveller()];
   let secondsLeft = seconds;
   let result = null;
+  const events = createEventLog();
 
   function stretchAt(distance) {
     const index = Math.floor((distance * STRETCHES.length) / roadLength);
@@ -267,31 +269,33 @@ export function createRoad({
     return walkingSpeed(energy) * (1 + catchUpShare(gap, roadLength, CATCH_UP)) * dt;
   }
 
-  function meetObstacle(traveller, from, to) {
+  function meetObstacle(traveller, from, to, player) {
     const obstacle = obstacles[traveller.nextObstacle];
     if (!obstacle || to < obstacle.at) return to;
     const touched = !airborne(traveller) && from <= obstacle.end;
     if (!touched && to <= obstacle.end) return to;
     traveller.nextObstacle += 1;
+    events.push(touched ? BAD : GOOD, player);
     if (!touched) return to;
     traveller.stumbleLeft = STUMBLE_SECONDS;
     return Math.max(Math.min(to, obstacle.at) - STUMBLE_SETBACK, 0);
   }
 
-  function noteStretch(traveller, dt) {
+  function noteStretch(traveller, dt, player) {
     const stretch = stretchAt(traveller.distance);
+    if (stretch !== traveller.stretch) events.push(BIG, player);
     traveller.sinceStretch = stretch === traveller.stretch ? traveller.sinceStretch + dt : 0;
     traveller.stretch = stretch;
   }
 
-  function move(traveller, input, gap, dt) {
+  function move(traveller, input, gap, dt, player) {
     startJumpOnFreshPress(traveller, Boolean(input.action));
     const from = traveller.distance;
     const to = Math.min(from + stride(traveller, input.energy, gap, dt), roadLength);
-    traveller.distance = meetObstacle(traveller, from, to);
+    traveller.distance = meetObstacle(traveller, from, to, player);
     traveller.sinceJump += dt;
     traveller.stumbleLeft = Math.max(traveller.stumbleLeft - dt, 0);
-    noteStretch(traveller, dt);
+    noteStretch(traveller, dt, player);
   }
 
   function decide() {
@@ -308,7 +312,7 @@ export function createRoad({
     if (result !== null) return;
     const lead = Math.max(...travellers.map((traveller) => traveller.distance));
     travellers.forEach((traveller, player) => {
-      move(traveller, inputs[player], lead - traveller.distance, dt);
+      move(traveller, inputs[player], lead - traveller.distance, dt, player);
     });
     secondsLeft -= dt;
     result = decide();
@@ -387,6 +391,7 @@ export function createRoad({
     draw,
     winner: () => result,
     distances: () => travellers.map((traveller) => traveller.distance),
+    takeEvents: events.take,
     longestSeconds: seconds,
   };
 }

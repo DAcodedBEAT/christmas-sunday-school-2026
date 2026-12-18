@@ -12,6 +12,7 @@ import {
   drawText,
   laneY,
 } from "../stage.js";
+import { BAD, BIG, GOOD, createEventLog } from "./events.js";
 import { bothPlayers } from "./inputs.js";
 
 const FLINCHED = 1;
@@ -71,6 +72,7 @@ export function createStill({
   let phase = PLAYING;
   let secondsLeft = seconds;
   let result = null;
+  const events = createEventLog();
 
   const timeIsUp = () => secondsLeft <= 0;
   const sensitivity = () => ROUND_SENSITIVITY[roundIndexFor(round, ROUND_SENSITIVITY)];
@@ -101,9 +103,18 @@ export function createStill({
     recentMovement = [0, 0];
     secondsLeft = seconds;
     phase = PLAYING;
+    events.push(BIG);
+  }
+
+  function feelRoundEnd(winners) {
+    wobble.forEach((amount, player) => {
+      if (amount >= FLINCHED) events.push(BAD, player);
+    });
+    winners.forEach((player) => events.push(GOOD, player));
   }
 
   function endRound(winners) {
+    feelRoundEnd(winners);
     winners.forEach((player) => {
       roundsWon[player] += 1;
     });
@@ -197,6 +208,7 @@ export function createStill({
     update,
     draw,
     winner: () => result,
+    takeEvents: events.take,
     longestSeconds: rounds * seconds + (rounds - 1) * pause,
   };
 }

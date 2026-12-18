@@ -28,6 +28,7 @@ import {
   laneY,
   snap,
 } from "../stage.js";
+import { BAD, BIG, GOOD, createEventLog } from "./events.js";
 import { bothPlayers } from "./inputs.js";
 import { catchUpShare, lerp } from "./blend.js";
 
@@ -316,6 +317,8 @@ export function createGifts({
   const caravans = [newCaravan(), newCaravan()];
   let secondsLeft = seconds;
   let result = null;
+  const events = createEventLog();
+  const playerOf = (caravan) => caravans.indexOf(caravan);
 
   function stretchAt(distance) {
     return Math.min(Math.floor(distance / stretchLength), STRETCHES.length - 1);
@@ -372,6 +375,7 @@ export function createGifts({
     caravan.lean = 0;
     caravan.drops += 1;
     enterPhase(caravan, FALLEN);
+    events.push(BAD, playerOf(caravan));
   }
 
   function meetBumps(caravan, from, to) {
@@ -411,6 +415,7 @@ export function createGifts({
     if (caravan.phase === STOOPING && caravan.phaseSeconds >= PICK_UP_SECONDS) {
       caravan.lean = caravan.fallSide * LEAN_AFTER_PICK_UP;
       enterPhase(caravan, WALKING);
+      events.push(GOOD, playerOf(caravan));
     }
   }
 
@@ -422,6 +427,7 @@ export function createGifts({
 
   function noteStretch(caravan, dt) {
     const stretch = stretchAt(caravan.distance);
+    if (stretch !== caravan.stretch) events.push(BIG, playerOf(caravan));
     caravan.sinceStretch = stretch === caravan.stretch ? caravan.sinceStretch + dt : 0;
     caravan.stretch = stretch;
   }
@@ -545,6 +551,7 @@ export function createGifts({
     distances: () => caravans.map((caravan) => caravan.distance),
     leans: () => caravans.map((caravan) => caravan.lean),
     drops: () => caravans.map((caravan) => caravan.drops),
+    takeEvents: events.take,
     longestSeconds: seconds,
   };
 }

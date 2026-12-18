@@ -8,6 +8,7 @@ export function createPreflightCheck({ target, doc, joyCons, gamepads, room, pla
   let open = false;
   let keysSeen = new Set();
   let soundTestPlayed = false;
+  let rumbleTested = false;
 
   const whenOpen = (action) => () => open && action();
 
@@ -22,10 +23,19 @@ export function createPreflightCheck({ target, doc, joyCons, gamepads, room, pla
     soundTestPlayed = true;
   }
 
+  function buzzEveryController() {
+    [0, 1].forEach((player) => {
+      joyCons.rumble(player, "buzzTest");
+      gamepads.rumble(player, "buzzTest");
+    });
+    rumbleTested = true;
+  }
+
   const keyActions = {
     KeyP: toggle,
     KeyM: whenOpen(room.start),
     KeyT: whenOpen(playTestChime),
+    KeyB: whenOpen(buzzEveryController),
   };
 
   function handleKey(event) {
@@ -46,6 +56,7 @@ export function createPreflightCheck({ target, doc, joyCons, gamepads, room, pla
       microphoneListening: heard.microphoneOn,
       speechAvailable: heard.speechAvailable,
       soundTestPlayed,
+      rumbleTested,
       soundOff: soundIsOff(),
       fullScreen: Boolean(doc.fullscreenElement),
     };

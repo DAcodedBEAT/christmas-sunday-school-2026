@@ -1,7 +1,25 @@
 import { IDLE_INPUT, createJoyConSlot } from "./joycon-slot.js";
+import { createRumblePlayer } from "./rumble-player.js";
 
 const LIBRARY_URL = "../../vendor/joy-con-webhid/joy-con-webhid.es.js";
 const PLAYER_COUNT = 2;
+const RUMBLE_LOW_HERTZ = 160;
+const RUMBLE_HIGH_HERTZ = 320;
+const ignoreRefusal = () => {};
+const vibrationEnabled = new WeakSet();
+
+async function enableVibrationOnce(joyCon) {
+  if (vibrationEnabled.has(joyCon)) return;
+  await joyCon.enableVibration();
+  vibrationEnabled.add(joyCon);
+}
+
+export async function pulseJoyCon(joyCon, { durationMs, strength }, wait = setTimeout) {
+  await enableVibrationOnce(joyCon);
+  await joyCon.rumble(RUMBLE_LOW_HERTZ, RUMBLE_HIGH_HERTZ, strength);
+  await new Promise((resolve) => wait(resolve, durationMs));
+  await joyCon.rumble(RUMBLE_LOW_HERTZ, RUMBLE_HIGH_HERTZ, 0);
+}
 
 function webHidAvailable() {
   return Boolean(globalThis.navigator?.hid);
@@ -48,8 +66,14 @@ export function createJoyConInput() {
     return assignToFreeSlot(await requestUnassignedJoyCon());
   }
 
+  function sendPulse(player, pulse) {
+    const joyCon = slots[player]?.joyCon;
+    if (joyCon) pulseJoyCon(joyCon, pulse).catch(ignoreRefusal);
+  }
+
   return {
     connect,
+    rumble: createRumblePlayer(sendPulse),
     read: () => slots.map((slot) => slot?.read() ?? IDLE_INPUT),
     settle: () => connectedSlots().forEach((slot) => slot.settle()),
     captureLevel: () => connectedSlots().forEach((slot) => slot.captureLevel()),

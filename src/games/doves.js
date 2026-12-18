@@ -13,6 +13,7 @@ import {
   fillPanel,
   laneY,
 } from "../stage.js";
+import { BAD, GOOD, createEventLog } from "./events.js";
 import { bothPlayers } from "./inputs.js";
 import { lerp } from "./blend.js";
 
@@ -269,6 +270,7 @@ export function createDoves({
   let queueTime = 0;
   let stillLeft = 0;
   let result = null;
+  const events = createEventLog();
 
   function groupInGateway() {
     return groups.find((group) => queueTime >= group.arriveAt && queueTime < group.leaveAt);
@@ -287,13 +289,17 @@ export function createDoves({
 
   function welcome(group, pressers) {
     group.claimed = true;
-    pressers.forEach((player) => (scores[player] += 1));
+    pressers.forEach((player) => {
+      scores[player] += 1;
+      events.push(GOOD, player);
+    });
     stillLeft = STILL_SECONDS;
   }
 
   function miss(player) {
     scores[player] = Math.max(0, scores[player] - 1);
     lockedUntil[player] = elapsed + LOCK_SECONDS;
+    events.push(BAD, player);
   }
 
   function judge(presses) {
@@ -380,6 +386,7 @@ export function createDoves({
     winner: () => result,
     inGateway: () => groupInGateway()?.kind ?? null,
     scores: () => [...scores],
+    takeEvents: events.take,
     longestSeconds: seconds + familyCount * STILL_SECONDS,
   };
 }

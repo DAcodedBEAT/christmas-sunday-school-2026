@@ -15,6 +15,7 @@ import {
   laneY,
   snap,
 } from "../stage.js";
+import { BAD, BIG, GOOD, createEventLog } from "./events.js";
 import { bothPlayers } from "./inputs.js";
 
 const VERSE_WORDS = ["First verse", "Second verse", "Third verse"];
@@ -108,6 +109,7 @@ export function createCradle({
   let elapsed = 0;
   let phase = 0;
   let result = null;
+  const events = createEventLog();
 
   function gapSeconds(spacing) {
     return Math.max(spacing * (GAP_MIN_SHARE + random() * GAP_SPREAD_SHARE), SHORTEST_GAP_SECONDS);
@@ -151,6 +153,7 @@ export function createCradle({
   const isAwake = (player) => awakeLeft[player] > 0;
 
   function wake(player, knock) {
+    if (!isAwake(player)) events.push(BAD, player);
     sleep[player] = Math.max(sleep[player] - knock, 0);
     awakeLeft[player] = AWAKE_SECONDS;
   }
@@ -183,8 +186,10 @@ export function createCradle({
 
   function hush(player) {
     const interruption = activeInterruption();
-    if (interruption) interruption.hushed[player] = true;
-    else wake(player, NEEDLESS_HUSH_KNOCK);
+    if (interruption) {
+      if (!interruption.hushed[player]) events.push(GOOD, player);
+      interruption.hushed[player] = true;
+    } else wake(player, NEEDLESS_HUSH_KNOCK);
   }
 
   function settle(interruption) {
@@ -207,7 +212,9 @@ export function createCradle({
     const inputs = bothPlayers(givenInputs);
     if (result !== null) return;
     const hushes = freshHushes(inputs);
+    const verseBefore = currentVerse();
     elapsed += dt;
+    if (currentVerse() !== verseBefore) events.push(BIG);
     phase += dt * swaysPerSecond() * FULL_TURN;
     inputs.forEach((input, player) => rock(player, input, dt));
     hushes.forEach((fresh, player) => fresh && hush(player));
@@ -349,6 +356,7 @@ export function createCradle({
     draw,
     winner: () => result,
     sway: () => Math.sin(phase),
+    takeEvents: events.take,
     longestSeconds: seconds,
   };
 }

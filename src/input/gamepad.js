@@ -1,11 +1,15 @@
 import { IDLE_INPUT } from "./joycon-slot.js";
 import { createMashMeter } from "./mash.js";
+import { createRumblePlayer } from "./rumble-player.js";
 
 const PLAYER_COUNT = 2;
 const STICK_DEAD_ZONE = 0.3;
 const STICK_X_AXIS = 0;
 const DPAD_LEFT_BUTTON = 14;
 const DPAD_RIGHT_BUTTON = 15;
+const RUMBLE_EFFECT = "dual-rumble";
+const WEAK_MOTOR_SHARE = 0.5;
+const ignoreRefusal = () => {};
 
 function anyButtonDown(pad) {
   return pad.buttons.some((button) => button.pressed);
@@ -23,7 +27,10 @@ function steeringOf(pad) {
   return dpad(DPAD_RIGHT_BUTTON) - dpad(DPAD_LEFT_BUTTON);
 }
 
-export function createGamepadInput(listGamepads = () => navigator.getGamepads?.() ?? []) {
+export function createGamepadInput(
+  listGamepads = () => navigator.getGamepads?.() ?? [],
+  rumbleTiming = {},
+) {
   const seats = Array.from({ length: PLAYER_COUNT }, () => ({
     padIndex: null,
     wasDown: false,
@@ -69,8 +76,21 @@ export function createGamepadInput(listGamepads = () => navigator.getGamepads?.(
     return seats.map((seat) => readSeat(seat, pads, dt));
   }
 
+  function sendPulse(player, { durationMs, strength }) {
+    const padIndex = seats[player]?.padIndex;
+    if (padIndex === null || padIndex === undefined) return;
+    const pad = [...listGamepads()].find((candidate) => candidate?.index === padIndex);
+    const effect = {
+      duration: durationMs,
+      strongMagnitude: strength,
+      weakMagnitude: strength * WEAK_MOTOR_SHARE,
+    };
+    pad?.vibrationActuator?.playEffect?.(RUMBLE_EFFECT, effect)?.catch?.(ignoreRefusal);
+  }
+
   return {
     read,
+    rumble: createRumblePlayer(sendPulse, rumbleTiming),
     settle: () => seats.forEach((seat) => seat.mash.settle()),
     status: () => seats.map((seat) => (seat.padIndex === null ? "none" : "connected")),
   };

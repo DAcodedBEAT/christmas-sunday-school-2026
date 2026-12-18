@@ -10,6 +10,9 @@ const FANFARE_CHORD_HERTZ = [523, 659, 784];
 const CHIME_HERTZ = [1319, 1976];
 const CAROL_HERTZ = [392, 523, 659, 784, 1047];
 const CAROL_SPACING_SECONDS = 0.2;
+const FEEL_VOLUME = 0.07;
+const FLOURISH_HERTZ = [784, 988, 1175];
+const FLOURISH_SPACING_SECONDS = 0.06;
 
 let audio;
 
@@ -76,6 +79,12 @@ function playFinale() {
   chord(CAROL_HERTZ, 1, CAROL_HERTZ.length * CAROL_SPACING_SECONDS);
 }
 
+function playFlourish() {
+  FLOURISH_HERTZ.forEach((hertz, note) =>
+    tone(hertz, 0.18, { delay: note * FLOURISH_SPACING_SECONDS, volume: FEEL_VOLUME }),
+  );
+}
+
 export const SOUNDS = {
   tick: () => tone(523, 0.16, { wave: "triangle" }),
   go: playGo,
@@ -84,4 +93,7 @@ export const SOUNDS = {
   chime: playChime,
   reveal: playReveal,
   finale: playFinale,
+  blip: () => tone(1047, 0.07, { volume: FEEL_VOLUME }),
+  thud: () => tone(147, 0.16, { wave: "triangle", volume: FEEL_VOLUME }),
+  flourish: playFlourish,
 };

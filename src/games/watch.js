@@ -13,6 +13,7 @@ import {
   laneY,
   snap,
 } from "../stage.js";
+import { BAD, BIG, GOOD, createEventLog } from "./events.js";
 import { bothPlayers } from "./inputs.js";
 import { lerp } from "./blend.js";
 
@@ -319,6 +320,9 @@ export function createWatch({
   let nextStray = 0;
   let elapsed = 0;
   let result = null;
+  let skyPhaseBefore = NIGHT;
+  const events = createEventLog();
+  const playerOf = (lane) => lanes.indexOf(lane);
 
   function gateX(side) {
     return FOLD_X + side * halfWidth;
@@ -353,6 +357,7 @@ export function createWatch({
     lane.caughtInLight = sky.index;
     lane.caughtAt = elapsed;
     loseOneFromFold(lane);
+    events.push(BAD, playerOf(lane));
   }
 
   function walk(lane, input, dt) {
@@ -373,7 +378,12 @@ export function createWatch({
   function stray(lane, sheep, dt) {
     sheep.x += sheep.side * sheep.speed * dt;
     if (Math.abs(sheep.x - lane.shepherdX) <= REACH) turnBack(lane, sheep);
-    else if (beyond(sheep.x, lostEdge(sheep.side), sheep.side)) sheep.state = LOST;
+    else if (beyond(sheep.x, lostEdge(sheep.side), sheep.side)) loseStray(lane, sheep);
+  }
+
+  function loseStray(lane, sheep) {
+    sheep.state = LOST;
+    events.push(BAD, playerOf(lane));
   }
 
   function comeHome(lane, sheep, dt) {
@@ -381,6 +391,7 @@ export function createWatch({
     if (beyond(sheep.x, gateX(sheep.side), sheep.side)) return;
     sheep.state = HOME;
     lane.safe += 1;
+    events.push(GOOD, playerOf(lane));
   }
 
   function moveSheep(lane, sheep, dt) {
@@ -407,6 +418,8 @@ export function createWatch({
     if (result !== null) return;
     elapsed += dt;
     const sky = skyAt(lightTimes, elapsed);
+    if (sky.phase === LIGHT && skyPhaseBefore !== LIGHT) events.push(BIG);
+    skyPhaseBefore = sky.phase;
     releaseStrays();
     lanes.forEach((lane, player) => tend(lane, inputs[player], sky, dt));
     if (elapsed >= seconds) result = higherScoreIfAnyoneScored(lanes.map((lane) => lane.safe));
@@ -505,6 +518,7 @@ export function createWatch({
     winner: () => result,
     safeSheep: () => lanes.map((lane) => lane.safe),
     lightShining: () => skyAt(lightTimes, elapsed).phase === LIGHT,
+    takeEvents: events.take,
     longestSeconds: seconds,
   };
 }

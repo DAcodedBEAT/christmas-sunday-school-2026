@@ -1,0 +1,42 @@
+#frame.shake-bad #stage,
+#frame.shake-bad #effects {
+  animation: shake-bad 0.25s steps(1) both;
+}
+
+#frame.shake-big #stage,
+#frame.shake-big #effects {
+  animation: shake-big 0.25s steps(1) both;
+}
+
+@keyframes shake-bad {
+  0% {
+    transform: translate(calc(var(--px) * -2), 0);
+  }
+  25% {
+    transform: translate(calc(var(--px) * 2), 0);
+  }
+  50% {
+    transform: translate(calc(var(--px) * -1), 0);
+  }
+  75% {
+    transform: translate(var(--px), 0);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes shake-big {
+  0% {
+    transform: translate(0, calc(var(--px) * -3));
+  }
+  33% {
+    transform: translate(0, calc(var(--px) * 2));
+  }
+  66% {
+    transform: translate(0, calc(var(--px) * -1));
+  }
+  100% {
+    transform: none;
+  }
+}

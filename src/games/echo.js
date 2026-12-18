@@ -14,6 +14,7 @@ import {
   fillPanel,
   laneY,
 } from "../stage.js";
+import { BAD, BIG, GOOD, createEventLog } from "./events.js";
 import { bothPlayers } from "./inputs.js";
 
 const SYMBOLS = [
@@ -76,6 +77,7 @@ const FILLED_SLOT_COLOR = PALETTE.night1;
 const VERDICT_OFFSET_Y = -85;
 const VERDICT_WORDS = { [REMEMBERED]: "Remembered!", [OOPS]: "Oops!" };
 const VERDICT_COLORS = { [REMEMBERED]: WORD_COLORS.praise, [OOPS]: WORD_COLORS.warning };
+const FEEL_OF_ENTRY = { [ENTERING]: GOOD, [REMEMBERED]: BIG, [OOPS]: BAD };
 const SLOTS_CENTRE_X = SLOTS_LEFT + SLOTS_WIDTH / 2;
 
 function listenSeconds(length, showSeconds) {
@@ -142,6 +144,7 @@ export function createEcho({
   let phaseElapsed = 0;
   let elapsed = 0;
   let result = null;
+  const events = createEventLog();
 
   function pickSymbol(sequence) {
     const last = sequence.at(-1);
@@ -175,6 +178,7 @@ export function createEcho({
     if (symbol !== expected) attempt.status = OOPS;
     else if (attempt.entered.length === sequence.length) attempt.status = REMEMBERED;
     if (attempt.status === REMEMBERED) scores[player] += 1;
+    events.push(FEEL_OF_ENTRY[attempt.status], player);
   }
 
   function startPhase(next) {
@@ -322,6 +326,7 @@ export function createEcho({
     update,
     draw,
     winner: () => result,
+    takeEvents: events.take,
     longestSeconds: longestRunSeconds(lengths, showSeconds),
   };
 }

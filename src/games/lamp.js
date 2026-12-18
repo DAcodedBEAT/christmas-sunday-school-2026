@@ -18,6 +18,7 @@ import {
   laneY,
   snap,
 } from "../stage.js";
+import { BAD, BIG, GOOD, createEventLog } from "./events.js";
 import { bothPlayers } from "./inputs.js";
 
 const GOLD = 0;
@@ -196,6 +197,8 @@ export function createLamp({
   let flareLeft = 0;
   let flareCooldown = 0;
   let result = null;
+  let lampWentOut = false;
+  const events = createEventLog();
 
   const lampCarrier = () => (swapped ? BLUE : GOLD);
   const guide = () => (swapped ? GOLD : BLUE);
@@ -239,6 +242,14 @@ export function createLamp({
     if (!pressed || !flareReady()) return;
     flareLeft = FLARE_SECONDS;
     flareCooldown = FLARE_COOLDOWN_SECONDS;
+    events.push(GOOD, lampCarrier());
+  }
+
+  function noteLampGoingOut() {
+    if (oil > LOW_OIL) lampWentOut = false;
+    if (oil > 0 || lampWentOut) return;
+    lampWentOut = true;
+    events.push(BAD, lampCarrier());
   }
 
   function tendLamp(input, pressed, dt) {
@@ -246,6 +257,7 @@ export function createLamp({
     flareCooldown = Math.max(flareCooldown - dt, 0);
     const burn = oilBurnPerSecond * stretch().burn;
     oil = clamp(oil + (input.energy * REFILL_PER_ENERGY - burn) * dt, 0, FULL_OIL);
+    noteLampGoingOut();
     flare(pressed);
   }
 
@@ -265,6 +277,7 @@ export function createLamp({
     sinceRolesSet = 0;
     flareLeft = 0;
     flareCooldown = 0;
+    events.push(BIG);
   }
 
   function settle() {
@@ -525,6 +538,7 @@ export function createLamp({
     familyX: () => familyX,
     pathX,
     lampCarrier,
+    takeEvents: events.take,
     longestSeconds: seconds + SWAP_SECONDS,
   };
 }

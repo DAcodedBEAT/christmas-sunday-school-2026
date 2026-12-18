@@ -1,16 +1,19 @@
 import { BOTH, NONE, clamp, higherScoreIfAnyoneScored } from "../scoring.js";
 import {
   PLAYER_COLORS,
+  STAGE,
   drawEmoji,
   drawEmojiFacingRight,
   drawMeter,
   drawSecondsLeft,
+  drawText,
   laneY,
 } from "../stage.js";
 
 const START_X = 150;
 const GOAL_X = 1450;
 const FINISHED = 1;
+const TEAM_REMINDER = "Together! Both must arrive";
 
 export function createRace({
   cooperative = false,
@@ -58,6 +61,7 @@ export function createRace({
       drawEmojiFacingRight(ctx, walker, START_X + (GOAL_X - START_X) * distance, y, 110);
     });
     drawSecondsLeft(ctx, secondsLeft);
+    if (cooperative) drawText(ctx, TEAM_REMINDER, STAGE.width / 2, 100, 56);
   }
 
   return { update, draw, winner: () => result, longestSeconds: seconds };

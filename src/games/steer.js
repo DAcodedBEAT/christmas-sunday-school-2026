@@ -61,7 +61,7 @@ export function createSteer({
 
   function moveTraveller(player, input, dt) {
     const moved = travellerX[player] + input.x * travellerSpeed * dt;
-    travellerX[player] = clamp(moved, 0, STAGE.width);
+    travellerX[player] = clamp(moved, TRAVELLER_SIZE / 2, STAGE.width - TRAVELLER_SIZE / 2);
   }
 
   function update(inputs, dt) {

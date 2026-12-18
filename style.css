@@ -797,7 +797,8 @@ body {
   }
 }
 
-#preflight {
+#preflight,
+.overlay {
   position: absolute;
   inset: 0;
   z-index: 5;
@@ -809,7 +810,8 @@ body {
   box-shadow: inset 0 0 0 calc(var(--px) * 2) var(--lead);
 }
 
-#preflight[hidden] {
+#preflight[hidden],
+.overlay[hidden] {
   display: none;
 }
 
@@ -950,4 +952,115 @@ body {
 
 .pf-head .pf-bar {
   width: 7cqw;
+}
+
+.overlay {
+  z-index: 6;
+}
+
+.help-column {
+  gap: 0.6cqh;
+}
+
+.help-heading {
+  font: 4.6cqh/1 var(--display);
+  color: var(--sand);
+}
+
+.help-key-row {
+  display: flex;
+  gap: 1.2cqw;
+  padding: 0.3cqh 1cqw;
+  font-size: 3.2cqh;
+  line-height: 1.2;
+  background: var(--lead);
+  box-shadow: 0 0 0 var(--px) var(--stone);
+}
+
+.help-key-name {
+  flex: 0 0 13cqw;
+  color: var(--stone);
+}
+
+.help-keys {
+  font-weight: 700;
+}
+
+.help-key-row.gold .help-keys {
+  color: var(--gold);
+}
+
+.help-key-row.blue .help-keys {
+  color: var(--blue);
+}
+
+.help-trouble-name {
+  font: 3.8cqh/1.1 var(--display);
+  color: var(--gold);
+}
+
+.debug-picker {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(9, auto);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.2cqh 1.5cqw;
+  padding: 0;
+  list-style: none;
+}
+
+.debug-entry {
+  padding: 0 0.6cqw;
+  font-size: 3cqh;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 0 0 var(--px) var(--wall-light);
+}
+
+.debug-entry.current {
+  color: var(--gold);
+}
+
+.debug-entry.highlighted {
+  color: var(--lead);
+  background: var(--gold);
+  box-shadow: 0 0 0 var(--px) var(--light);
+}
+
+.debug-columns {
+  flex: 0 1 auto;
+}
+
+.debug-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3cqh;
+}
+
+.debug-line {
+  font-size: 3cqh;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.debug-control:first-child {
+  color: var(--gold);
+}
+
+#card.waited-long .host-hint {
+  color: var(--light);
+  animation: hint-pulses 1.2s steps(2) infinite;
+}
+
+@keyframes hint-pulses {
+  50% {
+    color: var(--gold);
+    transform: scale(1.15);
+  }
+}
+
+#banner[data-tone="none"] .banner-text {
+  max-width: 80cqw;
 }

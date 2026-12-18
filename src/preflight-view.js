@@ -1,3 +1,4 @@
+import { element, setText } from "./overlay.js";
 import { PLAYER_KEY_PANES } from "./preflight.js";
 
 const PLAYER_NAMES = ["Gold", "Blue"];
@@ -6,13 +7,6 @@ const SHOUT_BAR_HELP = "Full bar is loud enough to count as a shout.";
 const VERDICT_TITLE = "Pre-flight check";
 const CLOSE_HELP = "P closes this. M asks for the microphone. T plays a test chime.";
 const LEFT_COLUMN_IDS = ["keyboard", "joycon-gold", "joycon-blue", "gamepad-gold", "gamepad-blue"];
-
-function element(tag, className, text = "") {
-  const node = document.createElement(tag);
-  node.className = className;
-  node.textContent = text;
-  return node;
-}
 
 function bar(label) {
   const track = element("span", "pf-bar");
@@ -69,10 +63,6 @@ function buildRow(id) {
   if (id.startsWith("joycon-")) head.append(live);
   head.append(status);
   return { node, label, status, advice, ...widgets };
-}
-
-function setText(node, text) {
-  if (node.textContent !== text) node.textContent = text;
 }
 
 function setShare(fill, share) {

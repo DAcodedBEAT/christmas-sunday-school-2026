@@ -2,6 +2,7 @@ import { stepsFor } from "./controls.js";
 import { spriteElement } from "./art/raster.js";
 import { DIFFICULTY_NAMES, explainers } from "./explainers.js";
 import { BOTH, NONE } from "./scoring.js";
+import { CRASHED, OVERRAN } from "./session.js";
 import { PLAYER_COLORS, PLAYER_NAMES } from "./stage.js";
 
 const PLAYER_KEYS = ["A · W · D", "J · I · L"];
@@ -25,6 +26,10 @@ const TONE_FOR_RESULT = { 0: "gold", 1: "blue", [BOTH]: "both", [NONE]: "none" }
 const VERDICTS = {
   true: { sprite: "check", className: "in-the-bible", words: "In the Bible" },
   false: { sprite: "question", className: "not-in-the-bible", words: "Not in the Bible" },
+};
+const PROBLEM_MESSAGES = {
+  [CRASHED]: "That game hit a problem. Press 0 to skip it or 9 to try again.",
+  [OVERRAN]: "Press 0 to skip or 9 to try again.",
 };
 const ARRIVAL_DELAY_SECONDS = 0.45;
 const ARRIVAL_STAGGER_SECONDS = 0.18;
@@ -218,9 +223,9 @@ function resultMessage(result) {
 const BANNER_FOR_PHASE = {
   countdown: ({ countdownShown }) => ({ kind: "countdown", text: String(countdownShown) }),
   playing: () => ({ kind: "go", text: GO_WORDS }),
-  result: ({ result }) => ({
+  result: ({ result, problem }) => ({
     kind: "result",
-    text: resultMessage(result),
+    text: PROBLEM_MESSAGES[problem] ?? resultMessage(result),
     tone: TONE_FOR_RESULT[result],
   }),
 };
@@ -289,6 +294,10 @@ export function createViews(root) {
     shoutMeterShown.style.setProperty("--loudness", segments[1] / METER_SEGMENTS);
   }
 
+  function showShoutWait(waitedLong) {
+    card.classList.toggle("waited-long", waitedLong);
+  }
+
   function showPlay(now) {
     const { kind, text, tone = "" } = BANNER_FOR_PHASE[now.phase](now);
     frame.dataset.mode = "play";
@@ -325,6 +334,11 @@ export function createViews(root) {
     clock.classList.toggle("late", elapsedSeconds > plannedEndSeconds);
   }
 
+  function clearClock() {
+    clock.textContent = "";
+    clock.classList.remove("late");
+  }
+
   function toggleInputReadout() {
     readout.hidden = !readout.hidden;
   }
@@ -346,10 +360,12 @@ export function createViews(root) {
   return {
     showCard,
     showRoomVolume,
+    showShoutWait,
     showPlay,
     showPath,
     showEarnedStars,
     showClock,
+    clearClock,
     toggleInputReadout,
     showInputReadout,
   };

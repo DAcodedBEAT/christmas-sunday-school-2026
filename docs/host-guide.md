@@ -33,21 +33,26 @@ Press P to open a one-screen check of every input: keyboard, Joy-Cons, other con
 
 Host keys (for you):
 
-| Key                  | What it does                                                                                                   |
-| -------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Space or Right arrow | Next step. Story card: cue the room, then move on. Game card: start the countdown. Quiz card: show the answer. |
-| Left arrow           | Back one card.                                                                                                 |
-| 1                    | Gold wins this game (you decide).                                                                              |
-| 2                    | Blue wins this game (you decide).                                                                              |
-| 3                    | Both players win this game (you decide).                                                                       |
-| 9                    | Replay this game from the start.                                                                               |
-| 0                    | Skip to the next card. Works on any card, including story cards.                                               |
-| =                    | Full screen on or off.                                                                                         |
-| - (minus)            | Connect one Joy-Con. Press once per controller.                                                                |
-| [ then ]             | Calibrate Joy-Cons: `[` while held level, `]` while tilted right.                                              |
-| P                    | Pre-flight check on or off. Inside it: M asks for the microphone, T plays a test chime.                        |
-| ` (backtick)         | Show or hide the live readout: controllers, and the room level, microphone and speech. For testing.            |
-| \\ (backslash)       | Music on or off.                                                                                               |
+| Key                  | What it does                                                                                                    |
+| -------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Space or Right arrow | Next step. Story card: cue the room, then move on. Game card: start the countdown. Quiz card: show the answer.  |
+| PageDown or Enter    | Next step, like Space. Most presenter remotes send PageDown.                                                    |
+| Click                | Next step, like Space, on story, game, result and quiz cards. Clicks do nothing during the countdown or a game. |
+| Space in countdown   | Start the game at once, without waiting for 3-2-1.                                                              |
+| Left arrow or PageUp | Back one card.                                                                                                  |
+| 1                    | Gold wins this game (you decide).                                                                               |
+| 2                    | Blue wins this game (you decide).                                                                               |
+| 3                    | Both players win this game (you decide).                                                                        |
+| 9                    | Replay this game from the start.                                                                                |
+| 0                    | Skip to the next card. Works on any card, including story cards.                                                |
+| =                    | Full screen on or off.                                                                                          |
+| - (minus)            | Connect one Joy-Con. Press once per controller.                                                                 |
+| [ then ]             | Calibrate Joy-Cons: `[` while held level, `]` while tilted right.                                               |
+| P                    | Pre-flight check on or off. Inside it: M asks for the microphone, T plays a test chime.                         |
+| ` (backtick)         | Show or hide the live readout: controllers, and the room level, microphone and speech. For testing.             |
+| \\ (backslash)       | Music on or off.                                                                                                |
+| H                    | Help screen on or off: every key, and what to do if something goes wrong.                                       |
+| Shift+D              | Debug panel on or off (needs Shift, because D is a player key). Inside it, see "If you get stuck".              |
 
 Player keys (for the two players):
 
@@ -207,6 +212,17 @@ The game compares the clock with the plan and adjusts the next games. You do not
 - You skipped a game on purpose (time, or a stuck game): press 0. The beat gets no star, but the path still lights.
 - You went past a story card by mistake: press Left arrow to return to it.
 - The screen looks wrong: press Cmd+Shift+R in Chrome to reload fully.
+
+### If you get stuck
+
+- Press H for the help screen. It lists every key and what to do when something goes wrong. The game keeps running underneath. Press H again to close it.
+- Press Shift+D for the debug panel. Inside it:
+  - Up and Down arrows pick any card in the session; Enter jumps there. Stars already earned and the clock are kept.
+  - Shift+L changes the games' difficulty: Auto (the normal pacing), Much easier, Easier, Standard, Harder, Much harder. It applies to the next game card.
+  - R restarts from the title. Press R twice within 5 seconds; stars and clock reset.
+  - C copies a report of what the game is doing, for whoever fixes it.
+- If a game breaks, the screen says "That game hit a problem". If a game runs far past its time, it stops and says "Press 0 to skip or 9 to try again". Press 0 to skip it or 9 to try again.
+- If "Everyone say" waits more than 20 seconds, "Space: move on" flashes in the corner.
 
 ### If the microphone does not work
 

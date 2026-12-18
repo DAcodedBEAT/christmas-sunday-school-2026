@@ -7,23 +7,22 @@ import { combineInputs } from "./input/combine.js";
 import { createGamepadInput } from "./input/gamepad.js";
 import { createJoyConInput } from "./input/joycon.js";
 import { createKeyboardInput } from "./input/keyboard.js";
-import { difficultyLevel, helpedInputs, pacedGame } from "./pacing.js";
+import { createDebugPanel } from "./debug-panel.js";
+import { createHelpScreen } from "./help-view.js";
+import { listenToHost } from "./host-keys.js";
+import { createPaceClock } from "./pace-clock.js";
+import { helpedInputs, pacedGame } from "./pacing.js";
 import { createParticles } from "./particles.js";
 import { createPreflightCheck } from "./preflight-check.js";
 import { questions } from "./quiz.js";
 import { createRoom, roomPartsFor } from "./room.js";
 import { BOTH, winnersOf } from "./scoring.js";
-import { createSession } from "./session.js";
+import { createErrorLog, guardedLoop, listenForPageErrors } from "./safety-net.js";
+import { CRASHED, createSession } from "./session.js";
 import { createSoundtrack } from "./soundtrack.js";
 import { SOUNDS } from "./sound.js";
 import { PLAYER_COLORS, STAGE, drawLanes, drawPlayerLabels } from "./stage.js";
-import {
-  buildSteps,
-  litBeats,
-  plannedSeconds,
-  plannedSecondsAfterTitle,
-  skippingQuizToFinishOnTime,
-} from "./steps.js";
+import { buildSteps, litBeats, skippingQuizToFinishOnTime } from "./steps.js";
 import { NIV_NOTICE, beats, finale, intro } from "./story.js";
 import { createViews } from "./views.js";
 
@@ -63,18 +62,34 @@ const preflight = createPreflightCheck({
   room,
   playChime: SOUNDS.chime,
 });
+const help = createHelpScreen({ target: window, doc: document });
+const errorLog = createErrorLog({ where: () => session.snapshot() });
 const session = createSession({
   steps,
-  createGame: (game) => createGame(pacedGame(game, difficultyLevel(secondsAheadOfPlan()))),
+  createGame: (game) => createGame(pacedGame(game, levelInUse())),
+  reportGameError: errorLog.note,
   adjustInputs: (inputs, { step, secondsPlaying }) =>
     helpedInputs(step.beat.game.type, inputs, secondsPlaying),
   notify: onSessionCue,
   roomIsListening: room.listening,
   chooseNextStep: (stepIndex) =>
-    skippingQuizToFinishOnTime(steps, stepIndex, secondsSinceSessionBegan()),
+    skippingQuizToFinishOnTime(steps, stepIndex, paceClock.secondsSinceSessionBegan()),
 });
-
-let sessionStartedAt = null;
+const paceClock = createPaceClock({ steps, stepIndex: () => session.snapshot().stepIndex });
+function restartSession() {
+  session.restart();
+  paceClock.reset();
+  views.clearClock();
+}
+const debugPanel = createDebugPanel({
+  target: window,
+  doc: document,
+  steps,
+  session,
+  errorLog,
+  restartSession,
+});
+const levelInUse = () => debugPanel.level(paceClock.automaticLevel());
 let lastFrameAt = performance.now();
 let lastMoment = currentMoment();
 let controlsShown = controlsInUse();
@@ -126,7 +141,7 @@ function controlsInUse() {
 }
 
 function showCardOrPlayField(now) {
-  const duelUnderWay = now.game && now.phase !== "howTo";
+  const duelUnderWay = (now.game || now.problem) && now.phase !== "howTo";
   if (duelUnderWay) return views.showPlay(now);
   return views.showCard(now.step, now.phase, {
     intro,
@@ -138,10 +153,6 @@ function showCardOrPlayField(now) {
   });
 }
 
-function startClockAfterTitle(now) {
-  if (now.stepIndex > 0) sessionStartedAt ??= performance.now();
-}
-
 function render() {
   const now = session.snapshot();
   showCardOrPlayField(now);
@@ -149,7 +160,7 @@ function render() {
   backdrop.follow(now);
   views.showPath(beats, litStops(now), now.step.beatIndex);
   views.showEarnedStars(now.starOwners);
-  startClockAfterTitle(now);
+  paceClock.startAfterTitle();
   soundtrack.follow(now);
 }
 
@@ -171,36 +182,44 @@ function toggleFullScreen() {
   else document.documentElement.requestFullscreen().catch(browserRefused);
 }
 
-const HOST_KEYS = {
-  Space: session.advance,
-  ArrowRight: session.advance,
-  ArrowLeft: session.back,
-  Digit1: () => session.awardByHand(0),
-  Digit2: () => session.awardByHand(1),
-  Digit3: () => session.awardByHand(BOTH),
-  Digit9: session.replay,
-  Digit0: session.skip,
-  Equal: toggleFullScreen,
-  Minus: joyCons.connect,
-  BracketLeft: joyCons.captureLevel,
-  BracketRight: joyCons.captureTiltedRight,
-  Backquote: views.toggleInputReadout,
-  Backslash: toggleMusic,
-};
-
-window.addEventListener("keydown", (event) => {
-  const action = HOST_KEYS[event.code];
-  if (!action || event.repeat) return;
-  event.preventDefault();
-  action();
-  if (session.snapshot().stepIndex > 0) room.start();
+listenToHost({
+  target: window,
+  frame: document.querySelector("#frame"),
+  actions: {
+    advance: session.advance,
+    back: session.back,
+    awardGold: () => session.awardByHand(0),
+    awardBlue: () => session.awardByHand(1),
+    awardBoth: () => session.awardByHand(BOTH),
+    replay: session.replay,
+    skip: session.skip,
+    toggleFullScreen,
+    connectJoyCon: joyCons.connect,
+    calibrateLevel: joyCons.captureLevel,
+    calibrateTiltedRight: joyCons.captureTiltedRight,
+    toggleReadout: views.toggleInputReadout,
+    toggleMusic,
+  },
+  debugOpen: debugPanel.isOpen,
+  overlayOpen: () => preflight.isOpen() || help.isOpen() || debugPanel.isOpen(),
+  phase: () => session.snapshot().phase,
+  after: () => session.snapshot().stepIndex > 0 && room.start(),
 });
 
-function drawDuel({ game, phase }) {
+function drawGame(game, decided) {
+  try {
+    game.draw(ctx, { decided });
+  } catch (error) {
+    errorLog.note(error);
+    session.failGame();
+  }
+}
+
+function drawDuel({ game, phase, problem }) {
   ctx.clearRect(0, 0, STAGE.width, STAGE.height);
-  if (!game || phase === "howTo") return;
+  if (!game || phase === "howTo" || problem === CRASHED) return;
   drawLanes(ctx);
-  game.draw(ctx, { decided: phase === "result" });
+  drawGame(game, phase === "result");
   drawPlayerLabels(ctx);
 }
 
@@ -211,26 +230,15 @@ function drawEffects(dt) {
   sparkles.draw(effectsCtx);
 }
 
-function secondsSinceSessionBegan() {
-  if (sessionStartedAt === null) return 0;
-  const sinceTitle = (performance.now() - sessionStartedAt) / 1000;
-  return plannedSeconds(steps[0]) + sinceTitle;
+function showPace() {
+  if (!paceClock.started()) return;
+  const { elapsedSeconds, plannedSeconds } = paceClock.pace();
+  views.showClock(elapsedSeconds, plannedSeconds, levelInUse());
 }
 
-function secondsAheadOfPlan() {
-  if (sessionStartedAt === null) return 0;
-  const plannedStart = plannedSecondsAfterTitle(steps, session.snapshot().stepIndex - 1);
-  return plannedStart - (performance.now() - sessionStartedAt) / 1000;
-}
+const frame = guardedLoop(runFrame, errorLog.note, (next) => requestAnimationFrame(next));
 
-function showPace(now) {
-  if (sessionStartedAt === null) return;
-  const plannedEnd = plannedSecondsAfterTitle(steps, session.snapshot().stepIndex);
-  const level = difficultyLevel(secondsAheadOfPlan());
-  views.showClock((now - sessionStartedAt) / 1000, plannedEnd, level);
-}
-
-function frame(now) {
+function runFrame(now) {
   const dt = Math.min((now - lastFrameAt) / 1000, LONGEST_FRAME_SECONDS);
   lastFrameAt = now;
   const inputs = combineInputs(keyboard.read(dt), joyCons.read(), gamepads.read(dt));
@@ -238,14 +246,17 @@ function frame(now) {
   session.tick(dt, inputs, heard);
   renderWhenControlsChange();
   views.showRoomVolume(session.snapshot().shout);
+  views.showShoutWait(session.snapshot().shoutWaitedLong);
   views.showInputReadout(inputs, { joyCons: joyCons.status(), gamepads: gamepads.status() }, heard);
   preflight.update(inputs, heard, session.snapshot().shout);
   backdrop.draw(dt);
   drawDuel(session.snapshot());
   drawEffects(dt);
-  showPace(now);
-  requestAnimationFrame(frame);
+  showPace();
+  const live = { now: session.snapshot(), pace: paceClock.pace(), inputs, heard };
+  debugPanel.update({ ...live, autoLevel: paceClock.automaticLevel() });
 }
 
+listenForPageErrors(window, errorLog);
 render();
 requestAnimationFrame(frame);

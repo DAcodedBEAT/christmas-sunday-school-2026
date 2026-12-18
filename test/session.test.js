@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BOTH, NONE } from "../src/scoring.js";
-import { createSession } from "../src/session.js";
+import { CRASHED, OVERRAN, createSession } from "../src/session.js";
 
 const steps = [
   { kind: "title" },
@@ -200,4 +200,126 @@ test("hearing the words of the line moves the story on even when the room is qui
   session.advance();
   session.tick(0.1, [], { level: 0.3, saidTheLine: true });
   assert.equal(session.snapshot().phase, "shouted");
+});
+
+function sessionWithGame(makeGame, extras = {}) {
+  const cues = [];
+  const session = createSession({
+    steps,
+    createGame: makeGame,
+    notify: (cue) => cues.push(cue),
+    ...extras,
+  });
+  reachDuel(session);
+  return { session, cues };
+}
+
+const endlessGame = (longestSeconds) => () => ({
+  update: () => {},
+  winner: () => null,
+  longestSeconds,
+});
+
+test("space during the countdown starts the game at once", () => {
+  const { session, cues } = sessionWithGame(endlessGame(10));
+  session.advance();
+  session.advance();
+  assert.equal(session.snapshot().phase, "playing");
+  assert.equal(cues.at(-1), "go");
+});
+
+test("a game that runs well past its longest time ends with no winner and a hint", () => {
+  const { session, cues } = sessionWithGame(endlessGame(10));
+  session.advance();
+  session.tick(3, []);
+  for (let second = 0; second < 18; second += 1) session.tick(1, []);
+  assert.equal(session.snapshot().phase, "playing");
+  session.tick(0.5, []);
+  assert.deepEqual(
+    [session.snapshot().phase, session.snapshot().result, session.snapshot().problem],
+    ["result", NONE, OVERRAN],
+  );
+  assert.equal(cues.at(-1), "miss");
+});
+
+test("replaying a stuck game clears its problem", () => {
+  const { session } = sessionWithGame(endlessGame(0));
+  session.advance();
+  session.tick(3, []);
+  session.tick(9, []);
+  assert.equal(session.snapshot().problem, OVERRAN);
+  session.replay();
+  assert.deepEqual([session.snapshot().phase, session.snapshot().problem], ["howTo", null]);
+});
+
+test("a game that throws is marked failed, reported, and the session keeps ticking", () => {
+  const reported = [];
+  const throwingGame = () => ({
+    update: () => {
+      throw new Error("broken game");
+    },
+    winner: () => null,
+    longestSeconds: 10,
+  });
+  const { session } = sessionWithGame(throwingGame, {
+    reportGameError: (error) => reported.push(error.message),
+  });
+  session.advance();
+  session.tick(3, []);
+  assert.doesNotThrow(() => session.tick(0.016, []));
+  assert.deepEqual(
+    [session.snapshot().phase, session.snapshot().result, session.snapshot().problem],
+    ["result", NONE, CRASHED],
+  );
+  assert.deepEqual(reported, ["broken game"]);
+  session.tick(0.016, []);
+  session.advance();
+  assert.equal(session.snapshot().step.kind, "quiz");
+});
+
+test("a game that cannot even be made shows as failed instead of stopping the session", () => {
+  const { session } = sessionWithGame(() => {
+    throw new Error("no such game");
+  });
+  assert.deepEqual([session.snapshot().phase, session.snapshot().problem], ["result", CRASHED]);
+  session.advance();
+  assert.equal(session.snapshot().step.kind, "quiz");
+});
+
+test("a failure reported from outside, such as drawing, ends only an undecided game", () => {
+  const { session } = sessionWithGame(endlessGame(10));
+  session.failGame();
+  session.advance();
+  session.tick(3, []);
+  session.failGame();
+  assert.deepEqual([session.snapshot().result, session.snapshot().problem], [NONE, CRASHED]);
+});
+
+test("the snapshot says when the room has been waited on for a long time", () => {
+  const { session } = listeningSession();
+  session.advance();
+  session.tick(19, [], { level: 0, saidTheLine: false });
+  assert.equal(session.snapshot().shoutWaitedLong, false);
+  session.tick(1.5, [], { level: 0, saidTheLine: false });
+  assert.equal(session.snapshot().shoutWaitedLong, true);
+  session.advance();
+  assert.equal(session.snapshot().shoutWaitedLong, false);
+});
+
+test("jumping to any step keeps the stars already earned", () => {
+  const { session } = startSession(1);
+  reachDuel(session);
+  playDuel(session);
+  session.jumpTo(steps.length - 1);
+  assert.deepEqual([session.snapshot().step.kind, session.snapshot().starOwners], ["finale", [1]]);
+  session.jumpTo(1);
+  assert.equal(session.snapshot().phase, "telling");
+});
+
+test("restarting goes back to the title and clears every star", () => {
+  const { session } = startSession(1);
+  reachDuel(session);
+  playDuel(session);
+  session.restart();
+  assert.deepEqual([session.snapshot().stepIndex, session.snapshot().starOwners], [0, []]);
 });

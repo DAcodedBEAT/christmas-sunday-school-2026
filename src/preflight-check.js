@@ -48,5 +48,5 @@ export function createPreflightCheck({ target, doc, joyCons, gamepads, room, pla
     view.show(preflightReport(facts), { keysSeen, inputs, loudness: shout.loudness });
   }
 
-  return { update };
+  return { update, isOpen: () => open };
 }

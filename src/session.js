@@ -5,6 +5,10 @@ const COUNTDOWN_SECONDS = 3;
 const SECONDS_TO_ENJOY_A_GOOD_SHOUT = 1.2;
 const QUIET_ROOM = { level: 0, saidTheLine: false };
 const FIRST_PHASE = { story: "telling", duel: "howTo", quiz: "ask" };
+const SPARE_PLAY_SECONDS_BEFORE_GIVING_UP = 8;
+const SECONDS_BEFORE_SHOUT_WAIT_IS_LONG = 20;
+export const OVERRAN = "overran";
+export const CRASHED = "crashed";
 
 export function createSession({
   steps,
@@ -13,24 +17,40 @@ export function createSession({
   chooseNextStep = (stepIndex) => stepIndex,
   adjustInputs = (inputs) => inputs,
   roomIsListening = () => false,
+  reportGameError = () => {},
 }) {
   const results = new Map();
+  const problems = new Map();
   let stepIndex = 0;
   let phase = null;
   let game = null;
   let countdown = 0;
   let secondsPlaying = 0;
   let secondsSinceShout = 0;
+  let secondsWaitingForShout = 0;
   let roomLoudness = 0;
   const shout = createShoutMeter();
 
   const step = () => steps[stepIndex];
   const duelUndecided = () => step().kind === "duel" && phase !== "result";
+  const gameUnderWay = () => phase === "countdown" || phase === "playing";
+
+  function gameForStep() {
+    if (step().kind !== "duel") return null;
+    try {
+      return createGame(step().beat.game);
+    } catch (error) {
+      reportGameError(error);
+      problems.set(stepIndex, CRASHED);
+      results.set(stepIndex, NONE);
+      return null;
+    }
+  }
 
   function goTo(targetIndex) {
     stepIndex = clamp(targetIndex, 0, steps.length - 1);
+    game = gameForStep();
     phase = results.has(stepIndex) ? "result" : (FIRST_PHASE[step().kind] ?? null);
-    game = step().kind === "duel" ? createGame(step().beat.game) : null;
     notify("changed");
   }
 
@@ -40,9 +60,22 @@ export function createSession({
     notify("tick");
   }
 
+  function startPlaying() {
+    phase = "playing";
+    countdown = 0;
+    secondsPlaying = 0;
+    notify("go");
+  }
+
   function revealAnswer() {
     phase = "reveal";
     notify("changed");
+  }
+
+  function failGame(problem) {
+    if (!gameUnderWay()) return;
+    problems.set(stepIndex, problem);
+    finishDuel(NONE);
   }
 
   function finishDuel(result) {
@@ -54,6 +87,7 @@ export function createSession({
   function cueTheRoom() {
     if (!roomIsListening()) return goToNextStep();
     shout.startOver();
+    secondsWaitingForShout = 0;
     phase = "shout";
     notify("changed");
   }
@@ -65,7 +99,7 @@ export function createSession({
   const ADVANCE_FROM_PHASE = {
     telling: cueTheRoom,
     howTo: startCountdown,
-    countdown: () => {},
+    countdown: startPlaying,
     playing: () => {},
     ask: revealAnswer,
   };
@@ -82,26 +116,44 @@ export function createSession({
   function replay() {
     if (step().kind !== "duel") return;
     results.delete(stepIndex);
+    problems.delete(stepIndex);
     goTo(stepIndex);
+  }
+
+  function restart() {
+    results.clear();
+    problems.clear();
+    goTo(0);
   }
 
   function tickCountdown(dt) {
     const secondsShown = Math.ceil(countdown);
     countdown -= dt;
-    if (countdown <= 0) {
-      phase = "playing";
-      secondsPlaying = 0;
-      notify("go");
-    } else if (Math.ceil(countdown) !== secondsShown) notify("tick");
+    if (countdown <= 0) startPlaying();
+    else if (Math.ceil(countdown) !== secondsShown) notify("tick");
+  }
+
+  const overran = () =>
+    secondsPlaying > (game.longestSeconds ?? Infinity) + SPARE_PLAY_SECONDS_BEFORE_GIVING_UP;
+
+  function updateGame(dt, inputs) {
+    game.update(adjustInputs(inputs, { step: step(), secondsPlaying }), dt);
+    if (game.winner() !== null) finishDuel(game.winner());
+    else if (overran()) failGame(OVERRAN);
   }
 
   function tickGame(dt, inputs) {
     secondsPlaying += dt;
-    game.update(adjustInputs(inputs, { step: step(), secondsPlaying }), dt);
-    if (game.winner() !== null) finishDuel(game.winner());
+    try {
+      updateGame(dt, inputs);
+    } catch (error) {
+      reportGameError(error);
+      failGame(CRASHED);
+    }
   }
 
   function tickShout(dt, inputs, room) {
+    secondsWaitingForShout += dt;
     shout.hear(room.level, dt);
     if (room.saidTheLine) shout.hearTheLine();
     if (!shout.reached()) return;
@@ -136,6 +188,9 @@ export function createSession({
       game,
       countdownShown: Math.ceil(countdown),
       result: results.get(stepIndex),
+      problem: problems.get(stepIndex) ?? null,
+      shoutWaitedLong:
+        phase === "shout" && secondsWaitingForShout >= SECONDS_BEFORE_SHOUT_WAIT_IS_LONG,
       shout: { filled: shout.filled(), loudness: roomLoudness },
       starOwners: [...results.values()].flatMap(winnersOf),
     };
@@ -145,6 +200,9 @@ export function createSession({
     advance,
     back: () => goTo(stepIndex - 1),
     skip: () => goTo(stepIndex + 1),
+    jumpTo: goTo,
+    restart,
+    failGame: () => failGame(CRASHED),
     awardByHand,
     replay,
     tick,

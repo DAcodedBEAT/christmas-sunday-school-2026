@@ -535,6 +535,111 @@ body {
   }
 }
 
+#card.settled > * {
+  animation: none;
+}
+
+.shout {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--px) * 5);
+}
+
+.shout-line {
+  font-family: var(--display);
+  font-size: calc(var(--title) * 1.25);
+  line-height: 0.86;
+  color: var(--gold);
+  text-wrap: balance;
+}
+
+.shout-meter {
+  --filled: 0;
+  --loudness: 0;
+  --segment: calc(var(--px) * 8);
+  position: relative;
+  width: calc(var(--segment) * 20 + var(--px));
+  height: calc(var(--px) * 17);
+  background: var(--wall-light);
+  box-shadow:
+    0 0 0 var(--px) var(--lead),
+    0 0 0 calc(var(--px) * 2) var(--stone);
+}
+
+.shout-loudness,
+.shout-filled {
+  position: absolute;
+  left: 0;
+}
+
+.shout-loudness {
+  top: 0;
+  width: calc(var(--segment) * 20 * var(--loudness));
+  height: calc(var(--px) * 4);
+  background: var(--light);
+}
+
+.shout-filled {
+  top: calc(var(--px) * 5);
+  bottom: 0;
+  width: calc(var(--segment) * 20 * var(--filled));
+  background: var(--gold);
+}
+
+.shout-meter::before,
+.shout-meter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.shout-meter::before {
+  background: repeating-linear-gradient(
+    to right,
+    var(--lead) 0 var(--px),
+    transparent var(--px) var(--segment)
+  );
+}
+
+.shout-meter::after {
+  top: calc(var(--px) * 4);
+  bottom: auto;
+  height: var(--px);
+  background: var(--lead);
+}
+
+.shout-prompt {
+  font-family: var(--display);
+  font-size: var(--title);
+  line-height: 0.86;
+  color: var(--light);
+}
+
+.shouted .shout-filled {
+  background: var(--green);
+}
+
+.shouted .shout-prompt {
+  color: var(--green);
+}
+
+#card > .shout.shouted {
+  animation: verdict-flashes 0.6s steps(1) both;
+}
+
+.host-hint {
+  position: absolute;
+  top: calc(var(--px) * 3);
+  right: calc(var(--px) * 5);
+  font-family: var(--display);
+  font-size: var(--label);
+  line-height: 1;
+  color: var(--stone);
+}
+
 .controls {
   display: flex;
   flex-wrap: wrap;
@@ -543,7 +648,10 @@ body {
   color: var(--stone);
 }
 
-.player-keys {
+.player-control {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 3);
   white-space: pre;
 }
 

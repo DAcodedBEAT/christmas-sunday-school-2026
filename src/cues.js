@@ -1,4 +1,4 @@
-const SOUND_FOR_DUEL_CUE = { tick: "tick", go: "go", win: "win", miss: "miss" };
+const SOUND_FOR_CUE = { tick: "tick", go: "go", win: "win", miss: "miss", cheer: "reveal" };
 
 export function momentOf({ step, phase }, litCount) {
   return { kind: step.kind, phase, litCount };
@@ -11,5 +11,5 @@ function soundForCardChange(before, now) {
 }
 
 export function soundForMoment(cue, before, now) {
-  return SOUND_FOR_DUEL_CUE[cue] ?? soundForCardChange(before, now);
+  return SOUND_FOR_CUE[cue] ?? soundForCardChange(before, now);
 }

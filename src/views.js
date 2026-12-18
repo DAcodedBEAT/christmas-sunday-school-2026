@@ -5,8 +5,14 @@ import { BOTH, NONE } from "./scoring.js";
 import { PLAYER_COLORS, PLAYER_NAMES } from "./stage.js";
 
 const PLAYER_KEYS = ["A · W · D", "J · I · L"];
-const CONTROLLER_HINT = "or one controller each";
+const HELD_CONTROLS = {
+  motion: { icons: ["joyConGold", "joyConBlue"], words: "Joy-Con" },
+  buttons: { icons: ["controllerGold", "controllerBlue"], words: "Controller" },
+};
 const ROOM_LINE_CUE = "Everyone say";
+const SHOUT_PROMPTS = { shout: "Louder!", shouted: "We heard you!" };
+const HOST_HINTS = { telling: "Space: cue the room", shout: "Space: move on" };
+const METER_SEGMENTS = 20;
 
 const TITLE_KICKER = "The Christmas story, to play together";
 const EARNED_STAR_SPRITES = ["goldStar", "blueStar"];
@@ -39,15 +45,22 @@ function scriptureQuote({ text, reference }) {
   return quote;
 }
 
-function playerKeys(name, player) {
-  const keys = element("span", "player-keys", `${name}  ${PLAYER_KEYS[player]}`);
-  keys.style.color = PLAYER_COLORS[player];
-  return keys;
+function heldControl(mode, player) {
+  if (mode === "keys") return [element("span", "", PLAYER_KEYS[player])];
+  const { icons, words } = HELD_CONTROLS[mode];
+  return [spriteElement(icons[player], "control-icon"), element("span", "", words)];
 }
 
-function controlsHint() {
+function playerControl(mode, player) {
+  const chip = element("span", "player-control");
+  chip.style.color = PLAYER_COLORS[player];
+  chip.append(element("span", "", PLAYER_NAMES[player]), ...heldControl(mode, player));
+  return chip;
+}
+
+function controlsHint(controlModes) {
   const hint = element("p", "controls");
-  hint.append(...PLAYER_NAMES.map(playerKeys), element("span", "", CONTROLLER_HINT));
+  hint.append(...controlModes.map(playerControl));
   return hint;
 }
 
@@ -67,20 +80,42 @@ function titleCard({ intro, notice }) {
   ];
 }
 
-function storyCard({ beat }) {
+function section(className, children) {
+  const block = element("section", className);
+  block.append(...children);
+  return block;
+}
+
+function shoutMeter() {
+  const meter = element("div", "shout-meter");
+  meter.append(element("span", "shout-loudness"), element("span", "shout-filled"));
+  return meter;
+}
+
+function shoutPanel(words, phase) {
+  return section(`shout ${phase}`, [
+    element("span", "cue", ROOM_LINE_CUE),
+    element("p", "shout-line", `“${words}”`),
+    shoutMeter(),
+    element("p", "shout-prompt", SHOUT_PROMPTS[phase]),
+  ]);
+}
+
+function hostHint(phase, roomListening) {
+  return roomListening && phase in HOST_HINTS ? [element("p", "host-hint", HOST_HINTS[phase])] : [];
+}
+
+function storyCard({ beat, roomListening }, phase) {
+  if (phase in SHOUT_PROMPTS)
+    return [shoutPanel(beat.roomLine, phase), ...hostHint(phase, roomListening)];
   return [
     element("p", "place", beat.place),
     element("h2", "headline", beat.title),
     element("p", "narration", beat.narration),
     scriptureQuote(beat.scripture),
     roomLine(beat.roomLine),
+    ...hostHint(phase, roomListening),
   ];
-}
-
-function section(className, children) {
-  const block = element("section", className);
-  block.append(...children);
-  return block;
 }
 
 function storyTieIn({ fromTheStory, reference, whyThisGame }) {
@@ -116,7 +151,7 @@ function howToCard({ beat, controlModes }) {
     section("game-title", [element("h2", "headline", beat.game.name), difficultyRating(explainer)]),
     section("explainer", [storyTieIn(explainer), numberedSteps(stepsFor(explainer, controlModes))]),
     section("ready", [
-      controlsHint(),
+      controlsHint(controlModes),
       element("p", "prompt call-to-action", "Press Space when both players are ready"),
     ]),
   ];
@@ -220,23 +255,44 @@ export function createViews(root) {
   const readout = root.querySelector("#readout");
 
   let shownOwners = [];
+  let shownStep = null;
+  let shownPhase = null;
+  let shoutMeterShown = null;
 
   function clearBanner() {
     banner.dataset.kind = "";
     banner.replaceChildren();
   }
 
+  function sameCardAsShown(step, phase) {
+    return step === shownStep && (phase === shownPhase || step.kind === "story");
+  }
+
   function showCard(step, phase, extras) {
     frame.dataset.mode = "card";
     frame.dataset.card = step.kind;
     card.dataset.kind = step.kind;
+    card.classList.toggle("settled", sameCardAsShown(step, phase));
     card.replaceChildren(...CARDS[step.kind]({ ...step, ...extras }, phase));
+    shoutMeterShown = card.querySelector(".shout-meter");
+    shownStep = step;
+    shownPhase = phase;
     clearBanner();
+  }
+
+  function showRoomVolume({ filled, loudness }) {
+    if (!shoutMeterShown) return;
+    const segments = [filled, loudness].map((share) => Math.floor(share * METER_SEGMENTS));
+    if (shoutMeterShown.dataset.segments === segments.join()) return;
+    shoutMeterShown.dataset.segments = segments.join();
+    shoutMeterShown.style.setProperty("--filled", segments[0] / METER_SEGMENTS);
+    shoutMeterShown.style.setProperty("--loudness", segments[1] / METER_SEGMENTS);
   }
 
   function showPlay(now) {
     const { kind, text, tone = "" } = BANNER_FOR_PHASE[now.phase](now);
     frame.dataset.mode = "play";
+    shownStep = null;
     if (banner.dataset.kind === kind && banner.textContent === text) return;
     banner.dataset.kind = kind;
     banner.dataset.tone = tone;
@@ -273,17 +329,23 @@ export function createViews(root) {
     readout.hidden = !readout.hidden;
   }
 
-  function showInputReadout(inputs, controllers) {
+  function roomReadout({ level, saidTheLine, microphoneOn, speechAvailable }) {
+    const flag = (on) => (on ? "yes" : "no");
+    return `Room  level ${level.toFixed(2)}  microphone ${flag(microphoneOn)}  speech ${flag(speechAvailable)}  line heard ${flag(saidTheLine)}`;
+  }
+
+  function showInputReadout(inputs, controllers, heard) {
     if (readout.hidden) return;
     const lines = inputs.map(
       ({ pressed, x, energy }, player) =>
         `${PLAYER_NAMES[player]}  motion ${controllers.joyCons[player]}  buttons ${controllers.gamepads[player]}  press ${pressed ? "■" : "□"}  steer ${x.toFixed(2)}  energy ${energy.toFixed(2)}`,
     );
-    readout.textContent = [READOUT_HELP, ...lines].join("\n");
+    readout.textContent = [READOUT_HELP, ...lines, roomReadout(heard)].join("\n");
   }
 
   return {
     showCard,
+    showRoomVolume,
     showPlay,
     showPath,
     showEarnedStars,

@@ -10,6 +10,11 @@ test("duel cues keep their own sounds", () => {
   });
 });
 
+test("a room that shouted its line gets a short happy sound", () => {
+  const shouted = { ...story, phase: "shouted" };
+  assert.equal(soundForMoment("cheer", { ...story, phase: "shout" }, shouted), "reveal");
+});
+
 test("a newly lit stop chimes", () => {
   assert.equal(soundForMoment("changed", story, { ...story, litCount: 3 }), "chime");
 });

@@ -156,3 +156,11 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - The "How to play" steps are worded for what each player is holding: a Joy-Con, another controller, or the keyboard. Any of a player's keys counts as a button press.
 - Game explainers were checked against the NIV by an independent reviewer and four wordings corrected.
 - Checked: views looked at in Chrome with no console errors; all cards measured clear of the path band; 157 tests, lint and format pass. Fallow reports one unused export (the microphone) until the shout meter is shown on screen.
+
+### Room shout meter, controller chips and window animations
+
+- "Everyone say" is now a volume meter. After the reading, the host presses Space to cue the room; a loud enough shout, or Chrome hearing a key word of the line, fills the meter and the story moves on by itself. Space again moves on without waiting. Speech recognition listens only while the meter is live. With no microphone the card behaves as before.
+- The card before each game shows one chip per player for what they are holding (Joy-Con, controller or keys) and updates when a controller connects.
+- Each story window plays a short scripted pixel animation once when its card appears, such as a "!" over Mary when the angel arrives, then settles.
+- The controller readout also shows the live room level and whether the microphone and speech recognition are available.
+- Checked: in Chrome with a pretend room (`?room=fake`), the meter filled, showed "We heard you!" and advanced by itself; all cards in all phases measured clear of the path band; 210 tests and lint pass. Not checked: a real microphone, real speech recognition, the loudness threshold in a real room, a real Joy-Con.

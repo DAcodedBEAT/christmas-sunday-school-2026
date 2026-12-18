@@ -10,6 +10,7 @@ import { createKeyboardInput } from "./input/keyboard.js";
 import { difficultyLevel, helpedInputs, pacedGame } from "./pacing.js";
 import { createParticles } from "./particles.js";
 import { questions } from "./quiz.js";
+import { createRoom, roomPartsFor } from "./room.js";
 import { BOTH, winnersOf } from "./scoring.js";
 import { createSession } from "./session.js";
 import { createSoundtrack } from "./soundtrack.js";
@@ -52,12 +53,14 @@ const effectsCtx = canvasContext("#effects");
 const sparkles = createParticles();
 const calmMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const backdrop = createBackdrop({ canvas: document.querySelector("#sky"), calmMotion });
+const room = createRoom(roomPartsFor(window));
 const session = createSession({
   steps,
   createGame: (game) => createGame(pacedGame(game, difficultyLevel(secondsAheadOfPlan()))),
   adjustInputs: (inputs, { step, secondsPlaying }) =>
     helpedInputs(step.beat.game.type, inputs, secondsPlaying),
   notify: onSessionCue,
+  roomIsListening: room.listening,
   chooseNextStep: (stepIndex) =>
     skippingQuizToFinishOnTime(steps, stepIndex, secondsSinceSessionBegan()),
 });
@@ -65,6 +68,7 @@ const session = createSession({
 let sessionStartedAt = null;
 let lastFrameAt = performance.now();
 let lastMoment = currentMoment();
+let controlsShown = controlsInUse();
 
 function litStops(now) {
   return litBeats(steps, beats.length, now.stepIndex, now.phase === "result");
@@ -108,6 +112,10 @@ function controlModes() {
   return playerControlModes({ joyCons: joyCons.status(), gamepads: gamepads.status() });
 }
 
+function controlsInUse() {
+  return `${controlModes()}:${room.listening()}`;
+}
+
 function showCardOrPlayField(now) {
   const duelUnderWay = now.game && now.phase !== "howTo";
   if (duelUnderWay) return views.showPlay(now);
@@ -117,6 +125,7 @@ function showCardOrPlayField(now) {
     notice: NIV_NOTICE,
     starCount: now.starOwners.length,
     controlModes: controlModes(),
+    roomListening: room.listening(),
   });
 }
 
@@ -127,11 +136,19 @@ function startClockAfterTitle(now) {
 function render() {
   const now = session.snapshot();
   showCardOrPlayField(now);
+  room.follow(now);
   backdrop.follow(now);
   views.showPath(beats, litStops(now), now.step.beatIndex);
   views.showEarnedStars(now.starOwners);
   startClockAfterTitle(now);
   soundtrack.follow(now);
+}
+
+function renderWhenControlsChange() {
+  const controls = controlsInUse();
+  if (controls === controlsShown) return;
+  controlsShown = controls;
+  render();
 }
 
 function toggleMusic() {
@@ -167,6 +184,7 @@ window.addEventListener("keydown", (event) => {
   if (!action || event.repeat) return;
   event.preventDefault();
   action();
+  if (session.snapshot().stepIndex > 0) room.start();
 });
 
 function drawDuel({ game, phase }) {
@@ -207,8 +225,11 @@ function frame(now) {
   const dt = Math.min((now - lastFrameAt) / 1000, LONGEST_FRAME_SECONDS);
   lastFrameAt = now;
   const inputs = combineInputs(keyboard.read(dt), joyCons.read(), gamepads.read(dt));
-  session.tick(dt, inputs);
-  views.showInputReadout(inputs, { joyCons: joyCons.status(), gamepads: gamepads.status() });
+  const heard = room.heard();
+  session.tick(dt, inputs, heard);
+  renderWhenControlsChange();
+  views.showRoomVolume(session.snapshot().shout);
+  views.showInputReadout(inputs, { joyCons: joyCons.status(), gamepads: gamepads.status() }, heard);
   backdrop.draw(dt);
   drawDuel(session.snapshot());
   drawEffects(dt);

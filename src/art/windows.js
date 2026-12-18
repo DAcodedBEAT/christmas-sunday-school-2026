@@ -1,3 +1,4 @@
+import { castAt } from "./animation.js";
 import { createGlass } from "./glass.js";
 import { forEachCell, setCell, stamp } from "./grid.js";
 import { spritePixels } from "./pixels.js";
@@ -18,6 +19,7 @@ const STAR_DISC = { radius: 10, color: "amber2" };
 const LAND_STEP = 34;
 const SHADED_SHARE = 0.35;
 const DEFAULT_STAR = [50, 26];
+const STAR_FOOT_BELOW_CENTER = 8;
 
 const RAMPS = {
   farHills: ["violet", "violet", "night1", "violet", "night1"],
@@ -49,7 +51,7 @@ function litBy([starX, starY], ramp, random) {
 function createScene(seed, star = DEFAULT_STAR) {
   const glass = createGlass(WINDOW.width, WINDOW.height);
   const random = seededRandom(seed);
-  const sprites = [];
+  const cast = [{ id: "star", centerX: star[0], footY: star[1] + STAR_FOOT_BELOW_CENTER }];
 
   glass.rays(isInsideWindow, {
     center: star,
@@ -69,7 +71,7 @@ function createScene(seed, star = DEFAULT_STAR) {
   }
 
   function stand(id, centerX, footY) {
-    sprites.push({ id, centerX, footY });
+    cast.push({ id, centerX, footY });
   }
 
   function building({ left, top, width, height, wall = "white", dome = false }) {
@@ -81,19 +83,9 @@ function createScene(seed, star = DEFAULT_STAR) {
     glass.pane(wall, rect(left, top, width, height));
   }
 
-  function finished() {
-    const grid = glass.leaded();
-    [
-      ["star", star[0], star[1] + 8],
-      ...sprites.map(({ id, centerX, footY }) => [id, centerX, footY]),
-    ].forEach(([id, centerX, footY]) => {
-      const sprite = spritePixels(id);
-      stamp(grid, sprite, Math.round(centerX - sprite.width / 2), footY - sprite.height + 1);
-    });
-    return framed(grid);
-  }
+  const staged = () => ({ glazing: glass.leaded(), cast });
 
-  return { glass, panes, land, stand, building, finished };
+  return { glass, panes, land, stand, building, staged };
 }
 
 function nearEdge(x, y) {
@@ -158,6 +150,7 @@ function annunciation(scene) {
   scene.stand("cypress", 12, 122);
   scene.stand("angel", 28, 136);
   scene.stand("mary", 68, 143);
+  scene.stand("exclaim", 68, 116);
 }
 
 function dream(scene) {
@@ -169,6 +162,8 @@ function dream(scene) {
   scene.panes(rect(0, 140, 100, 10), "sand", 12);
   scene.stand("angel", 66, 124);
   scene.stand("josephAsleep", 44, 146);
+  scene.stand("zzz", 40, 132);
+  scene.stand("exclaim", 34, 132);
 }
 
 function road(scene) {
@@ -232,6 +227,8 @@ function shepherds(scene) {
   scene.stand("spark", 12, 70);
   scene.stand("shepherd", 66, 141);
   scene.stand("shepherd", 84, 145);
+  scene.stand("exclaim", 64, 114);
+  scene.stand("exclaim", 82, 118);
   scene.stand("sheepFacingLeft", 20, 138);
   scene.stand("sheep", 42, 146);
   scene.stand("fire", 50, 132);
@@ -346,9 +343,26 @@ export function sceneFor(step) {
   return step.beat?.scene ?? SCENE_FOR_CARD[step.kind];
 }
 
-export function windowPixels(sceneId) {
-  const { paint, seed, star } = SCENES[sceneId];
-  const scene = createScene(seed, star);
-  paint(scene);
-  return scene.finished();
+const stagedScenes = new Map();
+
+function stagedScene(sceneId) {
+  if (!stagedScenes.has(sceneId)) {
+    const { paint, seed, star } = SCENES[sceneId];
+    const scene = createScene(seed, star);
+    paint(scene);
+    stagedScenes.set(sceneId, scene.staged());
+  }
+  return stagedScenes.get(sceneId);
+}
+
+function standOn(grid, { id, centerX, footY }) {
+  const sprite = spritePixels(id);
+  stamp(grid, sprite, Math.round(centerX - sprite.width / 2), footY - sprite.height + 1);
+}
+
+export function windowPixels(sceneId, beat = Infinity) {
+  const { glazing, cast } = stagedScene(sceneId);
+  const grid = { ...glazing, cells: [...glazing.cells] };
+  castAt(sceneId, cast, beat).forEach((member) => standOn(grid, member));
+  return framed(grid);
 }

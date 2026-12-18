@@ -148,3 +148,10 @@ test("a run with no input ends by longestSeconds", () => {
   assert.equal(short.longestSeconds, 2 * 5 + 3);
   assert.equal(playUntilResult(short, [idle, idle], short.longestSeconds + slack), BOTH);
 });
+
+test("after a round each player is told how they did", () => {
+  const game = createStill();
+  assert.deepEqual(game.roundVerdicts(), [null, null]);
+  flinchRound(game, 0);
+  assert.deepEqual(game.roundVerdicts(), ["Moved!", "Steady!"]);
+});

@@ -38,6 +38,7 @@ const CAREFUL_FROM = 0.6;
 const STILLNESS_WORDS = "Hold still";
 const CAREFUL_WORDS = "Careful!";
 const MOVED_WORDS = "Moved!";
+const STEADY_WORDS = "Steady!";
 const ROUND_SENSITIVITY = [1, 1.6, 2.4];
 const ROUND_LABELS = [
   "Round 1: quiet room",
@@ -72,6 +73,7 @@ export function createStill({
   let phase = PLAYING;
   let secondsLeft = seconds;
   let result = null;
+  let verdicts = [null, null];
   const events = createEventLog();
 
   const timeIsUp = () => secondsLeft <= 0;
@@ -113,8 +115,14 @@ export function createStill({
     winners.forEach((player) => events.push(GOOD, player, FIGURE_X));
   }
 
+  function verdictFor(player, winners) {
+    if (wobble[player] >= FLINCHED) return { words: MOVED_WORDS, color: WORD_COLORS.warning };
+    return winners.includes(player) ? { words: STEADY_WORDS, color: WORD_COLORS.praise } : null;
+  }
+
   function endRound(winners) {
     feelRoundEnd(winners);
+    verdicts = wobble.map((_, player) => verdictFor(player, winners));
     winners.forEach((player) => {
       roundsWon[player] += 1;
     });
@@ -188,6 +196,11 @@ export function createStill({
     drawText(ctx, warningFor(amount), CAPTION_X, y + CAPTION_OFFSET_Y, captionColor);
   }
 
+  function drawVerdict(ctx, player) {
+    const verdict = verdicts[player];
+    if (verdict) drawText(ctx, verdict.words, CAPTION_X, laneY(player), verdict.color);
+  }
+
   function headingWords() {
     if (phase === RESTING) return `Round ${round + 1} of ${rounds}`;
     return ROUND_LABELS[roundIndexFor(round, ROUND_LABELS)];
@@ -199,6 +212,7 @@ export function createStill({
     wobble.forEach((amount, player) => {
       drawFigure(ctx, player);
       if (phase === PLAYING) drawWobble(ctx, amount, player);
+      else drawVerdict(ctx, player);
       drawScorePanes(ctx, player, { count: rounds, lit: roundsWon[player] });
     });
     if (phase === PLAYING) drawSecondsLeft(ctx, secondsLeft, seconds);
@@ -208,6 +222,7 @@ export function createStill({
     update,
     draw,
     winner: () => result,
+    roundVerdicts: () => verdicts.map((verdict) => verdict?.words ?? null),
     takeEvents: events.take,
     stillnessIsPlay: true,
     longestSeconds: rounds * seconds + (rounds - 1) * pause,

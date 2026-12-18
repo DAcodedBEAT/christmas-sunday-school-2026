@@ -119,3 +119,17 @@ test("going back to a finished duel keeps its star and its result", () => {
   session.advance();
   assert.equal(session.snapshot().step.kind, "quiz");
 });
+
+test("advancing lands wherever the pacing rule sends it", () => {
+  const finaleIndex = steps.length - 1;
+  const session = createSession({
+    steps,
+    createGame: () => ({ update: () => {}, winner: () => null }),
+    notify: () => {},
+    chooseNextStep: (stepIndex) => (steps[stepIndex].kind === "quiz" ? finaleIndex : stepIndex),
+  });
+  reachDuel(session);
+  session.awardByHand(0);
+  session.advance();
+  assert.equal(session.snapshot().step.kind, "finale");
+});

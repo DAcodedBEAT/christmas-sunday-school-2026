@@ -105,7 +105,7 @@ Notes:
 
 - The clock is in the top-right corner. It starts when you leave the title screen.
 - Next to it is "be here by": the time you should have reached by the end of the current card. The clock turns amber when you are behind.
-- If you are running short, skip quiz statements with 0.
+- If you reach the quiz late, the game drops quiz statements by itself so the closing card still arrives inside 45 minutes. You can also skip any statement with 0.
 - Do not skip story cards. Read them all.
 
 ## If something goes wrong

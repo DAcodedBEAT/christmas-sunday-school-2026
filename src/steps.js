@@ -8,6 +8,20 @@ export function plannedSecondsAfterTitle(steps, stepIndex) {
   return steps.slice(1, stepIndex + 1).reduce((total, step) => total + plannedSeconds(step), 0);
 }
 
+const SESSION_LIMIT_SECONDS = 45 * 60;
+
+function plannedSecondsFrom(steps, stepIndex) {
+  return steps.slice(stepIndex).reduce((total, step) => total + plannedSeconds(step), 0);
+}
+
+export function skippingQuizToFinishOnTime(steps, stepIndex, elapsedSeconds) {
+  const fitsInSession = (index) =>
+    elapsedSeconds + plannedSecondsFrom(steps, index) <= SESSION_LIMIT_SECONDS;
+  let target = stepIndex;
+  while (steps[target]?.kind === "quiz" && !fitsInSession(target)) target += 1;
+  return target;
+}
+
 export function buildSteps({ beats, questions }) {
   return [
     { kind: "title" },

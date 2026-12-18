@@ -11,7 +11,13 @@ import { createSession } from "./session.js";
 import { createSky } from "./sky.js";
 import { SOUNDS } from "./sound.js";
 import { PLAYER_COLORS, STAGE, drawLanes, drawPlayerLabels } from "./stage.js";
-import { buildSteps, litBeats, plannedSecondsAfterTitle } from "./steps.js";
+import {
+  buildSteps,
+  litBeats,
+  plannedSeconds,
+  plannedSecondsAfterTitle,
+  skippingQuizToFinishOnTime,
+} from "./steps.js";
 import { NIV_NOTICE, beats, finale, intro } from "./story.js";
 import { createViews } from "./views.js";
 
@@ -41,7 +47,13 @@ const effectsCtx = canvasContext("#effects");
 const sky = createSky();
 const sparkles = createParticles();
 const calmMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const session = createSession({ steps, createGame, notify: onSessionCue });
+const session = createSession({
+  steps,
+  createGame,
+  notify: onSessionCue,
+  chooseNextStep: (stepIndex) =>
+    skippingQuizToFinishOnTime(steps, stepIndex, secondsSinceSessionBegan()),
+});
 
 let sessionStartedAt = null;
 let lastFrameAt = performance.now();
@@ -156,6 +168,12 @@ function drawEffects(dt) {
   sparkles.update(dt);
   effectsCtx.clearRect(0, 0, STAGE.width, STAGE.height);
   sparkles.draw(effectsCtx);
+}
+
+function secondsSinceSessionBegan() {
+  if (sessionStartedAt === null) return 0;
+  const sinceTitle = (performance.now() - sessionStartedAt) / 1000;
+  return plannedSeconds(steps[0]) + sinceTitle;
 }
 
 function showPace(now) {

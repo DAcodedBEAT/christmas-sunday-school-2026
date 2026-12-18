@@ -3,7 +3,12 @@ import { NONE, clamp, winnersOf } from "./scoring.js";
 const COUNTDOWN_SECONDS = 3;
 const FIRST_PHASE = { duel: "howTo", quiz: "ask" };
 
-export function createSession({ steps, createGame, notify }) {
+export function createSession({
+  steps,
+  createGame,
+  notify,
+  chooseNextStep = (stepIndex) => stepIndex,
+}) {
   const results = new Map();
   let stepIndex = 0;
   let phase = null;
@@ -45,7 +50,7 @@ export function createSession({ steps, createGame, notify }) {
   };
 
   function advance() {
-    const next = ADVANCE_FROM_PHASE[phase] ?? (() => goTo(stepIndex + 1));
+    const next = ADVANCE_FROM_PHASE[phase] ?? (() => goTo(chooseNextStep(stepIndex + 1)));
     next();
   }
 

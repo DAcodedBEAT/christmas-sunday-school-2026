@@ -98,3 +98,8 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - Adding allowances for people (2.5 minutes of rules at the start, readers 50% slower than the synthetic voice, 30 seconds of talk per story, 50 seconds to pick players per game, 15 seconds of cheering, 20 seconds of hands-up and 12 seconds of discussion per quiz statement, 4 minutes to wrap up) gives 33.0 minutes, which leaves 12 minutes of slack inside 45.
 - A real-time unattended run in Chrome was tried and abandoned: Chrome throttles a tab nobody is looking at, so duels stalled. That affects only unattended automation, not a session in front of people.
 - Not checked: a run with the real group.
+
+### 45-minute limit enforced
+
+- When the host advances into the quiz, the game drops as many quiz statements as needed for the closing card and wrap-up to fit inside 45 minutes. Story slides and games are never dropped.
+- Checked: unit tests for on-time, slightly late and very late sessions, and for the session flow honouring the rule.

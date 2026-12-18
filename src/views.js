@@ -1,5 +1,6 @@
+import { stepsFor } from "./controls.js";
 import { spriteElement } from "./art/raster.js";
-import { explainers } from "./explainers.js";
+import { DIFFICULTY_NAMES, explainers } from "./explainers.js";
 import { BOTH, NONE } from "./scoring.js";
 import { PLAYER_COLORS, PLAYER_NAMES } from "./stage.js";
 
@@ -84,7 +85,7 @@ function section(className, children) {
 
 function storyTieIn({ fromTheStory, reference, whyThisGame }) {
   return section("tie-in", [
-    element("p", "tie-in-label", TIE_IN_LABEL),
+    element("p", "place", TIE_IN_LABEL),
     element("p", "tie-in-story", fromTheStory),
     element("p", "reference", reference),
     element("p", "bridge", whyThisGame),
@@ -97,11 +98,23 @@ function numberedSteps(steps) {
   return section("how-to", [element("p", "place", HOW_TO_LABEL), list]);
 }
 
-function howToCard({ beat }) {
+const HARDEST_DIFFICULTY = 3;
+
+function difficultyRating({ difficulty, bestFor }) {
+  const pips = "●".repeat(difficulty) + "○".repeat(HARDEST_DIFFICULTY - difficulty);
+  const rating = element("p", "difficulty");
+  rating.append(
+    element("span", "difficulty-name", `${DIFFICULTY_NAMES[difficulty]} ${pips}`),
+    element("span", "difficulty-best-for", `Best for ${bestFor}`),
+  );
+  return rating;
+}
+
+function howToCard({ beat, controlModes }) {
   const explainer = explainers[beat.id];
   return [
-    element("h2", "headline", beat.game.name),
-    section("explainer", [storyTieIn(explainer), numberedSteps(explainer.steps)]),
+    section("game-title", [element("h2", "headline", beat.game.name), difficultyRating(explainer)]),
+    section("explainer", [storyTieIn(explainer), numberedSteps(stepsFor(explainer, controlModes))]),
     section("ready", [
       controlsHint(),
       element("p", "prompt call-to-action", "Press Space when both players are ready"),

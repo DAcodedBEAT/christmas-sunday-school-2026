@@ -148,3 +148,11 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 
 - Each game starts easier or harder depending on how far the session is behind or ahead of its plan (two steps each way), and a race or rocking game that drags on gets help after 15 seconds. The host sees "easier games" or "harder games" beside the clock.
 - Checked: tests that on-plan games are unchanged, that every game fits its time slot at every level, and the help behaviour; forcing each direction in Chrome changed the game timers as expected.
+
+### Declutter, difficulty ratings and control-aware cards
+
+- Every view was simplified: the brick texture, shattered lane glass, full-screen dither on results and most sparkles were removed; the wall and lanes are flat tones; card frames and chips were reduced.
+- Each game card shows a difficulty rating (Easy, Medium or Tricky, with pips) and who the game suits.
+- The "How to play" steps are worded for what each player is holding: a Joy-Con, another controller, or the keyboard. Any of a player's keys counts as a button press.
+- Game explainers were checked against the NIV by an independent reviewer and four wordings corrected.
+- Checked: views looked at in Chrome with no console errors; all cards measured clear of the path band; 157 tests, lint and format pass. Fallow reports one unused export (the microphone) until the shout meter is shown on screen.

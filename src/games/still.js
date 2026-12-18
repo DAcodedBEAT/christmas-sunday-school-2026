@@ -2,7 +2,6 @@ import { BOTH, NONE, clamp, decayed, lowerScore } from "../scoring.js";
 import { PALETTE } from "../art/palette.js";
 import {
   PLAYER_COLORS,
-  SMALL_TEXT,
   STAGE,
   drawHalo,
   drawMeter,
@@ -28,19 +27,20 @@ const HOVER_SPEED = 1.6;
 const HOVER_PIXELS = 8;
 const METER_X = 560;
 const METER_WIDTH = 800;
-const METER_HEIGHT = 34;
+const METER_HEIGHT = 40;
 const CAPTION_X = METER_X + METER_WIDTH / 2;
-const CAPTION_OFFSET_Y = 52;
-const CAPTION_COLOR = PALETTE.white;
+const CAPTION_OFFSET_Y = 70;
+const CAPTION_COLOR = PALETTE.stone;
 const CAREFUL_FROM = 0.6;
 const WARNING_COLOR = PALETTE.ruby;
 const STILLNESS_WORDS = "Wobble meter: keep it empty";
 const CAREFUL_WORDS = "Careful!";
 const MOVED_WORDS = "Moved!";
-const PROMPT_PANEL = { x: 250, width: STAGE.width - 500, height: 100 };
+const PROMPT_PANEL = { x: 250, width: STAGE.width - 500, height: 170 };
+const PROMPT_LINE_SPACING = 70;
 const PROMPT_PANEL_COLOR = PALETTE.lead;
 const PROMPT_COLOR = PALETTE.light;
-const HOST_VERDICT_PROMPT = "Too close to call! Host: 1 Gold · 2 Blue · 3 both";
+const HOST_VERDICT_PROMPT = ["Too close to call!", "Host: 1 Gold · 2 Blue · 3 both"];
 
 function excess(value, deadZone) {
   return Math.max(0, Math.abs(value) - deadZone);
@@ -126,7 +126,7 @@ export function createStill({
       color: worried ? WARNING_COLOR : PLAYER_COLORS[player],
     });
     const captionColor = worried ? WARNING_COLOR : CAPTION_COLOR;
-    drawText(ctx, warningFor(amount), CAPTION_X, y + CAPTION_OFFSET_Y, SMALL_TEXT, captionColor);
+    drawText(ctx, warningFor(amount), CAPTION_X, y + CAPTION_OFFSET_Y, captionColor);
   }
 
   function drawHostVerdictPrompt(ctx) {
@@ -140,7 +140,10 @@ export function createStill({
       color: PROMPT_PANEL_COLOR,
       edge: PROMPT_COLOR,
     });
-    drawText(ctx, HOST_VERDICT_PROMPT, STAGE.width / 2, y, SMALL_TEXT, PROMPT_COLOR);
+    HOST_VERDICT_PROMPT.forEach((line, row) => {
+      const lineY = y + (row - (HOST_VERDICT_PROMPT.length - 1) / 2) * PROMPT_LINE_SPACING;
+      drawText(ctx, line, STAGE.width / 2, lineY, PROMPT_COLOR);
+    });
   }
 
   function draw(ctx, { decided }) {

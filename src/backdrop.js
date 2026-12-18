@@ -7,14 +7,13 @@ import { WINDOW, isInsideWindow, sceneFor, windowPixels } from "./art/windows.js
 const WORLD = { width: 320, height: 180 };
 const WINDOW_AT = { left: 6, top: 3 };
 
-const BRICK = { width: 16, height: 8 };
 const SURROUND = [
   { reach: 2, color: "stone" },
   { reach: 3, color: "lead" },
 ];
 const SILL = { overhang: 4, height: 3, color: "stone" };
 const WIPE = { bandHeight: 10, secondsPerRow: 0.035 };
-const GLINT = { seconds: 0.6, count: 3, color: PALETTE.light };
+const GLINT = { seconds: 0.6, count: 1, color: PALETTE.light };
 
 export function sceneShown({ step }) {
   return step.kind === "duel" ? null : sceneFor(step);
@@ -22,12 +21,6 @@ export function sceneShown({ step }) {
 
 export function rowsRevealed(secondsSinceChange) {
   return Math.min(Math.floor(secondsSinceChange / WIPE.secondsPerRow), WIPE.bandHeight);
-}
-
-function isMortar(x, y) {
-  const course = Math.floor(y / BRICK.height);
-  const shift = course % 2 === 0 ? 0 : BRICK.width / 2;
-  return y % BRICK.height === 0 || (x + shift) % BRICK.width === 0;
 }
 
 function reachesWindow(x, y, reach) {
@@ -59,7 +52,7 @@ export function wallPixels({ niche }) {
   const wall = createGrid(WORLD.width, WORLD.height);
   forEachCell(wall, (x, y) => {
     const framing = niche ? nicheColor(x - WINDOW_AT.left, y - WINDOW_AT.top) : null;
-    setCell(wall, x, y, framing ?? (isMortar(x, y) ? "wallLight" : "wall"));
+    setCell(wall, x, y, framing ?? "wall");
   });
   return wall;
 }

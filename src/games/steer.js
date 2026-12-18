@@ -28,8 +28,6 @@ const METER_OFFSET_Y = 85;
 const METER_ICON_GAP = 40;
 const BEAM_END_Y = 755;
 const BEAM_DENSITY = 0.25;
-const BEAM_CORE_SHARE = 0.4;
-const BEAM_CORE_DENSITY = 0.5;
 
 export function createSteer({
   seconds = 20,
@@ -88,19 +86,14 @@ export function createSteer({
     if (secondsLeft <= 0) result = higherScoreIfAnyoneScored(scores, TIE_MARGIN_SECONDS);
   }
 
-  function fillBeam(ctx, halfWidth, density) {
-    fillDithered(ctx, {
-      x: snap(starPosition) - halfWidth,
-      y: STAR_Y,
-      width: 2 * halfWidth,
-      height: BEAM_END_Y - STAR_Y,
-      density,
-    });
-  }
-
   function drawStar(ctx) {
-    fillBeam(ctx, tolerance, BEAM_DENSITY);
-    fillBeam(ctx, tolerance * BEAM_CORE_SHARE, BEAM_CORE_DENSITY);
+    fillDithered(ctx, {
+      x: snap(starPosition) - tolerance,
+      y: STAR_Y,
+      width: 2 * tolerance,
+      height: BEAM_END_Y - STAR_Y,
+      density: BEAM_DENSITY,
+    });
     drawSprite(ctx, star, starPosition, STAR_Y);
   }
 

@@ -1,6 +1,6 @@
 import { BOTH, NONE, clamp } from "../scoring.js";
 import { PALETTE } from "../art/palette.js";
-import { LARGE_TEXT, STAGE, drawHalo, drawSprite, drawText, laneY } from "../stage.js";
+import { STAGE, drawHalo, drawSprite, drawText, laneY } from "../stage.js";
 
 const SHOWN_Y = 116;
 const WATCHER_X = 800;
@@ -102,7 +102,7 @@ export function createDraw({
     if (isAwake(player)) drawHalo(ctx, WATCHER_X, y, AWAKE_HALO_RADIUS);
     drawSprite(ctx, formFor(player), WATCHER_X, y + breathing);
     if (out[player]) {
-      drawText(ctx, OUT_WORDS, WATCHER_X + OUT_WORDS_X_OFFSET, y, LARGE_TEXT, OUT_COLOR);
+      drawText(ctx, OUT_WORDS, WATCHER_X + OUT_WORDS_X_OFFSET, y, OUT_COLOR);
     }
   }
 

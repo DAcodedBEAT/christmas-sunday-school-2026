@@ -33,7 +33,6 @@
   --ink: #f6efdc;
   --gold: #ffb703;
   --blue: #8ecae6;
-  --glass: #5c7fe8;
   --display: "Jersey 10", "Courier New", monospace;
   --body: "Atkinson Hyperlegible", system-ui, sans-serif;
 }
@@ -92,6 +91,7 @@ body {
 }
 
 #earned-stars {
+  --arrives-from: calc(var(--px) * -60);
   position: absolute;
   top: calc(var(--px) * 1);
   right: calc(var(--px) * 138);
@@ -99,8 +99,14 @@ body {
   justify-content: flex-end;
 }
 
+[data-mode="play"] #earned-stars {
+  --arrives-from: calc(var(--px) * 100);
+  right: auto;
+  left: calc(var(--px) * 40);
+}
+
 .earned-star + .earned-star {
-  margin-left: calc(var(--px) * -2);
+  margin-left: calc(var(--px) * -3);
 }
 
 .earned-star.arriving {
@@ -109,16 +115,16 @@ body {
 
 @keyframes star-arrives {
   0% {
-    transform: translate(calc(var(--px) * -60), calc(var(--px) * 70));
+    transform: translate(var(--arrives-from), calc(var(--px) * 70));
     opacity: 0;
   }
   15%,
   45% {
-    transform: translate(calc(var(--px) * -60), calc(var(--px) * 70));
+    transform: translate(var(--arrives-from), calc(var(--px) * 70));
     opacity: 1;
   }
   30% {
-    transform: translate(calc(var(--px) * -60), calc(var(--px) * 70));
+    transform: translate(var(--arrives-from), calc(var(--px) * 70));
     opacity: 0;
   }
   100% {
@@ -153,12 +159,6 @@ body {
   text-align: center;
   pointer-events: none;
   overflow: hidden;
-}
-
-#banner[data-kind="countdown"],
-#banner[data-kind="result"] {
-  background: repeating-conic-gradient(var(--lead) 0 25%, transparent 0 50%) 0 0 /
-    calc(var(--px) * 2) calc(var(--px) * 2);
 }
 
 .banner-text {
@@ -317,6 +317,32 @@ body {
   color: var(--sand);
 }
 
+.game-title {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 3cqw;
+}
+
+.difficulty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-family: var(--display);
+  line-height: 1;
+  text-align: right;
+}
+
+.difficulty-name {
+  font-size: 5cqh;
+  color: var(--gold);
+}
+
+.difficulty-best-for {
+  font-size: 3.4cqh;
+  color: var(--sand);
+}
+
 .headline {
   font-family: var(--display);
   font-size: var(--title);
@@ -379,22 +405,6 @@ body {
   gap: 1cqh;
   padding: calc(var(--px) * 3) calc(var(--px) * 5);
   background: var(--wall);
-  box-shadow:
-    0 0 0 var(--px) var(--lead),
-    0 0 0 calc(var(--px) * 2) var(--glass),
-    0 0 0 calc(var(--px) * 3) var(--lead);
-}
-
-.tie-in-label {
-  align-self: flex-start;
-  padding: var(--px) calc(var(--px) * 3);
-  font-family: var(--display);
-  font-size: var(--label);
-  line-height: 1;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--lead);
-  background: var(--glass);
 }
 
 .tie-in-story {
@@ -408,7 +418,6 @@ body {
 
 .bridge {
   padding-top: 1.2cqh;
-  border-top: var(--px) solid var(--wall-light);
   font-size: 3.7cqh;
   font-weight: 700;
   line-height: 1.35;
@@ -447,8 +456,7 @@ body {
   font-size: var(--title);
   line-height: 0.8;
   text-align: center;
-  color: var(--lead);
-  background: var(--sand);
+  color: var(--sand);
 }
 
 .ready {
@@ -461,7 +469,7 @@ body {
 
 .ready .controls {
   flex: 0 1 calc(var(--px) * 120);
-  gap: calc(var(--px) * 3) calc(var(--px) * 4);
+  gap: calc(var(--px) * 3) calc(var(--px) * 10);
 }
 
 .ready .prompt {
@@ -536,9 +544,6 @@ body {
 }
 
 .player-keys {
-  padding: calc(var(--px) * 2) calc(var(--px) * 4);
-  background: var(--wall);
-  box-shadow: 0 0 0 var(--px) currentColor;
   white-space: pre;
 }
 
@@ -554,18 +559,6 @@ body {
   padding: calc(var(--px) * 3) calc(var(--px) * 6);
   color: var(--lead);
   background: var(--sand);
-  box-shadow:
-    0 0 0 var(--px) var(--lead),
-    0 0 0 calc(var(--px) * 2) var(--sand);
-  animation:
-    card-steps-in 0.32s 0.24s steps(4) both,
-    invites 1.2s 1s steps(1) infinite;
-}
-
-@keyframes invites {
-  50% {
-    background: var(--light);
-  }
 }
 
 .notice {
@@ -669,13 +662,6 @@ body {
   border: calc(var(--px) * 3) solid transparent;
   border-bottom-width: 0;
   border-top-color: var(--gold);
-  animation: marker-hops 0.8s steps(1) infinite;
-}
-
-@keyframes marker-hops {
-  50% {
-    translate: 0 calc(var(--px) * -1);
-  }
 }
 
 #readout {

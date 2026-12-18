@@ -3,7 +3,6 @@ import { PALETTE } from "../art/palette.js";
 import {
   PIXEL,
   PLAYER_COLORS,
-  SMALL_TEXT,
   drawMeter,
   drawSecondsLeft,
   drawSprite,
@@ -34,8 +33,8 @@ const SLEEP_ICON_GAP = 56;
 const SLEEP_ICON_OFFSET_Y = -47;
 const GAUGE_OFFSET = 15;
 const GAUGE_HEIGHT = 30;
-const ZONE_WORDS_OFFSET_Y = 30;
-const ZONE_WORDS_COLOR = PALETTE.white;
+const GENTLE_WORDS = "just right";
+const GENTLE_WORDS_OFFSET_Y = 40;
 const MARKER_COLOR = PALETTE.light;
 const MARKER_STEM_WIDTH = 2 * PIXEL;
 const MARKER_RISE = 10;
@@ -59,9 +58,9 @@ export function createGentle({
   let swayPhase = 0;
   let result = null;
   const zones = [
-    { from: 0, to: gentleMin, color: TOO_SOFT_COLOR, words: "soft" },
-    { from: gentleMin, to: gentleMax, color: GENTLE_COLOR, words: "just right" },
-    { from: gentleMax, to: FULL, color: TOO_HARD_COLOR, words: "too hard" },
+    { from: 0, to: gentleMin, color: TOO_SOFT_COLOR },
+    { from: gentleMin, to: gentleMax, color: GENTLE_COLOR },
+    { from: gentleMax, to: FULL, color: TOO_HARD_COLOR },
   ];
 
   function meterChange(energy) {
@@ -104,9 +103,9 @@ export function createGentle({
     ctx.fillRect(snap(toX(from)), y, snap(toX(to)) - snap(toX(from)), GAUGE_HEIGHT);
   }
 
-  function labelZone(ctx, { from, to, words }, y) {
-    const wordsY = y + GAUGE_HEIGHT + ZONE_WORDS_OFFSET_Y;
-    drawText(ctx, words, (toX(from) + toX(to)) / 2, wordsY, SMALL_TEXT, ZONE_WORDS_COLOR);
+  function labelGentleZone(ctx, y) {
+    const wordsX = (toX(gentleMin) + toX(gentleMax)) / 2;
+    drawText(ctx, GENTLE_WORDS, wordsX, y + GAUGE_HEIGHT + GENTLE_WORDS_OFFSET_Y, GENTLE_COLOR);
   }
 
   function drawMarker(ctx, x, y) {
@@ -130,7 +129,7 @@ export function createGentle({
   function drawGauge(ctx, player, y) {
     fillPanel(ctx, { x: BAR_X, y, width: BAR_WIDTH, height: GAUGE_HEIGHT, color: TOO_SOFT_COLOR });
     zones.forEach((zone) => fillZone(ctx, zone, y));
-    zones.forEach((zone) => labelZone(ctx, zone, y));
+    labelGentleZone(ctx, y);
     drawMarker(ctx, toX(currentEnergy[player]), y);
   }
 
@@ -142,7 +141,7 @@ export function createGentle({
       drawSprite(ctx, sprite, BABY_X + sway + offsetX, y + offsetY);
     }
     if (isCrying(player)) {
-      drawText(ctx, TOO_HARD_WORDS, BABY_X, y + CRY_WORDS_OFFSET_Y, SMALL_TEXT, CRY_COLOR);
+      drawText(ctx, TOO_HARD_WORDS, BABY_X, y + CRY_WORDS_OFFSET_Y, CRY_COLOR);
     }
   }
 

@@ -1,20 +1,14 @@
-import { createGlass } from "./art/glass.js";
 import { PALETTE } from "./art/palette.js";
-import { seededRandom } from "./art/random.js";
-import { canvasOf, remembered, spriteCanvas } from "./art/raster.js";
-import { rect } from "./art/shapes.js";
+import { remembered, spriteCanvas } from "./art/raster.js";
 
 export const STAGE = { width: 1600, height: 900 };
 export const PIXEL = 5;
 export const PLAYER_COLORS = [PALETTE.gold, PALETTE.blue];
 export const PLAYER_NAMES = ["Gold", "Blue"];
-export const SMALL_TEXT = 1;
-export const LARGE_TEXT = 2;
 
 const PIXEL_FONT = '"Jersey 10", monospace';
-const FONT_PIXELS_PER_EM = 56 / 3;
-const FONT_CAP_PIXELS = 10;
-const HALF_SIZE_TEXT = 0.5;
+const FONT_SIZE = (56 / 3) * PIXEL;
+const HALF_CAP_HEIGHT = 5 * PIXEL;
 const TEXT_OUTLINE = PALETTE.lead;
 const OUTLINE_STEPS = [
   [-1, 0],
@@ -25,19 +19,8 @@ const OUTLINE_STEPS = [
 ];
 
 const LANE_CENTERS = [345, 625];
-const LANE = { left: 30, halfHeight: 130, frame: 2, paneSize: 15 };
+const LANE = { left: 30, halfHeight: 130, glass: PALETTE.lead };
 const LANE_WIDTH = STAGE.width - 2 * LANE.left;
-const LANE_PLAYERS = ["gold", "blue"];
-const LANE_GLASS = {
-  resting: [
-    ["night1", "night1", "unlitDark", "wall"],
-    ["night1", "night1", "unlitDark", "wall"],
-  ],
-  won: [
-    ["gold", "amber2", "amber2", "sand"],
-    ["blue", "night4", "night4", "white"],
-  ],
-};
 const LABEL_X = 110;
 const LABEL_OFFSET_Y = -95;
 
@@ -73,19 +56,14 @@ export function drawSprite(ctx, id, x, y) {
   drawPixels(ctx, sprite, x - (sprite.width * PIXEL) / 2, y - (sprite.height * PIXEL) / 2);
 }
 
-function fontSize(size) {
-  return size * HALF_SIZE_TEXT * FONT_PIXELS_PER_EM * PIXEL;
-}
-
-export function drawText(ctx, text, x, y, size = SMALL_TEXT, color = PALETTE.white) {
-  const step = Math.max(size * HALF_SIZE_TEXT * PIXEL, PIXEL);
-  ctx.font = `${fontSize(size)}px ${PIXEL_FONT}`;
+export function drawText(ctx, text, x, y, color = PALETTE.white) {
+  ctx.font = `${FONT_SIZE}px ${PIXEL_FONT}`;
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   const left = snap(x - ctx.measureText(text).width / 2);
-  const baseline = snap(y + (size * HALF_SIZE_TEXT * FONT_CAP_PIXELS * PIXEL) / 2);
+  const baseline = snap(y + HALF_CAP_HEIGHT);
   ctx.fillStyle = TEXT_OUTLINE;
-  OUTLINE_STEPS.forEach(([dx, dy]) => ctx.fillText(text, left + dx * step, baseline + dy * step));
+  OUTLINE_STEPS.forEach(([dx, dy]) => ctx.fillText(text, left + dx * PIXEL, baseline + dy * PIXEL));
   ctx.fillStyle = color;
   ctx.fillText(text, left, baseline);
 }
@@ -162,40 +140,24 @@ export function drawSecondsLeft(ctx, secondsLeft, totalSeconds) {
   fillPanel(ctx, { x: left, y: top, width: size, height: size, color: METER_TRACK, edge: color });
   ctx.fillStyle = TIMER_GLASS;
   ctx.fillRect(snap(left), snap(top) + drained, snap(size), snap(size) - drained);
-  drawText(ctx, String(Math.ceil(remaining)), TIMER.x, TIMER.y, LARGE_TEXT, color);
+  drawText(ctx, String(Math.ceil(remaining)), TIMER.x, TIMER.y, color);
 }
 
-function lanePixels(player, tones) {
-  const width = LANE_WIDTH / PIXEL;
-  const height = (LANE.halfHeight * 2) / PIXEL;
-  const glass = createGlass(width, height);
-  const random = seededRandom(player + 1);
-  glass.pane("lead", rect(0, 0, width, height));
-  glass.pane(LANE_PLAYERS[player], rect(1, 1, width - 2, height - 2));
-  const inside = rect(1 + LANE.frame, 1 + LANE.frame, width - 2 * (1 + LANE.frame), height - 6);
-  glass.shatter(inside, {
-    cell: LANE.paneSize,
-    colorAt: () => tones[Math.floor(random() * tones.length)],
-    random,
-  });
-  return glass.leaded();
-}
-
-function laneCanvas(player, state) {
-  return remembered(`lane:${player}:${state}`, () =>
-    canvasOf(lanePixels(player, LANE_GLASS[state][player])),
-  );
-}
-
-export function drawLanes(ctx, winners) {
-  PLAYER_NAMES.forEach((_, player) => {
-    const state = winners.includes(player) ? "won" : "resting";
-    drawPixels(ctx, laneCanvas(player, state), LANE.left, laneY(player) - LANE.halfHeight);
+export function drawLanes(ctx) {
+  PLAYER_COLORS.forEach((edge, player) => {
+    fillPanel(ctx, {
+      x: LANE.left + PIXEL,
+      y: laneY(player) - LANE.halfHeight + PIXEL,
+      width: LANE_WIDTH - 2 * PIXEL,
+      height: 2 * (LANE.halfHeight - PIXEL),
+      color: LANE.glass,
+      edge,
+    });
   });
 }
 
 export function drawPlayerLabels(ctx) {
   PLAYER_NAMES.forEach((name, player) => {
-    drawText(ctx, name, LABEL_X, laneY(player) + LABEL_OFFSET_Y, LARGE_TEXT, PLAYER_COLORS[player]);
+    drawText(ctx, name, LABEL_X, laneY(player) + LABEL_OFFSET_Y, PLAYER_COLORS[player]);
   });
 }

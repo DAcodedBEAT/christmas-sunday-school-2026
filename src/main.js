@@ -1,3 +1,4 @@
+import { playerControlModes } from "./controls.js";
 import { PALETTE } from "./art/palette.js";
 import { createBackdrop } from "./backdrop.js";
 import { momentOf, soundForMoment } from "./cues.js";
@@ -26,10 +27,10 @@ import { createViews } from "./views.js";
 
 const LONGEST_FRAME_SECONDS = 0.05;
 const STARLIGHT = PALETTE.light;
-const WIN_BURST = { x: STAGE.width / 2, y: STAGE.height / 2, count: 60, speed: 950, lifetime: 1.7 };
+const WIN_BURST = { x: STAGE.width / 2, y: STAGE.height / 2, count: 24, speed: 950, lifetime: 1.7 };
 const FINALE_SHOWER = {
   y: -20,
-  count: 26,
+  count: 12,
   speed: 520,
   lifetime: 3,
   heading: Math.PI / 2,
@@ -103,6 +104,10 @@ function onSessionCue(cue) {
   render();
 }
 
+function controlModes() {
+  return playerControlModes({ joyCons: joyCons.status(), gamepads: gamepads.status() });
+}
+
 function showCardOrPlayField(now) {
   const duelUnderWay = now.game && now.phase !== "howTo";
   if (duelUnderWay) return views.showPlay(now);
@@ -111,6 +116,7 @@ function showCardOrPlayField(now) {
     finale,
     notice: NIV_NOTICE,
     starCount: now.starOwners.length,
+    controlModes: controlModes(),
   });
 }
 
@@ -163,10 +169,10 @@ window.addEventListener("keydown", (event) => {
   action();
 });
 
-function drawDuel({ game, phase, result }) {
+function drawDuel({ game, phase }) {
   ctx.clearRect(0, 0, STAGE.width, STAGE.height);
   if (!game || phase === "howTo") return;
-  drawLanes(ctx, winnersOf(result));
+  drawLanes(ctx);
   game.draw(ctx, { decided: phase === "result" });
   drawPlayerLabels(ctx);
 }

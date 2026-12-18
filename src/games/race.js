@@ -1,7 +1,6 @@
 import { BOTH, NONE, clamp, higherScoreIfAnyoneScored } from "../scoring.js";
 import { PALETTE } from "../art/palette.js";
 import {
-  LARGE_TEXT,
   PLAYER_COLORS,
   STAGE,
   drawHalo,
@@ -81,8 +80,7 @@ export function createRace({
   function draw(ctx) {
     progress.forEach((distance, player) => drawLane(ctx, distance, player));
     drawSecondsLeft(ctx, secondsLeft, seconds);
-    if (cooperative)
-      drawText(ctx, TEAM_REMINDER, STAGE.width / 2, TEAM_REMINDER_Y, LARGE_TEXT, TEAM_COLOR);
+    if (cooperative) drawText(ctx, TEAM_REMINDER, STAGE.width / 2, TEAM_REMINDER_Y, TEAM_COLOR);
   }
 
   return { update, draw, winner: () => result, longestSeconds: seconds };

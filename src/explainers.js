@@ -1,9 +1,9 @@
 export const explainers = {
   gabriel: {
     fromTheStory:
-      "When the angel appeared, Mary was greatly troubled. The angel told her not to be afraid.",
-    reference: "Luke 1:29-30",
-    whyThisGame: "Can you stay calm and still, like someone listening for a message from God?",
+      "When the angel greeted her, Mary was greatly troubled. The angel told her not to be afraid.",
+    reference: "Luke 1:28-30",
+    whyThisGame: "The angel said, “Do not be afraid.” Can you stay calm and still?",
     steps: [
       "Hold your controller as still as you can.",
       "Every wobble fills your meter.",
@@ -14,7 +14,7 @@ export const explainers = {
     fromTheStory:
       "An angel of the Lord spoke to Joseph in a dream. When Joseph woke up, he did what the angel had told him.",
     reference: "Matthew 1:20, 24",
-    whyThisGame: "Joseph acted as soon as he heard. Be ready to act.",
+    whyThisGame: "When Joseph woke up, he obeyed. Be ready to act.",
     steps: [
       "It is a quiet night. Wait.",
       "When the angel appears, press your button.",
@@ -25,7 +25,7 @@ export const explainers = {
     fromTheStory:
       "Everyone had to go to their own town to be counted. Joseph went from Nazareth up to Bethlehem with Mary.",
     reference: "Luke 2:1-5",
-    whyThisGame: "It was a long road. Help them get to Bethlehem.",
+    whyThisGame: "They went all the way from Nazareth to Bethlehem. Help them get there.",
     steps: [
       "Shake your controller, or tap fast, to walk.",
       "The more you move, the faster you go.",

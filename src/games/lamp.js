@@ -112,6 +112,7 @@ const TEAM_WORDS = { building: "Team spirit", boosted: "Together!" };
 const FLARE_BURST = { fromRadius: 60, toRadius: 380, sharePerRing: 0.5 };
 const LAMP_PASS = { arcHeight: 70, arcSideways: 160, haloRadius: 70 };
 const SWAP_HEADING = "Halfway! Swap jobs";
+const LOW_OIL_WORDS = "Lamp is low: shake or tap!";
 const SCORE = { y: 175, size: 25, spacing: 40, most: 30, color: PALETTE.gold };
 
 function stretchIndex(distance, pathLength) {
@@ -536,7 +537,7 @@ export function createLamp({
     if (sinceRolesSet < OPENING_HINT_SECONDS)
       return { words: "Keep the lamp lit", player: lampCarrier() };
     if (!isOnPath()) return { words: "Back on the path", player: guide() };
-    if (oil < LOW_OIL) return { words: "Keep the lamp lit", player: lampCarrier() };
+    if (oil < LOW_OIL) return { words: LOW_OIL_WORDS, player: lampCarrier() };
     if (isForkAhead()) return { words: "Flare!", player: lampCarrier() };
     if (sinceRolesSet < 2 * OPENING_HINT_SECONDS)
       return { words: "Stay on the path", player: guide() };

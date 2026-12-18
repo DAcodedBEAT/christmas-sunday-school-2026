@@ -28,6 +28,10 @@ Press P to open a one-screen check of every input: keyboard, Joy-Cons, other con
 - Try the whole session silently, for example during a meeting: run `npm run serve`, then open `http://localhost:8000/?sound=off`. Every sound and the music are off.
 - To hear the sound and the carols, open the page without `?sound=off`.
 - If the screen looks wrong, press Cmd+Shift+R to reload fully.
+- Add `?stage=2d` to use the flat story windows, or `?stage=3d` to use the 3D windows (the default).
+- Add `?webgl=off` to pretend the computer cannot draw 3D, so the flat windows are used.
+- Add `?room=fake` to pretend the room shouted, so the shout meter fills without a microphone.
+- The 3D windows switch themselves off if the computer is too slow, and Shift+V turns them on or off at any time.
 - In rehearsal, press the backtick key (`) to see the room level, and shout the room line to check the meter fills.
 
 ## Keys

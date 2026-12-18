@@ -108,11 +108,6 @@ function dither(ctx, color, density) {
   );
 }
 
-export function fillDithered(ctx, { x, y, width, height, color = PALETTE.light, density }) {
-  ctx.fillStyle = dither(ctx, color, density);
-  ctx.fillRect(snap(x), snap(y), snap(width), snap(height));
-}
-
 function fillDisc(ctx, x, y, radius) {
   for (let row = -radius; row < radius; row += PIXEL) {
     const half = snap(Math.sqrt(radius ** 2 - (row + PIXEL / 2) ** 2));

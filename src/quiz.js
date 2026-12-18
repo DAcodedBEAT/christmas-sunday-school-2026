@@ -48,10 +48,9 @@ export const questions = [
     reference: "Luke 2:4-5",
   },
   {
-    statement: "The angels sang “Glory to God in the highest heaven.”",
-    inTheBible: false,
-    explanation:
-      "Close! The Bible says the angels were praising God and saying it. We love to sing it too.",
+    statement: "The angels praised God and said, “Glory to God in the highest heaven.”",
+    inTheBible: true,
+    explanation: "Yes! This is what the great crowd of angels told the shepherds on the hillside.",
     reference: "Luke 2:13-14",
   },
 ];

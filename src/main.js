@@ -13,7 +13,7 @@ import { createDebugPanel } from "./debug-panel.js";
 import { createHelpScreen } from "./help-view.js";
 import { listenToHost } from "./host-keys.js";
 import { createPaceClock } from "./pace-clock.js";
-import { helpedInputs, pacedGame } from "./pacing.js";
+import { pacedGame } from "./pacing.js";
 import { createParticles } from "./particles.js";
 import { createPreflightCheck } from "./preflight-check.js";
 import { questions } from "./quiz.js";
@@ -91,8 +91,6 @@ const session = createSession({
   createGame: (game) => createGame(pacedGame(game, levelInUse())),
   createBonus: () => createStatues({ onLight: () => attempt(() => SOUNDS.chime()) }),
   reportGameError: errorLog.note,
-  adjustInputs: (inputs, { step, secondsPlaying }) =>
-    helpedInputs(step.beat.game.type, inputs, secondsPlaying),
   notify: onSessionCue,
   roomIsListening: room.listening,
   chooseNextStep: (stepIndex) =>

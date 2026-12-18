@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { buildSteps, litBeats, skippingOptionalStepsToFinishOnTime } from "../src/steps.js";
 
 const beats = [
-  { game: { type: "race" } },
+  { game: { type: "echo" } },
   { game: null },
   { game: { type: "still" }, bonus: { id: "statues" } },
 ];

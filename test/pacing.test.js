@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createGame } from "../src/games/index.js";
-import { difficultyLevel, helpedInputs, pacedGame } from "../src/pacing.js";
+import { difficultyLevel, pacedGame } from "../src/pacing.js";
 import { plannedSeconds } from "../src/steps.js";
 import { beats } from "../src/story.js";
 
@@ -29,22 +29,6 @@ test("running behind makes games easier in two steps, running ahead harder in tw
   );
 });
 
-test("a harder race takes more effort and an easier one less", () => {
-  const race = { type: "race", settings: { seconds: 30 } };
-  assert.equal(pacedGame(race, 2).settings.fullSpeedSeconds, 9);
-  assert.equal(pacedGame(race, -2).settings.fullSpeedSeconds, 3);
-  assert.equal(pacedGame(race, 2).settings.seconds, 30);
-});
-
-test("an easier quick-draw has fewer decoys and a shorter wait", () => {
-  const watch = { type: "draw", settings: { decoys: ["owl"] } };
-  assert.deepEqual(
-    [pacedGame(watch, -2).settings.maxDecoys, pacedGame(watch, -2).settings.maxWait],
-    [1, 3],
-  );
-  assert.equal(pacedGame(watch, 2).settings.maxWait, undefined);
-});
-
 test("an easier message game starts with shorter messages, never shorter than two", () => {
   const echo = { type: "echo", settings: {} };
   assert.deepEqual(
@@ -68,35 +52,4 @@ test("every game still fits its planned time at every level", () => {
       assert.ok(needed <= duelBudget, `${game.name} at level ${level} needs ${needed}s`);
     }
   }
-});
-
-test("a race that drags on gets a growing tailwind for both players", () => {
-  const idle = [
-    { pressed: false, x: 0, energy: 0 },
-    { pressed: false, x: 0, energy: 0.2 },
-  ];
-  assert.equal(helpedInputs("race", idle, 10), idle);
-  assert.deepEqual(
-    helpedInputs("race", idle, 20).map((input) => input.energy),
-    [0.25, 0.45],
-  );
-  assert.equal(helpedInputs("race", idle, 60)[0].energy, 0.5);
-});
-
-test("a rocking game that drags on steadies each player's rocking", () => {
-  const rocking = [
-    { pressed: false, x: 0, energy: 0.9 },
-    { pressed: false, x: 0, energy: 0 },
-  ];
-  const helped = helpedInputs("gentle", rocking, 25).map((input) => input.energy);
-  helped.forEach((energy) => assert.ok(Math.abs(energy - 0.325) < 1e-9));
-});
-
-test("games with a fixed length are never altered while they run", () => {
-  const inputs = [
-    { pressed: true, x: 1, energy: 1 },
-    { pressed: false, x: 0, energy: 0 },
-  ];
-  for (const type of ["still", "draw", "steer"])
-    assert.equal(helpedInputs(type, inputs, 99), inputs);
 });

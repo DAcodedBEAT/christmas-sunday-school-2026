@@ -16,7 +16,6 @@ export function createSession({
   createBonus = () => null,
   notify,
   chooseNextStep = (stepIndex) => stepIndex,
-  adjustInputs = (inputs) => inputs,
   roomIsListening = () => false,
   reportGameError = () => {},
 }) {
@@ -163,7 +162,7 @@ export function createSession({
     secondsPlaying > (game.longestSeconds ?? Infinity) + SPARE_PLAY_SECONDS_BEFORE_GIVING_UP;
 
   function updateGame(dt, inputs) {
-    game.update(adjustInputs(inputs, { step: step(), secondsPlaying }), dt);
+    game.update(inputs, dt);
     if (game.winner() !== null) finishDuel(game.winner());
     else if (overran()) failGame(OVERRAN);
   }

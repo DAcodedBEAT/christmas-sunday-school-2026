@@ -22,7 +22,7 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 
 ### Minigames
 
-- Five mechanics, one file each in `src/games/`: hold still, quick-draw (with optional decoys), race (duel or cooperative), rock the baby, follow the star.
+- (Superseded: replaced by the eight real minigames below; these four old mechanics, race, rock the baby, quick-draw and follow the star, were deleted.) Five mechanics, one file each in `src/games/`: hold still, quick-draw (with optional decoys), race (duel or cooperative), rock the baby, follow the star.
 - A round where nobody scores earns no star.
 - Checked: unit tests per game for each way to win, ties, timeouts and no change after a result; each game played in Chrome on the keyboard.
 
@@ -50,7 +50,7 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 
 ### Session length and judged ties
 
-- Each card has a planned time; the clock shows elapsed time next to the time the host should have reached, and turns amber when behind. The plan totals 40.8 minutes.
+- (Superseded: the plan is now about 44.8 minutes.) Each card has a planned time; the clock shows elapsed time next to the time the host should have reached, and turns amber when behind. The plan totals 40.8 minutes.
 - The hold-still game no longer awards a tie automatically: it asks the host to judge, and key 3 awards both players.
 - Checked: `test/session-length.test.js` proves the plan fits in 45 minutes, that every story slide and quiz statement can be read aloud in its planned time, and that every duel fits even at its longest. Tie prompt and key 3 viewed in Chrome.
 
@@ -58,7 +58,7 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 
 - Key taps shorter than one frame were being missed, so quick-draw could ignore a press. Keyboard and Joy-Con presses are now latched until the next read.
 - NIV copyright notice set to the exact wording from Bible Gateway's Copyright tab; quoting limits confirmed on Biblica's terms page.
-- Checked: a scripted run in Chrome played every step in order with all seven duels reaching a real result, 8 stars earned, all 8 path stops lit, the quiz and finale shown, and no console errors. Machine time for the whole flow was 2 minutes 10 seconds, so the session length is set by reading and discussion, which the pace clock budgets at 40.8 minutes. 53 tests, lint, format and fallow pass.
+- (Superseded: the 40.8-minute budget is now about 44.8.) Checked: a scripted run in Chrome played every step in order with all seven duels reaching a real result, 8 stars earned, all 8 path stops lit, the quiz and finale shown, and no console errors. Machine time for the whole flow was 2 minutes 10 seconds, so the session length is set by reading and discussion, which the pace clock budgeted at 40.8 minutes. 53 tests, lint, format and fallow pass.
 
 ### Joy-Con calibration
 
@@ -136,7 +136,7 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - 27 sprites stored as character grids replace every emoji; nine arched windows, one per story stop, are built procedurally and shown beside each story card. The Magi window shows a house, not the manger.
 - Type: Jersey 10 for titles and labels, Atkinson Hyperlegible for narration and scripture, both SIL OFL and vendored with their licences.
 - The story path is a solid band with large labels and three distinct states for done, current and upcoming stops.
-- three.js was tried as a low-poly world, then dropped because it did not match flat leaded panes. It is not in the repo.
+- (Superseded: three.js is now vendored and used for the 3D windows, see below.) three.js was tried as a low-poly world, then dropped because it did not match flat leaded panes.
 - Checked: every card and all five games viewed in Chrome with no console errors; all cards measured clear of the path band (lowest content 82.9, band top 86.1, in hundredths of frame height); 132 tests, lint, format and fallow pass. Not checked: the projector, and reduced motion in the live page.
 
 ### Game explainers with a biblical tie-in
@@ -146,7 +146,7 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 
 ### Adaptive pacing
 
-- Each game starts easier or harder depending on how far the session is behind or ahead of its plan (two steps each way), and a race or rocking game that drags on gets help after 15 seconds. The host sees "easier games" or "harder games" beside the clock.
+- (Superseded: the help after 15 seconds was removed because no shipped game needs it.) Each game starts easier or harder depending on how far the session is behind or ahead of its plan (two steps each way), and a race or rocking game that drags on gets help after 15 seconds. The host sees "easier games" or "harder games" beside the clock.
 - Checked: tests that on-plan games are unchanged, that every game fits its time slot at every level, and the help behaviour; forcing each direction in Chrome changed the game timers as expected.
 
 ### Declutter, difficulty ratings and control-aware cards
@@ -155,7 +155,7 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - Each game card shows a difficulty rating (Easy, Medium or Tricky, with pips) and who the game suits.
 - The "How to play" steps are worded for what each player is holding: a Joy-Con, another controller, or the keyboard. Any of a player's keys counts as a button press.
 - Game explainers were checked against the NIV by an independent reviewer and four wordings corrected.
-- Checked: views looked at in Chrome with no console errors; all cards measured clear of the path band; 157 tests, lint and format pass. Fallow reports one unused export (the microphone) until the shout meter is shown on screen.
+- (Superseded: the fallow export issue is resolved.) Checked: views looked at in Chrome with no console errors; all cards measured clear of the path band; 157 tests, lint and format pass. Fallow reports one unused export (the microphone) until the shout meter is shown on screen.
 
 ### Room shout meter, controller chips and window animations
 
@@ -174,7 +174,7 @@ Finished work only, newest last. Each entry says what was done and how it was ch
   - Shepherds, "Night watch": bring straying sheep back to the fold, and be still when the sky fills with light.
   - Escape to Egypt, "Lamp and donkey": co-operative, one player keeps the lamp lit while the other guides the donkey along the lit path, swapping halfway; the only pressures are darkness and dawn.
 - Each has its own explainer steps per control type, a difficulty rating and settings scaled by the adaptive pacing. The time plan was re-budgeted (story 90 s, game 150 s) and still fits 45 minutes.
-- A survey of party-game mechanics informed the designs and is the source of the remaining proposals (a three-round stillness game for the angel's visit, a balancing game for the Magi, a "two doves" game for the temple).
+- A survey of party-game mechanics informed the designs; the stillness, Magi balancing and two-doves games it suggested were built in the next entry.
 - `npm run serve` now runs a no-cache server, so the browser never shows a stale page.
 - Checked: 63 rule tests across the five games; each played in Chrome inside the real game with no console errors; 236 tests, lint, format and fallow pass. Not checked: real controllers, balance with real children.
 
@@ -227,9 +227,9 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - Checked in Chrome: at rest with the light off, all nine windows are pixel-identical to the flat ones (0 of 57,600 pixels differ); with shafts and motes 0.63% to 0.80% differ. Over 630 frames of glide and sway no pixel was off the palette, before or after the snapping pass. Frame time on a story card was 10.0 ms in 3D against 10.1 ms flat. 375 tests, lint, format and fallow pass.
 - Not checked: the projector Mac's graphics, a real lost WebGL context, the slow-frame fallback in a real browser (tests only), reduced motion in the live page. One page load during testing came up blank and did not recur in six further loads.
 
-### Three.js stage, context loss and calm motion
+### 3D windows: context loss and calm motion
 
-- The story windows render through a pixel-grid 3D stage (three.js, vendored): layers shift in whole pixels with a slow sway and a glide between stops, figures are cutouts with dithered shadows, and a faint light shaft passes through the glass. At rest it matched the flat windows in 0 of 57,600 pixels on all nine windows; no off-palette pixels in about 630 frames of motion. It is the default; `?stage=2d` or Shift+V switches to the flat windows.
+- Follow-up to the 3D windows entry above, which describes the stage and its default.
 - Forced WebGL context loss in Chrome: the flat windows took over immediately and the story continued with no errors.
 - Reduced motion is checked live: `?motion=calm` (new) or the Mac's Reduce motion setting gives still windows (1 distinct frame over 4 seconds against 8 normally); the road game still plays. The host guide now warns that Reduce motion on the presenting Mac makes the game look static.
 - Checked: eight page loads in a row all drew the window with no console errors; 379 tests, lint, format and fallow pass. Not checked: the projector GPU, the automatic slow-frame fallback in a browser.
@@ -255,3 +255,8 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - Game feel: each game reports its key moments; the loop plays a quiet cue, a stepped screen shake on the play area (none under calm motion) and a controller rumble (Joy-Con and standard gamepads). Rumble was tested only with fakes.
 - Scoreboard ceremony before the closing card (stars per seat, crowning line, and always "Together you lit N stars"), and an optional "Statues at night" whole-room bonus round after Night watch; late sessions drop the bonus, then quiz statements. The plan is 44.8 minutes.
 - Checked: 519 tests, lint, format and fallow pass; every card kind reached in the real game with no console errors. Not checked: rumble and sound by ear on real hardware.
+
+### Cleanup pass
+
+- The four old games (race, gentle, draw, steer), their tests, registry entries, rubber-banding help in `src/pacing.js`, the session's `adjustInputs` hook, `fillDithered` and four unused sprites were deleted. Shout and Joy-Con slot comments became constant names (`UNTUNED_...`). The quiz item about the angels now reads "The angels praised God and said, ..." and is in the Bible. A top-level `README.md` was added and the host guide lists every URL flag.
+- Checked: tests, lint, format and fallow pass; every card stepped through in Chrome.

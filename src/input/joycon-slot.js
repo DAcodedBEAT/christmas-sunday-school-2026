@@ -25,11 +25,8 @@ const PRESS_BUTTONS = [
   "sl",
   "sr",
 ];
-// unverified until calibrated: a sideways Joy-Con tilted left/right shifts gravity along x
 const UNCALIBRATED_STEERING_AXIS = "x";
-// unverified until calibrated: Joy-Con (L) tilted right reads positive, Joy-Con (R) negative
 const UNCALIBRATED_STEERING_SIGN = { left: 1, right: -1 };
-// unverified until calibrated: accelerometers[].{x,y,z}.acc arrive in g
 const UNCALIBRATED_GRAVITY_UNIT = 1;
 const MILLISECONDS_PER_SECOND = 1000;
 

@@ -17,8 +17,8 @@ export const explainers = {
         keys: "Hands off! Do not touch your keys.",
         mixed: "Hold your controller still. On keys, hands off!",
       },
-      "Three rounds. Each round, even tinier movements count against you.",
-      "If you move, you lose the round. Win the most rounds to win.",
+      "Three rounds. Each round, even tiny wiggles count!",
+      "If you move, you lose the round. Win the most rounds!",
     ],
   },
   joseph: {
@@ -36,7 +36,7 @@ export const explainers = {
         keys: "Repeat it with your three keys, in the same order.",
         mixed: "Repeat it in the same order: left, middle or right.",
       },
-      "The messages get longer. Rounds in a row earn bonus points.",
+      "The messages get longer. Get them right again and again for bonus points.",
     ],
   },
   journey: {
@@ -57,9 +57,9 @@ export const explainers = {
         motion: "Flick your Joy-Con up to jump rocks and streams.",
         buttons: "Press a front button to jump rocks and streams.",
         keys: "Press your middle key to jump rocks and streams.",
-        mixed: "Flick your controller, or press jump, to clear rocks and streams.",
+        mixed: "Flick your controller, or press jump, to hop over rocks and streams.",
       },
-      "Three clean jumps give a speed boost. First to Bethlehem wins.",
+      "Three jumps in a row give a speed boost. First to Bethlehem wins.",
     ],
   },
   birth: {
@@ -81,7 +81,7 @@ export const explainers = {
         keys: "When an animal makes a noise, press your middle key.",
         mixed: "When an animal makes a noise, flick or press to hush it.",
       },
-      "Perfect rocks earn a bonus. Rough wakes the baby. Sleepiest baby wins.",
+      "Smooth rocking earns a bonus. Rough rocking wakes the baby. Sleepiest baby wins.",
     ],
   },
   shepherds: {
@@ -106,23 +106,23 @@ export const explainers = {
     difficulty: 3,
     bestFor: "a steady hand and good balance",
     fromTheStory:
-      "The star went ahead of the wise men until it stopped over the place where the child was. They gave him gold, frankincense and myrrh.",
+      "The star went ahead of the wise men until it stopped over the child. They gave him gold, frankincense and myrrh.",
     reference: "Matthew 2:9-11",
-    whyThisGame: "They carried precious gifts a long way. Keep yours safe.",
+    whyThisGame: "They carried gifts a long way. Keep yours safe.",
     steps: [
       {
-        motion: "Tilt your Joy-Con against the lean to keep the gifts balanced.",
-        buttons: "Move the stick against the lean to keep the gifts balanced.",
-        keys: "Tap the opposite arrow to keep the gifts balanced.",
-        mixed: "Lean against the tilt to keep the gifts balanced.",
+        motion: "Tilt your Joy-Con the other way to keep the gifts balanced.",
+        buttons: "Move the stick the other way to keep the gifts balanced.",
+        keys: "Tap the other arrow to keep the gifts balanced.",
+        mixed: "Lean the other way to keep the gifts balanced.",
       },
       {
-        motion: "Flick your Joy-Con after a bump to brace, or to scoop a gift.",
-        buttons: "Press a front button after a bump to brace, or to scoop a gift.",
-        keys: "Press your middle key after a bump to brace, or to scoop a gift.",
-        mixed: "Flick, or press action, after a bump to brace or scoop.",
+        motion: "After a bump, flick to hold on, or to scoop a gift.",
+        buttons: "After a bump, press a front button to hold on or scoop a gift.",
+        keys: "After a bump, press your middle key to hold on or scoop a gift.",
+        mixed: "After a bump, flick or press to hold on or scoop a gift.",
       },
-      "Three good braces give a speed boost. First to the house wins.",
+      "Three good holds in a row speed you up. First to the house wins.",
     ],
   },
   egypt: {
@@ -145,14 +145,14 @@ export const explainers = {
         keys: "Guide: use left and right to stay on the lit path.",
         mixed: "Guide: steer to keep the donkey on the lit path.",
       },
-      "Fill the team meter together. Swap jobs halfway. Reach Egypt safely.",
+      "Fill the team bar together. Swap jobs halfway. Reach Egypt!",
     ],
   },
   temple: {
     difficulty: 2,
     bestFor: "sharp eyes",
     fromTheStory:
-      "Mary and Joseph brought the child to the temple with a pair of doves. Simeon had been waiting, and he took the child in his arms and praised God.",
+      "Mary and Joseph brought the child to the temple with two doves. Simeon took the child in his arms and praised God.",
     reference: "Luke 2:22-28",
     whyThisGame: "Simeon watched and waited, and he knew the one he was waiting for.",
     steps: [
@@ -161,9 +161,9 @@ export const explainers = {
         motion: "Flick your Joy-Con only for the family with a baby and two doves.",
         buttons: "Press any button only for the family with a baby and two doves.",
         keys: "Press your key only for the family with a baby and two doves.",
-        mixed: "Wave only for the family with a baby and two doves.",
+        mixed: "Flick or press only for the family with a baby and two doves.",
       },
-      "Streaks and gold earn extra. Wrong waves break them.",
+      "Right ones in a row earn extra. A wrong press ends it.",
     ],
   },
   leap: {
@@ -174,10 +174,10 @@ export const explainers = {
     whyThisGame: "Good news fills us with joy. Show yours!",
     steps: [
       {
-        motion: "Shake your Joy-Con to fill your joy meter.",
-        buttons: "Tap the direction buttons fast to fill your joy meter.",
-        keys: "Tap your left and right keys fast to fill your joy meter.",
-        mixed: "Shake your controller, or tap left and right fast, to fill your joy meter.",
+        motion: "Shake your Joy-Con to fill your joy bar.",
+        buttons: "Tap the direction buttons fast to fill your joy bar.",
+        keys: "Tap your left and right keys fast to fill your joy bar.",
+        mixed: "Shake your controller, or tap left and right fast, to fill your joy bar.",
       },
       {
         motion: "When the glow shows, flick your Joy-Con up to leap.",
@@ -185,7 +185,7 @@ export const explainers = {
         keys: "When the glow shows, press your middle key to leap.",
         mixed: "When the glow shows, flick or press to leap.",
       },
-      "Fill the meter and leap three times to win.",
+      "Fill the bar and leap three times to win.",
     ],
   },
   tell: {
@@ -214,7 +214,7 @@ export const explainers = {
   statues: {
     wholeRoom: true,
     fromTheStory:
-      "Shepherds watched their flocks at night. A bright light shone around them, and they were terrified. Then they hurried off and found Mary, Joseph and the baby.",
+      "Shepherds watched their flocks at night. A bright light shone around them, and they were very afraid. Then they hurried off and found Mary, Joseph and the baby.",
     reference: "Luke 2:8-9, 15-16",
     whyThisGame: "The shepherds hurried to the baby. Can you get to Bethlehem?",
     steps: [

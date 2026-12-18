@@ -100,7 +100,7 @@ const FAMILY_HALO = { radius: 330, rise: 190 };
 const GOLDEN_HALO = { radius: 420, color: PALETTE.gold };
 const FAMILY_HALO_COLOR = PALETTE.light;
 const POINTS = { x: 135, offsetY: -75 };
-const STREAK_WORDS = "Streak";
+const STREAK_WORDS = "In a row:";
 const EARNED = { x: 135, offsetY: 85 };
 
 const STEP_SECONDS = 0.8;

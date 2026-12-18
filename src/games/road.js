@@ -103,7 +103,7 @@ const STUMBLE_SHAKE = {
 const HILL_PARALLAX = 0.3;
 const FAR_HILLS = { parallax: 0.12, heightShare: 0.55 };
 const CLEARED_SECONDS = 0.8;
-const CLEARED_WORDS = "Cleared!";
+const CLEARED_WORDS = "Made it!";
 const STARS = [
   { x: 470, y: -60 },
   { x: 1120, y: -95 },
@@ -129,7 +129,7 @@ const TOWN_HALO_HEIGHT = 40;
 const LABEL_SECONDS = 2.5;
 const JUMP_WORDS = "Jump!";
 const STUMBLE_WORDS = "Stumble!";
-const BOOST_WORDS = "Boost!";
+const BOOST_WORDS = "Zoom!";
 const READY_WORDS = "Get ready...";
 const READY_DISTANCE = 480;
 const JUMP_CUE_DISTANCE = 240;

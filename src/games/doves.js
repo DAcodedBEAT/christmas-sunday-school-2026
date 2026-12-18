@@ -268,6 +268,7 @@ export function createDoves({
   let held = null;
   let elapsed = 0;
   let queueTime = 0;
+  let welcomes = 0;
   let stillLeft = 0;
   let result = null;
   const events = createEventLog();
@@ -291,6 +292,7 @@ export function createDoves({
     group.claimed = true;
     pressers.forEach((player) => {
       scores[player] += 1;
+      welcomes += 1;
       events.push(GOOD, player);
     });
     stillLeft = STILL_SECONDS;
@@ -385,6 +387,7 @@ export function createDoves({
     draw,
     winner: () => result,
     inGateway: () => groupInGateway()?.kind ?? null,
+    progress: () => welcomes,
     scores: () => [...scores],
     takeEvents: events.take,
     longestSeconds: seconds + familyCount * STILL_SECONDS,

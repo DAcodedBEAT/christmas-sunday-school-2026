@@ -107,6 +107,7 @@ export function createCradle({
   const rocking = [0, 0];
   let heldAction = null;
   let elapsed = 0;
+  let secondsInStep = 0;
   let phase = 0;
   let result = null;
   const events = createEventLog();
@@ -169,6 +170,7 @@ export function createCradle({
     awakeLeft[player] = Math.max(awakeLeft[player] - dt, 0);
     if (energy > ROUGH_ENERGY && !isAwake(player)) wake(player, WAKE_KNOCK);
     steps[player] = isAwake(player) ? BETWEEN : judgeStep(x);
+    if (steps[player] === IN_STEP) secondsInStep += dt;
     sleep[player] = clamp(sleep[player] + sleepChange(steps[player]) * dt, 0, 1);
     best[player] = Math.max(best[player], sleep[player]);
   }
@@ -355,6 +357,7 @@ export function createCradle({
     update,
     draw,
     winner: () => result,
+    progress: () => secondsInStep,
     sway: () => Math.sin(phase),
     takeEvents: events.take,
     longestSeconds: seconds,

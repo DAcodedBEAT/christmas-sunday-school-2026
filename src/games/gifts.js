@@ -548,6 +548,7 @@ export function createGifts({
     update,
     draw,
     winner: () => result,
+    progress: () => caravans.reduce((total, caravan) => total + caravan.distance, 0),
     distances: () => caravans.map((caravan) => caravan.distance),
     leans: () => caravans.map((caravan) => caravan.lean),
     drops: () => caravans.map((caravan) => caravan.drops),

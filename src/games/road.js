@@ -390,6 +390,7 @@ export function createRoad({
     update,
     draw,
     winner: () => result,
+    progress: () => travellers.reduce((total, traveller) => total + traveller.distance, 0),
     distances: () => travellers.map((traveller) => traveller.distance),
     takeEvents: events.take,
     longestSeconds: seconds,

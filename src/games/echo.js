@@ -33,6 +33,8 @@ const DIRECTION_RELEASE = 0.3;
 const LISTEN = "listen";
 const REPEAT = "repeat";
 const PAUSE = "pause";
+const ROUND_WEIGHT = 1000;
+const SCORE_WEIGHT = 100;
 const ENTERING = "entering";
 const REMEMBERED = "remembered";
 const OOPS = "oops";
@@ -326,6 +328,10 @@ export function createEcho({
     update,
     draw,
     winner: () => result,
+    progress: () =>
+      round * ROUND_WEIGHT +
+      scores.reduce((sum, each) => sum + each, 0) * SCORE_WEIGHT +
+      attempts.reduce((sum, each) => sum + each.entered.length, 0),
     takeEvents: events.take,
     longestSeconds: longestRunSeconds(lengths, showSeconds),
   };

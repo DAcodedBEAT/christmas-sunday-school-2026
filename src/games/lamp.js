@@ -190,6 +190,7 @@ export function createLamp({
   let oil = FULL_OIL;
   let familyX = 0;
   let travelled = 0;
+  let distanceWalkedWell = 0;
   let secondsLeft = seconds;
   let swapped = false;
   let swapLeft = 0;
@@ -268,6 +269,7 @@ export function createLamp({
   function walk(dt) {
     const canWalk = oil > 0 && isOnPath();
     travelled += WALK_SPEED * (canWalk ? 1 : CRAWL_SHARE) * dt;
+    if (canWalk) distanceWalkedWell += WALK_SPEED * dt;
   }
 
   function startSwapAtHalfway() {
@@ -532,6 +534,7 @@ export function createLamp({
     update,
     draw,
     winner: () => result,
+    progress: () => distanceWalkedWell,
     oil: () => oil,
     reach,
     travelled: () => travelled,

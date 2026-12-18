@@ -474,3 +474,32 @@ test("a game where staying still is the point is never paused for it", () => {
   session.tick(30, []);
   assert.equal(session.snapshot().phase, "playing");
 });
+
+test("a game where players press but nothing moves forward is paused too", () => {
+  const { session } = sessionWithGame(() => ({
+    update: () => {},
+    winner: () => null,
+    progress: () => 0,
+    longestSeconds: 300,
+  }));
+  session.advance();
+  session.tick(3, []);
+  for (let second = 0; second < 14; second += 1) session.tick(1, busy);
+  assert.equal(session.snapshot().phase, "playing");
+  session.tick(2, busy);
+  assert.equal(session.snapshot().phase, "stuck");
+});
+
+test("a game that keeps making progress is never paused", () => {
+  let made = 0;
+  const { session } = sessionWithGame(() => ({
+    update: () => (made += 1),
+    winner: () => null,
+    progress: () => made,
+    longestSeconds: 300,
+  }));
+  session.advance();
+  session.tick(3, []);
+  for (let second = 0; second < 60; second += 1) session.tick(1, busy);
+  assert.equal(session.snapshot().phase, "playing");
+});

@@ -318,6 +318,7 @@ export function createWatch({
   const lanes = [freshLane(flockSize), freshLane(flockSize)];
   const halfWidth = foldHalfWidth(flockSize);
   let nextStray = 0;
+  let sheepBroughtHome = 0;
   let elapsed = 0;
   let result = null;
   let skyPhaseBefore = NIGHT;
@@ -391,6 +392,7 @@ export function createWatch({
     if (beyond(sheep.x, gateX(sheep.side), sheep.side)) return;
     sheep.state = HOME;
     lane.safe += 1;
+    sheepBroughtHome += 1;
     events.push(GOOD, playerOf(lane));
   }
 
@@ -516,6 +518,7 @@ export function createWatch({
     update,
     draw,
     winner: () => result,
+    progress: () => sheepBroughtHome,
     safeSheep: () => lanes.map((lane) => lane.safe),
     lightShining: () => skyAt(lightTimes, elapsed).phase === LIGHT,
     takeEvents: events.take,

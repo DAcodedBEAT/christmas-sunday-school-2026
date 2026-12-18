@@ -9,6 +9,7 @@ const FIRST_PHASE = { story: "telling", duel: "howTo", bonus: "howTo", quiz: "as
 const SPARE_PLAY_SECONDS_BEFORE_GIVING_UP = 8;
 const SECONDS_BEFORE_SHOUT_WAIT_IS_LONG = 20;
 const SECONDS_WITHOUT_INPUT_BEFORE_REMINDER = 10;
+const SECONDS_WITHOUT_PROGRESS_BEFORE_REMINDER = 15;
 export const OVERRAN = "overran";
 export const CRASHED = "crashed";
 
@@ -28,6 +29,8 @@ export function createSession({
   let countdown = 0;
   let secondsPlaying = 0;
   let secondsWithoutInput = 0;
+  let secondsWithoutProgress = 0;
+  let bestProgress = 0;
   let secondsSinceShout = 0;
   let secondsWaitingForShout = 0;
   let roomLoudness = 0;
@@ -78,12 +81,15 @@ export function createSession({
     countdown = 0;
     secondsPlaying = 0;
     secondsWithoutInput = 0;
+    secondsWithoutProgress = 0;
+    bestProgress = 0;
     notify("go");
   }
 
   function resumePlaying() {
     phase = "playing";
     secondsWithoutInput = 0;
+    secondsWithoutProgress = 0;
     notify("go");
   }
 
@@ -181,10 +187,20 @@ export function createSession({
     else if (overran()) failGame(OVERRAN);
   }
 
+  function trackProgress(dt) {
+    const progress = game.progress?.();
+    if (progress === undefined) return;
+    secondsWithoutProgress = progress > bestProgress ? 0 : secondsWithoutProgress + dt;
+    bestProgress = Math.max(bestProgress, progress);
+  }
+
   function watchForNoProgress(dt, inputs) {
     if (game.stillnessIsPlay || phase !== "playing") return;
     secondsWithoutInput = anyoneActed(inputs) ? 0 : secondsWithoutInput + dt;
-    if (secondsWithoutInput >= SECONDS_WITHOUT_INPUT_BEFORE_REMINDER) remindHowToPlay();
+    trackProgress(dt);
+    const idle = secondsWithoutInput >= SECONDS_WITHOUT_INPUT_BEFORE_REMINDER;
+    const stalled = secondsWithoutProgress >= SECONDS_WITHOUT_PROGRESS_BEFORE_REMINDER;
+    if (idle || stalled) remindHowToPlay();
   }
 
   function tickGame(dt, inputs) {

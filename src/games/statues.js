@@ -1,7 +1,7 @@
 import { PALETTE } from "../art/palette.js";
 import { drawHillRange } from "../scenery.js";
 import { NONE } from "../scoring.js";
-import { PIXEL, STAGE, drawMeter, drawText, snap } from "../stage.js";
+import { PIXEL, STAGE, drawMeter, drawStandingSprite, drawText, snap } from "../stage.js";
 import {
   DARK,
   LIGHT,
@@ -18,6 +18,7 @@ const SKY_PANES = 8;
 const WORD_SCALE = 2;
 const WORD_Y = 330;
 const WORD_LINE_SPACING = 180;
+const BETHLEHEM = { x: 1360, feet: HORIZON + 60, scale: 3 };
 const TIMER = { x: 200, y: 740, width: 1200, height: 15 };
 const STARS = [
   [150, 120],
@@ -145,6 +146,7 @@ export function createStatues({
     drawSky(ctx, look.sky);
     if (look.stars) drawStars(ctx);
     drawLand(ctx, look.land);
+    drawStandingSprite(ctx, "town", BETHLEHEM);
     drawBigWords(ctx, look.words, look.wordColor);
     if (!over) drawTimer(ctx, look.timerColor);
   }

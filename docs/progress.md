@@ -204,3 +204,9 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - The host guide was rewritten for the eight games, the shout meter and its microphone permission, the controller chips, adaptive timing and silent rehearsal. Four stale statements were corrected (the old "too close to call" advice, the old help-after-15-seconds line, "no internet needed", and the tune count).
 - The road's travellers are a new combined sprite about 70% of the lane height (was about 50%), with the jump lowered so the head clears the lane top.
 - Checked: the road viewed in the real game walking and mid-jump with no console errors; 268 tests, lint, format and fallow pass.
+
+### Final in-browser checks
+
+- Two doves ran to its result in the real game (52 seconds, with a locked-out player, the right family, decoys and Simeon on screen); the road's stumble and jump states were seen with the larger travellers.
+- Every card in the session was stepped through in the real game with no console errors; the lowest content on any card ended at 82.0% of the screen height against the path band at 86.1%.
+- Not checked: Joy-Cons on real hardware, a real microphone and speech recognition, sound by ear, full screen on the projector, and a run with real children.

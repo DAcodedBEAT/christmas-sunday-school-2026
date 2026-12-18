@@ -240,3 +240,9 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - Fix: `npm run serve` now runs `tools/serve.py`, a threaded server with a backlog of 256 (and no-cache headers). Same stress test: 18 of 18 pages loaded fully, each with 96 files.
 - Safety net: if the game has not started within 8 seconds, the card says "The game did not finish loading. Press Cmd+Shift+R to reload" (checked with the main script removed; a normal load never shows it). GitHub Pages is not affected.
 - The host guide covers what to do if the screen is blank. Checked: 379 tests, lint, format and fallow pass.
+
+### Slow-frame fallback and the fixed server
+
+- With the page deliberately overloaded in Chrome (70 ms of busy work per frame for 6 seconds) the default 3D windows switched to the flat windows by themselves, stayed flat when moving between cards, and the story continued with no console errors.
+- The server on port 8000 was restarted on the patient `tools/serve.py` (backlog 256, no-cache headers), confirmed by its response headers.
+- Still not checked: the projector GPU, real controllers, the microphone and speech recognition, sound by ear, and a run with real children.

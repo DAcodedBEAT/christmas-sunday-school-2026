@@ -93,7 +93,7 @@ const LISTEN_STARS = [
   [1500, 650],
   [650, 690],
 ].map(([x, y]) => ({ x, y }));
-const RESET_WORDS = "Tilt back to middle";
+const RESET_WORDS = "Back to the middle";
 const RESET_OFFSET_Y = 100;
 const SHOWN_LIT_COLOR = PALETTE.night3;
 const SHOWN_OUTER_HALO_RADIUS = 210;

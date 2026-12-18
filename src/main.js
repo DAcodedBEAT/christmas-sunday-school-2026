@@ -56,10 +56,14 @@ const canvasContext = (selector) => document.querySelector(selector).getContext(
 const steps = buildSteps({ beats, questions });
 const endBy = deadlineFrom(window.location.search);
 const DEFAULT_SESSION_LIMIT_SECONDS = 45 * 60;
+const SAFETY_MARGIN_SECONDS = 180;
 
 function sessionLimitSeconds(elapsedSeconds) {
   if (!endBy) return DEFAULT_SESSION_LIMIT_SECONDS;
-  return Math.min(DEFAULT_SESSION_LIMIT_SECONDS, elapsedSeconds + secondsUntil(endBy));
+  return Math.min(
+    DEFAULT_SESSION_LIMIT_SECONDS,
+    elapsedSeconds + secondsUntil(endBy) - SAFETY_MARGIN_SECONDS,
+  );
 }
 const views = createViews(document);
 const keyboard = createKeyboardInput(window);

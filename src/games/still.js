@@ -12,7 +12,7 @@ import {
   drawText,
   laneY,
 } from "../stage.js";
-import { BAD, BIG, GOOD, createEventLog } from "./events.js";
+import { BAD, GOOD, createEventLog } from "./events.js";
 import { bothPlayers } from "./inputs.js";
 
 const FLINCHED = 1;
@@ -113,7 +113,6 @@ export function createStill({
     totalMovement = [0, 0];
     secondsLeft = seconds;
     phase = PLAYING;
-    events.push(BIG);
   }
 
   function feelRoundEnd(winners) {

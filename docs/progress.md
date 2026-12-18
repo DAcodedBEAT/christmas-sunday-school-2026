@@ -367,3 +367,9 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - Verified: 622 tests, lint, format and fallow pass. New tests: both games with scripted players, feel events, robustness, step plan, skipping at 35 and 45 minutes, scoreboard with dropped games, session with an optional duel, debug picker labels, explainers.
 - Seen in a silent browser tab (`?sound=off&room=fake`) with scripted key presses: both how-to cards, both games played to a result, the glow, the door cue, lit windows, the debug picker entries, and the scoreboard with one extra game played and one left out.
 - Not checked: real Joy-Cons (above all whether hard shaking sets off flicks, which would light every door in Go and tell), the projector, a real first grader against a teen, and a live `?endby` run against the wall clock.
+
+## Opus review fixes
+
+- `?endby` now keeps a 3-minute safety margin (a 9:15 start with `endby=9:50` plans to finish by 9:47). The Opus review found it previously planned to end at exactly 9:50.
+- Stay calm no longer rumbles the Joy-Cons at the start of a round; the Remember the message reset hint reads "Back to the middle" (so keyboard players are not told to tilt); Leap for joy only thuds on a missed glow once the meter is full.
+- Known, not changed: in Go and tell a keyboard player tapping W can light every door, and hard Joy-Con shaking may fire flicks (tie risk; both extra games are dropped at a 9:15 start); the 0 key skips without the time check; the face test covers a fixed list of figures.

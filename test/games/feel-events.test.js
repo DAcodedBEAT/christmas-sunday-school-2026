@@ -72,7 +72,11 @@ const SCRIPTED_RUNS = {
       () => leaningRight,
     ]),
   lamp: () => playCollecting(createLamp({ random: () => 0.5 }), [swinging, () => idle]),
-  leap: () => playCollecting(createLeap(), [walkingAndJumping, walking]),
+  leap: () =>
+    playCollecting(createLeap(), [
+      (frame) => ({ ...idle, pressed: true, energy: 1, swing: frame % 97 === 0 }),
+      () => ({ ...idle, pressed: true, energy: 1 }),
+    ]),
   tell: () => playCollecting(createTell(), [walkingAndJumping, walking]),
 };
 

@@ -102,7 +102,8 @@ export function createLeap({ seconds = 35 } = {}) {
   function noteMissedGlow(beatBefore) {
     if (beat() === beatBefore) return;
     players.forEach((player, seat) => {
-      const missed = player.leapedOnBeat !== beatBefore && player.leaps < LEAPS_TO_WIN;
+      const missed =
+        player.joy >= FULL_JOY && player.leapedOnBeat !== beatBefore && player.leaps < LEAPS_TO_WIN;
       if (missed) events.push(BAD, seat, HEART.x);
     });
   }

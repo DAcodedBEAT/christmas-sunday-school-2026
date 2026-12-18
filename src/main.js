@@ -1,6 +1,7 @@
 import { momentOf, soundForMoment } from "./cues.js";
 import { createGame } from "./games/index.js";
 import { combineInputs } from "./input/combine.js";
+import { createGamepadInput } from "./input/gamepad.js";
 import { createJoyConInput } from "./input/joycon.js";
 import { createKeyboardInput } from "./input/keyboard.js";
 import { createParticles } from "./particles.js";
@@ -41,6 +42,7 @@ const steps = buildSteps({ beats, questions });
 const views = createViews(document);
 const keyboard = createKeyboardInput(window);
 const joyCons = createJoyConInput();
+const gamepads = createGamepadInput();
 const ctx = canvasContext("#stage");
 const skyCtx = canvasContext("#sky");
 const effectsCtx = canvasContext("#effects");
@@ -73,6 +75,7 @@ function settleInputsAtGo(cue) {
   if (cue !== "go") return;
   keyboard.settle();
   joyCons.settle();
+  gamepads.settle();
 }
 
 const CELEBRATIONS = {
@@ -185,9 +188,9 @@ function showPace(now) {
 function frame(now) {
   const dt = Math.min((now - lastFrameAt) / 1000, LONGEST_FRAME_SECONDS);
   lastFrameAt = now;
-  const inputs = combineInputs(keyboard.read(dt), joyCons.read());
+  const inputs = combineInputs(keyboard.read(dt), joyCons.read(), gamepads.read(dt));
   session.tick(dt, inputs);
-  views.showInputReadout(inputs, joyCons.status());
+  views.showInputReadout(inputs, { joyCons: joyCons.status(), gamepads: gamepads.status() });
   drawSky(dt);
   drawDuel(session.snapshot());
   drawEffects(dt);

@@ -61,7 +61,7 @@ export const beats = [
     game: {
       type: "race",
       name: "Road to Bethlehem",
-      howTo: "Shake your controller to walk. First one to Bethlehem wins!",
+      howTo: "Shake your controller, or tap fast, to walk. First one to Bethlehem wins!",
       settings: { cooperative: false, seconds: 30, walker: "🫏", goal: "🏘️" },
     },
   },
@@ -80,7 +80,7 @@ export const beats = [
     game: {
       type: "gentle",
       name: "Rock the baby",
-      howTo: "Rock your controller gently and steadily. Too hard wakes the baby!",
+      howTo: "Rock your controller, or tap, gently and steadily. Too hard wakes the baby!",
       settings: { seconds: 25 },
     },
   },
@@ -132,7 +132,7 @@ export const beats = [
     game: {
       type: "steer",
       name: "Follow the star",
-      howTo: "Tilt your controller to steer. Stay under the star!",
+      howTo: "Tilt or steer left and right. Stay under the star!",
       settings: { seconds: 20, traveller: "🐪", goal: "🏠" },
     },
   },
@@ -151,7 +151,7 @@ export const beats = [
     game: {
       type: "race",
       name: "Get up and go",
-      howTo: "Shake together! Work as a team to reach Egypt before time runs out.",
+      howTo: "Shake or tap together! Work as a team to reach Egypt before time runs out.",
       settings: { cooperative: true, seconds: 30, walker: "🫏", goal: "🌴" },
     },
   },

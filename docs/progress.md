@@ -108,3 +108,10 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 
 - Checked: a sound cue's tone, rendered offline in Chrome with the same envelope the game uses, peaks at 0.156 of full scale and stays above a quiet threshold for about a quarter of a second, so the cues are short chimes at a moderate level.
 - Not checked: live audio output and full screen. The automated game tab runs in the background of the owner's Chrome window, where Chrome does not advance the audio clock, and full screen needs a real key press.
+
+### Controller fallback and GitHub Pages
+
+- A second controller path that needs no pairing dialog or motion: any controller Chrome sees (a Joy-Con, Switch Pro, Xbox or PlayStation pad) joins when a button is pressed; tapping gives energy and the stick or direction buttons steer. Keyboard, motion Joy-Cons and button controllers are combined, so players can mix.
+- The host guide lists the fallback order for the day.
+- `.nojekyll` added; all paths are relative, so the folder can be served from GitHub Pages as it is.
+- Checked: unit tests with simulated controllers for seating, steering, tapping and unplugging. Not checked: a real controller.

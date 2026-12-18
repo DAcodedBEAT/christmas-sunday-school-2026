@@ -1,7 +1,7 @@
 import { BOTH, NONE } from "./scoring.js";
 import { PLAYER_COLORS, PLAYER_NAMES } from "./stage.js";
 
-const CONTROLS_HINT = "Gold: A · W · D     Blue: J · I · L     or one Joy-Con each";
+const CONTROLS_HINT = "Gold: A · W · D     Blue: J · I · L     or one controller each";
 
 const TITLE_KICKER = "The Christmas story, to play together";
 const ORNAMENT = "✦";
@@ -10,7 +10,8 @@ const TONE_FOR_RESULT = { 0: "gold", 1: "blue", [BOTH]: "both", [NONE]: "none" }
 const ARRIVAL_DELAY_SECONDS = 0.45;
 const ARRIVAL_STAGGER_SECONDS = 0.18;
 
-const READOUT_HELP = "- connect   [ hold level   ] tilt right";
+const READOUT_HELP =
+  "motion: - connect, [ hold level, ] tilt right     buttons: press any button on a controller";
 
 function element(tag, className, text = "") {
   const node = document.createElement(tag);
@@ -193,11 +194,11 @@ export function createViews(root) {
     readout.hidden = !readout.hidden;
   }
 
-  function showInputReadout(inputs, joyConStatus) {
+  function showInputReadout(inputs, controllers) {
     if (readout.hidden) return;
     const lines = inputs.map(
       ({ pressed, x, energy }, player) =>
-        `${PLAYER_NAMES[player]}  Joy-Con ${joyConStatus[player]}  press ${pressed ? "■" : "□"}  steer ${x.toFixed(2)}  energy ${energy.toFixed(2)}`,
+        `${PLAYER_NAMES[player]}  motion ${controllers.joyCons[player]}  buttons ${controllers.gamepads[player]}  press ${pressed ? "■" : "□"}  steer ${x.toFixed(2)}  energy ${energy.toFixed(2)}`,
     );
     readout.textContent = [READOUT_HELP, ...lines].join("\n");
   }

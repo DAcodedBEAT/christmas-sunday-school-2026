@@ -57,6 +57,17 @@ After the session, re-attach the Joy-Cons to the Switch to pair them with it aga
 
 Joy-Con support has not been tested on real controllers yet. Try it before Sunday. If it does not work, use the keyboard.
 
+## If the Joy-Cons will not connect
+
+Work down this list. Each step needs nothing from the one above it.
+
+1. **Motion did not connect (the minus key shows no Joy-Con, or the readout never says "motion connected").** Leave it. Have each player press any button on their Joy-Con. If the readout shows "buttons connected", play that way: tap fast instead of shaking, use the stick instead of tilting.
+2. **Any other controller.** A Switch Pro, Xbox or PlayStation controller plugged in or paired works the same way: press any button to join. First to press is Gold, second is Blue.
+3. **No controller works.** Use the keyboard: Gold A, W, D and Blue J, I, L. Everything in the session works on the keyboard.
+4. **Hold-still without motion.** Buttons and keys cannot feel stillness, so the game says "Too close to call". Have the two players freeze like statues, judge by eye, and press 1, 2 or 3.
+
+You can mix: one player on a Joy-Con and one on the keyboard is fine.
+
 ## How each round runs
 
 1. Story card shows. A teen or teacher reads the place, the narration and the scripture aloud.

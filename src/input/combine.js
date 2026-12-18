@@ -10,6 +10,10 @@ function mergedInput(first, second) {
   };
 }
 
-export function combineInputs(first, second) {
+function mergedPlayers(first, second) {
   return first.map((input, player) => mergedInput(input, second[player]));
+}
+
+export function combineInputs(...sources) {
+  return sources.reduce(mergedPlayers);
 }

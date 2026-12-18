@@ -8,6 +8,7 @@ Run sheet for one 45-minute session. Keep this page open or printed.
 - [ ] Open Terminal. Go to the project folder.
 - [ ] Type `npm run serve` and press Return. Leave this window open.
 - [ ] Open Google Chrome. Go to http://localhost:8000
+- [ ] If the screen looks wrong after an update (for example a tiny picture in the corner), press Cmd+Shift+R in Chrome to reload fully.
 - [ ] Press the equals key (=) for full screen. If that does nothing, use Chrome's own full screen: View > Enter Full Screen.
 - [ ] Test once: press Space, check the clock appears, check both player keys work.
 - [ ] Pick two players for each game (see the beat table). Aim for everyone to play about twice.
@@ -71,26 +72,26 @@ You can mix: one player on a Joy-Con and one on the keyboard is fine.
 
 ## How each round runs
 
-1. Story card shows. A teen or teacher reads the place, the narration and the scripture aloud.
+1. Story card shows. A teen or teacher reads the place, the narration and the scripture aloud. The arched window on the left is the picture for this part of the story.
 2. The room line is at the bottom of the same card. Cue everyone to say it together.
-3. Press Space. The game card shows the name and how to play.
-4. Sit two players at the Gold and Blue keys. Read the card's how-to line aloud.
+3. Press Space. The game card shows the game's name, "From the story" and "How to play".
+4. Read "From the story" and the three "How to play" steps aloud. Sit two players at the Gold and Blue keys.
 5. When both players are ready, press Space. A 3-2-1 countdown starts.
-6. The game runs. The first winner gets a star in their colour. The game can also end in a tie, which gives both players a star.
-7. Press Space to go on. The star joins the shared sky, and the stop on the path lights.
+6. The game runs. The first winner gets a star in their colour. If both win together, both get a star. If the game ends with no winner, the screen says "So close!" and you can press 9 to try again.
+7. Press Space to go on. The star is added to the earned stars on screen, and the stop on the path lights.
 
 ## The eight beats
 
-| #   | Title                          | Scripture       | Room line                           | Game                 | How to play                                                    | Suggested pairing                       |
-| --- | ------------------------------ | --------------- | ----------------------------------- | -------------------- | -------------------------------------------------------------- | --------------------------------------- |
-| 1   | An angel visits Mary           | Luke 1:30-31    | Do not be afraid!                   | Do not be afraid     | Hold perfectly still. The stillest player wins.                | Teen vs teen                            |
-| 2   | Joseph's dream                 | Matthew 1:24    | Joseph, wake up!                    | Wake up, Joseph      | Wait for the angel. Press as soon as it appears, not before.   | First grader vs first grader            |
-| 3   | The road to Bethlehem          | Luke 2:4        | On to Bethlehem!                    | Road to Bethlehem    | Shake to walk. First to Bethlehem wins.                        | Teacher vs teen                         |
-| 4   | Jesus is born                  | Luke 2:7        | Jesus is born!                      | Rock the baby        | Rock gently and steadily. Too hard wakes the baby.             | First grader vs first grader (new pair) |
-| 5   | Shepherds and the angels       | Luke 2:13-14    | Glory to God in the highest heaven! | Watch the sky        | Press only when you see the angel.                             | Teen vs teen (new pair)                 |
-| 6   | Simeon and Anna at the temple  | Luke 2:30-32    | My eyes have seen your salvation!   | No game (story only) | Read the story and the room line, then press Space.            | None                                    |
-| 7   | The Magi follow the star       | Matthew 2:9-10  | They were overjoyed!                | Follow the star      | Tilt to steer. Stay under the star.                            | Teacher vs teacher                      |
-| 8   | Escape to Egypt and home again | Matthew 2:14-15 | Get up and go!                      | Get up and go        | Team game. Shake together to reach Egypt before time runs out. | Teen and first grader, as a team        |
+| #   | Title                          | Scripture       | Room line                           | Game                 | Card Bible reference | Suggested pairing                       |
+| --- | ------------------------------ | --------------- | ----------------------------------- | -------------------- | -------------------- | --------------------------------------- |
+| 1   | An angel visits Mary           | Luke 1:30-31    | Do not be afraid!                   | Do not be afraid     | Luke 1:28-30         | Teen vs teen                            |
+| 2   | Joseph's dream                 | Matthew 1:24    | Joseph, wake up!                    | Wake up, Joseph      | Matthew 1:20, 24     | First grader vs first grader            |
+| 3   | The road to Bethlehem          | Luke 2:4        | On to Bethlehem!                    | Road to Bethlehem    | Luke 2:1-5           | Teacher vs teen                         |
+| 4   | Jesus is born                  | Luke 2:7        | Jesus is born!                      | Rock the baby        | Luke 2:7             | First grader vs first grader (new pair) |
+| 5   | Shepherds and the angels       | Luke 2:13-14    | Glory to God in the highest heaven! | Watch the sky        | Luke 2:8-9           | Teen vs teen (new pair)                 |
+| 6   | Simeon and Anna at the temple  | Luke 2:30-32    | My eyes have seen your salvation!   | No game (story only) | None                 | None                                    |
+| 7   | The Magi follow the star       | Matthew 2:9-10  | They were overjoyed!                | Follow the star      | Matthew 2:9          | Teacher vs teacher                      |
+| 8   | Escape to Egypt and home again | Matthew 2:14-15 | Get up and go!                      | Get up and go        | Matthew 2:13-14      | Teen and first grader, as a team        |
 
 Notes:
 
@@ -122,7 +123,7 @@ All eleven melodies are public domain and are played by the game itself; there a
 
 - Eight statements. Each asks: is it in the Bible, or not?
 - Read the statement aloud. Ask everyone to raise their hands if it is in the Bible.
-- Press Space to show the answer and the explanation.
+- Press Space to show the answer. The card says "In the Bible" or "Not in the Bible", with a short explanation and reference.
 - Press Space again for the next statement.
 
 ## Timing
@@ -140,11 +141,22 @@ All eleven melodies are public domain and are played by the game itself; there a
 - If you reach the quiz late, the game drops quiz statements by itself so the closing card still arrives inside 45 minutes. You can also skip any statement with 0.
 - Do not skip story cards. Read them all.
 
+## Adaptive difficulty
+
+The game compares the clock with the plan and adjusts the next games. You do not need to do anything.
+
+- Behind by 1 minute or more: the next games get easier. Behind by 3 minutes or more: easier still.
+- Ahead by 2 minutes or more: the next games get a little harder. Ahead by 5 minutes or more: harder still.
+- Easier games ask for less effort. Watch the sky shows fewer decoy shapes, and its wait is shorter. Follow the star and Do not be afraid run a little shorter. Harder games ask for more effort and run a little longer.
+- While this is happening, "easier games" or "harder games" appears beside the clock.
+- Road to Bethlehem, Rock the baby and Get up and go: if a round goes on past about 15 seconds, the game quietly helps both players so it finishes. The help is full by about 25 seconds. Nothing for you to do.
+
 ## If something goes wrong
 
 - "Too close to call" in the hold-still game: nobody moved enough to tell apart. Have the two players freeze like statues, judge by eye, and press 1, 2 or 3.
 - A player's keys do not respond: keyboard always works, so check they use the right keys (Gold A, W, D; Blue J, I, L). If still stuck, press 1 or 2 to award the game by hand.
 - A dispute about who won: decide, then press 1 (Gold) or 2 (Blue). Or press 9 to replay the game.
+- The screen says "So close!" with no winner: press 9 to try again.
 - You skipped a game by mistake: press Left arrow to go back, then Space to play it again.
 - You skipped a game on purpose (time, or a stuck game): press 0. The beat gets no star, but the path still lights.
 - You went past a story card by mistake: press Left arrow to return to it.

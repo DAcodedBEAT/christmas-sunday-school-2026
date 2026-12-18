@@ -112,5 +112,11 @@ export function createSteer({
     drawSecondsLeft(ctx, secondsLeft);
   }
 
-  return { update, draw, winner: () => result, starX: () => starPosition };
+  return {
+    update,
+    draw,
+    winner: () => result,
+    starX: () => starPosition,
+    longestSeconds: seconds,
+  };
 }

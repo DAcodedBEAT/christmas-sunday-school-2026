@@ -5,8 +5,9 @@ import { createKeyboardInput } from "./input/keyboard.js";
 import { questions } from "./quiz.js";
 import { createSession } from "./session.js";
 import { playGo, playMiss, playTick, playWin } from "./sound.js";
+import { BOTH } from "./scoring.js";
 import { STAGE, drawBackdrop, drawPlayerLabels } from "./stage.js";
-import { buildSteps, litBeats } from "./steps.js";
+import { buildSteps, litBeats, plannedSecondsAfterTitle } from "./steps.js";
 import { NIV_NOTICE, beats, finale, intro } from "./story.js";
 import { createViews, resultMessage } from "./views.js";
 
@@ -35,7 +36,9 @@ function bannerText({ phase, countdownShown, result }) {
 
 function showCardOrPlayField(now) {
   const duelUnderWay = now.game && now.phase !== "howTo";
-  if (duelUnderWay) return views.showPlay(bannerText(now));
+  if (duelUnderWay) {
+    return views.showPlay(bannerText(now), { coversPlayField: now.phase === "result" });
+  }
   return views.showCard(now.step, now.phase, {
     intro,
     finale,
@@ -68,6 +71,7 @@ const HOST_KEYS = {
   ArrowLeft: session.back,
   Digit1: () => session.awardByHand(0),
   Digit2: () => session.awardByHand(1),
+  Digit3: () => session.awardByHand(BOTH),
   Digit9: session.replay,
   Digit0: session.skip,
   Equal: toggleFullScreen,
@@ -89,6 +93,12 @@ function drawDuel(game) {
   drawPlayerLabels(ctx);
 }
 
+function showPace(now) {
+  if (sessionStartedAt === null) return;
+  const plannedEnd = plannedSecondsAfterTitle(steps, session.snapshot().stepIndex);
+  views.showClock((now - sessionStartedAt) / 1000, plannedEnd);
+}
+
 function frame(now) {
   const dt = Math.min((now - lastFrameAt) / 1000, LONGEST_FRAME_SECONDS);
   lastFrameAt = now;
@@ -97,7 +107,7 @@ function frame(now) {
   views.showInputReadout(inputs, joyCons.connectedCount());
   ctx.clearRect(0, 0, STAGE.width, STAGE.height);
   drawDuel(session.snapshot().game);
-  if (sessionStartedAt !== null) views.showClock((now - sessionStartedAt) / 1000);
+  showPace(now);
   requestAnimationFrame(frame);
 }
 

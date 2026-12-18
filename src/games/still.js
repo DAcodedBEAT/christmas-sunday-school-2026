@@ -1,5 +1,13 @@
 import { BOTH, clamp, decayed, lowerScore } from "../scoring.js";
-import { PLAYER_COLORS, STAGE, drawEmoji, drawMeter, drawSecondsLeft, laneY } from "../stage.js";
+import {
+  PLAYER_COLORS,
+  STAGE,
+  drawEmoji,
+  drawMeter,
+  drawSecondsLeft,
+  drawText,
+  laneY,
+} from "../stage.js";
 
 const FLINCHED = 1;
 const WOBBLE_PER_MOVEMENT_SECOND = 1.1;
@@ -18,6 +26,7 @@ const VISITOR_SIZE = 150;
 const METER_X = 560;
 const METER_WIDTH = 800;
 const METER_HEIGHT = 28;
+const HOST_VERDICT_PROMPT = "Too close to call! Host: 1 Gold · 2 Blue · 3 both";
 
 function excess(value, deadZone) {
   return Math.max(0, Math.abs(value) - deadZone);
@@ -60,8 +69,10 @@ export function createStill({
     }
   }
 
+  const timeIsUp = () => secondsLeft <= 0;
+
   function update(inputs, dt) {
-    if (result !== null) return;
+    if (result !== null || timeIsUp()) return;
     inputs.forEach((input, player) => settle(player, movementOf(input), dt));
     updateSparkles(dt);
     secondsLeft -= dt;
@@ -73,7 +84,12 @@ export function createStill({
     if (flinched[0] && flinched[1]) return BOTH;
     if (flinched[0]) return 1;
     if (flinched[1]) return 0;
-    return secondsLeft <= 0 ? lowerScore(wobble, TIE_MARGIN) : null;
+    return timeIsUp() ? stillerPlayer() : null;
+  }
+
+  function stillerPlayer() {
+    const stiller = lowerScore(wobble, TIE_MARGIN);
+    return stiller === BOTH ? null : stiller;
   }
 
   function jitterOffset(player) {
@@ -118,7 +134,10 @@ export function createStill({
       });
     });
     drawSecondsLeft(ctx, secondsLeft);
+    if (timeIsUp() && result === null) {
+      drawText(ctx, HOST_VERDICT_PROMPT, STAGE.width / 2, STAGE.height / 2, 56);
+    }
   }
 
-  return { update, draw, winner: () => result };
+  return { update, draw, winner: () => result, longestSeconds: seconds };
 }

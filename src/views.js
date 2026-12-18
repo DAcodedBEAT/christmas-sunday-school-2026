@@ -2,7 +2,6 @@ import { BOTH, NONE } from "./scoring.js";
 import { PLAYER_COLORS, PLAYER_NAMES } from "./stage.js";
 
 const CONTROLS_HINT = "Gold: A · W · D     Blue: J · I · L     or one Joy-Con each";
-const CLOCK_WARNING_MINUTES = 40;
 
 function element(tag, className, text = "") {
   const node = document.createElement(tag);
@@ -81,6 +80,12 @@ const CARDS = {
   finale: finaleCard,
 };
 
+function clockTime(totalSeconds) {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = Math.floor(totalSeconds % 60);
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
+
 export function resultMessage(result) {
   if (result === BOTH) return "You both win a star! ⭐⭐";
   if (result === NONE) return "So close! Press 9 to try again.";
@@ -102,9 +107,10 @@ export function createViews(root) {
     card.replaceChildren(...CARDS[step.kind]({ ...step, ...extras }, phase));
   }
 
-  function showPlay(bannerText) {
+  function showPlay(bannerText, { coversPlayField }) {
     frame.dataset.mode = "play";
     banner.textContent = bannerText;
+    banner.classList.toggle("covers-play-field", coversPlayField);
   }
 
   function showPath(beats, lit, currentBeatIndex) {
@@ -128,11 +134,9 @@ export function createViews(root) {
     );
   }
 
-  function showClock(elapsedSeconds) {
-    const minutes = Math.floor(elapsedSeconds / 60);
-    const seconds = Math.floor(elapsedSeconds % 60);
-    clock.textContent = `${minutes}:${String(seconds).padStart(2, "0")}`;
-    clock.classList.toggle("late", minutes >= CLOCK_WARNING_MINUTES);
+  function showClock(elapsedSeconds, plannedEndSeconds) {
+    clock.textContent = `${clockTime(elapsedSeconds)}  ·  be here by ${clockTime(plannedEndSeconds)}`;
+    clock.classList.toggle("late", elapsedSeconds > plannedEndSeconds);
   }
 
   function toggleInputReadout() {

@@ -97,5 +97,5 @@ export function createGentle({
     drawSecondsLeft(ctx, secondsLeft);
   }
 
-  return { update, draw, winner: () => result };
+  return { update, draw, winner: () => result, longestSeconds: seconds };
 }

@@ -24,6 +24,7 @@ Host keys (for you):
 | Left arrow           | Back one card.                                                                     |
 | 1                    | Gold wins this game (you decide).                                                  |
 | 2                    | Blue wins this game (you decide).                                                  |
+| 3                    | Both players win this game (you decide).                                           |
 | 9                    | Replay this game from the start.                                                   |
 | 0                    | Skip to the next card. Works on any card, including story cards.                   |
 | =                    | Full screen on or off.                                                             |
@@ -100,12 +101,13 @@ Notes:
 | Total                            | 43 min (2 min spare) |
 
 - The clock is in the top-right corner. It starts when you leave the title screen.
-- It turns amber at 40 minutes.
+- Next to it is "be here by": the time you should have reached by the end of the current card. The clock turns amber when you are behind.
 - If you are running short, skip quiz statements with 0.
 - Do not skip story cards. Read them all.
 
 ## If something goes wrong
 
+- "Too close to call" in the hold-still game: nobody moved enough to tell apart. Have the two players freeze like statues, judge by eye, and press 1, 2 or 3.
 - A player's keys do not respond: keyboard always works, so check they use the right keys (Gold A, W, D; Blue J, I, L). If still stuck, press 1 or 2 to award the game by hand.
 - A dispute about who won: decide, then press 1 (Gold) or 2 (Blue). Or press 9 to replay the game.
 - You skipped a game by mistake: press Left arrow to go back, then Space to play it again.

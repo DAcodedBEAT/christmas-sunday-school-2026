@@ -1,3 +1,13 @@
+const PLANNED_SECONDS = { title: 180, story: 100, duel: 110, quiz: 50, finale: 300 };
+
+export function plannedSeconds(step) {
+  return PLANNED_SECONDS[step.kind];
+}
+
+export function plannedSecondsAfterTitle(steps, stepIndex) {
+  return steps.slice(1, stepIndex + 1).reduce((total, step) => total + plannedSeconds(step), 0);
+}
+
 export function buildSteps({ beats, questions }) {
   return [
     { kind: "title" },

@@ -35,13 +35,13 @@ test("timeout: the lower wobble wins", () => {
   assert.equal(play(game, [idle, idle], 11), 1);
 });
 
-test("timeout: equal stillness is a shared result", () => {
-  assert.equal(play(createStill(), [idle, idle], 11), BOTH);
+test("timeout: equal stillness is left for the host to judge", () => {
+  assert.equal(play(createStill(), [idle, idle], 11), null);
 });
 
 test("input inside the dead zone counts as still", () => {
   const faint = { pressed: false, x: 0.04, energy: 0.04 };
-  assert.equal(play(createStill(), [faint, idle], 11), BOTH);
+  assert.equal(play(createStill(), [faint, idle], 11), null);
 });
 
 test("update does nothing after a result", () => {

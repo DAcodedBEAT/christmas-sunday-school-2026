@@ -47,3 +47,9 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - One-page run sheet in `docs/host-guide.md`.
 - Night backdrop and player labels on every duel, scene art on how-to cards.
 - Checked: all screens viewed in Chrome; 48 tests, lint, format and fallow pass.
+
+### Session length and judged ties
+
+- Each card has a planned time; the clock shows elapsed time next to the time the host should have reached, and turns amber when behind. The plan totals 40.8 minutes.
+- The hold-still game no longer awards a tie automatically: it asks the host to judge, and key 3 awards both players.
+- Checked: `test/session-length.test.js` proves the plan fits in 45 minutes, that every story slide and quiz statement can be read aloud in its planned time, and that every duel fits even at its longest. Tie prompt and key 3 viewed in Chrome.

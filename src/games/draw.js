@@ -92,5 +92,7 @@ export function createDraw({
     });
   }
 
-  return { update, draw, winner: () => result };
+  const longestSeconds = (maxDecoys + 1) * maxWait + maxDecoys * decoySeconds;
+
+  return { update, draw, winner: () => result, longestSeconds };
 }

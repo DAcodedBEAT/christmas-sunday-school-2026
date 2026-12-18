@@ -44,7 +44,7 @@ body {
 #earned-stars {
   position: absolute;
   top: 2.4cqh;
-  right: 10cqw;
+  right: 27cqw;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -70,6 +70,12 @@ body {
   color: var(--gold);
 }
 
+#earned-stars,
+#clock,
+#path {
+  z-index: 1;
+}
+
 #stage,
 #banner,
 #card {
@@ -90,6 +96,10 @@ body {
   text-align: center;
   text-shadow: 0 0.6cqh 2cqh #000;
   pointer-events: none;
+}
+
+#banner.covers-play-field {
+  background: rgb(6 11 36 / 0.82);
 }
 
 #card {

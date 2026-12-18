@@ -54,4 +54,16 @@ export const questions = [
     explanation: "Yes! This is what the great crowd of angels told the shepherds on the hillside.",
     reference: "Luke 2:13-14",
   },
+  {
+    statement: "Mary visited her relative Elizabeth before Jesus was born.",
+    inTheBible: true,
+    explanation: "Yes! Elizabeth was glad, and Mary sang a song of praise to God.",
+    reference: "Luke 1:39-56",
+  },
+  {
+    statement: "Mary and Joseph named the baby Jesus.",
+    inTheBible: true,
+    explanation: "Yes! The angel had told them his name before he was born.",
+    reference: "Luke 2:21",
+  },
 ];

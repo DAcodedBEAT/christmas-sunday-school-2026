@@ -376,6 +376,23 @@ body {
   text-wrap: pretty;
 }
 
+.also-in-the-story {
+  font-size: 2.8cqh;
+  line-height: 1.25;
+  text-wrap: pretty;
+}
+
+.also-in-the-story .cue {
+  display: block;
+  width: fit-content;
+  margin-bottom: calc(var(--px) * 2);
+}
+
+.also-in-the-story .reference {
+  margin-left: calc(var(--px) * 3);
+  color: var(--amber);
+}
+
 .scripture {
   align-self: stretch;
   padding: calc(var(--px) * 2) calc(var(--px) * 4);

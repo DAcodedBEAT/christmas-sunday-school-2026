@@ -65,7 +65,7 @@ test("running late drops the bonus round before any quiz statement", () => {
 });
 
 test("running late drops just enough quiz statements to finish inside 45 minutes", () => {
-  assert.equal(skippingOptionalStepsToFinishOnTime(steps, firstQuiz, 39.5 * MINUTE), firstQuiz + 1);
+  assert.equal(skippingOptionalStepsToFinishOnTime(steps, firstQuiz, 39.8 * MINUTE), firstQuiz + 1);
   assert.equal(skippingOptionalStepsToFinishOnTime(steps, firstQuiz, 44 * MINUTE), scoreboardIndex);
 });
 

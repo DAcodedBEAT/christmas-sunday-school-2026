@@ -52,6 +52,7 @@ const PROBLEM_MESSAGES = {
   [OVERRAN]: "Press 0 to skip or 9 to try again.",
 };
 const ARRIVAL_DELAY_SECONDS = 0.45;
+const ALSO_IN_THE_STORY_LABEL = "Also in the story: ";
 const ARRIVAL_STAGGER_SECONDS = 0.18;
 
 const READOUT_HELP =
@@ -87,6 +88,13 @@ function controlsHint(controlModes) {
   const hint = element("p", "controls");
   hint.append(...controlModes.map(playerControl));
   return hint;
+}
+
+function alsoInTheStory({ text, reference }) {
+  const note = element("p", "also-in-the-story", text);
+  note.prepend(element("span", "cue", ALSO_IN_THE_STORY_LABEL));
+  note.append(element("cite", "reference", reference));
+  return note;
 }
 
 function roomLine(words) {
@@ -144,6 +152,7 @@ function storyCard({ beat, roomListening }, phase) {
     element("h2", "headline", beat.title),
     element("p", "narration", beat.narration),
     scriptureQuote(beat.scripture),
+    alsoInTheStory(beat.alsoInTheStory),
     roomLine(beat.roomLine),
     ...hostHint(phase),
   ];

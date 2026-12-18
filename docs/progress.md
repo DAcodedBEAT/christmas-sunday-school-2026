@@ -292,3 +292,9 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - Lamp and donkey: flare with a flick; a shared "Team spirit" meter gives a "Together!" burst; the halfway swap is celebrated.
 - Remember the message: the middle symbol is a flick; rounds in a row score double.
 - Checked: 532 tests, lint, format and fallow pass; bot simulations ended every game within its time limit. Not checked: in a browser, or the flick threshold on real Joy-Cons (`SWING_G_PER_SECOND` in `src/input/motion.js`). Bots show a large skill gap in Two doves and Gifts on the road, and equal road bots finish level.
+
+## More of the story in every slide
+
+- Every story slide now has an "Also in the story" line: Elizabeth and Mary's song, Immanuel, the census, the shepherds' news and Mary treasuring it, naming Jesus and Anna, the wise men in Jerusalem and Herod's priests, and the return to Nazareth. It is plain narration with a reference, not shown as NIV.
+- Two quiz statements added (Elizabeth, naming Jesus); each quiz slot is 40 s, so the 45-minute plan is unchanged.
+- Verified: 532 tests, lint, format, fallow clean; slides checked on screen, including the longest.

@@ -34,8 +34,9 @@ test("the whole planned session fits in 45 minutes", () => {
 
 test("every story slide can be read aloud within its planned time", () => {
   for (const step of stepsOfKind("story")) {
-    const { narration, scripture } = step.beat;
-    const needed = readAloudSeconds(narration, scripture.text) + ROOM_LINE_SECONDS;
+    const { narration, scripture, alsoInTheStory } = step.beat;
+    const needed =
+      readAloudSeconds(narration, scripture.text, alsoInTheStory.text) + ROOM_LINE_SECONDS;
     assert.ok(needed <= plannedSeconds(step), `${step.beat.id} needs ${needed}s`);
   }
 });

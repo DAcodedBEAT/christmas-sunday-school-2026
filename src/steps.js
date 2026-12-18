@@ -3,7 +3,7 @@ const PLANNED_SECONDS = {
   story: 90,
   duel: 135,
   bonus: 70,
-  quiz: 50,
+  quiz: 40,
   scoreboard: 30,
   finale: 210,
 };

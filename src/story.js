@@ -19,6 +19,10 @@ export const beats = [
       text: "Do not be afraid, Mary; you have found favor with God. You will conceive and give birth to a son, and you are to call him Jesus.",
       reference: "Luke 1:30-31",
     },
+    alsoInTheStory: {
+      text: "Gabriel also told Mary that her relative Elizabeth was going to have a baby. Mary hurried to visit her, and Elizabeth blessed her. Mary sang praise to God.",
+      reference: "Luke 1:36-56",
+    },
     roomLine: "Do not be afraid!",
     game: {
       type: "still",
@@ -37,6 +41,10 @@ export const beats = [
     scripture: {
       text: "When Joseph woke up, he did what the angel of the Lord had commanded him and took Mary home as his wife.",
       reference: "Matthew 1:24",
+    },
+    alsoInTheStory: {
+      text: "The angel said to name the baby Jesus, because he would save his people. He would be called Immanuel, which means God with us.",
+      reference: "Matthew 1:21-23",
     },
     roomLine: "Joseph, wake up!",
     game: {
@@ -57,6 +65,10 @@ export const beats = [
       text: "So Joseph also went up from the town of Nazareth in Galilee to Judea, to Bethlehem the town of David, because he belonged to the house and line of David.",
       reference: "Luke 2:4",
     },
+    alsoInTheStory: {
+      text: "Caesar Augustus ordered everyone to be counted, so families travelled to their hometowns.",
+      reference: "Luke 2:1-3",
+    },
     roomLine: "On to Bethlehem!",
     game: {
       type: "road",
@@ -76,6 +88,10 @@ export const beats = [
       text: "and she gave birth to her firstborn, a son. She wrapped him in cloths and placed him in a manger, because there was no guest room available for them.",
       reference: "Luke 2:7",
     },
+    alsoInTheStory: {
+      text: "While Mary and Joseph were in Bethlehem, the time came for the baby to be born.",
+      reference: "Luke 2:6",
+    },
     roomLine: "Jesus is born!",
     game: {
       type: "cradle",
@@ -94,6 +110,10 @@ export const beats = [
     scripture: {
       text: "Suddenly a great company of the heavenly host appeared with the angel, praising God and saying, “Glory to God in the highest heaven, and on earth peace to those on whom his favor rests.”",
       reference: "Luke 2:13-14",
+    },
+    alsoInTheStory: {
+      text: "The angel brought good news of great joy: a Savior is born, and you will find him lying in a manger. The shepherds told everyone, and Mary treasured it all in her heart.",
+      reference: "Luke 2:10-12, 17-19",
     },
     roomLine: "Glory to God in the highest heaven!",
     game: {
@@ -115,6 +135,10 @@ export const beats = [
       text: "For my eyes have seen your salvation, which you have prepared in the sight of all nations: a light for revelation to the Gentiles, and the glory of your people Israel.",
       reference: "Luke 2:30-32",
     },
+    alsoInTheStory: {
+      text: "Eight days after he was born, the baby was named Jesus, as the angel had said. Anna, who prayed at the temple, thanked God and spoke about the child.",
+      reference: "Luke 2:21, 36-38",
+    },
     roomLine: "My eyes have seen your salvation!",
     game: {
       type: "doves",
@@ -134,6 +158,10 @@ export const beats = [
       text: "After they had heard the king, they went on their way, and the star they had seen when it rose went ahead of them until it stopped over the place where the child was. When they saw the star, they were overjoyed.",
       reference: "Matthew 2:9-10",
     },
+    alsoInTheStory: {
+      text: "The wise men first asked in Jerusalem where the king was. King Herod and the priests said the prophet had written about Bethlehem. After worshiping Jesus, the wise men went home another way, warned in a dream.",
+      reference: "Matthew 2:1-8, 11-12",
+    },
     roomLine: "They were overjoyed!",
     game: {
       type: "gifts",
@@ -152,6 +180,10 @@ export const beats = [
     scripture: {
       text: "So he got up, took the child and his mother during the night and left for Egypt, where he stayed until the death of Herod.",
       reference: "Matthew 2:14-15",
+    },
+    alsoInTheStory: {
+      text: "When it was safe, God told Joseph in a dream to go home. The family settled in Nazareth, and Jesus grew strong and wise, with God's favor on him.",
+      reference: "Matthew 2:19-23; Luke 2:40",
     },
     roomLine: "Get up and go!",
     game: {

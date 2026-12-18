@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { isSwing, test } from "node:test";
-import { nextShake, shakeEnergy, STILL_SHAKE, tiltSteering } from "../src/input/motion.js";
+import { test } from "node:test";
+import { isSwing, nextShake, shakeEnergy, STILL_SHAKE, tiltSteering } from "../src/input/motion.js";
 
 const SECONDS_PER_REPORT = 0.015;
 const STREAM_SECONDS = 3;

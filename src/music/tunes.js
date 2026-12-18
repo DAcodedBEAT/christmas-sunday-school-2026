@@ -113,6 +113,9 @@ export const TUNES = [
 
 export const MOMENT_TUNES = {
   title: { tune: "o-come-all-ye-faithful", fits: "an invitation to come and see" },
+  zechariah: { tune: "o-come-o-come-emmanuel", fits: "waiting for the promised one" },
+  visit: { tune: "joy-to-the-world", fits: "Mary sings for joy" },
+  jerusalem: { tune: "we-three-kings", fits: "the wise men look for the king" },
   gabriel: { tune: "o-come-o-come-emmanuel", fits: "the promised child is announced" },
   joseph: { tune: "o-come-o-come-emmanuel", fits: "the dream names him Immanuel" },
   journey: { tune: "o-little-town-of-bethlehem", fits: "the road to Bethlehem" },

@@ -100,8 +100,8 @@ test("every card has a window to show", () => {
   [...steps, ...beatSteps].forEach((step) => assert.ok(SCENE_IDS.includes(sceneFor(step))));
 });
 
-test("each beat has its own window", () => {
-  assert.equal(new Set(beats.map((beat) => beat.scene)).size, beats.length);
+test("each beat shows a window that exists", () => {
+  beats.forEach((beat) => assert.ok(SCENE_IDS.includes(beat.scene), beat.id));
 });
 
 test("every game names sprites that exist", () => {

@@ -1,12 +1,5 @@
 export const questions = [
   {
-    statement: "Baby Jesus was laid in a manger.",
-    inTheBible: true,
-    explanation:
-      "Yes! Mary wrapped him in cloths and placed him in a manger, a box that animals eat from.",
-    reference: "Luke 2:7",
-  },
-  {
     statement: "An angel spoke to Joseph in a dream.",
     inTheBible: true,
     explanation:
@@ -47,12 +40,6 @@ export const questions = [
     explanation:
       "Fun fact: the Bible doesn't mention a donkey. It says Joseph went to Bethlehem with Mary, so we often picture one.",
     reference: "Luke 2:4-5",
-  },
-  {
-    statement: "The angels praised God and said, “Glory to God in the highest heaven.”",
-    inTheBible: true,
-    explanation: "Yes! This is what the great crowd of angels told the shepherds on the hillside.",
-    reference: "Luke 2:13-14",
   },
   {
     statement: "Mary visited her relative Elizabeth before Jesus was born.",

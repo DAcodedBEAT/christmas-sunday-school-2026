@@ -52,6 +52,7 @@ const PROBLEM_MESSAGES = {
   [OVERRAN]: "Press 0 to skip or 9 to try again.",
 };
 const ARRIVAL_DELAY_SECONDS = 0.45;
+const READ_FROM_BIBLE = "Read this part aloud from the Bible.";
 const ALSO_IN_THE_STORY_LABEL = "Also in the story: ";
 const ARRIVAL_STAGGER_SECONDS = 0.18;
 
@@ -65,7 +66,14 @@ function element(tag, className, text = "") {
   return node;
 }
 
+function readFromBible(reference) {
+  const quote = element("blockquote", "scripture", READ_FROM_BIBLE);
+  quote.append(element("cite", "reference", `${reference} (NIV)`));
+  return quote;
+}
+
 function scriptureQuote({ text, reference }) {
+  if (!text) return readFromBible(reference);
   const quote = element("blockquote", "scripture", text);
   quote.append(element("cite", "reference", `${reference} (NIV)`));
   return quote;

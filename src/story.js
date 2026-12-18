@@ -9,6 +9,20 @@ export const intro = {
 
 export const beats = [
   {
+    id: "zechariah",
+    place: "Temple",
+    title: "Zechariah and Elizabeth",
+    scene: "temple",
+    narration:
+      "Before Jesus was born, an old man named Zechariah was serving in the temple. An angel told him that his wife Elizabeth would have a son named John. John would help people get ready for the Lord.",
+    scripture: { reference: "Luke 1:13-17" },
+    alsoInTheStory: {
+      text: "Zechariah found it hard to believe and could not speak until the baby was born. Then he wrote that the baby's name is John, and he praised God.",
+      reference: "Luke 1:18-20, 57-64",
+    },
+    roomLine: "Do not be afraid, Zechariah!",
+  },
+  {
     id: "gabriel",
     place: "Nazareth",
     title: "An angel visits Mary",
@@ -20,8 +34,8 @@ export const beats = [
       reference: "Luke 1:30-31",
     },
     alsoInTheStory: {
-      text: "Gabriel also told Mary that her relative Elizabeth was going to have a baby. Mary hurried to visit her, and Elizabeth blessed her. Mary sang praise to God.",
-      reference: "Luke 1:36-56",
+      text: "Gabriel also told Mary that her relative Elizabeth was going to have a baby. Mary said she was the Lord's servant, and she said yes to God.",
+      reference: "Luke 1:36-38",
     },
     roomLine: "Do not be afraid!",
     game: {
@@ -32,8 +46,22 @@ export const beats = [
     },
   },
   {
+    id: "visit",
+    place: "Judea",
+    title: "Mary visits Elizabeth",
+    scene: "road",
+    narration:
+      "Mary hurried to visit her relative Elizabeth. When Mary said hello, Elizabeth's baby leaped inside her, and Elizabeth blessed Mary. Then Mary sang a song of praise to God.",
+    scripture: { reference: "Luke 1:46-55" },
+    alsoInTheStory: {
+      text: "Mary stayed with Elizabeth for about three months, and then went home.",
+      reference: "Luke 1:39-45, 56",
+    },
+    roomLine: "My soul glorifies the Lord!",
+  },
+  {
     id: "joseph",
-    place: "A dream",
+    place: "Dream",
     title: "Joseph's dream",
     scene: "dream",
     narration:
@@ -56,7 +84,7 @@ export const beats = [
   },
   {
     id: "journey",
-    place: "The road",
+    place: "Road",
     title: "The road to Bethlehem",
     scene: "road",
     narration:
@@ -102,7 +130,7 @@ export const beats = [
   },
   {
     id: "shepherds",
-    place: "The fields",
+    place: "Fields",
     title: "Shepherds and the angels",
     scene: "shepherds",
     narration:
@@ -148,8 +176,22 @@ export const beats = [
     },
   },
   {
+    id: "jerusalem",
+    place: "City",
+    title: "Wise men ask for the king",
+    scene: "title",
+    narration:
+      "Wise men from the east came to Jerusalem. They had seen a star rise, and they asked where the new king was born. The priests said the prophet had written about Bethlehem.",
+    scripture: { reference: "Matthew 2:1-6" },
+    alsoInTheStory: {
+      text: "King Herod asked the wise men to tell him when they found the child.",
+      reference: "Matthew 2:7-8",
+    },
+    roomLine: "We have come to worship him!",
+  },
+  {
     id: "magi",
-    place: "A house",
+    place: "House",
     title: "The wise men follow the star",
     scene: "magi",
     narration:
@@ -159,8 +201,8 @@ export const beats = [
       reference: "Matthew 2:9-10",
     },
     alsoInTheStory: {
-      text: "The wise men first asked in Jerusalem where the king was. King Herod and the priests said the prophet had written about Bethlehem. After worshiping Jesus, the wise men went home another way, warned in a dream.",
-      reference: "Matthew 2:1-8, 11-12",
+      text: "After worshiping Jesus, the wise men were warned in a dream not to go back to Herod, so they went home another way.",
+      reference: "Matthew 2:11-12",
     },
     roomLine: "They were overjoyed!",
     game: {

@@ -1,15 +1,17 @@
 const PLANNED_SECONDS = {
-  title: 180,
-  story: 90,
+  title: 160,
+  story: 80,
   duel: 135,
   bonus: 70,
   quiz: 40,
   scoreboard: 30,
   finale: 210,
 };
+const STORY_ONLY_SECONDS = 60;
 const OPTIONAL_KINDS = ["bonus", "quiz"];
 
 export function plannedSeconds(step) {
+  if (step.kind === "story" && step.beat && !step.beat.game) return STORY_ONLY_SECONDS;
   return PLANNED_SECONDS[step.kind];
 }
 

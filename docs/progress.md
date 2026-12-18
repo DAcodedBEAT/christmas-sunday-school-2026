@@ -298,3 +298,10 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - Every story slide now has an "Also in the story" line: Elizabeth and Mary's song, Immanuel, the census, the shepherds' news and Mary treasuring it, naming Jesus and Anna, the wise men in Jerusalem and Herod's priests, and the return to Nazareth. It is plain narration with a reference, not shown as NIV.
 - Two quiz statements added (Elizabeth, naming Jesus); each quiz slot is 40 s, so the 45-minute plan is unchanged.
 - Verified: 532 tests, lint, format, fallow clean; slides checked on screen, including the longest.
+
+## Three more story beats
+
+- New story-only beats (60 s each, no game): Zechariah and Elizabeth (Luke 1), Mary visits Elizabeth and sings (Luke 1), and the wise men ask for the king in Jerusalem (Matthew 2). The path now has 11 stops with shorter place names.
+- Their scripture card says "Read this part aloud from the Bible" with the NIV reference, because the NIV wording could not be copied verbatim from a source.
+- Time kept at 44.8 minutes: story slides 80 s, title 160 s, quiz back to 8 statements.
+- Verified: 532 tests, lint, format, fallow clean; first new slide and the 11-stop path checked on screen.

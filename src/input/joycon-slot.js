@@ -43,6 +43,8 @@ function anyButtonDown(buttonStatus) {
   return PRESS_BUTTONS.some((button) => buttonStatus?.[button] === true);
 }
 
+const SHORTEST_REPORT_GAP_SECONDS = 0.01;
+
 export function createJoyConSlot(joyCon) {
   const side = joyCon.device.productId === JOY_CON_LEFT_PRODUCT_ID ? "left" : "right";
   let pressed = false;
@@ -69,7 +71,7 @@ export function createJoyConSlot(joyCon) {
     latestSample = averageAcceleration(accelerometers);
     const seconds = timeStamp / MILLISECONDS_PER_SECOND;
     const sampleInG = scaled(latestSample, 1 / gravityUnit);
-    const elapsed = seconds - (lastSampleSeconds ?? seconds);
+    const elapsed = Math.max(seconds - (lastSampleSeconds ?? seconds), SHORTEST_REPORT_GAP_SECONDS);
     if (isSwing(sampleInG, shake.previous, elapsed, seconds - lastSwingSeconds, shake.peak)) {
       swungSinceLastRead = true;
       lastSwingSeconds = seconds;

@@ -249,13 +249,17 @@ export function createLamp({
     if (!swung || !flareReady()) return;
     flareLeft = FLARE_SECONDS;
     flareCooldown = FLARE_COOLDOWN_SECONDS;
-    events.push(BIG, lampCarrier());
+    events.push(BIG, lampCarrier(), ROLE_X);
     fillTeam(FLARE_TEAM_BONUS);
+  }
+
+  function celebrateTogether() {
+    [GOLD, BLUE].forEach((player) => events.push(BIG, player, ROLE_X));
   }
 
   function startBoost() {
     boostLeft = TEAM_BOOST_SECONDS;
-    events.push(BIG);
+    celebrateTogether();
   }
 
   function fillTeam(amount) {
@@ -271,7 +275,7 @@ export function createLamp({
     if (oil > LOW_OIL) lampWentOut = false;
     if (oil > 0 || lampWentOut) return;
     lampWentOut = true;
-    events.push(BAD, lampCarrier());
+    events.push(BAD, lampCarrier(), ROLE_X);
   }
 
   function tendLamp(input, dt) {
@@ -289,7 +293,7 @@ export function createLamp({
   }
 
   function noteBackOnPath(onPath) {
-    if (onPath && !wasOnPath) events.push(GOOD, guide());
+    if (onPath && !wasOnPath) events.push(GOOD, guide(), ROLE_X);
     wasOnPath = onPath;
   }
 
@@ -311,7 +315,7 @@ export function createLamp({
     flareLeft = 0;
     flareCooldown = 0;
     boostLeft = TEAM_BOOST_SECONDS;
-    events.push(BIG);
+    celebrateTogether();
   }
 
   function settle() {

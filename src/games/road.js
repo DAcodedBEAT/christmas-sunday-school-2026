@@ -36,6 +36,7 @@ const CATCH_UP = { limit: 0.12, deadBand: 250 };
 const JUMP_SECONDS = 0.6;
 const JUMP_RECOVERY_SECONDS = 0.4;
 const STUMBLE_SECONDS = 1;
+const TRAILING_STUMBLE_SECONDS = 0.6;
 const STUMBLE_SETBACK = 110;
 const TIE_SHARE_OF_ROAD = 0.01;
 const SPACING_JITTER = 0.4;
@@ -135,6 +136,7 @@ const SPARKLES = [
 ];
 const SPARKLE_WOBBLE = 10;
 const SPARKLE_SPEED = 12;
+const JUMP_GLOW = { radius: 75, rise: 25 };
 
 function walkingSpeed(energy) {
   const effort = (energy - RESTING_ENERGY) / (STRIDING_ENERGY - RESTING_ENERGY);
@@ -144,6 +146,7 @@ function walkingSpeed(energy) {
 function newTraveler() {
   return {
     distance: 0,
+    behind: 0,
     sinceJump: Infinity,
     stumbleLeft: 0,
     clears: 0,
@@ -307,7 +310,8 @@ export function createRoad({
   function stumble(traveler, player) {
     traveler.clears = 0;
     traveler.boostLeft = 0;
-    traveler.stumbleLeft = STUMBLE_SECONDS;
+    const trailing = traveler.behind > CATCH_UP.deadBand;
+    traveler.stumbleLeft = trailing ? TRAILING_STUMBLE_SECONDS : STUMBLE_SECONDS;
     events.push(BAD, player, GROUP_X);
   }
 
@@ -333,6 +337,7 @@ export function createRoad({
   }
 
   function move(traveler, input, gap, dt, player) {
+    traveler.behind = gap;
     startJumpOnSwing(traveler, input.swing);
     const from = traveler.distance;
     const to = Math.min(from + stride(traveler, input.energy, gap, dt), roadLength);
@@ -378,9 +383,20 @@ export function createRoad({
   function drawObstacles(ctx, center, traveler) {
     visibleObstacles(traveler).forEach((obstacle) => {
       const x = screenX(traveler, obstacle.at);
+      if (obstacle === obstacleToJumpNow(traveler)) drawJumpGlow(ctx, center, x, obstacle);
       if (obstacle.kind === STREAM) drawStream(ctx, x, center);
       else drawRock(ctx, { ...ROCK_SHAPE, x, bottom: center + FEET });
     });
+  }
+
+  function obstacleToJumpNow(traveler) {
+    const jumpNow = !airborne(traveler) && distanceToObstacle(traveler) <= JUMP_CUE_DISTANCE;
+    return jumpNow ? obstacles[traveler.nextObstacle] : null;
+  }
+
+  function drawJumpGlow(ctx, center, x, obstacle) {
+    const middle = x + (obstacle.end - obstacle.at) / 2;
+    drawHalo(ctx, middle, center + FEET - JUMP_GLOW.rise, JUMP_GLOW.radius);
   }
 
   function drawTown(ctx, center, traveler) {
@@ -447,6 +463,7 @@ export function createRoad({
     distances: () => travelers.map((traveler) => traveler.distance),
     obstacleGaps: () => travelers.map(distanceToObstacle),
     boosts: () => travelers.map((traveler) => traveler.boostLeft),
+    stumbles: () => travelers.map((traveler) => traveler.stumbleLeft),
     takeEvents: events.take,
     longestSeconds: seconds,
   };

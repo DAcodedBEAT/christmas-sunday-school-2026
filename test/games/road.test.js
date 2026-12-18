@@ -221,3 +221,15 @@ test("a stumble loses the boost", () => {
   assert.ok(wasBoosting);
   assert.equal(clumsy.boosts()[0], 0);
 });
+
+test("a player far behind gets back up from a stumble sooner than the leader", () => {
+  const game = road();
+  const longestStumbles = [0, 0];
+  play(game, [walk(), startingAfter(LATE_START_SECONDS, walk())], 30, () => {
+    game.stumbles().forEach((left, player) => {
+      longestStumbles[player] = Math.max(longestStumbles[player], left);
+    });
+  });
+  assert.ok(longestStumbles[0] > 0.9, `leader ${longestStumbles[0]}`);
+  assert.ok(longestStumbles[1] > 0.5 && longestStumbles[1] < 0.7, `behind ${longestStumbles[1]}`);
+});

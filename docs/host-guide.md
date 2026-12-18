@@ -4,35 +4,44 @@ Run sheet for one 45-minute session. Keep this page open or printed.
 
 ## Before the session
 
-- [ ] Plug in the laptop. No internet is needed.
+- [ ] Plug in the laptop.
 - [ ] Open Terminal. Go to the project folder.
 - [ ] Type `npm run serve` and press Return. Leave this window open.
 - [ ] Open Google Chrome. Go to http://localhost:8000
+- [ ] Internet is not needed to play. It is only used by the "Everyone say" speech listening (see "How each round runs").
 - [ ] If the screen looks wrong after an update (for example a tiny picture in the corner), press Cmd+Shift+R in Chrome to reload fully.
 - [ ] Press the equals key (=) for full screen. If that does nothing, use Chrome's own full screen: View > Enter Full Screen.
 - [ ] Test once: press Space, check the clock appears, check both player keys work.
-- [ ] Pick two players for each game (see the beat table). Aim for everyone to play about twice.
+- [ ] When Chrome asks to use the microphone (after the title), click Allow.
+- [ ] Pick two players for each game (see the game table). Aim for everyone to play about twice.
 - [ ] Set out jingle bells for the infant.
 - [ ] Turn the sound on.
+
+### Rehearsal
+
+- Try the whole session silently, for example during a meeting: run `npm run serve`, then open `http://localhost:8000/?sound=off`. Every sound and the music are off.
+- To hear the sound and the carols, open the page without `?sound=off`.
+- If the screen looks wrong, press Cmd+Shift+R to reload fully.
+- In rehearsal, press the backtick key (`) to see the room level, and shout the room line to check the meter fills.
 
 ## Keys
 
 Host keys (for you):
 
-| Key                  | What it does                                                                       |
-| -------------------- | ---------------------------------------------------------------------------------- |
-| Space or Right arrow | Next card. On a game card, starts the countdown. On a quiz card, shows the answer. |
-| Left arrow           | Back one card.                                                                     |
-| 1                    | Gold wins this game (you decide).                                                  |
-| 2                    | Blue wins this game (you decide).                                                  |
-| 3                    | Both players win this game (you decide).                                           |
-| 9                    | Replay this game from the start.                                                   |
-| 0                    | Skip to the next card. Works on any card, including story cards.                   |
-| =                    | Full screen on or off.                                                             |
-| - (minus)            | Connect one Joy-Con. Press once per controller.                                    |
-| ` (backtick)         | Show or hide the live controller readout, for testing.                             |
-| \\ (backslash)       | Music on or off.                                                                   |
-| [ then ]             | Calibrate Joy-Cons: `[` while held level, `]` while tilted right.                  |
+| Key                  | What it does                                                                                                                        |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Space or Right arrow | Next step. Story card: cue the room, then move on. Game card: start the countdown. Quiz card: show the answer.                      |
+| Left arrow           | Back one card.                                                                                                                      |
+| 1                    | Gold wins this game (you decide).                                                                                                   |
+| 2                    | Blue wins this game (you decide).                                                                                                   |
+| 3                    | Both players win this game (you decide).                                                                                            |
+| 9                    | Replay this game from the start.                                                                                                    |
+| 0                    | Skip to the next card. Works on any card, including story cards.                                                                    |
+| =                    | Full screen on or off.                                                                                                              |
+| - (minus)            | Connect one Joy-Con. Press once per controller.                                                                                     |
+| [ then ]             | Calibrate Joy-Cons: `[` while held level, `]` while tilted right.                                                                   |
+| ` (backtick)         | Show or hide the live readout: controllers, and the room level, microphone and speech. For testing.                                |
+| \\ (backslash)       | Music on or off.                                                                                                                    |
 
 Player keys (for the two players):
 
@@ -66,42 +75,70 @@ Work down this list. Each step needs nothing from the one above it.
 1. **Motion did not connect (the minus key shows no Joy-Con, or the readout never says "motion connected").** Leave it. Have each player press any button on their Joy-Con. If the readout shows "buttons connected", play that way: tap fast instead of shaking, use the stick instead of tilting.
 2. **Any other controller.** A Switch Pro, Xbox or PlayStation controller plugged in or paired works the same way: press any button to join. First to press is Gold, second is Blue.
 3. **No controller works.** Use the keyboard: Gold A, W, D and Blue J, I, L. Everything in the session works on the keyboard.
-4. **Hold-still without motion.** Buttons and keys cannot feel stillness, so the game says "Too close to call". Have the two players freeze like statues, judge by eye, and press 1, 2 or 3.
+4. **Stay calm without motion.** Buttons and keys cannot feel a wobble, so the card says "Hands off!". Any press counts as moving. If nobody moves, both win the round, so ask the players to keep still and judge by eye if you like (press 1, 2 or 3).
 
-You can mix: one player on a Joy-Con and one on the keyboard is fine.
+You can mix: one player on a Joy-Con and one on the keyboard is fine. Each player's chip on the game card shows what they hold.
 
 ## How each round runs
 
-1. Story card shows. A teen or teacher reads the place, the narration and the scripture aloud. The arched window on the left is the picture for this part of the story.
-2. The room line is at the bottom of the same card. Cue everyone to say it together.
-3. Press Space. The game card shows the game's name, "From the story" and "How to play".
-4. Read "From the story" and the three "How to play" steps aloud. Sit two players at the Gold and Blue keys.
-5. When both players are ready, press Space. A 3-2-1 countdown starts.
-6. The game runs. The first winner gets a star in their colour. If both win together, both get a star. If the game ends with no winner, the screen says "So close!" and you can press 9 to try again.
-7. Press Space to go on. The star is added to the earned stars on screen, and the stop on the path lights.
+The story card:
 
-## The eight beats
+1. A teen or teacher reads the place, the narration and the scripture aloud. The arched window on the left is the picture for this part of the story.
+2. Press Space. This cues the room. The card shows "Everyone say" with the room line and a volume meter.
+3. The room says the line together. The meter fills when the room is loud enough, or when Chrome hears a key word of the line. A "We heard you!" message shows.
+4. The story then moves on by itself after about a second.
+5. To move on at once, press Space again. This works any time, so you are never stuck waiting.
 
-| #   | Title                          | Scripture       | Room line                           | Game                 | Card Bible reference | Suggested pairing                       |
-| --- | ------------------------------ | --------------- | ----------------------------------- | -------------------- | -------------------- | --------------------------------------- |
-| 1   | An angel visits Mary           | Luke 1:30-31    | Do not be afraid!                   | Do not be afraid     | Luke 1:28-30         | Teen vs teen                            |
-| 2   | Joseph's dream                 | Matthew 1:24    | Joseph, wake up!                    | Wake up, Joseph      | Matthew 1:20, 24     | First grader vs first grader            |
-| 3   | The road to Bethlehem          | Luke 2:4        | On to Bethlehem!                    | Road to Bethlehem    | Luke 2:1-5           | Teacher vs teen                         |
-| 4   | Jesus is born                  | Luke 2:7        | Jesus is born!                      | Rock the baby        | Luke 2:7             | First grader vs first grader (new pair) |
-| 5   | Shepherds and the angels       | Luke 2:13-14    | Glory to God in the highest heaven! | Watch the sky        | Luke 2:8-9           | Teen vs teen (new pair)                 |
-| 6   | Simeon and Anna at the temple  | Luke 2:30-32    | My eyes have seen your salvation!   | No game (story only) | None                 | None                                    |
-| 7   | The Magi follow the star       | Matthew 2:9-10  | They were overjoyed!                | Follow the star      | Matthew 2:9          | Teacher vs teacher                      |
-| 8   | Escape to Egypt and home again | Matthew 2:14-15 | Get up and go!                      | Get up and go        | Matthew 2:13-14      | Teen and first grader, as a team        |
+The microphone:
+
+- Chrome asks to use the microphone once, after the title. Click Allow.
+- If the microphone is blocked or missing, Space moves straight on. Nothing else changes.
+- Loudness is measured on the laptop and goes nowhere.
+- Speech recognition sends audio to Google's speech service. It does this only while the meter is live (after you cue the room, until it fills or you move on). It needs Chrome and internet. Without it, the room's loudness alone fills the meter.
+- The meter was tuned by reasoning, not in a real room. Check it in rehearsal with the backtick readout (room level, microphone, speech, "line heard").
+
+The game card (before each game):
+
+1. It shows the game's name, its difficulty (Easy, Medium or Tricky) and what the game suits ("best for").
+2. "From the story" is a short retelling with its Bible reference. Read it aloud.
+3. Three numbered steps say how to play and win. They are worded for the controls each player is holding.
+4. One chip per player shows Joy-Con, Controller or keys, and updates if a controller connects.
+
+Running a round:
+
+1. Pick two players. Sit them at the Gold and Blue keys or controllers.
+2. Read the game card aloud.
+3. When both are ready, press Space. A 3-2-1 countdown starts.
+4. The game runs. The first winner gets a star in their colour. If both win together, both get a star. If the game ends with no winner, the screen says "So close!" and you can press 9 to try again.
+5. Press Space to go on. The star is added to the earned stars on screen, and the stop on the path lights.
+
+## The eight beats and games
+
+Story order. Pair similar ages for the duels (two first graders, or two teens, or two adults).
+
+| #   | Beat                          | Game                | Bible ref        | How it plays                                           | How it is won                                         | Level  | Best for                              | Secs | Pair                              |
+| --- | ----------------------------- | ------------------- | ---------------- | ------------------------------------------------------ | ----------------------------------------------------- | ------ | ------------------------------------- | ---- | --------------------------------- |
+| 1   | An angel visits Mary          | Stay calm           | Luke 1:28-30     | Hold still for three rounds while the room distracts   | Win the most rounds; a flinch loses the round         | Easy   | anyone, a good first game             | 42   | Similar ages                      |
+| 2   | Joseph's dream                | Remember the message | Matthew 1:20, 24 | Watch the angel's star, heart, house; repeat in order  | Remember the most messages (four rounds, longer each) | Medium | a good memory                         | 52   | Similar ages                      |
+| 3   | The road to Bethlehem         | The long road       | Luke 2:1-5       | Shake or tap to walk; jump rocks and streams           | First to Bethlehem; else the farther walker           | Medium | lots of energy                        | 55   | Similar ages                      |
+| 4   | Jesus is born                 | Rock the cradle     | Luke 2:7         | Rock in time with the lullaby; hush noisy animals      | The sleepiest baby; too rough wakes it                | Tricky | a steady hand; younger players often win | 45 | First graders                     |
+| 5   | Shepherds and the angels      | Night watch         | Luke 2:8-9       | Walk to straying sheep and send them to the fold       | Most sheep in the fold; be still when the sky lights  | Medium | quick feet and calm hands             | 50   | Similar ages                      |
+| 6   | Simeon and Anna at the temple | Two doves           | Luke 2:22-28     | Watch families cross the gate; press for baby + 2 doves | Most points; a wrong press makes you wait            | Medium | sharp eyes                            | 57   | Similar ages                      |
+| 7   | The Magi follow the star      | Gifts on the road   | Matthew 2:9-11   | Lean against the tilt to balance three gifts on a camel | First to the house with all gifts; else the farther | Tricky | a steady hand and good balance        | 55   | Similar ages                      |
+| 8   | Escape to Egypt and home      | Lamp and donkey     | Matthew 2:13-14  | One keeps the lamp lit, one guides the donkey; swap    | Co-operative: both win by reaching Egypt before dawn  | Medium | two players who work well together    | 57   | First grader with a teen, as a team |
 
 Notes:
 
+- Stay calm: the room whispers, then cheers, to try to make the players wobble. This is allowed and fun: tell the room to whisper, then cheer.
+- Two doves is the temple beat. It used to have no game.
+- Lamp and donkey is co-operative. Both players win or lose together. "Dawn came" means no star, so press 9 to try again.
+- Times are the longest a game can run. Adaptive difficulty changes them a little.
 - The infant does not play. The infant can shake jingle bells during the room lines.
-- Beat 8 is a team game. Both players win or lose together.
 - When picking players, check who has not played yet and choose them next.
 
 ## Music
 
-Each part of the story has its own carol, played as a quiet chiptune. It stays soft while people read and comes up during a game. Press backslash (\\) to turn it off or on.
+Each part of the story has its own carol, played as a quiet chiptune. It stays soft while people read and comes up during the countdown and the game. Press backslash (\\) to turn it off or on.
 
 | Part                     | Carol                        | Why it fits                     |
 | ------------------------ | ---------------------------- | ------------------------------- |
@@ -110,14 +147,14 @@ Each part of the story has its own carol, played as a quiet chiptune. It stays s
 | Joseph's dream           | O Come, O Come, Emmanuel     | the dream names him Immanuel    |
 | The road to Bethlehem    | O Little Town of Bethlehem   | the road to Bethlehem           |
 | Jesus is born            | Away in a Manger             | the baby laid in a manger       |
-| Shepherds and the angels | Angels We Have Heard on High | angels and shepherds            |
+| Shepherds and the angels | Angels We Have Heard on High | angels sing to the shepherds    |
 | Simeon and Anna          | Silent Night                 | a quiet moment of wonder        |
 | The Magi follow the star | We Three Kings               | the Magi follow the star        |
 | Escape to Egypt          | God Rest Ye Merry, Gentlemen | kept safe on the night escape   |
 | Quiz                     | Hark! The Herald Angels Sing | the angels' news retold         |
 | Closing                  | Joy to the World             | joy that the Saviour has come   |
 
-All eleven melodies are public domain and are played by the game itself; there are no recordings.
+All ten melodies are public domain and are played by the game itself; there are no recordings. Open the page with `?sound=off` to silence everything.
 
 ## Quiz
 
@@ -128,13 +165,18 @@ All eleven melodies are public domain and are played by the game itself; there a
 
 ## Timing
 
-| Part                             | Target               |
-| -------------------------------- | -------------------- |
-| Title and rules                  | 3 min                |
-| Eight beats (about 3.5 min each) | 28 min               |
-| Quiz                             | 7 min                |
-| Closing                          | 5 min                |
-| Total                            | 43 min (2 min spare) |
+The measured estimate is about 39 minutes. It uses generous allowances for rules, reading, picking players and cheering. It has not been tried with a real group.
+
+The planned schedule on the pace clock is about 44 minutes:
+
+| Part                                | Planned               |
+| ----------------------------------- | --------------------- |
+| Title and rules                     | 3 min                 |
+| Eight story cards (1.5 min each)    | 12 min                |
+| Eight games (2.25 min each)         | 18 min                |
+| Quiz (50 seconds a statement)       | 6.7 min               |
+| Closing                             | 4.5 min               |
+| Total                               | 44 min (1 min spare)  |
 
 - The clock is in the top-right corner. It starts when you leave the title screen.
 - Next to it is "be here by": the time you should have reached by the end of the current card. The clock turns amber when you are behind.
@@ -147,16 +189,29 @@ The game compares the clock with the plan and adjusts the next games. You do not
 
 - Behind by 1 minute or more: the next games get easier. Behind by 3 minutes or more: easier still.
 - Ahead by 2 minutes or more: the next games get a little harder. Ahead by 5 minutes or more: harder still.
-- Easier games ask for less effort. Watch the sky shows fewer decoy shapes, and its wait is shorter. Follow the star and Do not be afraid run a little shorter. Harder games ask for more effort and run a little longer.
+- Each step changes a game's speed and length a little, up to two steps each way.
 - While this is happening, "easier games" or "harder games" appears beside the clock.
-- Road to Bethlehem, Rock the baby and Get up and go: if a round goes on past about 15 seconds, the game quietly helps both players so it finishes. The help is full by about 25 seconds. Nothing for you to do.
 
 ## If something goes wrong
 
-- "Too close to call" in the hold-still game: nobody moved enough to tell apart. Have the two players freeze like statues, judge by eye, and press 1, 2 or 3.
+- "So close!" with no winner: nobody scored. Press 9 to try again.
 - A player's keys do not respond: keyboard always works, so check they use the right keys (Gold A, W, D; Blue J, I, L). If still stuck, press 1 or 2 to award the game by hand.
-- A dispute about who won: decide, then press 1 (Gold) or 2 (Blue). Or press 9 to replay the game.
-- The screen says "So close!" with no winner: press 9 to try again.
+- A dispute about who won: decide, then press 1 (Gold), 2 (Blue) or 3 (both). Or press 9 to replay the game.
 - You skipped a game by mistake: press Left arrow to go back, then Space to play it again.
 - You skipped a game on purpose (time, or a stuck game): press 0. The beat gets no star, but the path still lights.
 - You went past a story card by mistake: press Left arrow to return to it.
+- The screen looks wrong: press Cmd+Shift+R in Chrome to reload fully.
+
+### If the microphone does not work
+
+- Space still works on every story card. If the meter does not fill, press Space to move on.
+- Check Chrome's address bar. If the microphone is blocked, click the icon beside the address, choose Allow, and reload with Cmd+Shift+R.
+- Press the backtick key (`) and read the Room line: "microphone" should say yes, and the level should jump when you clap.
+- If the level moves but the meter does not fill, the room is not loud enough. Ask for a bigger shout, or press Space.
+- If "speech" says no, the page is not in Chrome. Loudness still works.
+
+## Publishing
+
+- The folder runs unchanged from GitHub Pages: paths are relative and there is no build step.
+- Open the page in Chrome. The microphone and Joy-Con features need it.
+- The NIV quotations are within Biblica's stated limit of 500 verses. The copyright notice is shown on the title and closing cards.

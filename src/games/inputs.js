@@ -1,4 +1,5 @@
 const PLAYER_COUNT = 2;
+const MOVEMENT_THAT_COUNTS_AS_INPUT = 0.05;
 
 function finiteOrZero(value) {
   return Number.isFinite(value) ? value : 0;
@@ -15,4 +16,13 @@ function playerInput(input = {}) {
 
 export function bothPlayers(inputs = []) {
   return Array.from({ length: PLAYER_COUNT }, (_, player) => playerInput(inputs[player] ?? {}));
+}
+
+function playerActed({ pressed, action, x, energy }) {
+  const moved = Math.max(Math.abs(x), Math.abs(energy)) > MOVEMENT_THAT_COUNTS_AS_INPUT;
+  return pressed || action || moved;
+}
+
+export function anyoneActed(inputs) {
+  return bothPlayers(inputs).some(playerActed);
 }

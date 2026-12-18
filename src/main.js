@@ -166,6 +166,8 @@ function onSessionCue(cue) {
   attempt(() => celebrate(sound));
 }
 
+const HOW_TO_PHASES = ["howTo", "stuck"];
+
 function controlModes() {
   return playerControlModes({ joyCons: joyCons.status(), gamepads: gamepads.status() });
 }
@@ -175,7 +177,7 @@ function controlsInUse() {
 }
 
 function showCardOrPlayField(now) {
-  const duelUnderWay = (now.game || now.problem) && now.phase !== "howTo";
+  const duelUnderWay = (now.game || now.problem) && !HOW_TO_PHASES.includes(now.phase);
   if (duelUnderWay) return views.showPlay(now);
   return views.showCard(now.step, now.phase, {
     intro,
@@ -265,7 +267,7 @@ function drawGame(game, decided) {
 }
 
 const nothingToDraw = ({ game, phase, problem }) =>
-  !game || phase === "howTo" || problem === CRASHED;
+  !game || HOW_TO_PHASES.includes(phase) || problem === CRASHED;
 
 function drawTwoLaneGame(game, phase) {
   drawLanes(ctx);

@@ -209,6 +209,7 @@ export function createStill({
     draw,
     winner: () => result,
     takeEvents: events.take,
+    stillnessIsPlay: true,
     longestSeconds: rounds * seconds + (rounds - 1) * pause,
   };
 }

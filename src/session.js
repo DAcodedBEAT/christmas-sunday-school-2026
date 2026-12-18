@@ -1,4 +1,5 @@
 import { NONE, clamp, winnersOf } from "./scoring.js";
+import { anyoneActed } from "./games/inputs.js";
 import { createShoutMeter } from "./shout.js";
 
 const COUNTDOWN_SECONDS = 3;
@@ -7,6 +8,7 @@ const QUIET_ROOM = { level: 0, saidTheLine: false };
 const FIRST_PHASE = { story: "telling", duel: "howTo", bonus: "howTo", quiz: "ask" };
 const SPARE_PLAY_SECONDS_BEFORE_GIVING_UP = 8;
 const SECONDS_BEFORE_SHOUT_WAIT_IS_LONG = 20;
+const SECONDS_WITHOUT_INPUT_BEFORE_REMINDER = 10;
 export const OVERRAN = "overran";
 export const CRASHED = "crashed";
 
@@ -25,6 +27,7 @@ export function createSession({
   let game = null;
   let countdown = 0;
   let secondsPlaying = 0;
+  let secondsWithoutInput = 0;
   let secondsSinceShout = 0;
   let secondsWaitingForShout = 0;
   let roomLoudness = 0;
@@ -33,7 +36,7 @@ export function createSession({
 
   const step = () => steps[stepIndex];
   const duelUndecided = () => step().kind === "duel" && phase !== "result";
-  const gameUnderWay = () => phase === "countdown" || phase === "playing";
+  const gameUnderWay = () => phase === "countdown" || phase === "playing" || phase === "stuck";
 
   function bonusForStep() {
     try {
@@ -74,7 +77,19 @@ export function createSession({
     phase = "playing";
     countdown = 0;
     secondsPlaying = 0;
+    secondsWithoutInput = 0;
     notify("go");
+  }
+
+  function resumePlaying() {
+    phase = "playing";
+    secondsWithoutInput = 0;
+    notify("go");
+  }
+
+  function remindHowToPlay() {
+    phase = "stuck";
+    notify("changed");
   }
 
   function startRound() {
@@ -124,6 +139,7 @@ export function createSession({
     howTo: () => START_FROM_HOW_TO[step().kind](),
     countdown: startPlaying,
     playing: () => {},
+    stuck: resumePlaying,
     ask: revealAnswer,
   };
 
@@ -165,10 +181,17 @@ export function createSession({
     else if (overran()) failGame(OVERRAN);
   }
 
+  function watchForNoProgress(dt, inputs) {
+    if (game.stillnessIsPlay || phase !== "playing") return;
+    secondsWithoutInput = anyoneActed(inputs) ? 0 : secondsWithoutInput + dt;
+    if (secondsWithoutInput >= SECONDS_WITHOUT_INPUT_BEFORE_REMINDER) remindHowToPlay();
+  }
+
   function tickGame(dt, inputs) {
     secondsPlaying += dt;
     try {
       updateGame(dt, inputs);
+      watchForNoProgress(dt, inputs);
     } catch (error) {
       reportGameError(error);
       failGame(CRASHED);

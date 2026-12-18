@@ -195,6 +195,8 @@ function sessionWithGame(makeGame, extras = {}) {
   return { session, cues };
 }
 
+const busy = [{ pressed: true }, { energy: 0 }];
+
 const endlessGame = (longestSeconds) => () => ({
   update: () => {},
   winner: () => null,
@@ -213,9 +215,9 @@ test("a game that runs well past its longest time ends with no winner and a hint
   const { session, cues } = sessionWithGame(endlessGame(10));
   session.advance();
   session.tick(3, []);
-  for (let second = 0; second < 18; second += 1) session.tick(1, []);
+  for (let second = 0; second < 18; second += 1) session.tick(1, busy);
   assert.equal(session.snapshot().phase, "playing");
-  session.tick(0.5, []);
+  session.tick(0.5, busy);
   assert.deepEqual(
     [session.snapshot().phase, session.snapshot().result, session.snapshot().problem],
     ["result", NONE, OVERRAN],
@@ -430,4 +432,45 @@ test("the room is always cued, and Space moves on when nobody can hear it", () =
   assert.equal(session.snapshot().shoutWaitedLong, true);
   session.advance();
   assert.equal(session.snapshot().step.kind, "duel");
+});
+
+function sessionPlayingIdleGame(extras = {}) {
+  const { session } = sessionWithGame(() => ({
+    update: () => {},
+    winner: () => null,
+    longestSeconds: 300,
+    ...extras,
+  }));
+  session.advance();
+  session.tick(3, []);
+  return session;
+}
+
+test("when neither player does anything the game pauses and re-explains itself", () => {
+  const session = sessionPlayingIdleGame();
+  session.tick(11, []);
+  assert.equal(session.snapshot().phase, "stuck");
+});
+
+test("any input keeps the game running", () => {
+  const session = sessionPlayingIdleGame();
+  for (let second = 0; second < 30; second += 1) session.tick(1, busy);
+  assert.equal(session.snapshot().phase, "playing");
+});
+
+test("a paused game waits, then carries on from where it was", () => {
+  const session = sessionPlayingIdleGame();
+  session.tick(11, []);
+  session.tick(60, []);
+  assert.equal(session.snapshot().phase, "stuck");
+  session.advance();
+  assert.equal(session.snapshot().phase, "playing");
+  session.tick(5, []);
+  assert.equal(session.snapshot().phase, "playing");
+});
+
+test("a game where staying still is the point is never paused for it", () => {
+  const session = sessionPlayingIdleGame({ stillnessIsPlay: true });
+  session.tick(30, []);
+  assert.equal(session.snapshot().phase, "playing");
 });

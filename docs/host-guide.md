@@ -38,28 +38,29 @@ Press P to open a one-screen check of every input: keyboard, Joy-Cons, other con
 
 Host keys (for you):
 
-| Key                  | What it does                                                                                                                     |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Space or Right arrow | Next step. Story card: cue the room, then move on. Game card: start the countdown. Quiz card: show the answer.                   |
-| PageDown or Enter    | Next step, like Space. Most presenter remotes send PageDown.                                                                     |
-| Click                | Next step, like Space, on story, game, result and quiz cards. Clicks do nothing during the countdown, a game or the bonus round. |
-| Space in countdown   | Start the game at once, without waiting for 3-2-1.                                                                               |
-| Left arrow or PageUp | Back one card.                                                                                                                   |
-| 1                    | Gold wins this game (you decide).                                                                                                |
-| 2                    | Blue wins this game (you decide).                                                                                                |
-| 3                    | Both players win this game (you decide).                                                                                         |
-| 9                    | Replay this game from the start.                                                                                                 |
-| 0                    | Skip to the next card. Works on any card, including story cards.                                                                 |
-| =                    | Full screen on or off.                                                                                                           |
-| - (minus)            | Connect one Joy-Con. Press once per controller.                                                                                  |
-| [ then ]             | Calibrate Joy-Cons: `[` while held level, `]` while tilted right.                                                                |
-| P                    | Pre-flight check on or off. Inside it: M asks for the microphone, T plays a test chime.                                          |
-| B in pre-flight      | Buzz every connected controller once, to check rumble. Each controller should buzz.                                              |
-| ` (backtick)         | Show or hide the live readout: controllers, and the room level, microphone and speech. For testing.                              |
-| \\ (backslash)       | Music on or off.                                                                                                                 |
-| H                    | Help screen on or off: every key, and what to do if something goes wrong.                                                        |
-| Shift+V              | 3D windows on or off. Switch them off if the story windows look wrong or the screen is slow.                                     |
-| Shift+D              | Debug panel on or off (needs Shift, because D is a player key). Inside it, see "If you get stuck".                               |
+| Key                    | What it does                                                                                                                     |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Space or Right arrow   | Next step. Story card: cue the room, then move on. Game card: start the countdown. Quiz card: show the answer.                   |
+| PageDown or Enter      | Next step, like Space. Most presenter remotes send PageDown.                                                                     |
+| Click                  | Next step, like Space, on story, game, result and quiz cards. Clicks do nothing during the countdown, a game or the bonus round. |
+| Space in countdown     | Start the game at once, without waiting for 3-2-1.                                                                               |
+| Space on a paused game | If neither player does anything for 10 seconds the game pauses and shows how to play. Space carries on.                          |
+| Left arrow or PageUp   | Back one card.                                                                                                                   |
+| 1                      | Gold wins this game (you decide).                                                                                                |
+| 2                      | Blue wins this game (you decide).                                                                                                |
+| 3                      | Both players win this game (you decide).                                                                                         |
+| 9                      | Replay this game from the start.                                                                                                 |
+| 0                      | Skip to the next card. Works on any card, including story cards.                                                                 |
+| =                      | Full screen on or off.                                                                                                           |
+| - (minus)              | Connect one Joy-Con. Press once per controller.                                                                                  |
+| [ then ]               | Calibrate Joy-Cons: `[` while held level, `]` while tilted right.                                                                |
+| P                      | Pre-flight check on or off. Inside it: M asks for the microphone, T plays a test chime.                                          |
+| B in pre-flight        | Buzz every connected controller once, to check rumble. Each controller should buzz.                                              |
+| ` (backtick)           | Show or hide the live readout: controllers, and the room level, microphone and speech. For testing.                              |
+| \\ (backslash)         | Music on or off.                                                                                                                 |
+| H                      | Help screen on or off: every key, and what to do if something goes wrong.                                                        |
+| Shift+V                | 3D windows on or off. Switch them off if the story windows look wrong or the screen is slow.                                     |
+| Shift+D                | Debug panel on or off (needs Shift, because D is a player key). Inside it, see "If you get stuck".                               |
 
 Player keys (for the two players):
 

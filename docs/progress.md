@@ -273,3 +273,9 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - The quiz verdict no longer says "Not in the Bible" for everything: it now says "In the Bible", "The Bible doesn't say" (for traditions the text is silent about, such as three wise men or a donkey) or "The Bible says something different" (the wise men did not find Jesus in the stable).
 - A test fails if player-facing strings use words that sound sinister, babyish or unkind (creep, flinch and similar).
 - Checked: 496 tests, lint, format and fallow pass; the longest card now ends at 84.1% of the screen height against the path band at 86.1%.
+
+### Stuck-game reminder
+
+- If neither player gives any input for 10 seconds during a duel, the game pauses and the how-to card comes back with "Let's try again! Here is how to play." Space carries on from where the game was. The pause does not count towards the game's time limit.
+- Stay calm is exempt, because doing nothing is how you play it. The bonus round is host-judged and is not paused.
+- Checked: 4 new session tests (pauses when idle, input keeps it going, resumes on Space, Stay calm exempt); 500 tests, lint, format and fallow pass. Not checked: in a browser, or with real Joy-Con tilt noise (a resting Joy-Con that drifts above 0.05 would never count as idle).

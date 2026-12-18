@@ -180,14 +180,23 @@ function explainerSection(explainer, steps) {
   return section("explainer", [storyTieIn(explainer), numberedSteps(steps)]);
 }
 
-function howToCard({ beat, controlModes }) {
+const REMINDER_WORDS = "Let's try again! Here is how to play.";
+const RESUME_WORDS = "Press Space to carry on";
+
+function howToCard({ beat, controlModes }, phase) {
   const explainer = explainers[beat.id];
+  const stuck = phase === "stuck";
   return [
     section("game-title", [element("h2", "headline", beat.game.name), difficultyRating(explainer)]),
+    ...(stuck ? [element("p", "narration", REMINDER_WORDS)] : []),
     explainerSection(explainer, stepsFor(explainer, controlModes)),
     section("ready", [
       controlsHint(controlModes),
-      element("p", "prompt call-to-action", "Press Space when both players are ready"),
+      element(
+        "p",
+        "prompt call-to-action",
+        stuck ? RESUME_WORDS : "Press Space when both players are ready",
+      ),
     ]),
   ];
 }

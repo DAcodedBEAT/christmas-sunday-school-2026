@@ -12,7 +12,7 @@ import { createWatch } from "../../src/games/watch.js";
 
 const FRAME = 1 / 64;
 const MOST_EVENTS_PER_SECOND = 8;
-const idle = { pressed: false, action: false, x: 0, energy: 0 };
+const idle = { pressed: false, action: false, swing: false, x: 0, energy: 0 };
 const shaking = { ...idle, energy: 1 };
 const pressing = { ...idle, pressed: true, action: true };
 const leaningRight = { ...idle, x: 1 };
@@ -23,11 +23,12 @@ function cycling(values) {
 }
 
 const tapping = (frame) => (frame % 2 === 0 ? pressing : idle);
+const swinging = (frame) => (frame % 2 === 0 ? { ...pressing, swing: true } : idle);
 const walkingAndJumping = (frame) => ({
   ...idle,
   pressed: true,
   energy: 0.3,
-  action: frame % 2 === 0,
+  swing: frame % 2 === 0,
 });
 const pacing = (frame) => ({ ...idle, x: Math.floor(frame / 128) % 2 === 0 ? 1 : -1 });
 const walking = () => ({ ...idle, pressed: true, energy: 0.3 });
@@ -60,15 +61,15 @@ const SCRIPTED_RUNS = {
       walkingAndJumping,
       walking,
     ]),
-  cradle: () => playCollecting(createCradle({ random: () => 0.5 }), [tapping, tapping]),
+  cradle: () => playCollecting(createCradle({ random: () => 0.5 }), [swinging, swinging]),
   watch: () => playCollecting(createWatch({ random: () => 0.5 }), [pacing, () => idle]),
   doves: () => playCollecting(createDoves({ random: () => 0.5 }), [tapping, tapping]),
   gifts: () =>
     playCollecting(createGifts({ random: () => 0.5 }), [
-      (frame) => (frame % 2 === 0 ? { ...leaningRight, action: true } : leaningRight),
+      (frame) => (frame % 2 === 0 ? { ...leaningRight, action: true, swing: true } : leaningRight),
       () => leaningRight,
     ]),
-  lamp: () => playCollecting(createLamp({ random: () => 0.5 }), [tapping, () => idle]),
+  lamp: () => playCollecting(createLamp({ random: () => 0.5 }), [swinging, () => idle]),
 };
 
 Object.entries(SCRIPTED_RUNS).forEach(([name, run]) => {

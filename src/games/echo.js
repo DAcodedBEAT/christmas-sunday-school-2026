@@ -2,6 +2,7 @@ import { higherScoreIfAnyoneScored } from "../scoring.js";
 import { PALETTE } from "../art/palette.js";
 import { drawCast, feetBelow } from "./cast.js";
 import {
+  PLAYER_COLORS,
   SHARED_SCENE,
   UNLIT_PANE_COLOR,
   WORD_COLORS,
@@ -38,6 +39,7 @@ const SCORE_WEIGHT = 100;
 const ENTERING = "entering";
 const REMEMBERED = "remembered";
 const OOPS = "oops";
+const STREAK_BONUS_FROM = 2;
 
 const LEAD_IN_SECONDS = 0.8;
 const GAP_SHARE = 0.5;
@@ -78,6 +80,11 @@ const LARGEST_SLOT = 90;
 const FILLED_SLOT_COLOR = PALETTE.night1;
 const VERDICT_OFFSET_Y = -85;
 const VERDICT_WORDS = { [REMEMBERED]: "Remembered!", [OOPS]: "Oops!" };
+const STREAK_WORDS = "Streak x";
+const STREAK_OFFSET_Y = 95;
+const SWING_LABEL = { words: "swing", offsetY: 100 };
+const SHOWN_LIT_COLOR = PALETTE.night3;
+const SHOWN_OUTER_HALO_RADIUS = 210;
 const VERDICT_COLORS = { [REMEMBERED]: WORD_COLORS.praise, [OOPS]: WORD_COLORS.warning };
 const FEEL_OF_ENTRY = { [ENTERING]: GOOD, [REMEMBERED]: BIG, [OOPS]: BAD };
 const SLOTS_CENTRE_X = SLOTS_LEFT + SLOTS_WIDTH / 2;
@@ -109,7 +116,7 @@ function directionHeld(reach, wasHeld) {
 function heldSymbols(input, before = []) {
   return [
     directionHeld(-input.x, before[LEFT]),
-    Boolean(input.action),
+    input.swing,
     directionHeld(input.x, before[RIGHT]),
   ];
 }
@@ -137,8 +144,11 @@ export function createEcho({
   random = Math.random,
 } = {}) {
   const lengths = roundLengths(rounds, firstLength);
+  const mostPoints = 2 * rounds - 1;
   const sequences = lengths.map(newSequence);
   const scores = [0, 0];
+  const streaks = [0, 0];
+  let cuedSymbols = 0;
   let attempts = [freshAttempt(), freshAttempt()];
   let held = null;
   let round = 0;
@@ -179,13 +189,22 @@ export function createEcho({
     attempt.entered.push(symbol);
     if (symbol !== expected) attempt.status = OOPS;
     else if (attempt.entered.length === sequence.length) attempt.status = REMEMBERED;
-    if (attempt.status === REMEMBERED) scores[player] += 1;
+    if (attempt.status === REMEMBERED) rememberRound(player);
+    if (attempt.status === OOPS) streaks[player] = 0;
     events.push(FEEL_OF_ENTRY[attempt.status], player);
+  }
+
+  function rememberRound(player) {
+    streaks[player] += 1;
+    scores[player] += streaks[player] >= STREAK_BONUS_FROM ? 2 : 1;
   }
 
   function startPhase(next) {
     phase = next;
-    if (next === LISTEN) attempts = [freshAttempt(), freshAttempt()];
+    if (next === LISTEN) {
+      attempts = [freshAttempt(), freshAttempt()];
+      cuedSymbols = 0;
+    }
   }
 
   function finishPhase(duration, next) {
@@ -198,6 +217,9 @@ export function createEcho({
   }
 
   function finishRepeat() {
+    attempts.forEach(({ status }, player) => {
+      if (status !== REMEMBERED) streaks[player] = 0;
+    });
     if (round === rounds - 1) {
       result = higherScoreIfAnyoneScored(scores);
       return;
@@ -223,10 +245,18 @@ export function createEcho({
     const presses = freshPresses(inputs);
     phaseElapsed += dt;
     elapsed += dt;
+    if (phase === LISTEN) cueShownSymbol();
     if (phase === REPEAT) {
       presses.forEach((symbols, player) => symbols.forEach((symbol) => enter(player, symbol)));
     }
     advancePhase();
+  }
+
+  function cueShownSymbol() {
+    const { index, lit } = shownIndex();
+    if (!lit || index < cuedSymbols || index >= lengths[round]) return;
+    cuedSymbols = index + 1;
+    events.push(GOOD);
   }
 
   function shownIndex() {
@@ -239,8 +269,15 @@ export function createEcho({
 
   function drawShownSymbol(ctx, symbol, position) {
     const x = SHOWN_XS[position];
-    drawSquare(ctx, x, SHOWN_Y, SHOWN_PANE_SIZE, PALETTE.night2);
+    drawSquare(
+      ctx,
+      x,
+      SHOWN_Y,
+      SHOWN_PANE_SIZE,
+      symbol === null ? PALETTE.night2 : SHOWN_LIT_COLOR,
+    );
     if (symbol === null) return;
+    drawHalo(ctx, x, SHOWN_Y, SHOWN_OUTER_HALO_RADIUS);
     drawHalo(ctx, x, SHOWN_Y, SHOWN_HALO_RADIUS);
     drawSprite(ctx, SYMBOLS[symbol].sprite, x, SHOWN_Y, SHOWN_SCALE);
   }
@@ -266,6 +303,13 @@ export function createEcho({
       if (held?.[player][symbol]) drawHalo(ctx, x, y, BUTTON_HELD_HALO_RADIUS);
       drawSprite(ctx, SYMBOLS[symbol].sprite, x, y);
     });
+    drawText(
+      ctx,
+      SWING_LABEL.words,
+      BUTTON_XS[MIDDLE],
+      y + SWING_LABEL.offsetY,
+      PLAYER_COLORS[player],
+    );
   }
 
   function drawSlot(ctx, symbol, x, y, size) {
@@ -295,7 +339,20 @@ export function createEcho({
   }
 
   function drawScores(ctx) {
-    [0, 1].forEach((player) => drawScorePanes(ctx, player, { count: rounds, lit: scores[player] }));
+    [0, 1].forEach((player) =>
+      drawScorePanes(ctx, player, { count: mostPoints, lit: scores[player] }),
+    );
+  }
+
+  function drawStreak(ctx, player) {
+    if (streaks[player] < STREAK_BONUS_FROM || attempts[player].status !== REMEMBERED) return;
+    drawText(
+      ctx,
+      `${STREAK_WORDS}${streaks[player]}`,
+      SLOTS_CENTRE_X,
+      laneY(player) + STREAK_OFFSET_Y,
+      WORD_COLORS.praise,
+    );
   }
 
   function drawRepeat(ctx) {
@@ -305,12 +362,16 @@ export function createEcho({
     [0, 1].forEach((player) => {
       drawButtons(ctx, player);
       drawSlots(ctx, player);
+      drawStreak(ctx, player);
     });
   }
 
   function drawRest(ctx) {
     if (result === null) drawHeading(ctx, nextRoundWords());
-    [0, 1].forEach((player) => drawSlots(ctx, player));
+    [0, 1].forEach((player) => {
+      drawSlots(ctx, player);
+      drawStreak(ctx, player);
+    });
   }
 
   function nextRoundWords() {
@@ -332,6 +393,7 @@ export function createEcho({
       round * ROUND_WEIGHT +
       scores.reduce((sum, each) => sum + each, 0) * SCORE_WEIGHT +
       attempts.reduce((sum, each) => sum + each.entered.length, 0),
+    streak: (player) => streaks[player],
     takeEvents: events.take,
     longestSeconds: longestRunSeconds(lengths, showSeconds),
   };

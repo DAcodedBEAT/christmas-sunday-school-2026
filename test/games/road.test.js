@@ -12,8 +12,9 @@ const SPREAD = [0.2, 0.7, 0.5, 0.9, 0.1, 0.4];
 const STEADY_SPEED = 156.25;
 const LATE_START_SECONDS = 6;
 const MOST_CATCH_UP = 0.12;
+const JUMP_LEAD = 60;
 
-const idle = { pressed: false, action: false, x: 0, energy: 0 };
+const idle = { pressed: false, action: false, swing: false, x: 0, energy: 0 };
 
 function cycling(values) {
   let next = 0;
@@ -33,11 +34,18 @@ function walk(energy = STEADY) {
 }
 
 function walkAndKeepJumping(energy = STEADY) {
-  return (frame) => ({ ...idle, pressed: true, energy, action: frame % 2 === 0 });
+  return (frame) => ({ ...idle, pressed: true, energy, swing: frame % 2 === 0 });
 }
 
 function walkHoldingAction(energy = STEADY) {
   return () => ({ ...idle, pressed: true, energy, action: true });
+}
+
+function walkJumpingInTime(game, energy = STEADY) {
+  return () => {
+    const swing = game.obstacleGaps()[0] < JUMP_LEAD;
+    return { ...idle, pressed: true, energy, swing };
+  };
 }
 
 function startingAfter(seconds, script) {
@@ -48,7 +56,7 @@ function stoppingAfter(seconds, script) {
   return (frame) => (frame * FRAME < seconds ? script(frame) : idle);
 }
 
-function play(game, scripts, limit = game.longestSeconds + 1) {
+function play(game, scripts, limit = game.longestSeconds + 1, onFrame = () => {}) {
   let frame = 0;
   while (game.winner() === null && frame * FRAME < limit) {
     game.update(
@@ -56,6 +64,7 @@ function play(game, scripts, limit = game.longestSeconds + 1) {
       FRAME,
     );
     frame += 1;
+    onFrame();
   }
   return frame * FRAME;
 }
@@ -94,7 +103,7 @@ test("hitting an obstacle costs time", () => {
   assert.ok(withObstacles >= clearRoad + STUMBLE_SECONDS, `${withObstacles} vs ${clearRoad}`);
 });
 
-test("a held action button jumps only once", () => {
+test("a held action button does not jump, only a fresh swing does", () => {
   const game = road();
   play(game, [walkHoldingAction(), walk()]);
   assert.equal(game.winner(), BOTH);
@@ -184,4 +193,31 @@ test("a longer road takes longer to walk", () => {
   const standard = play(road(NO_OBSTACLES), [walk(), still]);
   const longer = play(road({ ...NO_OBSTACLES, roadLength: 8000, seconds: 70 }), [walk(), still]);
   assert.ok(longer > standard);
+});
+
+test("three clean jumps in a row give a speed boost", () => {
+  const game = road({ obstacleSpacing: 300 });
+  let boosted = false;
+  play(game, [walkJumpingInTime(game), still], 30, () => {
+    boosted ||= game.boosts()[0] > 0;
+  });
+  assert.ok(boosted);
+});
+
+test("boosted jumpers beat steady walkers over the same road", () => {
+  const game = road({ obstacleSpacing: 300 });
+  play(game, [walkJumpingInTime(game), walk()]);
+  assert.equal(game.winner(), 0);
+});
+
+test("a stumble loses the boost", () => {
+  const game = road({ obstacleSpacing: 300 });
+  let wasBoosting = false;
+  play(game, [walkJumpingInTime(game), still], 30, () => {
+    wasBoosting ||= game.boosts()[0] > 0;
+  });
+  const clumsy = road({ obstacleSpacing: 300 });
+  play(clumsy, [walk(), still], 30);
+  assert.ok(wasBoosting);
+  assert.equal(clumsy.boosts()[0], 0);
 });

@@ -3,6 +3,7 @@ import { PALETTE } from "../art/palette.js";
 import { drawCast } from "./cast.js";
 import {
   PIXEL,
+  PLAYER_COLORS,
   SHARED_SCENE,
   WORD_COLORS,
   drawHalo,
@@ -13,7 +14,7 @@ import {
   fillPanel,
   laneY,
 } from "../stage.js";
-import { BAD, GOOD, createEventLog } from "./events.js";
+import { BAD, BIG, GOOD, createEventLog } from "./events.js";
 import { bothPlayers } from "./inputs.js";
 import { lerp } from "./blend.js";
 
@@ -38,6 +39,14 @@ const PAIRS_FROM_PROGRESS = 0.75;
 const END_MARGIN_SECONDS = 0.5;
 const STILL_SECONDS = 1.2;
 const LOCK_SECONDS = 0.9;
+const FAMILY_POINTS = 1;
+const GOLDEN_POINTS = 3;
+const STREAK_BONUS_EVERY = 2;
+const MOST_STREAK_BONUS = 2;
+const CHEER_STREAK = 3;
+const COMEBACK_GAP = 4;
+const COMEBACK_POINTS = 1;
+const GOLDEN_FROM_END = 2;
 
 const SCENE_TOP = 60;
 const SCENE = {
@@ -76,6 +85,10 @@ const LOOK_FOR = {
 };
 const SIMEON = { x: 1410, feet: FEET_Y + 15, haloRadius: 230, haloRise: 190 };
 const FAMILY_HALO = { radius: 330, rise: 190 };
+const GOLDEN_HALO = { radius: 420, color: PALETTE.gold };
+const FAMILY_HALO_COLOR = PALETTE.light;
+const POINTS = { x: 135, offsetY: -75 };
+const STREAK_WORDS = "Streak";
 
 const STEP_SECONDS = 0.8;
 const LEFT_FOOT = [{ kind: "walk", stepSeconds: STEP_SECONDS, stride: 0 }];
@@ -164,7 +177,15 @@ function planGroups(settings) {
     exitSeconds: walkSeconds(timings[index + 1] ?? timing),
     kind: places.includes(index) ? FAMILY : decoyKind(timing.progress, settings.random),
     claimed: false,
+    golden: false,
   }));
+}
+
+function markGolden(groups) {
+  const families = groups.filter((group) => group.kind === FAMILY);
+  const golden = families[families.length - GOLDEN_FROM_END] ?? families.at(-1);
+  if (golden) golden.golden = true;
+  return groups;
 }
 
 function placeInQueue(group, time) {
@@ -261,9 +282,11 @@ export function createDoves({
   endInterval = 1.6,
   random = Math.random,
 } = {}) {
-  const groups = planGroups({ seconds, families, startInterval, endInterval, random });
+  const groups = markGolden(planGroups({ seconds, families, startInterval, endInterval, random }));
   const familyCount = groups.filter((group) => group.kind === FAMILY).length;
   const scores = [0, 0];
+  const streaks = [0, 0];
+  const lit = [0, 0];
   const lockedUntil = [-Infinity, -Infinity];
   let held = null;
   let elapsed = 0;
@@ -279,7 +302,7 @@ export function createDoves({
 
   function freshPresses(inputs) {
     held ??= inputs.map((input) => input.pressed);
-    const presses = inputs.map((input, player) => input.pressed && !held[player]);
+    const presses = inputs.map((input, player) => input.swing || (input.pressed && !held[player]));
     held = inputs.map((input) => input.pressed);
     return presses;
   }
@@ -288,18 +311,33 @@ export function createDoves({
     return elapsed < lockedUntil[player];
   }
 
+  function pointsFor(group, player) {
+    const base = group.golden ? GOLDEN_POINTS : FAMILY_POINTS;
+    const streakBonus = Math.min(
+      Math.floor(streaks[player] / STREAK_BONUS_EVERY),
+      MOST_STREAK_BONUS,
+    );
+    const behind = scores[1 - player] - scores[player] >= COMEBACK_GAP;
+    return base + streakBonus + (behind ? COMEBACK_POINTS : 0);
+  }
+
   function welcome(group, pressers) {
     group.claimed = true;
-    pressers.forEach((player) => {
-      scores[player] += 1;
+    const earned = pressers.map((player) => pointsFor(group, player));
+    pressers.forEach((player, index) => {
+      scores[player] += earned[index];
+      lit[player] += 1;
+      streaks[player] += 1;
       welcomes += 1;
       events.push(GOOD, player);
+      if (group.golden || streaks[player] % CHEER_STREAK === 0) events.push(BIG, player);
     });
     stillLeft = STILL_SECONDS;
   }
 
   function miss(player) {
     scores[player] = Math.max(0, scores[player] - 1);
+    streaks[player] = 0;
     lockedUntil[player] = elapsed + LOCK_SECONDS;
     events.push(BAD, player);
   }
@@ -333,7 +371,9 @@ export function createDoves({
 
   function drawThanksGlow(ctx) {
     if (stillLeft <= 0) return;
-    drawHalo(ctx, GATE_X, FEET_Y - FAMILY_HALO.rise, FAMILY_HALO.radius);
+    const golden = groupInGateway()?.golden;
+    const halo = golden ? GOLDEN_HALO : { ...FAMILY_HALO, color: FAMILY_HALO_COLOR };
+    drawHalo(ctx, GATE_X, FEET_Y - FAMILY_HALO.rise, halo.radius, halo.color);
     drawHalo(ctx, SIMEON.x, SIMEON.feet - SIMEON.haloRise, SIMEON.haloRadius);
   }
 
@@ -368,7 +408,7 @@ export function createDoves({
     const waiting = lockedOut(player);
     drawScorePanes(ctx, player, {
       count: familyCount,
-      lit: scores[player],
+      lit: lit[player],
       edge: waiting ? WORD_COLORS.warning : PALETTE.lead,
     });
     if (waiting) {
@@ -376,8 +416,23 @@ export function createDoves({
     }
   }
 
+  function drawPoints(ctx, player) {
+    const y = laneY(player) + POINTS.offsetY;
+    drawText(ctx, String(scores[player]), POINTS.x, y, PLAYER_COLORS[player]);
+    if (streaks[player] >= STREAK_BONUS_EVERY) {
+      drawText(
+        ctx,
+        `${STREAK_WORDS} ${streaks[player]}`,
+        POINTS.x,
+        y + POINTS.offsetY / 2,
+        WORD_COLORS.praise,
+      );
+    }
+  }
+
   function draw(ctx) {
     drawScene(ctx);
+    [0, 1].forEach((player) => drawPoints(ctx, player));
     [0, 1].forEach((player) => drawScore(ctx, player));
     drawSecondsLeft(ctx, seconds - queueTime, seconds);
   }
@@ -387,6 +442,8 @@ export function createDoves({
     draw,
     winner: () => result,
     inGateway: () => groupInGateway()?.kind ?? null,
+    goldenInGateway: () => groupInGateway()?.golden === true,
+    streaks: () => [...streaks],
     progress: () => welcomes,
     scores: () => [...scores],
     takeEvents: events.take,

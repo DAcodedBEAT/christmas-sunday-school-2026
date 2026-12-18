@@ -280,3 +280,15 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - It also pauses after 15 seconds of no progress, even if players are pressing: each game reports a `progress()` number (road and gifts: distance; Echo: rounds and correct entries; Rock the baby: seconds in time with the lullaby; Night watch: sheep brought home; Two doves: right families welcomed; Lamp and donkey: distance walked with the lamp lit and on the path).
 - Stay calm is exempt, because doing nothing is how you play it. The bonus round is host-judged and is not paused.
 - Checked: 4 new session tests (pauses when idle, input keeps it going, resumes on Space, Stay calm exempt); 502 tests, lint, format and fallow pass. A random-mashing bot never stalled road or gifts for more than about 2 seconds; it stalled Rock the baby, Night watch and Two doves longer than 15 seconds, which is the intended pause for random play. Not checked: in a browser, or with real Joy-Con tilt noise (a resting Joy-Con that drifts above 0.05 would never count as idle).
+
+### Motion-first games
+
+- New `swing` input: a Joy-Con flick, or a fresh button or action-key press. Keyboard and controller players make the same moves with a key.
+- The long road: flick to jump; three clean jumps in a row give a speed boost; "Get ready... Jump!" cues before each obstacle.
+- Gifts on the road: flick after a bump to brace, and to scoop a fallen gift; three good braces give a boost.
+- Night watch: tilt to aim a crook and flick to hook a straying sheep; streaks lengthen the reach and later hook sheep on both sides.
+- Two doves: wave with a flick; streak bonus, a golden family worth three, and a point for a player far behind.
+- Rock the baby: perfect rocks build a combo with a "Sweet dreams!" bonus; hush with a flick.
+- Lamp and donkey: flare with a flick; a shared "Team spirit" meter gives a "Together!" burst; the halfway swap is celebrated.
+- Remember the message: the middle symbol is a flick; rounds in a row score double.
+- Checked: 532 tests, lint, format and fallow pass; bot simulations ended every game within its time limit. Not checked: in a browser, or the flick threshold on real Joy-Cons (`SWING_G_PER_SECOND` in `src/input/motion.js`). Bots show a large skill gap in Two doves and Gifts on the road, and equal road bots finish level.

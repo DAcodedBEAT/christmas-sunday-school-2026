@@ -31,12 +31,12 @@ export const explainers = {
     steps: [
       "Watch the angel's message: lamp, heart, house.",
       {
-        motion: "Repeat it: tilt left, press a button, or tilt right.",
+        motion: "Repeat it: tilt left, flick for the middle, or tilt right.",
         buttons: "Repeat it: stick left, press a button, or stick right.",
         keys: "Repeat it with your three keys, in the same order.",
         mixed: "Repeat it in the same order: left, middle or right.",
       },
-      "The messages get longer. Remember the most to win.",
+      "The messages get longer. Rounds in a row earn bonus points.",
     ],
   },
   journey: {
@@ -54,12 +54,12 @@ export const explainers = {
         mixed: "Shake your controller, or tap left and right fast, to walk.",
       },
       {
-        motion: "Press a button to jump rocks and streams.",
+        motion: "Flick your Joy-Con up to jump rocks and streams.",
         buttons: "Press a front button to jump rocks and streams.",
         keys: "Press your middle key to jump rocks and streams.",
-        mixed: "Press your jump button to clear rocks and streams.",
+        mixed: "Flick your controller, or press jump, to clear rocks and streams.",
       },
-      "A stumble costs time. First to reach Bethlehem wins.",
+      "Three clean jumps give a speed boost. First to Bethlehem wins.",
     ],
   },
   birth: {
@@ -76,12 +76,12 @@ export const explainers = {
         mixed: "Rock left and right in time with the lullaby.",
       },
       {
-        motion: "When an animal makes a noise, press a button to hush it.",
+        motion: "When an animal makes a noise, flick your Joy-Con to hush it.",
         buttons: "When an animal makes a noise, press a button to hush it.",
         keys: "When an animal makes a noise, press your middle key.",
-        mixed: "When an animal makes a noise, press to hush it.",
+        mixed: "When an animal makes a noise, flick or press to hush it.",
       },
-      "Too rough wakes the baby. The sleepiest baby wins.",
+      "Perfect rocks earn a bonus. Rough wakes the baby. Sleepiest baby wins.",
     ],
   },
   shepherds: {
@@ -93,12 +93,12 @@ export const explainers = {
     whyThisGame: "Keep watch like the shepherds. When the light shines, be still.",
     steps: [
       {
-        motion: "Tilt your Joy-Con to walk to a straying sheep.",
-        buttons: "Use the stick to walk to a straying sheep.",
-        keys: "Use left and right to walk to a straying sheep.",
-        mixed: "Walk left and right to reach a straying sheep.",
+        motion: "Tilt your Joy-Con to aim your crook. Flick to hook a sheep.",
+        buttons: "Use the stick to aim. Press a button to hook a sheep.",
+        keys: "Use left and right to aim. Press your middle key to hook a sheep.",
+        mixed: "Aim left or right, then flick or press to hook a sheep.",
       },
-      "Touch it to send it back to the fold.",
+      "Hook sheep in a row and your crook reaches farther.",
       "When the sky fills with light, be still. Most sheep wins.",
     ],
   },
@@ -117,12 +117,12 @@ export const explainers = {
         mixed: "Lean against the tilt to keep the gifts balanced.",
       },
       {
-        motion: "If a gift falls, press a button to pick it up.",
-        buttons: "If a gift falls, press a front button to pick it up.",
-        keys: "If a gift falls, press your middle key to pick it up.",
-        mixed: "If a gift falls, press your action button to pick it up.",
+        motion: "Flick your Joy-Con after a bump to brace, or to scoop a gift.",
+        buttons: "Press a front button after a bump to brace, or to scoop a gift.",
+        keys: "Press your middle key after a bump to brace, or to scoop a gift.",
+        mixed: "Flick, or press action, after a bump to brace or scoop.",
       },
-      "First to reach the house with all three gifts wins.",
+      "Three good braces give a speed boost. First to the house wins.",
     ],
   },
   egypt: {
@@ -134,10 +134,10 @@ export const explainers = {
     whyThisGame: "The family travelled together by night. You travel together too.",
     steps: [
       {
-        motion: "Lamp: shake your Joy-Con to keep it lit. A button gives a flare.",
+        motion: "Lamp: shake your Joy-Con to keep it lit. Flick it for a flare.",
         buttons: "Lamp: tap fast to keep it lit. A front button gives a flare.",
         keys: "Lamp: tap fast to keep it lit. Your middle key gives a flare.",
-        mixed: "Lamp: shake or tap to keep it lit. Press for a flare.",
+        mixed: "Lamp: shake or tap to keep it lit. Flick or press for a flare.",
       },
       {
         motion: "Guide: tilt to keep the donkey on the lit path.",
@@ -145,7 +145,7 @@ export const explainers = {
         keys: "Guide: use left and right to stay on the lit path.",
         mixed: "Guide: steer to keep the donkey on the lit path.",
       },
-      "You swap jobs halfway. Reach Egypt together before dawn.",
+      "Fill the team meter together. Swap jobs halfway. Reach Egypt before dawn.",
     ],
   },
   temple: {
@@ -156,14 +156,14 @@ export const explainers = {
     reference: "Luke 2:22-28",
     whyThisGame: "Simeon watched and waited, and he knew the one he was waiting for.",
     steps: [
-      "Watch the families walk through the temple gate.",
+      "Watch the families at the temple gate.",
       {
-        motion: "Press any button only for the family with a baby and two doves.",
+        motion: "Flick your Joy-Con only for the family with a baby and two doves.",
         buttons: "Press any button only for the family with a baby and two doves.",
-        keys: "Press a key only for the family with a baby and two doves.",
-        mixed: "Press only for the family with a baby and two doves.",
+        keys: "Press your key only for the family with a baby and two doves.",
+        mixed: "Wave only for the family with a baby and two doves.",
       },
-      "A wrong press makes you wait. Most points wins.",
+      "Streaks and gold earn extra. Wrong waves break them.",
     ],
   },
   statues: {

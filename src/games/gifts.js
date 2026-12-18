@@ -50,6 +50,13 @@ const TIE_SHARE_OF_ROAD = 0.01;
 const SPACING_JITTER = 0.4;
 const CLEAR_ROAD_BEFORE_HOUSE = 500;
 const BUMP_LIFT_SECONDS = 0.25;
+const QUICK_SCOOP_WINDOW = 0.7;
+const QUICK_PICK_UP_SECONDS = 0.6;
+const BRACE_WINDOW = 0.35;
+const BRACE_LOCK_SECONDS = 1;
+const STEADY_FOR_BOOST = 3;
+const BOOST_SECONDS = 3;
+const BOOST_SPEED = 1.3;
 
 const STRETCHES = [
   {
@@ -145,7 +152,16 @@ const GAUGE_TRACK = PALETTE.unlitMid;
 const LABEL_SECONDS = 2.5;
 const WIND_WORDS = "Wind!";
 const WIND_WORDS_SECONDS = 1.5;
-const PICK_UP_WORDS = "Pick it up!";
+const PICK_UP_WORDS = "Scoop it!";
+const BRACE_WORDS = "Brace!";
+const BOOST_WORDS = "Star speed!";
+const SPARKLES = [
+  { behind: 150, height: 40, phase: 0 },
+  { behind: 190, height: 90, phase: 2 },
+  { behind: 230, height: 60, phase: 4 },
+];
+const SPARKLE_WOBBLE = 10;
+const SPARKLE_SPEED = 12;
 
 function steering(x) {
   return Math.abs(x) <= TILT_DEAD_ZONE ? 0 : clamp(x, -1, 1);
@@ -165,6 +181,11 @@ function newCaravan() {
     gust: null,
     fallSide: 1,
     drops: 0,
+    pickUpSeconds: PICK_UP_SECONDS,
+    braceLock: 0,
+    lastKick: 0,
+    steady: 0,
+    boostLeft: 0,
     tended: false,
   };
 }
@@ -199,6 +220,10 @@ function drawWind(ctx, centre, gust, sinceGust) {
       wrapped(offset + gust.direction * WIND_STREAK_SPEED * sinceGust, LANE_SCENE.width);
     ctx.fillRect(snap(x), centre + y, WIND_STREAK.width, WIND_STREAK.height);
   });
+}
+
+function boosting(caravan) {
+  return caravan.boostLeft > 0;
 }
 
 function kneeling(caravan) {
@@ -264,7 +289,7 @@ function looseGiftSpot(caravan) {
   const ground = { x: CAMEL_X + STACK_OFFSET_X + caravan.fallSide * FALLEN_GIFT_REACH, feet: FEET };
   const top = { x: CAMEL_X + STACK_OFFSET_X, feet: stackTop(caravan) };
   if (caravan.phase === STOOPING) {
-    const share = Math.min(caravan.phaseSeconds / PICK_UP_SECONDS, 1);
+    const share = Math.min(caravan.phaseSeconds / caravan.pickUpSeconds, 1);
     return { x: lerp(ground.x, top.x, share), feet: lerp(ground.feet, top.feet, share) };
   }
   const share = Math.min(caravan.phaseSeconds / FALL_SECONDS, 1);
@@ -276,6 +301,14 @@ function drawLooseGift(ctx, centre, caravan) {
   if (caravan.phase !== FALLEN && caravan.phase !== STOOPING) return;
   const spot = looseGiftSpot(caravan);
   drawStandingSprite(ctx, GIFT_IDS.at(-1), { x: spot.x, feet: centre + spot.feet });
+}
+
+function drawSparkles(ctx, centre, caravan) {
+  if (!boosting(caravan)) return;
+  SPARKLES.forEach(({ behind, height, phase }) => {
+    const wobble = Math.sin(caravan.boostLeft * SPARKLE_SPEED + phase) * SPARKLE_WOBBLE;
+    drawSprite(ctx, "spark", CAMEL_X - behind, centre + FEET - height + wobble);
+  });
 }
 
 function drawGauge(ctx, centre, caravan, player) {
@@ -307,7 +340,7 @@ function drawStrip(ctx, caravans, roadLength) {
 
 export function createGifts({
   seconds = 55,
-  roadLength = 8000,
+  roadLength = 9000,
   bumpEvery = 650,
   random = Math.random,
 } = {}) {
@@ -374,6 +407,8 @@ export function createGifts({
     caravan.fallSide = Math.sign(caravan.lean);
     caravan.lean = 0;
     caravan.drops += 1;
+    caravan.steady = 0;
+    caravan.boostLeft = 0;
     enterPhase(caravan, FALLEN);
     events.push(BAD, playerOf(caravan));
   }
@@ -382,6 +417,7 @@ export function createGifts({
     while (caravan.nextBump < bumps.length && bumps[caravan.nextBump].at <= to) {
       if (bumps[caravan.nextBump].at > from) {
         caravan.lean += bumps[caravan.nextBump].kick;
+        caravan.lastKick = bumps[caravan.nextBump].kick;
         caravan.sinceBump = 0;
       }
       caravan.nextBump += 1;
@@ -401,18 +437,53 @@ export function createGifts({
 
   function walk(caravan, input, gap, dt) {
     const from = caravan.distance;
-    const speed = WALK_SPEED * (1 + catchUpShare(gap, roadLength, { limit: CATCH_UP_LIMIT }));
+    const boost = boosting(caravan) ? BOOST_SPEED : 1;
+    const catchUp = 1 + catchUpShare(gap, roadLength, { limit: CATCH_UP_LIMIT });
+    const speed = WALK_SPEED * catchUp * boost;
     caravan.distance = Math.min(from + speed * dt, roadLength);
     noteGust(caravan);
     sway(caravan, input, dt);
     meetBumps(caravan, from, caravan.distance);
+    brace(caravan, input.swing);
     if (Math.abs(caravan.lean) >= LEAN_LIMIT) dropTopGift(caravan);
     else if (caravan.distance >= roadLength) enterPhase(caravan, ARRIVED);
   }
 
-  function pickUp(caravan, action) {
-    if (caravan.phase === FALLEN && action) enterPhase(caravan, STOOPING);
-    if (caravan.phase === STOOPING && caravan.phaseSeconds >= PICK_UP_SECONDS) {
+  function steadyStep(caravan) {
+    caravan.steady += 1;
+    if (caravan.steady < STEADY_FOR_BOOST) return;
+    caravan.steady = 0;
+    caravan.boostLeft = BOOST_SECONDS;
+    events.push(BIG, playerOf(caravan));
+  }
+
+  function onTime(caravan) {
+    return caravan.lastKick !== 0 && caravan.sinceBump <= BRACE_WINDOW && caravan.braceLock <= 0;
+  }
+
+  function brace(caravan, swing) {
+    if (!swing) return;
+    if (!onTime(caravan)) {
+      caravan.braceLock = BRACE_LOCK_SECONDS;
+      return;
+    }
+    caravan.lean -= caravan.lastKick;
+    caravan.lastKick = 0;
+    events.push(GOOD, playerOf(caravan));
+    steadyStep(caravan);
+  }
+
+  function scoop(caravan, swing) {
+    if (caravan.phase !== FALLEN || !swing) return;
+    const quick =
+      caravan.phaseSeconds >= FALL_SECONDS && caravan.phaseSeconds <= QUICK_SCOOP_WINDOW;
+    caravan.pickUpSeconds = quick ? QUICK_PICK_UP_SECONDS : PICK_UP_SECONDS;
+    enterPhase(caravan, STOOPING);
+  }
+
+  function pickUp(caravan, swing) {
+    scoop(caravan, swing);
+    if (caravan.phase === STOOPING && caravan.phaseSeconds >= caravan.pickUpSeconds) {
       caravan.lean = caravan.fallSide * LEAN_AFTER_PICK_UP;
       enterPhase(caravan, WALKING);
       events.push(GOOD, playerOf(caravan));
@@ -420,9 +491,7 @@ export function createGifts({
   }
 
   function noteInput(caravan, input) {
-    const action = Boolean(input.action);
-    if (action || steering(input.x) !== 0) caravan.tended = true;
-    return action;
+    if (input.action || input.swing || steering(input.x) !== 0) caravan.tended = true;
   }
 
   function noteStretch(caravan, dt) {
@@ -433,12 +502,14 @@ export function createGifts({
   }
 
   function travel(caravan, input, gap, dt) {
-    const action = noteInput(caravan, input);
+    noteInput(caravan, input);
     caravan.phaseSeconds += dt;
     caravan.sinceBump += dt;
     caravan.sinceGust += dt;
+    caravan.boostLeft = Math.max(caravan.boostLeft - dt, 0);
+    caravan.braceLock = Math.max(caravan.braceLock - dt, 0);
     if (caravan.phase === WALKING) walk(caravan, input, gap, dt);
-    else pickUp(caravan, action);
+    else pickUp(caravan, input.swing);
     noteStretch(caravan, dt);
   }
 
@@ -509,6 +580,7 @@ export function createGifts({
     drawHouse(ctx, centre, caravan);
     drawStar(ctx, centre, caravan);
     drawRocks(ctx, centre, caravan);
+    drawSparkles(ctx, centre, caravan);
     drawCamel(ctx, centre, caravan);
     drawStack(ctx, centre, caravan);
     drawLooseGift(ctx, centre, caravan);
@@ -523,8 +595,14 @@ export function createGifts({
     return null;
   }
 
+  function braceable(caravan) {
+    return caravan.lastKick !== 0 && caravan.sinceBump <= BRACE_WINDOW;
+  }
+
   function captionFor(caravan) {
     if (caravan.phase === FALLEN) return { words: PICK_UP_WORDS, color: WORD_COLORS.warning };
+    if (boosting(caravan)) return { words: BOOST_WORDS };
+    if (braceable(caravan)) return { words: BRACE_WORDS };
     const words = headline(caravan);
     return words ? { words } : null;
   }
@@ -552,6 +630,7 @@ export function createGifts({
     distances: () => caravans.map((caravan) => caravan.distance),
     leans: () => caravans.map((caravan) => caravan.lean),
     drops: () => caravans.map((caravan) => caravan.drops),
+    boosts: () => caravans.map((caravan) => caravan.boostLeft),
     takeEvents: events.take,
     longestSeconds: seconds,
   };

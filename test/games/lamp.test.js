@@ -14,8 +14,8 @@ const SWAP_SECONDS = 2;
 const CRAWL_SHARE = 0.3;
 const CYCLE = [0.1, 0.7, 0.4, 0.9, 0.2];
 
-const idle = { pressed: false, action: false, x: 0, energy: 0 };
-const flare = { ...idle, pressed: true, action: true };
+const idle = { pressed: false, action: false, swing: false, x: 0, energy: 0 };
+const flare = { ...idle, pressed: true, action: true, swing: true };
 
 function cycling(values) {
   let next = 0;
@@ -114,6 +114,51 @@ test("a flare lights far ahead once per press and then needs to cool down", () =
   hold(game, [idle, idle], 2);
   hold(game, [flare, idle], FRAME);
   assert.equal(game.reach(), FLARE_REACH);
+});
+
+test("a held action button without a swing does not flare", () => {
+  const game = lampGame();
+  hold(game, [{ ...idle, action: true }, idle], FRAME);
+  assert.ok(game.reach() < FLARE_REACH);
+});
+
+test("a flare is a big cue and fills the team meter", () => {
+  const game = lampGame();
+  hold(game, [flare, idle], FRAME);
+  assert.ok(game.takeEvents().some(({ kind }) => kind === "big"));
+  assert.ok(game.team() > 0);
+});
+
+test("walking well together fills the team meter into a burst of speed and light", () => {
+  const game = lampGame();
+  while (!game.boosted() && game.winner() === null) game.update(teamInputs(game), FRAME);
+  assert.ok(game.boosted());
+  assert.ok(game.reach() === FLARE_REACH);
+  const before = game.travelled();
+  hold(
+    game,
+    [
+      { ...idle, energy: 1 },
+      { ...idle, x: steering(game) },
+    ],
+    1,
+  );
+  assert.ok(game.travelled() - before > 130 * 1.2);
+});
+
+test("a team that does nothing never gets the burst", () => {
+  const game = lampGame();
+  hold(game, [idle, idle], 20);
+  assert.equal(game.boosted(), false);
+});
+
+test("the swap is celebrated with a big cue and a burst of light", () => {
+  const game = lampGame();
+  while (game.lampCarrier() === GOLD && game.winner() === null) {
+    game.update(teamInputs(game), FRAME);
+  }
+  assert.ok(game.takeEvents().some(({ kind }) => kind === "big"));
+  assert.equal(game.boosted(), true);
 });
 
 test("the guide's button does not flare", () => {

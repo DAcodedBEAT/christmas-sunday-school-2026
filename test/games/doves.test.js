@@ -10,8 +10,12 @@ const TAP_AGAIN_AFTER_SECONDS = 1;
 const HARDEST_PACE = { startInterval: 2.6, endInterval: 1.1 };
 const SEEDS = [1, 2, 3, 4, 5];
 
-const idle = { pressed: false, action: false, x: 0, energy: 0 };
-const down = { ...idle, pressed: true, action: true };
+const PERFECT_SCORE = 14;
+const GOLDEN_SCORE_ALONE = 3;
+
+const idle = { pressed: false, action: false, swing: false, x: 0, energy: 0 };
+const down = { ...idle, pressed: true, action: true, swing: true };
+const wave = { ...idle, swing: true };
 
 function seeded(seed) {
   let state = seed;
@@ -168,8 +172,9 @@ test("a wrong press locks a player out for less time than a family stays", () =>
 
 test("a button held from before does not count", () => {
   const game = createDoves({ random: seeded(1) });
-  runUntil(game, (current) => current.inGateway() === "family", [down, idle]);
-  step(game, [down, idle]);
+  const held = { ...down, swing: false };
+  runUntil(game, (current) => current.inGateway() === "family", [held, idle]);
+  step(game, [held, idle]);
   assert.deepEqual(game.scores(), [0, 0]);
   step(game, [idle, idle]);
   step(game, [down, idle]);
@@ -212,7 +217,7 @@ test("a perfect player beats one who presses on everything", () => {
     const game = createDoves({ random: seeded(seed) });
     play(game, [onEveryArrival, onTheRightFamily]);
     const [eager, perfect] = game.scores();
-    assert.equal(perfect, 6);
+    assert.equal(perfect, PERFECT_SCORE);
     assert.ok(eager < perfect, `${eager} vs ${perfect}`);
     assert.equal(game.winner(), 1);
   });
@@ -221,7 +226,7 @@ test("a perfect player beats one who presses on everything", () => {
 test("equal scores are a shared win and no scores are no winner", () => {
   const shared = createDoves({ random: seeded(2) });
   play(shared, [onTheRightFamily, onTheRightFamily]);
-  assert.deepEqual(shared.scores(), [6, 6]);
+  assert.deepEqual(shared.scores(), [PERFECT_SCORE, PERFECT_SCORE]);
   assert.equal(shared.winner(), BOTH);
   const empty = createDoves({ random: seeded(2) });
   play(empty, [never, never]);
@@ -248,4 +253,66 @@ test("a game with no input ends by its longest time", () => {
   const ran = play(perfect, [onTheRightFamily, never]);
   assert.ok(ran <= perfect.longestSeconds + FRAME, `${ran} > ${perfect.longestSeconds}`);
   assert.ok(createDoves().longestSeconds >= 45 && createDoves().longestSeconds <= 60);
+});
+
+function welcomeEveryFamily(game, upTo) {
+  let welcomed = 0;
+  let previous = null;
+  while (game.winner() === null && welcomed < upTo) {
+    const now = game.inGateway();
+    const arrived = now === "family" && previous !== "family";
+    game.update([arrived ? wave : idle, idle], FRAME);
+    welcomed += arrived ? 1 : 0;
+    previous = now;
+  }
+}
+
+test("a flick alone is a wave, and Joy-Con and key players are judged the same", () => {
+  const game = createDoves({ random: seeded(1) });
+  waitFor(game, "family");
+  step(game, [wave, idle]);
+  assert.deepEqual(game.scores(), [1, 0]);
+});
+
+test("welcoming families in a row builds a streak that adds bonus points", () => {
+  const game = createDoves({ random: seeded(1) });
+  welcomeEveryFamily(game, 3);
+  assert.deepEqual(game.streaks(), [3, 0]);
+  assert.deepEqual(game.scores(), [4, 0]);
+});
+
+test("a wrong press ends the streak and costs one point", () => {
+  const game = createDoves({ random: seeded(1) });
+  welcomeEveryFamily(game, 2);
+  runUntil(game, (current) => !["family", null].includes(current.inGateway()));
+  tap(game, [down, idle]);
+  assert.deepEqual(game.streaks(), [0, 0]);
+  assert.deepEqual(game.scores(), [1, 0]);
+});
+
+test("the golden family is worth more and comes late", () => {
+  const game = createDoves({ random: seeded(1) });
+  let goldenAt = 0;
+  let families = 0;
+  let previous = null;
+  while (game.winner() === null) {
+    step(game, [idle, idle]);
+    const now = game.inGateway();
+    if (now === "family" && previous !== "family") families += 1;
+    if (game.goldenInGateway()) goldenAt = families;
+    previous = now;
+  }
+  assert.equal(goldenAt, 5);
+  const alone = createDoves({ random: seeded(1) });
+  runUntil(alone, (current) => current.goldenInGateway());
+  tap(alone, [wave, idle]);
+  assert.ok(alone.scores()[0] >= GOLDEN_SCORE_ALONE);
+});
+
+test("a player far behind gets a comeback point on a welcome", () => {
+  const game = createDoves({ random: seeded(1) });
+  welcomeEveryFamily(game, 3);
+  waitFor(game, "family");
+  step(game, [idle, wave]);
+  assert.deepEqual(game.scores(), [4, 2]);
 });

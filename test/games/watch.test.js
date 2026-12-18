@@ -3,13 +3,14 @@ import { test } from "node:test";
 import { createWatch } from "../../src/games/watch.js";
 import { createMashMeter } from "../../src/input/mash.js";
 import { BOTH, NONE } from "../../src/scoring.js";
+import { BIG } from "../../src/games/events.js";
 
 const FRAME = 1 / 64;
 const PATROL_PERIOD = 6;
 const PATROL_TURNS = [1.5, 4.5];
 const SEEDS = [1, 2, 3, 4, 5];
 
-const idle = { pressed: false, action: false, x: 0, energy: 0 };
+const idle = { pressed: false, action: false, swing: false, x: 0, energy: 0 };
 const pressing = { ...idle, pressed: true, action: true };
 const TAPS_PER_SECOND = 8;
 const LONGEST_LIGHT_SECONDS = 3;
@@ -64,6 +65,32 @@ function tappingUntilTheLight() {
     const tapping = tapTime && !game.lightShining();
     if (tapping) meter.tap();
     return { ...idle, pressed: tapping, action: tapping, energy: meter.read(FRAME) };
+  };
+}
+
+const FLICK_RANGE = 230;
+const FLICK_GAP_SECONDS = 0.5;
+const HOME_SPOT = 800;
+const TILT = 0.7;
+
+function towardNearestStray(game, player) {
+  const me = game.shepherdsAt()[player];
+  const strays = game.strayingAt()[player];
+  if (strays.length === 0) return { me, distance: null };
+  const target = strays.reduce((best, x) => (Math.abs(x - me) < Math.abs(best - me) ? x : best));
+  return { me, distance: target - me };
+}
+
+function crookKeeper(player, { flicks = true } = {}) {
+  let lastFlick = -Infinity;
+  return (time, game) => {
+    if (game.lightShining()) return idle;
+    const { me, distance } = towardNearestStray(game, player);
+    if (distance === null) return { ...idle, x: Math.sign(HOME_SPOT - me) * 0.3 };
+    const inRange = Math.abs(distance) <= FLICK_RANGE;
+    const flick = flicks && inRange && time - lastFlick > FLICK_GAP_SECONDS;
+    if (flick) lastFlick = time;
+    return { ...idle, x: Math.sign(distance) * TILT, swing: flick };
   };
 }
 
@@ -195,4 +222,37 @@ test("a game with no input never runs past its longest time", () => {
   });
   assert.equal(createWatch().longestSeconds, 50);
   assert.equal(createWatch({ seconds: 30 }).longestSeconds, 30);
+});
+
+test("a flick hooks a sheep from farther away than walking up to it", () => {
+  SEEDS.forEach((seed) => {
+    const hooked = createWatch({ random: seeded(seed) });
+    play(hooked, [crookKeeper(0), stand]);
+    const walked = createWatch({ random: seeded(seed) });
+    play(walked, [crookKeeper(0, { flicks: false }), stand]);
+    assert.ok(hooked.safeSheep()[0] > walked.safeSheep()[0], `seed ${seed}`);
+  });
+});
+
+test("a flick with nothing straying costs nothing", () => {
+  const game = createWatch({ strayEvery: 100, lights: 0, random: seeded(2) });
+  const flick = { ...idle, swing: true };
+  play(game, [always(flick), stand], 1.5);
+  assert.deepEqual(game.safeSheep(), [8, 8]);
+});
+
+test("a flick in the light counts as moving", () => {
+  const game = createWatch({ strayEvery: 100, lights: 3, random: seeded(2) });
+  const flickInLight = (time, current) =>
+    current.lightShining() ? { ...idle, swing: true } : idle;
+  play(game, [flickInLight, stand]);
+  const [flicked, still] = game.safeSheep();
+  assert.equal(still - flicked, 3);
+});
+
+test("three hooks in a row make a big cheer", () => {
+  const game = createWatch({ lights: 0, random: seeded(1) });
+  play(game, [crookKeeper(0), stand]);
+  const cheers = game.takeEvents().filter(({ kind, player }) => kind === BIG && player === 0);
+  assert.ok(cheers.length > 0);
 });

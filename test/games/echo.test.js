@@ -11,9 +11,9 @@ const REPEAT_PER_SYMBOL = 1.2;
 const PAUSE = 1;
 const SETTLE = 2 * FRAME;
 
-const idle = { pressed: false, action: false, x: 0, energy: 0 };
+const idle = { pressed: false, action: false, swing: false, x: 0, energy: 0 };
 const left = { ...idle, pressed: true, x: -1 };
-const middle = { ...idle, pressed: true, action: true };
+const middle = { ...idle, pressed: true, action: true, swing: true };
 const right = { ...idle, pressed: true, x: 1 };
 const SYMBOL_INPUTS = [left, middle, right];
 const CYCLE = [0, 0.4, 0.8];
@@ -192,4 +192,62 @@ test("the default game fits in a minute and more rounds take longer", () => {
   assert.ok(standard >= 45 && standard <= 60, String(standard));
   assert.ok(createEcho({ rounds: 6 }).longestSeconds > standard);
   assert.ok(createEcho({ showSeconds: 1 }).longestSeconds > standard);
+});
+
+test("a swing is the middle symbol and a held action without a swing is not", () => {
+  const game = oneRoundGame({ firstLength: 1, random: () => 0.5 });
+  const clock = createClock(game);
+  clock.runUntil(listenSeconds(1) + SETTLE, [idle, idle]);
+  clock.tap([{ ...idle, action: true, pressed: true }, middle]);
+  clock.runUntil(listenSeconds(1) + repeatSeconds(1) + SETTLE, [idle, idle]);
+  assert.equal(game.winner(), 1);
+});
+
+test("remembering rounds in a row scores a streak bonus and a miss ends it", () => {
+  const game = createEcho({ random: cycling(CYCLE) });
+  const clock = createClock(game);
+  let roundStart = 0;
+  let shownSoFar = 0;
+  [3, 4].forEach((length) => {
+    clock.runUntil(roundStart + listenSeconds(length) + SETTLE, [idle, idle]);
+    tapAll(clock, entries(cycleSymbols(shownSoFar, length)), []);
+    shownSoFar += length;
+    roundStart += listenSeconds(length) + repeatSeconds(length) + PAUSE;
+    clock.runUntil(roundStart - 0.5, [idle, idle]);
+  });
+  assert.equal(game.streak(0), 2);
+  assert.equal(game.streak(1), 0);
+  assert.equal(game.progress() >= 300, true);
+});
+
+test("a streak of remembered rounds beats the same number split by a miss", () => {
+  const game = createEcho({ random: cycling(CYCLE) });
+  const clock = createClock(game);
+  const remembered = [
+    [true, true, false, false],
+    [true, false, true, false],
+  ];
+  let roundStart = 0;
+  let shownSoFar = 0;
+  [3, 4, 5, 6].forEach((length, round) => {
+    clock.runUntil(roundStart + listenSeconds(length) + SETTLE, [idle, idle]);
+    const [first, second] = remembered.map((rounds) =>
+      rounds[round] ? entries(cycleSymbols(shownSoFar, length)) : [],
+    );
+    tapAll(clock, first, second);
+    shownSoFar += length;
+    roundStart += listenSeconds(length) + repeatSeconds(length) + PAUSE;
+    clock.runUntil(roundStart, [idle, idle]);
+  });
+  assert.equal(game.winner(), 0);
+});
+
+test("each symbol shown in the listen part gives a cue", () => {
+  const game = oneRoundGame();
+  const kinds = [];
+  for (let time = 0; time < listenSeconds(3); time += FRAME) {
+    game.update([idle, idle], FRAME);
+    kinds.push(...game.takeEvents());
+  }
+  assert.equal(kinds.length, 3);
 });

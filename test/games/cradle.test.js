@@ -35,12 +35,12 @@ function shakingOnce(sway, time) {
 function hushingAt(times) {
   return (sway, time) => {
     const hushing = times.some((at) => time >= at + HUSH_DELAY && time < at + HUSH_DELAY + SETTLE);
-    return { ...tilting(sway), action: hushing };
+    return { ...tilting(sway), swing: hushing };
   };
 }
 
 function hushingEvery(seconds) {
-  return (sway, time) => ({ ...tilting(sway), action: time % seconds < SETTLE });
+  return (sway, time) => ({ ...tilting(sway), swing: time % seconds < SETTLE });
 }
 
 function holdingAction(sway) {
@@ -88,12 +88,50 @@ test("a hush with no animal calling knocks the meter, so mashing hush loses to h
   assert.equal(play([masher, hushingAt(SPARSE_INTERRUPTION_TIMES)], SPARSE_INTERRUPTIONS), 1);
 });
 
-test("an action button held from before an interruption does not hush it", () => {
+test("an action button held without a fresh swing does not hush", () => {
   assert.equal(play([holdingAction, tilting], SPARSE_INTERRUPTIONS), BOTH);
   assert.equal(
     play([holdingAction, hushingAt(SPARSE_INTERRUPTION_TIMES)], SPARSE_INTERRUPTIONS),
     1,
   );
+});
+
+test("a flick of the Joy-Con hushes like a fresh press", () => {
+  const flick = (sway, time) => ({ ...tilting(sway), swing: time % 0.5 < SETTLE });
+  assert.equal(play([flick, hushingAt(SPARSE_INTERRUPTION_TIMES)], SPARSE_INTERRUPTIONS), 1);
+});
+
+function playFor(players, seconds) {
+  const game = createCradle({ random: () => 0.5, interruptionEvery: Infinity });
+  let time = 0;
+  while (time < seconds) {
+    game.update(
+      players.map((player) => player(game.sway(), time)),
+      FRAME,
+    );
+    time += FRAME;
+  }
+  return game;
+}
+
+test("perfectly timed rocks build a combo and a rough shake breaks it", () => {
+  const game = playFor([tilting, holdingStill], 12);
+  assert.ok(game.combo(0) >= 4, String(game.combo(0)));
+  assert.equal(game.combo(1), 0);
+  const shaken = playFor([shakingOnce, tilting], SLIP.from + 1);
+  assert.equal(shaken.combo(0), 0);
+  assert.ok(shaken.combo(1) >= 2);
+});
+
+test("every fifth perfect rock gives a sweet dreams cue and a head start", () => {
+  const game = createCradle({ random: () => 0.5, interruptionEvery: Infinity });
+  const kinds = [];
+  for (let time = 0; time < 14; time += FRAME) {
+    game.update([tilting(game.sway()), idle], FRAME);
+    kinds.push(...game.takeEvents().map(({ kind }) => kind));
+  }
+  assert.ok(kinds.includes("big"));
+  assert.ok(kinds.includes("good"));
 });
 
 test("both players get the same interruptions at the same times", () => {

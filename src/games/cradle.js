@@ -27,7 +27,7 @@ const FULL_TURN = 2 * Math.PI;
 
 const CENTRE_ZONE = 0.5;
 const SIDE_REACH = 0.25;
-const FULL_AFTER_SHARE = 0.7;
+const FULL_AFTER_SHARE = 1;
 const DRAIN_SHARE = 0.5;
 const ROUGH_ENERGY = 0.6;
 const WAKE_KNOCK = 0.15;
@@ -40,19 +40,29 @@ const GAP_MIN_SHARE = 0.5;
 const GAP_SPREAD_SHARE = 1;
 const TIE_MARGIN = 0.03;
 const ROCK_EASE_PER_SECOND = 12;
+const PERFECT_SHARE = 0.6;
+const SWEET_DREAMS_EVERY = 5;
+const SWEET_DREAMS_BONUS = 0.025;
+const SWEET_DREAMS_SECONDS = 1.5;
+const COMBO_SHOWN_FROM = 2;
 const STABLE_ANIMALS = ["sheep", "ox", "donkey"];
 
 const IN_STEP = "inStep";
 const OUT_OF_STEP = "outOfStep";
 const BETWEEN = "between";
+const NO_TARGET = 0;
 
 const VERSE_LABEL_SECONDS = 2.5;
 const ROCK_HINT = { words: "Rock in time", until: 7 };
-const HUSH_WORDS = "Hush!";
+const HUSH_WORDS = "Hush! Flick";
+const SWEET_DREAMS_WORDS = "Sweet dreams!";
+const SWELL = { least: 70, perRock: 12, most: 170, offsetY: -30 };
+const SWEET_DREAMS_MARK = { offsetY: -105, color: WORD_COLORS.praise };
 const MANGER = { x: 360, offsetY: 15, scale: 3, rockReach: 40 };
 const ASLEEP_MARK = { sprite: "zzz", offsetX: 170, offsetY: -70, scale: 2 };
 const AWAKE_MARK = { words: "!", offsetX: -120, offsetY: -60, color: PALETTE.amber2 };
 const TRACK = { left: 640, width: 660, offsetY: 35, height: 50 };
+const COMBO_MARK = { x: TRACK.left + TRACK.width / 2, offsetY: 105, color: PALETTE.light };
 const TRACK_RESTING = PALETTE.night1;
 const TRACK_TARGET = PALETTE.night3;
 const GUIDE = { sprite: "swayBob", offsetY: -20, scale: 2, haloRadius: 60 };
@@ -84,6 +94,10 @@ function heldSide(x) {
   return Math.sign(x);
 }
 
+function freshSegment() {
+  return { target: NO_TARGET, time: 0, inStep: 0 };
+}
+
 function trackX(position) {
   const reach = TRACK.width / 2 - GUIDE_INSET;
   return TRACK.left + TRACK.width / 2 + clamp(position, -1, 1) * reach;
@@ -105,7 +119,9 @@ export function createCradle({
   const steps = [BETWEEN, BETWEEN];
   const reaches = [0, 0];
   const rocking = [0, 0];
-  let heldAction = null;
+  const combos = [0, 0];
+  const sweetDreamsLeft = [0, 0];
+  const segments = [freshSegment(), freshSegment()];
   let elapsed = 0;
   let secondsInStep = 0;
   let phase = 0;
@@ -155,6 +171,7 @@ export function createCradle({
 
   function wake(player, knock) {
     if (!isAwake(player)) events.push(BAD, player);
+    combos[player] = 0;
     sleep[player] = Math.max(sleep[player] - knock, 0);
     awakeLeft[player] = AWAKE_SECONDS;
   }
@@ -173,13 +190,38 @@ export function createCradle({
     if (steps[player] === IN_STEP) secondsInStep += dt;
     sleep[player] = clamp(sleep[player] + sleepChange(steps[player]) * dt, 0, 1);
     best[player] = Math.max(best[player], sleep[player]);
+    trackSegment(player, dt);
   }
 
-  function freshHushes(inputs) {
-    const now = inputs.map((input) => Boolean(input.action));
-    const before = heldAction ?? now;
-    heldAction = now;
-    return now.map((down, player) => down && !before[player]);
+  function trackSegment(player, dt) {
+    const target = targetSide(phase);
+    if (target !== segments[player].target) {
+      closeSegment(player);
+      segments[player] = { ...freshSegment(), target };
+    }
+    const segment = segments[player];
+    segment.time += dt;
+    if (steps[player] === IN_STEP) segment.inStep += dt;
+  }
+
+  function closeSegment(player) {
+    const { target, time, inStep } = segments[player];
+    if (target === NO_TARGET) return;
+    if (inStep >= time * PERFECT_SHARE) perfectRock(player);
+    else combos[player] = 0;
+  }
+
+  function perfectRock(player) {
+    combos[player] += 1;
+    events.push(GOOD, player);
+    if (combos[player] % SWEET_DREAMS_EVERY === 0) sweetDreams(player);
+  }
+
+  function sweetDreams(player) {
+    sleep[player] = clamp(sleep[player] + SWEET_DREAMS_BONUS, 0, 1);
+    best[player] = Math.max(best[player], sleep[player]);
+    sweetDreamsLeft[player] = SWEET_DREAMS_SECONDS;
+    events.push(BIG, player);
   }
 
   function activeInterruption() {
@@ -213,13 +255,15 @@ export function createCradle({
   function update(givenInputs, dt) {
     const inputs = bothPlayers(givenInputs);
     if (result !== null) return;
-    const hushes = freshHushes(inputs);
     const verseBefore = currentVerse();
     elapsed += dt;
     if (currentVerse() !== verseBefore) events.push(BIG);
     phase += dt * swaysPerSecond() * FULL_TURN;
     inputs.forEach((input, player) => rock(player, input, dt));
-    hushes.forEach((fresh, player) => fresh && hush(player));
+    inputs.forEach(({ swing }, player) => swing && hush(player));
+    sweetDreamsLeft.forEach((left, player) => {
+      sweetDreamsLeft[player] = Math.max(left - dt, 0);
+    });
     settleInterruptions();
     if (elapsed >= seconds) result = decide();
   }
@@ -236,9 +280,38 @@ export function createCradle({
     if (words) drawHeading(ctx, words);
   }
 
+  function drawSwell(ctx, player, x, y) {
+    if (combos[player] < COMBO_SHOWN_FROM || isAwake(player)) return;
+    const radius = Math.min(SWELL.least + combos[player] * SWELL.perRock, SWELL.most);
+    drawHalo(ctx, x, y + SWELL.offsetY, radius);
+  }
+
+  function drawCombo(ctx, player, y) {
+    if (result !== null) return;
+    if (sweetDreamsLeft[player] > 0) {
+      drawText(
+        ctx,
+        SWEET_DREAMS_WORDS,
+        MANGER.x,
+        y + SWEET_DREAMS_MARK.offsetY,
+        SWEET_DREAMS_MARK.color,
+      );
+    }
+    if (combos[player] >= COMBO_SHOWN_FROM) {
+      drawText(
+        ctx,
+        `Perfect rocks x${combos[player]}`,
+        COMBO_MARK.x,
+        y + COMBO_MARK.offsetY,
+        COMBO_MARK.color,
+      );
+    }
+  }
+
   function drawManger(ctx, player, y) {
     const x = MANGER.x + rocking[player] * MANGER.rockReach;
     const stirring = isAwake(player) && result === null;
+    drawSwell(ctx, player, x, y);
     drawSprite(ctx, stirring ? "mangerStirring" : "manger", x, y + MANGER.offsetY, MANGER.scale);
     if (stirring) {
       drawText(
@@ -345,6 +418,7 @@ export function createCradle({
     [0, 1].forEach((player) => {
       const y = laneY(player);
       drawManger(ctx, player, y);
+      drawCombo(ctx, player, y);
       drawSleepMeter(ctx, player, y);
       drawTrack(ctx, player, y);
       drawGuide(ctx, y);
@@ -359,6 +433,7 @@ export function createCradle({
     winner: () => result,
     progress: () => secondsInStep,
     sway: () => Math.sin(phase),
+    combo: (player) => combos[player],
     takeEvents: events.take,
     longestSeconds: seconds,
   };

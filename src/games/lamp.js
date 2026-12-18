@@ -19,6 +19,7 @@ import {
   snap,
 } from "../stage.js";
 import { BAD, BIG, GOOD, createEventLog } from "./events.js";
+import { lerp } from "./blend.js";
 import { bothPlayers } from "./inputs.js";
 
 const GOLD = 0;
@@ -47,6 +48,11 @@ const FLARE_REACH = 430;
 const FLARE_SECONDS = 1.2;
 const FLARE_COOLDOWN_SECONDS = 4;
 const SWAP_SECONDS = 2;
+const TEAM_FILL_PER_SECOND = 0.09;
+const TEAM_DRAIN_PER_SECOND = 0.03;
+const FLARE_TEAM_BONUS = 0.12;
+const TEAM_BOOST_SECONDS = 3;
+const TEAM_BOOST_SPEED = 1.3;
 
 const SCENE = SHARED_SCENE;
 const SCENE_RIGHT = SCENE.x + SCENE.width;
@@ -100,6 +106,11 @@ const CHEVRON = { gap: 270, size: 4 * PIXEL, rows: 3 };
 const SWAP_Y = 330;
 const SWAP_LINE_GAP = 75;
 const OPENING_HINT_SECONDS = 2.5;
+const TEAM_METER = { x: 1200, y: 130, width: 300, height: 18, color: PALETTE.amber2 };
+const TEAM_WORDS = { building: "Team spirit", boosted: "Together!" };
+const FLARE_BURST = { fromRadius: 60, toRadius: 380, sharePerRing: 0.5 };
+const LAMP_PASS = { arcHeight: 70, arcSideways: 160, haloRadius: 70 };
+const SWAP_HEADING = "Halfway! Swap jobs";
 const SCORE = { y: 175, size: 25, spacing: 40, most: 30, color: PALETTE.gold };
 
 function stretchIndex(distance, pathLength) {
@@ -186,7 +197,6 @@ export function createLamp({
   const offsets = bendOffsets(pathLength, random);
   const forkStart = forkIndex(pathLength) * BEND_SPACING;
   const halfway = pathLength / 2;
-  let actionWasDown = [false, false];
   let oil = FULL_OIL;
   let familyX = 0;
   let travelled = 0;
@@ -197,6 +207,9 @@ export function createLamp({
   let sinceRolesSet = 0;
   let flareLeft = 0;
   let flareCooldown = 0;
+  let team = 0;
+  let boostLeft = 0;
+  let wasOnPath = true;
   let result = null;
   let lampWentOut = false;
   const events = createEventLog();
@@ -219,7 +232,7 @@ export function createLamp({
   }
 
   function isBrightlyLit() {
-    return flareLeft > 0 || result === BOTH;
+    return flareLeft > 0 || boostLeft > 0 || result === BOTH;
   }
 
   function flareReady() {
@@ -232,18 +245,26 @@ export function createLamp({
     return SHORTEST_REACH + (stretch().longestReach - SHORTEST_REACH) * oil;
   }
 
-  function freshActions(inputs) {
-    const down = inputs.map((input) => Boolean(input.action));
-    const fresh = down.map((isDown, player) => isDown && !actionWasDown[player]);
-    actionWasDown = down;
-    return fresh;
-  }
-
-  function flare(pressed) {
-    if (!pressed || !flareReady()) return;
+  function flare(swung) {
+    if (!swung || !flareReady()) return;
     flareLeft = FLARE_SECONDS;
     flareCooldown = FLARE_COOLDOWN_SECONDS;
-    events.push(GOOD, lampCarrier());
+    events.push(BIG, lampCarrier());
+    fillTeam(FLARE_TEAM_BONUS);
+  }
+
+  function startBoost() {
+    boostLeft = TEAM_BOOST_SECONDS;
+    events.push(BIG);
+  }
+
+  function fillTeam(amount) {
+    if (boostLeft > 0) return;
+    team = clamp(team + amount, 0, 1);
+    if (team >= 1) {
+      team = 0;
+      startBoost();
+    }
   }
 
   function noteLampGoingOut() {
@@ -253,23 +274,33 @@ export function createLamp({
     events.push(BAD, lampCarrier());
   }
 
-  function tendLamp(input, pressed, dt) {
+  function tendLamp(input, dt) {
     flareLeft = Math.max(flareLeft - dt, 0);
+    boostLeft = Math.max(boostLeft - dt, 0);
     flareCooldown = Math.max(flareCooldown - dt, 0);
     const burn = oilBurnPerSecond * stretch().burn;
     oil = clamp(oil + (input.energy * REFILL_PER_ENERGY - burn) * dt, 0, FULL_OIL);
     noteLampGoingOut();
-    flare(pressed);
+    flare(input.swing);
   }
 
   function steer(input, dt) {
     familyX = clamp(familyX + input.x * STEER_SPEED * dt, -FAMILY_RANGE, FAMILY_RANGE);
   }
 
+  function noteBackOnPath(onPath) {
+    if (onPath && !wasOnPath) events.push(GOOD, guide());
+    wasOnPath = onPath;
+  }
+
   function walk(dt) {
-    const canWalk = oil > 0 && isOnPath();
-    travelled += WALK_SPEED * (canWalk ? 1 : CRAWL_SHARE) * dt;
+    const onPath = isOnPath();
+    noteBackOnPath(onPath);
+    const canWalk = oil > 0 && onPath;
+    const boost = boostLeft > 0 ? TEAM_BOOST_SPEED : 1;
+    travelled += WALK_SPEED * (canWalk ? 1 : CRAWL_SHARE) * boost * dt;
     if (canWalk) distanceWalkedWell += WALK_SPEED * dt;
+    fillTeam((canWalk ? TEAM_FILL_PER_SECOND : -TEAM_DRAIN_PER_SECOND) * dt);
   }
 
   function startSwapAtHalfway() {
@@ -279,6 +310,7 @@ export function createLamp({
     sinceRolesSet = 0;
     flareLeft = 0;
     flareCooldown = 0;
+    boostLeft = TEAM_BOOST_SECONDS;
     events.push(BIG);
   }
 
@@ -287,10 +319,10 @@ export function createLamp({
     else if (secondsLeft <= 0) result = NONE;
   }
 
-  function journey(inputs, fresh, dt) {
+  function journey(inputs, dt) {
     secondsLeft -= dt;
     sinceRolesSet += dt;
-    tendLamp(inputs[lampCarrier()], fresh[lampCarrier()], dt);
+    tendLamp(inputs[lampCarrier()], dt);
     steer(inputs[guide()], dt);
     walk(dt);
     startSwapAtHalfway();
@@ -300,9 +332,8 @@ export function createLamp({
   function update(givenInputs, dt) {
     const inputs = bothPlayers(givenInputs);
     if (result !== null) return;
-    const fresh = freshActions(inputs);
     if (swapLeft > 0) swapLeft -= dt;
-    else journey(inputs, fresh, dt);
+    else journey(inputs, dt);
   }
 
   function screenY(distance) {
@@ -432,6 +463,22 @@ export function createLamp({
     if (oil > 0) drawHalo(ctx, lamp.x, lamp.y, LAMP_HALO_LEAST + LAMP_HALO_PER_OIL * oil);
   }
 
+  function drawFlareBurst(ctx, x) {
+    if (flareLeft <= 0) return;
+    const share = 1 - flareLeft / FLARE_SECONDS;
+    const lamp = lampSpot(x);
+    [0, FLARE_BURST.sharePerRing].forEach((delay) => {
+      const ring = share - delay;
+      if (ring < 0) return;
+      drawHalo(
+        ctx,
+        lamp.x,
+        lamp.y,
+        lerp(FLARE_BURST.fromRadius, FLARE_BURST.toRadius, ring / (1 - delay)),
+      );
+    });
+  }
+
   function drawFamily(ctx) {
     const x = sceneX(snap(familyX));
     const donkeyX = x + DONKEY_OFFSET_X;
@@ -442,6 +489,7 @@ export function createLamp({
       walker("joseph", x + JOSEPH_OFFSET_X, FEET_Y - PERSON_HALF_HEIGHT, JOSEPH_GAIT),
     ];
     drawLampGlow(ctx, x);
+    drawFlareBurst(ctx, x);
     family.forEach((member) => drawCast(ctx, member, travelled));
     drawSprite(ctx, "lamp", lamp.x, lamp.y, FAMILY_SCALE);
   }
@@ -469,10 +517,19 @@ export function createLamp({
     drawSecondsLeft(ctx, secondsLeft, seconds);
     drawMeter(ctx, { ...PROGRESS, fraction: clamp(travelled / pathLength, 0, 1) });
     drawHeading(ctx, headingWords());
+    if (result === null) drawTeamMeter(ctx);
     if (result === BOTH) drawScoreRow(ctx, Math.ceil(secondsLeft));
   }
 
+  function drawTeamMeter(ctx) {
+    drawMeter(ctx, { ...TEAM_METER, fraction: boostLeft > 0 ? 1 : team });
+    const words = boostLeft > 0 ? TEAM_WORDS.boosted : TEAM_WORDS.building;
+    const x = TEAM_METER.x + TEAM_METER.width / 2;
+    drawText(ctx, words, x, TEAM_METER.y + 2 * TEAM_METER.height, TEAM_METER.color);
+  }
+
   function headingWords() {
+    if (swapLeft > 0 && result === null) return SWAP_HEADING;
     if (result === BOTH) return `Egypt! ${Math.ceil(secondsLeft)} to spare`;
     if (result === NONE) return "Dawn came";
     return stretch().label;
@@ -508,7 +565,21 @@ export function createLamp({
     drawChevron(ctx, x, FEET_Y - PERSON_HALF_HEIGHT, -direction, color);
   }
 
+  function roleIconY(player) {
+    return laneY(player) + ROLE_ICON.offsetY;
+  }
+
+  function drawLampPass(ctx) {
+    const share = clamp(1 - swapLeft / SWAP_SECONDS, 0, 1);
+    const arc = Math.sin(Math.PI * share);
+    const x = ROLE_X + arc * LAMP_PASS.arcSideways;
+    const y = lerp(roleIconY(guide()), roleIconY(lampCarrier()), smoothStep(share));
+    drawHalo(ctx, x, y - arc * LAMP_PASS.arcHeight, LAMP_PASS.haloRadius);
+    drawSprite(ctx, "lamp", x, y - arc * LAMP_PASS.arcHeight, ROLE_ICON.scale);
+  }
+
   function drawSwap(ctx) {
+    drawLampPass(ctx);
     drawText(ctx, "Swap!", SCENE_CENTER_X, SWAP_Y, WORD_COLORS.heading);
     [GOLD, BLUE].forEach((player, line) => {
       const job = player === lampCarrier() ? "lamp" : "guide";
@@ -535,6 +606,8 @@ export function createLamp({
     draw,
     winner: () => result,
     progress: () => distanceWalkedWell,
+    team: () => team,
+    boosted: () => boostLeft > 0,
     oil: () => oil,
     reach,
     travelled: () => travelled,

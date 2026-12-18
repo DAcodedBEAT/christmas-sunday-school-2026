@@ -15,7 +15,7 @@ import {
 } from "../stage.js";
 import { BAD, BIG, GOOD, createEventLog } from "./events.js";
 import { bothPlayers } from "./inputs.js";
-import { lerp } from "./blend.js";
+import { catchUpShare, lerp } from "./blend.js";
 
 const LEFT = -1;
 const RIGHT = 1;
@@ -40,6 +40,15 @@ const RETURN_SPEED_PER_PIXEL_STRAYED = 0.6;
 const LEAVING_SPEED = 260;
 const SHEPHERD_SPEED = 480;
 const REACH = 70;
+const HOOK_SPEED = 520;
+const HOOK_REACH = 260;
+const HOOK_REACH_PER_STREAK = 55;
+const HOOK_STREAK_REACH_CAP = 3;
+const DOUBLE_HOOK_STREAK = 4;
+const MILESTONE_STREAK = 3;
+const WHIFF_SECONDS = 0.45;
+const CATCH_UP_LIMIT = 0.5;
+const CATCH_UP_DEAD_BAND = 1;
 const STILL_TILT = 0.25;
 const STILL_ENERGY = 0.15;
 
@@ -94,8 +103,11 @@ const COUNT = { x: 110, offsetY: -25 };
 const BRING_HINT_SECONDS = 6;
 const BRING_HINT_LONGEST_SECONDS = 12;
 const CAUGHT_MESSAGE_SECONDS = 2;
-const BRING_WORDS = "Bring them back";
+const BRING_WORDS = "Flick to hook";
 const STILL_WORDS = "Be still";
+const CROOK_SHOW_SECONDS = 0.25;
+const CROOK = { height: 2 * PIXEL, rise: 55, color: PALETTE.brown };
+const STREAK = { offsetY: -50, fromStreak: 2, color: PALETTE.gold };
 const HINT_COLOR = PALETTE.light;
 const HINT_IN_LIGHT_COLOR = PALETTE.night1;
 const SHEEP_TROT = { kind: "walk", stepSeconds: 0.3, stride: 0 };
@@ -155,6 +167,7 @@ function moving(input, energyBefore) {
   return (
     input.pressed ||
     input.action ||
+    input.swing ||
     Math.abs(input.x) > STILL_TILT ||
     shaking(input.energy, energyBefore)
   );
@@ -178,6 +191,18 @@ function lostEdge(side) {
   return side === LEFT ? LANE_LEFT + LOST_EDGE_MARGIN : LANE_RIGHT - LOST_EDGE_MARGIN;
 }
 
+function aimedAt(lane, sheep) {
+  return Math.sign(sheep.x - lane.shepherdX) || lane.facing;
+}
+
+function nearestTo(lane, flock) {
+  const distance = (sheep) => Math.abs(sheep.x - lane.shepherdX);
+  return flock.reduce(
+    (best, sheep) => (!best || distance(sheep) < distance(best) ? sheep : best),
+    null,
+  );
+}
+
 function beyond(x, edge, side) {
   return side * (x - edge) >= 0;
 }
@@ -192,6 +217,10 @@ function freshLane(flockSize) {
     caughtAt: -Infinity,
     turnedBack: 0,
     energy: 0,
+    streak: 0,
+    hookedAt: -Infinity,
+    hookReach: 0,
+    readyAt: 0,
   };
 }
 
@@ -357,6 +386,7 @@ export function createWatch({
     if (settling || lane.caughtInLight === sky.index || !moving(input, lane.energy)) return;
     lane.caughtInLight = sky.index;
     lane.caughtAt = elapsed;
+    lane.streak = 0;
     loseOneFromFold(lane);
     events.push(BAD, playerOf(lane));
   }
@@ -376,6 +406,53 @@ export function createWatch({
     lane.turnedBack += 1;
   }
 
+  function hookReach(lane) {
+    const streakReach = Math.min(lane.streak, HOOK_STREAK_REACH_CAP) * HOOK_REACH_PER_STREAK;
+    const rival = lanes[1 - playerOf(lane)];
+    const gap = rival.safe - lane.safe;
+    const catchUp = catchUpShare(gap, flockSize, {
+      limit: CATCH_UP_LIMIT,
+      deadBand: CATCH_UP_DEAD_BAND,
+    });
+    return (HOOK_REACH + streakReach) * (1 + catchUp);
+  }
+
+  function hookTargets(lane, reach) {
+    const strays = lane.field.filter(
+      (sheep) => sheep.state === STRAYING && Math.abs(sheep.x - lane.shepherdX) <= reach,
+    );
+    const sides = lane.streak >= DOUBLE_HOOK_STREAK ? [LEFT, RIGHT] : [lane.facing];
+    const aimed = (side) => strays.filter((sheep) => aimedAt(lane, sheep) === side);
+    return sides.map((side) => nearestTo(lane, aimed(side))).filter(Boolean);
+  }
+
+  function flingHome(sheep) {
+    sheep.state = RETURNING;
+    sheep.speed = HOOK_SPEED;
+    sheep.hooked = true;
+  }
+
+  function hookSucceeded(lane, caught) {
+    caught.forEach(flingHome);
+    lane.turnedBack += caught.length;
+    lane.streak += 1;
+    const player = playerOf(lane);
+    events.push(GOOD, player);
+    if (lane.streak % MILESTONE_STREAK === 0 || caught.length > 1) events.push(BIG, player);
+  }
+
+  function hook(lane) {
+    if (elapsed < lane.readyAt) return;
+    const reach = hookReach(lane);
+    const caught = hookTargets(lane, reach);
+    lane.hookedAt = elapsed;
+    lane.hookReach = reach;
+    if (caught.length > 0) return hookSucceeded(lane, caught);
+    if (!lane.field.some((sheep) => sheep.state === STRAYING)) return;
+    lane.streak = 0;
+    lane.readyAt = elapsed + WHIFF_SECONDS;
+  }
+
   function stray(lane, sheep, dt) {
     sheep.x += sheep.side * sheep.speed * dt;
     if (Math.abs(sheep.x - lane.shepherdX) <= REACH) turnBack(lane, sheep);
@@ -384,6 +461,7 @@ export function createWatch({
 
   function loseStray(lane, sheep) {
     sheep.state = LOST;
+    lane.streak = 0;
     events.push(BAD, playerOf(lane));
   }
 
@@ -393,7 +471,7 @@ export function createWatch({
     sheep.state = HOME;
     lane.safe += 1;
     sheepBroughtHome += 1;
-    events.push(GOOD, playerOf(lane));
+    if (!sheep.hooked) events.push(GOOD, playerOf(lane));
   }
 
   function moveSheep(lane, sheep, dt) {
@@ -407,9 +485,14 @@ export function createWatch({
     return sheep.state !== HOME && onLane;
   }
 
+  function tendOutOfLight(lane, input, dt) {
+    walk(lane, input, dt);
+    if (input.swing) hook(lane);
+  }
+
   function tend(lane, input, sky, dt) {
     if (sky.phase === LIGHT) watchForMovement(lane, input, sky);
-    else walk(lane, input, dt);
+    else tendOutOfLight(lane, input, dt);
     lane.energy = input.energy;
     lane.field.forEach((sheep) => moveSheep(lane, sheep, dt));
     lane.field = lane.field.filter(stillInField);
@@ -473,6 +556,25 @@ export function createWatch({
     drawCast(ctx, shepherd, elapsed);
   }
 
+  function drawCrook(ctx, lane, middle) {
+    if (elapsed - lane.hookedAt > CROOK_SHOW_SECONDS) return;
+    const length = lane.hookReach;
+    const x = lane.facing === RIGHT ? lane.shepherdX : lane.shepherdX - length;
+    fillBlock(ctx, {
+      x,
+      y: middle + FEET_OFFSET - CROOK.rise,
+      width: length,
+      height: CROOK.height,
+      color: CROOK.color,
+    });
+  }
+
+  function drawStreak(ctx, lane, middle) {
+    if (lane.streak < STREAK.fromStreak) return;
+    const words = `x${lane.streak}`;
+    drawText(ctx, words, lane.shepherdX, middle + STREAK.offsetY, STREAK.color);
+  }
+
   function messageFor(lane, sky) {
     if (elapsed - lane.caughtAt < CAUGHT_MESSAGE_SECONDS)
       return { words: STILL_WORDS, color: WORD_COLORS.warning };
@@ -503,7 +605,9 @@ export function createWatch({
     drawFoldSheep(ctx, lane, middle, sky);
     drawFence(ctx, middle);
     drawField(ctx, lane, middle);
+    drawCrook(ctx, lane, middle);
     drawShepherd(ctx, lane, middle, sky);
+    drawStreak(ctx, lane, middle);
     drawWords(ctx, lane, sky, player);
     ctx.restore();
   }
@@ -520,6 +624,11 @@ export function createWatch({
     winner: () => result,
     progress: () => sheepBroughtHome,
     safeSheep: () => lanes.map((lane) => lane.safe),
+    shepherdsAt: () => lanes.map((lane) => lane.shepherdX),
+    strayingAt: () =>
+      lanes.map((lane) =>
+        lane.field.filter((sheep) => sheep.state === STRAYING).map((sheep) => sheep.x),
+      ),
     lightShining: () => skyAt(lightTimes, elapsed).phase === LIGHT,
     takeEvents: events.take,
     longestSeconds: seconds,

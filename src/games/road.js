@@ -40,6 +40,9 @@ const STUMBLE_SETBACK = 110;
 const TIE_SHARE_OF_ROAD = 0.01;
 const SPACING_JITTER = 0.4;
 const CLEAR_ROAD_BEFORE_TOWN = 400;
+const CLEARS_FOR_BOOST = 3;
+const BOOST_SECONDS = 3;
+const BOOST_SPEED = 1.3;
 
 const ROCK = "rock";
 const STREAM = "stream";
@@ -119,9 +122,19 @@ const TOWN_HALO_RADIUS = 150;
 const TOWN_HALO_HEIGHT = 40;
 
 const LABEL_SECONDS = 2.5;
-const HINT_WORDS = "Jump!";
-const HINT_DISTANCE = 600;
+const JUMP_WORDS = "Jump!";
 const STUMBLE_WORDS = "Stumble!";
+const BOOST_WORDS = "Boost!";
+const READY_WORDS = "Get ready...";
+const READY_DISTANCE = 480;
+const JUMP_CUE_DISTANCE = 240;
+const SPARKLES = [
+  { behind: 30, height: 15, phase: 0 },
+  { behind: 60, height: 40, phase: 2 },
+  { behind: 90, height: 25, phase: 4 },
+];
+const SPARKLE_WOBBLE = 10;
+const SPARKLE_SPEED = 12;
 
 function walkingSpeed(energy) {
   const effort = (energy - RESTING_ENERGY) / (STRIDING_ENERGY - RESTING_ENERGY);
@@ -133,7 +146,8 @@ function newTraveller() {
     distance: 0,
     sinceJump: Infinity,
     stumbleLeft: 0,
-    actionHeld: false,
+    clears: 0,
+    boostLeft: 0,
     nextObstacle: 0,
     stretch: 0,
     sinceStretch: 0,
@@ -142,6 +156,10 @@ function newTraveller() {
 
 function airborne(traveller) {
   return traveller.sinceJump < JUMP_SECONDS;
+}
+
+function boosting(traveller) {
+  return traveller.boostLeft > 0;
 }
 
 function readyToJump(traveller) {
@@ -212,7 +230,16 @@ function drawStream(ctx, x, centre) {
   });
 }
 
+function drawSparkles(ctx, centre, traveller) {
+  if (!boosting(traveller)) return;
+  SPARKLES.forEach(({ behind, height, phase }) => {
+    const wobble = Math.sin(traveller.boostLeft * SPARKLE_SPEED + phase) * SPARKLE_WOBBLE;
+    drawSprite(ctx, "spark", GROUP_X - behind, centre + FEET - height + wobble);
+  });
+}
+
 function drawTravellers(ctx, centre, traveller) {
+  drawSparkles(ctx, centre, traveller);
   drawCast(ctx, travellersActor(centre, traveller), travellerClocks(traveller));
 }
 
@@ -258,15 +285,30 @@ export function createRoad({
     return laid;
   }
 
-  function startJumpOnFreshPress(traveller, action) {
-    const fresh = action && !traveller.actionHeld;
-    traveller.actionHeld = action;
-    if (fresh && readyToJump(traveller)) traveller.sinceJump = 0;
+  function startJumpOnSwing(traveller, swing) {
+    if (swing && readyToJump(traveller)) traveller.sinceJump = 0;
   }
 
   function stride(traveller, energy, gap, dt) {
     if (traveller.stumbleLeft > 0) return 0;
-    return walkingSpeed(energy) * (1 + catchUpShare(gap, roadLength, CATCH_UP)) * dt;
+    const boost = boosting(traveller) ? BOOST_SPEED : 1;
+    return walkingSpeed(energy) * (1 + catchUpShare(gap, roadLength, CATCH_UP)) * boost * dt;
+  }
+
+  function clearObstacle(traveller, player) {
+    traveller.clears += 1;
+    events.push(GOOD, player);
+    if (traveller.clears < CLEARS_FOR_BOOST) return;
+    traveller.clears = 0;
+    traveller.boostLeft = BOOST_SECONDS;
+    events.push(BIG, player);
+  }
+
+  function stumble(traveller, player) {
+    traveller.clears = 0;
+    traveller.boostLeft = 0;
+    traveller.stumbleLeft = STUMBLE_SECONDS;
+    events.push(BAD, player);
   }
 
   function meetObstacle(traveller, from, to, player) {
@@ -275,9 +317,11 @@ export function createRoad({
     const touched = !airborne(traveller) && from <= obstacle.end;
     if (!touched && to <= obstacle.end) return to;
     traveller.nextObstacle += 1;
-    events.push(touched ? BAD : GOOD, player);
-    if (!touched) return to;
-    traveller.stumbleLeft = STUMBLE_SECONDS;
+    if (!touched) {
+      clearObstacle(traveller, player);
+      return to;
+    }
+    stumble(traveller, player);
     return Math.max(Math.min(to, obstacle.at) - STUMBLE_SETBACK, 0);
   }
 
@@ -289,12 +333,13 @@ export function createRoad({
   }
 
   function move(traveller, input, gap, dt, player) {
-    startJumpOnFreshPress(traveller, Boolean(input.action));
+    startJumpOnSwing(traveller, input.swing);
     const from = traveller.distance;
     const to = Math.min(from + stride(traveller, input.energy, gap, dt), roadLength);
     traveller.distance = meetObstacle(traveller, from, to, player);
     traveller.sinceJump += dt;
     traveller.stumbleLeft = Math.max(traveller.stumbleLeft - dt, 0);
+    traveller.boostLeft = Math.max(traveller.boostLeft - dt, 0);
     noteStretch(traveller, dt, player);
   }
 
@@ -357,15 +402,23 @@ export function createRoad({
     ctx.restore();
   }
 
-  function firstObstacleIsNear(traveller) {
-    const first = obstacles[0];
-    if (!first || traveller.nextObstacle > 0) return false;
-    return first.at - traveller.distance <= HINT_DISTANCE;
+  function distanceToObstacle(traveller) {
+    const next = obstacles[traveller.nextObstacle];
+    return next ? next.at - traveller.distance : Infinity;
+  }
+
+  function obstacleCue(traveller) {
+    if (airborne(traveller)) return null;
+    const ahead = distanceToObstacle(traveller);
+    if (ahead <= JUMP_CUE_DISTANCE) return { words: JUMP_WORDS };
+    return ahead <= READY_DISTANCE ? { words: READY_WORDS } : null;
   }
 
   function captionFor(traveller) {
     if (traveller.stumbleLeft > 0) return { words: STUMBLE_WORDS, color: WORD_COLORS.warning };
-    if (firstObstacleIsNear(traveller)) return { words: HINT_WORDS };
+    if (boosting(traveller)) return { words: BOOST_WORDS };
+    const cue = obstacleCue(traveller);
+    if (cue) return cue;
     if (traveller.sinceStretch < LABEL_SECONDS && result === null) {
       return { words: STRETCHES[traveller.stretch].name };
     }
@@ -392,6 +445,8 @@ export function createRoad({
     winner: () => result,
     progress: () => travellers.reduce((total, traveller) => total + traveller.distance, 0),
     distances: () => travellers.map((traveller) => traveller.distance),
+    obstacleGaps: () => travellers.map(distanceToObstacle),
+    boosts: () => travellers.map((traveller) => traveller.boostLeft),
     takeEvents: events.take,
     longestSeconds: seconds,
   };

@@ -10,7 +10,7 @@ const LEAN_AFTER_PICK_UP = 0.35;
 const FLAIL_EVERY_SECONDS = 0.3;
 const FLAILING_SHARE_OF_ROAD = 0.8;
 const SEEDS = [1, 2, 3, 4, 5];
-const ROAD_LENGTH = 8000;
+const ROAD_LENGTH = 9000;
 const STRETCH_COUNT = 3;
 const NO_BUMPS = { bumpEvery: 1e9 };
 const STEADY_GAIN = 3;
@@ -20,7 +20,7 @@ const SLOPPY_LAG_SECONDS = 0.4;
 const PRESS_EVERY_SECONDS = 0.25;
 const IGNORE_SECONDS = 8;
 
-const idle = { pressed: false, action: false, x: 0, energy: 0 };
+const idle = { pressed: false, action: false, swing: false, x: 0, energy: 0 };
 
 function seeded(seed) {
   let state = seed;
@@ -44,6 +44,7 @@ function tilting(gain) {
     pressed: true,
     x: Math.max(-1, Math.min(1, -gain * lean)),
     action: pressingNowAndThen(time),
+    swing: pressingNowAndThen(time),
   });
 }
 
@@ -53,6 +54,7 @@ function tapping(deadZone) {
     pressed: true,
     x: Math.abs(lean) > deadZone ? -Math.sign(lean) : 0,
     action: pressingNowAndThen(time),
+    swing: pressingNowAndThen(time),
   });
 }
 
@@ -66,14 +68,41 @@ function lagging(script, lagSeconds) {
 }
 
 const steady = tilting(STEADY_GAIN);
+
+function scoopingAfter(delay) {
+  const game = gifts();
+  let droppedAt = null;
+  const script = (time, lean) => {
+    if (droppedAt === null && game.drops()[0] > 0) droppedAt = time;
+    const swing = droppedAt !== null && time >= droppedAt + delay;
+    return { ...waitingFor(IGNORE_SECONDS, steady)(time, lean), pressed: true, swing };
+  };
+  return { game, script };
+}
+const KICK_THAT_CAN_BE_SEEN = 0.1;
+
+function bracing() {
+  let before = 0;
+  return (time, lean) => {
+    const kicked = Math.abs(lean - before) > KICK_THAT_CAN_BE_SEEN;
+    before = lean;
+    return { ...tilting(STEADY_GAIN)(time, lean), swing: kicked };
+  };
+}
 const keys = tapping(KEY_DEAD_ZONE);
 const still = () => idle;
 const steadyLate = waitingFor(IGNORE_SECONDS, steady);
-const holdingAction = (time, lean) => ({ ...steadyLate(time, lean), action: true });
+const holdingAction = (time, lean) => ({ ...steadyLate(time, lean), action: true, swing: false });
 
 function flailing(time) {
   const side = Math.floor(time / FLAIL_EVERY_SECONDS) % 3;
-  return { ...idle, pressed: true, x: side - 1, action: pressingNowAndThen(time) };
+  return {
+    ...idle,
+    pressed: true,
+    x: side - 1,
+    action: pressingNowAndThen(time),
+    swing: pressingNowAndThen(time),
+  };
 }
 
 function waitingFor(seconds, script) {
@@ -142,19 +171,19 @@ test("ignoring the lean drops a gift, and a drop costs time", () => {
   assert.ok(late >= clean + PICK_UP_SECONDS, `${late} vs ${clean}`);
 });
 
-test("a held action button picks the gift up as well as a fresh press", () => {
+test("a held action button alone does not scoop, a fresh swing does", () => {
   const game = gifts({ seconds: 20 });
   play(game, [holdingAction, steadyLate]);
   const [held, pressed] = game.distances();
   assert.equal(game.drops()[0], 1);
-  assert.ok(held >= pressed, `${held} vs ${pressed}`);
+  assert.ok(held < pressed, `${held} vs ${pressed}`);
 });
 
 test("after a pick-up the load still leans towards the side it fell", () => {
   const game = gifts();
   let leanBeforeDrop = 0;
   let leanAfterPickUp = 0;
-  play(game, [(time) => ({ ...still(time), action: true }), still], {
+  play(game, [(time) => ({ ...still(time), action: true, swing: true }), still], {
     limit: IGNORE_SECONDS * 2,
     onFrame: () => {
       const lean = game.leans()[0];
@@ -286,4 +315,48 @@ test("a run with no input never exceeds its longest time", () => {
   });
   assert.equal(createGifts().longestSeconds, 55);
   assert.equal(createGifts({ seconds: 30 }).longestSeconds, 30);
+});
+
+test("flicking after the gift lands scoops faster than flicking while it falls", () => {
+  const afterLanding = scoopingAfter(0.5);
+  const whileFalling = scoopingAfter(0);
+  const landed = afterLanding.game;
+  const rushed = whileFalling.game;
+  const landedTime = play(landed, [afterLanding.script, still]);
+  const rushedTime = play(rushed, [whileFalling.script, still]);
+  assert.equal(landed.drops()[0], 1);
+  assert.ok(landedTime < rushedTime, `${landedTime} vs ${rushedTime}`);
+});
+
+test("a flick just after a bump braces the load, and three in a row give a boost", () => {
+  const game = gifts();
+  let boosted = false;
+  play(game, [bracing(), steady], {
+    onFrame: () => {
+      boosted ||= game.boosts()[0] > 0;
+    },
+  });
+  assert.ok(boosted);
+  assert.equal(game.drops()[0], 0);
+});
+
+test("a steady player who braces beats an equally steady one who does not", () => {
+  const unbraced = (time, lean) => ({ ...steady(time, lean), swing: false });
+  SEEDS.forEach((seed) => {
+    const game = createGifts({ random: seeded(seed) });
+    play(game, [bracing(), unbraced]);
+    assert.equal(game.winner(), 0);
+  });
+});
+
+test("flicking at the wrong moment locks bracing for a moment", () => {
+  const mashing = (time, lean) => ({ ...steady(time, lean), swing: true });
+  const game = gifts();
+  let boosted = false;
+  play(game, [mashing, steady], {
+    onFrame: () => {
+      boosted ||= game.boosts()[0] > 0;
+    },
+  });
+  assert.equal(boosted, false);
 });

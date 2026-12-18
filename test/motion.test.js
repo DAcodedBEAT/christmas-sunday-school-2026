@@ -1,0 +1,68 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { nextShake, shakeEnergy, STILL_SHAKE, tiltSteering } from "../src/input/motion.js";
+
+const SECONDS_PER_REPORT = 0.015;
+const STREAM_SECONDS = 3;
+
+function streamEnergies(accelerationAt) {
+  let shake = STILL_SHAKE;
+  const energies = [];
+  for (let seconds = 0; seconds < STREAM_SECONDS; seconds += SECONDS_PER_REPORT) {
+    shake = nextShake(shake, accelerationAt(seconds), SECONDS_PER_REPORT);
+    energies.push(shakeEnergy(shake));
+  }
+  return energies;
+}
+
+function lastSecondOf(energies) {
+  return energies.slice(-Math.round(1 / SECONDS_PER_REPORT));
+}
+
+function tiltedGravity(degrees) {
+  const radians = (degrees * Math.PI) / 180;
+  return { x: Math.sin(radians), y: 0, z: Math.cos(radians) };
+}
+
+function jitter(seconds) {
+  return Math.round(seconds / SECONDS_PER_REPORT) % 2 === 0 ? 0.001 : -0.001;
+}
+
+test("holding still gives about zero energy in any orientation", () => {
+  const orientations = [
+    { x: 0, y: 0, z: 1 },
+    { x: 0, y: 0, z: -1 },
+    { x: 1, y: 0, z: 0 },
+    { x: 0, y: -1, z: 0 },
+    { x: 0.577, y: 0.577, z: 0.577 },
+  ];
+  for (const gravity of orientations) {
+    const energies = streamEnergies((seconds) => ({ ...gravity, x: gravity.x + jitter(seconds) }));
+    assert.ok(Math.max(...energies) < 0.05, JSON.stringify(gravity));
+  }
+});
+
+test("hard shaking approaches full energy", () => {
+  const shaking = (seconds) => ({ x: 2.5 * Math.sin(2 * Math.PI * 5 * seconds), y: 0, z: 1 });
+  assert.ok(Math.min(...lastSecondOf(streamEnergies(shaking))) > 0.95);
+});
+
+test("gentle rocking of 20 degrees each way at 1 Hz lands in the gentle band", () => {
+  const rocking = (seconds) => tiltedGravity(20 * Math.sin(2 * Math.PI * seconds));
+  const energies = lastSecondOf(streamEnergies(rocking));
+  assert.ok(Math.min(...energies) >= 0.15, `min ${Math.min(...energies)}`);
+  assert.ok(Math.max(...energies) <= 0.5, `max ${Math.max(...energies)}`);
+});
+
+test("tilting left steers negative and tilting right steers positive", () => {
+  assert.ok(tiltSteering(tiltedGravity(-30), "x", 1) < -0.9);
+  assert.ok(tiltSteering(tiltedGravity(30), "x", 1) > 0.9);
+  assert.ok(tiltSteering(tiltedGravity(30), "x", -1) < -0.9);
+});
+
+test("small tilts fall inside the dead zone and steering stays within -1..1", () => {
+  assert.equal(tiltSteering(tiltedGravity(3), "x", 1), 0);
+  assert.equal(tiltSteering(tiltedGravity(-3), "x", 1), 0);
+  assert.equal(tiltSteering(tiltedGravity(90), "x", 1), 1);
+  assert.equal(tiltSteering({ x: 0, y: 0, z: 0 }, "x", 1), 0);
+});

@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { notesStartingBetween, pitchToHertz, tuneSeconds } from "../src/music/notation.js";
+import {
+  hitsStartingBetween,
+  notesStartingBetween,
+  pitchToHertz,
+  transpose,
+  tuneSeconds,
+} from "../src/music/notation.js";
 
 const twoSecondTune = { beatsPerMinute: 60, beatsPerBar: 2, melody: "C4:1 rest:0.5 D4:0.5" };
 
@@ -58,4 +64,34 @@ test("a window spanning several loops finds every repeat", () => {
 
 test("a note exactly at the end of a window waits for the next window", () => {
   assert.deepEqual(notesStartingBetween(twoSecondTune, "melody", 1.6, 2), []);
+});
+
+test("transposing moves a pitch by semitones across octaves", () => {
+  assert.equal(transpose("G2", 12), "G3");
+  assert.equal(transpose("G2", 7), "D3");
+  assert.equal(pitchToHertz(transpose("Bb2", 7)), pitchToHertz("F3"));
+});
+
+test("drum hits keep their names and take their place in the bar", () => {
+  const beat = { beatsPerMinute: 60, melody: "C4:2", drums: "kick:0.5 hat:0.5 snare:1" };
+  const hits = hitsStartingBetween(beat, "drums", 0, 2).map((hit) => [hit.pitch, hit.start]);
+  assert.deepEqual(hits, [
+    ["kick", 0],
+    ["hat", 0.5],
+    ["snare", 1],
+  ]);
+});
+
+test("swing delays the off-beat and leaves the beat and the loop length alone", () => {
+  const swung = { beatsPerMinute: 60, swing: 0.75, melody: "C4:0.5 D4:0.5 E4:1" };
+  const notes = notesStartingBetween(swung, "melody", 0, 2);
+  assert.deepEqual(
+    notes.map((note) => [note.start, note.duration]),
+    [
+      [0, 0.75],
+      [0.75, 0.25],
+      [1, 1],
+    ],
+  );
+  assert.equal(tuneSeconds(swung), 2);
 });

@@ -796,3 +796,158 @@ body {
     display: none;
   }
 }
+
+#preflight {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2cqh;
+  padding: 2cqh 3cqw;
+  background: var(--wall);
+  box-shadow: inset 0 0 0 calc(var(--px) * 2) var(--lead);
+}
+
+#preflight[hidden] {
+  display: none;
+}
+
+.pf-title {
+  font: 6cqh/1 var(--display);
+  color: var(--gold);
+}
+
+.pf-columns {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2cqw;
+}
+
+.pf-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1cqh;
+}
+
+.pf-row {
+  padding: 0.8cqh 1cqw;
+  background: var(--lead);
+  box-shadow: 0 0 0 var(--px) var(--stone);
+}
+
+.pf-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font: 4.2cqh/1.1 var(--display);
+}
+
+.pf-status {
+  padding: 0 0.8cqw;
+  color: var(--lead);
+}
+
+.pf-status[data-status="OK"] {
+  background: var(--green);
+}
+
+.pf-status[data-status="CHECK"] {
+  background: var(--gold);
+}
+
+.pf-status[data-status="MISSING"] {
+  background: var(--ruby);
+  color: var(--ink);
+}
+
+.pf-advice {
+  font-size: 3cqh;
+  line-height: 1.15;
+}
+
+.pf-live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6cqh 1.5cqw;
+}
+
+.pf-live:empty {
+  display: none;
+}
+
+.pf-keys,
+.pf-meter {
+  display: flex;
+  align-items: center;
+  gap: 0.5cqw;
+  font-size: 3cqh;
+}
+
+.pf-key {
+  min-width: 4cqh;
+  padding: 0 0.6cqw;
+  text-align: center;
+  font: 3.4cqh/1.2 var(--display);
+  color: var(--stone);
+  box-shadow: 0 0 0 var(--px) var(--stone);
+}
+
+.pf-key.lit.gold {
+  color: var(--lead);
+  background: var(--gold);
+}
+
+.pf-key.lit.blue {
+  color: var(--lead);
+  background: var(--blue);
+}
+
+.pf-bar {
+  width: 12cqw;
+  height: 2.4cqh;
+  background: var(--wall-light);
+  box-shadow: 0 0 0 var(--px) var(--stone);
+}
+
+.pf-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--green);
+}
+
+.pf-note {
+  font-size: 3cqh;
+  color: var(--sand);
+}
+
+.pf-verdict {
+  padding: 1cqh 1.5cqw;
+  font: 5.4cqh/1.1 var(--display);
+  color: var(--lead);
+  background: var(--ruby);
+}
+
+.pf-verdict[data-ready="true"] {
+  background: var(--green);
+}
+
+.pf-help {
+  font-size: 3cqh;
+  color: var(--sand);
+}
+
+.pf-label {
+  white-space: nowrap;
+}
+
+.pf-head .pf-live {
+  flex-wrap: nowrap;
+}
+
+.pf-head .pf-bar {
+  width: 7cqw;
+}

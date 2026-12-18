@@ -9,6 +9,7 @@ import { createJoyConInput } from "./input/joycon.js";
 import { createKeyboardInput } from "./input/keyboard.js";
 import { difficultyLevel, helpedInputs, pacedGame } from "./pacing.js";
 import { createParticles } from "./particles.js";
+import { createPreflightCheck } from "./preflight-check.js";
 import { questions } from "./quiz.js";
 import { createRoom, roomPartsFor } from "./room.js";
 import { BOTH, winnersOf } from "./scoring.js";
@@ -54,6 +55,14 @@ const sparkles = createParticles();
 const calmMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const backdrop = createBackdrop({ canvas: document.querySelector("#sky"), calmMotion });
 const room = createRoom(roomPartsFor(window));
+const preflight = createPreflightCheck({
+  target: window,
+  doc: document,
+  joyCons,
+  gamepads,
+  room,
+  playChime: SOUNDS.chime,
+});
 const session = createSession({
   steps,
   createGame: (game) => createGame(pacedGame(game, difficultyLevel(secondsAheadOfPlan()))),
@@ -230,6 +239,7 @@ function frame(now) {
   renderWhenControlsChange();
   views.showRoomVolume(session.snapshot().shout);
   views.showInputReadout(inputs, { joyCons: joyCons.status(), gamepads: gamepads.status() }, heard);
+  preflight.update(inputs, heard, session.snapshot().shout);
   backdrop.draw(dt);
   drawDuel(session.snapshot());
   drawEffects(dt);

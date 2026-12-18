@@ -11,11 +11,16 @@ Run sheet for one 45-minute session. Keep this page open or printed.
 - [ ] Internet is not needed to play. It is only used by the "Everyone say" speech listening (see "How each round runs").
 - [ ] If the screen looks wrong after an update (for example a tiny picture in the corner), press Cmd+Shift+R in Chrome to reload fully.
 - [ ] Press the equals key (=) for full screen. If that does nothing, use Chrome's own full screen: View > Enter Full Screen.
+- [ ] Ten minutes early, press P for the Pre-flight check (see below).
 - [ ] Test once: press Space, check the clock appears, check both player keys work.
 - [ ] When Chrome asks to use the microphone (after the title), click Allow.
 - [ ] Pick two players for each game (see the game table). Aim for everyone to play about twice.
 - [ ] Set out jingle bells for the infant.
 - [ ] Turn the sound on.
+
+### Pre-flight check
+
+Press P to open a one-screen check of every input: keyboard, Joy-Cons, other controllers, microphone, speech listening, sound and full screen. Each line shows OK, CHECK or MISSING and says in plain words what to do. Open it ten minutes before the children arrive. The game keeps running underneath, and the host keys (minus, `[`, `]`, `=`) still work, so connect and calibrate while you watch it. Inside it, press M to ask Chrome for the microphone and T to play a test chime. The last line says READY or NOT READY. Press P again to close it.
 
 ### Rehearsal
 
@@ -28,20 +33,21 @@ Run sheet for one 45-minute session. Keep this page open or printed.
 
 Host keys (for you):
 
-| Key                  | What it does                                                                                                                        |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Space or Right arrow | Next step. Story card: cue the room, then move on. Game card: start the countdown. Quiz card: show the answer.                      |
-| Left arrow           | Back one card.                                                                                                                      |
-| 1                    | Gold wins this game (you decide).                                                                                                   |
-| 2                    | Blue wins this game (you decide).                                                                                                   |
-| 3                    | Both players win this game (you decide).                                                                                            |
-| 9                    | Replay this game from the start.                                                                                                    |
-| 0                    | Skip to the next card. Works on any card, including story cards.                                                                    |
-| =                    | Full screen on or off.                                                                                                              |
-| - (minus)            | Connect one Joy-Con. Press once per controller.                                                                                     |
-| [ then ]             | Calibrate Joy-Cons: `[` while held level, `]` while tilted right.                                                                   |
-| ` (backtick)         | Show or hide the live readout: controllers, and the room level, microphone and speech. For testing.                                |
-| \\ (backslash)       | Music on or off.                                                                                                                    |
+| Key                  | What it does                                                                                                   |
+| -------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Space or Right arrow | Next step. Story card: cue the room, then move on. Game card: start the countdown. Quiz card: show the answer. |
+| Left arrow           | Back one card.                                                                                                 |
+| 1                    | Gold wins this game (you decide).                                                                              |
+| 2                    | Blue wins this game (you decide).                                                                              |
+| 3                    | Both players win this game (you decide).                                                                       |
+| 9                    | Replay this game from the start.                                                                               |
+| 0                    | Skip to the next card. Works on any card, including story cards.                                               |
+| =                    | Full screen on or off.                                                                                         |
+| - (minus)            | Connect one Joy-Con. Press once per controller.                                                                |
+| [ then ]             | Calibrate Joy-Cons: `[` while held level, `]` while tilted right.                                              |
+| P                    | Pre-flight check on or off. Inside it: M asks for the microphone, T plays a test chime.                        |
+| ` (backtick)         | Show or hide the live readout: controllers, and the room level, microphone and speech. For testing.            |
+| \\ (backslash)       | Music on or off.                                                                                               |
 
 Player keys (for the two players):
 
@@ -116,16 +122,16 @@ Running a round:
 
 Story order. Pair similar ages for the duels (two first graders, or two teens, or two adults).
 
-| #   | Beat                          | Game                | Bible ref        | How it plays                                           | How it is won                                         | Level  | Best for                              | Secs | Pair                              |
-| --- | ----------------------------- | ------------------- | ---------------- | ------------------------------------------------------ | ----------------------------------------------------- | ------ | ------------------------------------- | ---- | --------------------------------- |
-| 1   | An angel visits Mary          | Stay calm           | Luke 1:28-30     | Hold still for three rounds while the room distracts   | Win the most rounds; a flinch loses the round         | Easy   | anyone, a good first game             | 42   | Similar ages                      |
-| 2   | Joseph's dream                | Remember the message | Matthew 1:20, 24 | Watch the angel's star, heart, house; repeat in order  | Remember the most messages (four rounds, longer each) | Medium | a good memory                         | 52   | Similar ages                      |
-| 3   | The road to Bethlehem         | The long road       | Luke 2:1-5       | Shake or tap to walk; jump rocks and streams           | First to Bethlehem; else the farther walker           | Medium | lots of energy                        | 55   | Similar ages                      |
-| 4   | Jesus is born                 | Rock the cradle     | Luke 2:7         | Rock in time with the lullaby; hush noisy animals      | The sleepiest baby; too rough wakes it                | Tricky | a steady hand; younger players often win | 45 | First graders                     |
-| 5   | Shepherds and the angels      | Night watch         | Luke 2:8-9       | Walk to straying sheep and send them to the fold       | Most sheep in the fold; be still when the sky lights  | Medium | quick feet and calm hands             | 50   | Similar ages                      |
-| 6   | Simeon and Anna at the temple | Two doves           | Luke 2:22-28     | Watch families cross the gate; press for baby + 2 doves | Most points; a wrong press makes you wait            | Medium | sharp eyes                            | 57   | Similar ages                      |
-| 7   | The Magi follow the star      | Gifts on the road   | Matthew 2:9-11   | Lean against the tilt to balance three gifts on a camel | First to the house with all gifts; else the farther | Tricky | a steady hand and good balance        | 55   | Similar ages                      |
-| 8   | Escape to Egypt and home      | Lamp and donkey     | Matthew 2:13-14  | One keeps the lamp lit, one guides the donkey; swap    | Co-operative: both win by reaching Egypt before dawn  | Medium | two players who work well together    | 57   | First grader with a teen, as a team |
+| #   | Beat                          | Game                 | Bible ref        | How it plays                                            | How it is won                                         | Level  | Best for                                 | Secs | Pair                                |
+| --- | ----------------------------- | -------------------- | ---------------- | ------------------------------------------------------- | ----------------------------------------------------- | ------ | ---------------------------------------- | ---- | ----------------------------------- |
+| 1   | An angel visits Mary          | Stay calm            | Luke 1:28-30     | Hold still for three rounds while the room distracts    | Win the most rounds; a flinch loses the round         | Easy   | anyone, a good first game                | 42   | Similar ages                        |
+| 2   | Joseph's dream                | Remember the message | Matthew 1:20, 24 | Watch the angel's star, heart, house; repeat in order   | Remember the most messages (four rounds, longer each) | Medium | a good memory                            | 52   | Similar ages                        |
+| 3   | The road to Bethlehem         | The long road        | Luke 2:1-5       | Shake or tap to walk; jump rocks and streams            | First to Bethlehem; else the farther walker           | Medium | lots of energy                           | 55   | Similar ages                        |
+| 4   | Jesus is born                 | Rock the cradle      | Luke 2:7         | Rock in time with the lullaby; hush noisy animals       | The sleepiest baby; too rough wakes it                | Tricky | a steady hand; younger players often win | 45   | First graders                       |
+| 5   | Shepherds and the angels      | Night watch          | Luke 2:8-9       | Walk to straying sheep and send them to the fold        | Most sheep in the fold; be still when the sky lights  | Medium | quick feet and calm hands                | 50   | Similar ages                        |
+| 6   | Simeon and Anna at the temple | Two doves            | Luke 2:22-28     | Watch families cross the gate; press for baby + 2 doves | Most points; a wrong press makes you wait             | Medium | sharp eyes                               | 57   | Similar ages                        |
+| 7   | The Magi follow the star      | Gifts on the road    | Matthew 2:9-11   | Lean against the tilt to balance three gifts on a camel | First to the house with all gifts; else the farther   | Tricky | a steady hand and good balance           | 55   | Similar ages                        |
+| 8   | Escape to Egypt and home      | Lamp and donkey      | Matthew 2:13-14  | One keeps the lamp lit, one guides the donkey; swap     | Co-operative: both win by reaching Egypt before dawn  | Medium | two players who work well together       | 57   | First grader with a teen, as a team |
 
 Notes:
 
@@ -169,14 +175,14 @@ The measured estimate is about 39 minutes. It uses generous allowances for rules
 
 The planned schedule on the pace clock is about 44 minutes:
 
-| Part                                | Planned               |
-| ----------------------------------- | --------------------- |
-| Title and rules                     | 3 min                 |
-| Eight story cards (1.5 min each)    | 12 min                |
-| Eight games (2.25 min each)         | 18 min                |
-| Quiz (50 seconds a statement)       | 6.7 min               |
-| Closing                             | 4.5 min               |
-| Total                               | 44 min (1 min spare)  |
+| Part                             | Planned              |
+| -------------------------------- | -------------------- |
+| Title and rules                  | 3 min                |
+| Eight story cards (1.5 min each) | 12 min               |
+| Eight games (2.25 min each)      | 18 min               |
+| Quiz (50 seconds a statement)    | 6.7 min              |
+| Closing                          | 4.5 min              |
+| Total                            | 44 min (1 min spare) |
 
 - The clock is in the top-right corner. It starts when you leave the title screen.
 - Next to it is "be here by": the time you should have reached by the end of the current card. The clock turns amber when you are behind.

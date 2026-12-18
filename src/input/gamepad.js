@@ -11,6 +11,11 @@ function anyButtonDown(pad) {
   return pad.buttons.some((button) => button.pressed);
 }
 
+function actionButtonDown(pad) {
+  const steeringButtons = [DPAD_LEFT_BUTTON, DPAD_RIGHT_BUTTON];
+  return pad.buttons.some((button, index) => button.pressed && !steeringButtons.includes(index));
+}
+
 function steeringOf(pad) {
   const stick = pad.axes[STICK_X_AXIS] ?? 0;
   if (Math.abs(stick) > STICK_DEAD_ZONE) return Math.sign(stick);
@@ -49,7 +54,12 @@ export function createGamepadInput(listGamepads = () => navigator.getGamepads?.(
     const down = anyButtonDown(pad);
     if (down && !seat.wasDown) seat.mash.tap();
     seat.wasDown = down;
-    return { pressed: down, x: steeringOf(pad), energy: seat.mash.read(dt) };
+    return {
+      pressed: down,
+      action: actionButtonDown(pad),
+      x: steeringOf(pad),
+      energy: seat.mash.read(dt),
+    };
   }
 
   function read(dt) {

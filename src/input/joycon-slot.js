@@ -33,7 +33,7 @@ const UNCALIBRATED_STEERING_SIGN = { left: 1, right: -1 };
 const UNCALIBRATED_GRAVITY_UNIT = 1;
 const MILLISECONDS_PER_SECOND = 1000;
 
-export const IDLE_INPUT = { pressed: false, x: 0, energy: 0 };
+export const IDLE_INPUT = { pressed: false, action: false, x: 0, energy: 0 };
 
 function averageAcceleration(accelerometers) {
   const averageOf = (axis) =>
@@ -95,7 +95,7 @@ export function createJoyConSlot(joyCon) {
   function read() {
     const pressedNow = pressed || pressedSinceLastRead;
     pressedSinceLastRead = false;
-    return { pressed: pressedNow, x: steering(), energy: shakeEnergy(shake) };
+    return { pressed: pressedNow, action: pressedNow, x: steering(), energy: shakeEnergy(shake) };
   }
 
   function settle() {

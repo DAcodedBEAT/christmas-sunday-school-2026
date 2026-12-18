@@ -25,6 +25,7 @@ export function createKeyboardInput(target) {
   function read(dt) {
     const inputs = PLAYER_KEYS.map((keys, player) => ({
       pressed: Object.values(keys).some(isDown),
+      action: isDown(keys.action),
       x: Number(isDown(keys.right)) - Number(isDown(keys.left)),
       energy: mashMeters[player].read(dt),
     }));

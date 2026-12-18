@@ -5,6 +5,7 @@ function strongerSteering(first, second) {
 function mergedInput(first, second) {
   return {
     pressed: first.pressed || second.pressed,
+    action: first.action || second.action,
     x: strongerSteering(first.x, second.x),
     energy: Math.max(first.energy, second.energy),
   };

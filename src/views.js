@@ -421,10 +421,7 @@ export function createViews(root) {
     shoutMeterShown.style.setProperty("--loudness", segments[1] / METER_SEGMENTS);
   }
 
-  function showCheer({ phase, step, cheer }) {
-    const wanted = phase === "playing" && step.kind === "duel";
-    cheerBar.hidden = !wanted;
-    if (!wanted) return;
+  function cheerParts() {
     if (cheerBar.children.length === 0) {
       cheerBar.append(
         element("span", "cheer-label", CHEER_LABEL),
@@ -432,7 +429,14 @@ export function createViews(root) {
         element("span", "cheer-count"),
       );
     }
-    const [, meter, count] = cheerBar.children;
+    return cheerBar.children;
+  }
+
+  function showCheer({ phase, step, cheer }) {
+    const wanted = phase === "playing" && step.kind === "duel";
+    cheerBar.hidden = !wanted;
+    if (!wanted) return;
+    const [, meter, count] = cheerParts();
     const segments = [cheer.filled, cheer.loudness].map((share) =>
       Math.floor(share * METER_SEGMENTS),
     );

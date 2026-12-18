@@ -1,3 +1,5 @@
+import { soundIsOff } from "./silent.js";
+
 const VOLUME = 0.16;
 const BELL_VOLUME = 0.09;
 const ATTACK_SECONDS = 0.015;
@@ -12,6 +14,7 @@ const CAROL_SPACING_SECONDS = 0.2;
 let audio;
 
 function tone(hertz, seconds, { delay = 0, wave = "sine", volume = VOLUME } = {}) {
+  if (soundIsOff()) return;
   audio ??= new AudioContext();
   const startsAt = audio.currentTime + delay;
   const oscillator = audio.createOscillator();

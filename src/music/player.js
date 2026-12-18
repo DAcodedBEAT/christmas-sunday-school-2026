@@ -1,3 +1,4 @@
+import { soundIsOff } from "../silent.js";
 import { notesStartingBetween } from "./notation.js";
 import { tuneById } from "./tunes.js";
 
@@ -17,6 +18,7 @@ const VOICES = {
 };
 
 function createAudioContext() {
+  if (soundIsOff()) return null;
   try {
     return new AudioContext();
   } catch {

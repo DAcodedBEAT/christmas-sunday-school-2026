@@ -580,7 +580,7 @@ export function createWatch({
   function messageFor(lane, sky) {
     if (elapsed - lane.caughtAt < CAUGHT_MESSAGE_SECONDS)
       return { words: STILL_WORDS, color: WORD_COLORS.warning };
-    if (sky.index === 0) {
+    if (sky.index >= 0) {
       return { words: STILL_WORDS, color: sky.phase === LIGHT ? HINT_IN_LIGHT_COLOR : HINT_COLOR };
     }
     if (stillLearningToBringBack(lane)) return { words: BRING_WORDS, color: HINT_COLOR };
@@ -632,6 +632,8 @@ export function createWatch({
         lane.field.filter((sheep) => sheep.state === STRAYING).map((sheep) => sheep.x),
       ),
     lightShining: () => skyAt(lightTimes, elapsed).phase === LIGHT,
+    messages: () =>
+      lanes.map((lane) => messageFor(lane, skyAt(lightTimes, elapsed))?.words ?? null),
     takeEvents: events.take,
     longestSeconds: seconds,
   };

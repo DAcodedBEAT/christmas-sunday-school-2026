@@ -256,3 +256,21 @@ test("three hooks in a row make a big cheer", () => {
   const cheers = game.takeEvents().filter(({ kind, player }) => kind === BIG && player === 0);
   assert.ok(cheers.length > 0);
 });
+
+test("every light, not only the first, reminds the players to be still", () => {
+  const game = createWatch({ random: seeded(1) });
+  let lights = 0;
+  let reminded = 0;
+  let wasShining = false;
+  while (game.winner() === null) {
+    game.update([idle, idle], FRAME);
+    const shining = game.lightShining();
+    if (shining && !wasShining) {
+      lights += 1;
+      if (game.messages().every((words) => words === "Be still")) reminded += 1;
+    }
+    wasShining = shining;
+  }
+  assert.ok(lights >= 2, String(lights));
+  assert.equal(reminded, lights);
+});

@@ -89,6 +89,7 @@ const GOLDEN_HALO = { radius: 420, color: PALETTE.gold };
 const FAMILY_HALO_COLOR = PALETTE.light;
 const POINTS = { x: 135, offsetY: -75 };
 const STREAK_WORDS = "Streak";
+const EARNED = { x: 135, offsetY: 85 };
 
 const STEP_SECONDS = 0.8;
 const LEFT_FOOT = [{ kind: "walk", stepSeconds: STEP_SECONDS, stride: 0 }];
@@ -288,6 +289,7 @@ export function createDoves({
   const streaks = [0, 0];
   const lit = [0, 0];
   const lockedUntil = [-Infinity, -Infinity];
+  const justEarned = [0, 0];
   let held = null;
   let elapsed = 0;
   let queueTime = 0;
@@ -326,6 +328,7 @@ export function createDoves({
     const earned = pressers.map((player) => pointsFor(group, player));
     pressers.forEach((player, index) => {
       scores[player] += earned[index];
+      justEarned[player] = earned[index];
       lit[player] += 1;
       streaks[player] += 1;
       welcomes += 1;
@@ -355,6 +358,7 @@ export function createDoves({
     if (result !== null) return;
     const presses = freshPresses(inputs);
     elapsed += dt;
+    if (stillLeft === 0) justEarned.fill(0);
     if (stillLeft === 0) judge(presses);
     const resting = Math.min(stillLeft, dt);
     stillLeft -= resting;
@@ -413,6 +417,9 @@ export function createDoves({
     });
     if (waiting) {
       drawText(ctx, WAIT_WORDS, WAIT_X, laneY(player) + WAIT_OFFSET_Y, WORD_COLORS.warning);
+    } else if (justEarned[player] > 0) {
+      const words = `+${justEarned[player]}`;
+      drawText(ctx, words, EARNED.x, laneY(player) + EARNED.offsetY, WORD_COLORS.praise);
     }
   }
 
@@ -446,6 +453,7 @@ export function createDoves({
     streaks: () => [...streaks],
     progress: () => welcomes,
     scores: () => [...scores],
+    justEarned: () => [...justEarned],
     takeEvents: events.take,
     longestSeconds: seconds + familyCount * STILL_SECONDS,
   };

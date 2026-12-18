@@ -316,3 +316,13 @@ test("a player far behind gets a comeback point on a welcome", () => {
   step(game, [idle, wave]);
   assert.deepEqual(game.scores(), [4, 2]);
 });
+
+test("a welcome shows the points it earned until the family moves on", () => {
+  const game = createDoves({ random: seeded(1) });
+  waitFor(game, "family");
+  tap(game, [down, idle]);
+  assert.deepEqual(game.justEarned(), [1, 0]);
+  runUntil(game, (current) => current.inGateway() !== "family");
+  step(game, [idle, idle]);
+  assert.deepEqual(game.justEarned(), [0, 0]);
+});

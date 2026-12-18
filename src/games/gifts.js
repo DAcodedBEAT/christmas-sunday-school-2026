@@ -15,6 +15,7 @@ import {
   fillLeadedLaneBand,
   wrapped,
 } from "../scenery.js";
+import { calmMotionWanted } from "../motion.js";
 import { castPose, drawPose, liftOf } from "./cast.js";
 import {
   PIXEL,
@@ -125,6 +126,20 @@ const ROCK_UNDER_FOOT = 35;
 const ROAD_MARK_TOP = 100;
 
 const HILL_PARALLAX = 0.25;
+const STAR_PARALLAX = 0.05;
+const STAR_SPOTS = [
+  [60, -115],
+  [260, -95],
+  [430, -120],
+  [610, -85],
+  [800, -110],
+  [980, -90],
+  [1150, -120],
+  [1330, -95],
+  [1480, -110],
+];
+const TOO_SOON_WORDS = "Too soon!";
+const calmMotion = calmMotionWanted();
 const HOUSE_SCALE = 2;
 const HOUSE_GAP = 40;
 const HOUSE_FEET = 105;
@@ -202,8 +217,22 @@ function giftHeight(id) {
   return spriteCanvas(id).height * PIXEL - GIFT_OVERLAP;
 }
 
+function drawStars(ctx, center, distance) {
+  ctx.fillStyle = PALETTE.light;
+  STAR_SPOTS.forEach(([x, y]) => {
+    const drift = calmMotion ? 0 : distance * STAR_PARALLAX;
+    ctx.fillRect(
+      snap(LANE_SCENE.left + wrapped(x - drift, LANE_SCENE.width)),
+      center + y,
+      PIXEL,
+      PIXEL,
+    );
+  });
+}
+
 function drawLand(ctx, center, distance, stretch) {
   fillLaneBand(ctx, center, -LANE_SCENE.halfHeight, HORIZON, stretch.sky);
+  drawStars(ctx, center, distance);
   drawHillRange(ctx, {
     base: center + HORIZON,
     shift: distance * HILL_PARALLAX,
@@ -619,6 +648,9 @@ export function createGifts({
   function captionFor(caravan) {
     if (caravan.phase === FALLEN) return { words: PICK_UP_WORDS, color: WORD_COLORS.warning };
     if (braceable(caravan)) return { words: BRACE_WORDS };
+    if (caravan.phase === WALKING && caravan.braceLock > 0) {
+      return { words: TOO_SOON_WORDS, color: WORD_COLORS.warning };
+    }
     if (leanWarning(caravan) !== 0) {
       return { words: LEAN_WARNING_WORDS[leanWarning(caravan)], color: WORD_COLORS.warning };
     }
@@ -651,6 +683,7 @@ export function createGifts({
     leans: () => caravans.map((caravan) => caravan.lean),
     drops: () => caravans.map((caravan) => caravan.drops),
     leanWarnings: () => caravans.map(leanWarning),
+    messages: () => caravans.map((caravan) => captionFor(caravan)?.words ?? null),
     boosts: () => caravans.map((caravan) => caravan.boostLeft),
     takeEvents: events.take,
     longestSeconds: seconds,

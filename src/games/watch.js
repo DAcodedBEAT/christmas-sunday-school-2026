@@ -1,3 +1,4 @@
+import { calmMotionWanted } from "../motion.js";
 import { looping } from "../art/actor.js";
 import { clamp, higherScoreIfAnyoneScored } from "../scoring.js";
 import { PALETTE } from "../art/palette.js";
@@ -27,13 +28,13 @@ const NIGHT = "night";
 const WARNING = "warning";
 const LIGHT = "light";
 
-const FIRST_STRAY_SECONDS = 2;
+const FIRST_STRAY_SECONDS = 1;
 const STRAY_END_MARGIN_SECONDS = 5;
 const SHORTEST_STRAY_INTERVAL = 0.5;
 const LATE_INTERVAL_SHARE = 0.45;
 const INTERVAL_JITTER = 0.2;
 const PAIRS_FROM_PROGRESS = 0.5;
-const EARLY_STRAY_SPEED = 60;
+const EARLY_STRAY_SPEED = 75;
 const LATE_STRAY_SPEED = 130;
 const RETURN_BASE_SPEED = 150;
 const RETURN_SPEED_PER_PIXEL_STRAYED = 0.6;
@@ -97,7 +98,14 @@ const STARS = [
   [1060, -105],
   [1290, -65],
   [1470, -95],
+  [140, -80],
+  [720, -110],
+  [880, -75],
+  [1180, -100],
 ];
+const TWINKLE_SECONDS = 0.8;
+const calmMotion = calmMotionWanted();
+const MISSED_WORDS = "Too far!";
 const STAR_COLOR = PALETTE.light;
 const COUNT = { x: 110, offsetY: -25 };
 const BRING_HINT_SECONDS = 6;
@@ -291,8 +299,9 @@ function drawSky(ctx, top, phase) {
   }
 }
 
-function drawStars(ctx, middle) {
-  STARS.forEach(([x, offset]) => {
+function drawStars(ctx, middle, elapsed) {
+  STARS.forEach(([x, offset], index) => {
+    if (!calmMotion && Math.floor(elapsed / TWINKLE_SECONDS + index) % 4 === 0) return;
     fillBlock(ctx, {
       x: x - PIXEL,
       y: middle + offset,
@@ -329,9 +338,9 @@ function drawGround(ctx, middle, phase) {
   });
 }
 
-function drawBackdrop(ctx, middle, phase) {
+function drawBackdrop(ctx, middle, phase, elapsed) {
   drawSky(ctx, middle - LANE_HALF_HEIGHT, phase);
-  if (phase === NIGHT) drawStars(ctx, middle);
+  if (phase === NIGHT) drawStars(ctx, middle, elapsed);
   drawGround(ctx, middle, phase);
 }
 
@@ -583,6 +592,7 @@ export function createWatch({
     if (sky.index >= 0) {
       return { words: STILL_WORDS, color: sky.phase === LIGHT ? HINT_IN_LIGHT_COLOR : HINT_COLOR };
     }
+    if (elapsed < lane.readyAt) return { words: MISSED_WORDS, color: WORD_COLORS.warning };
     if (stillLearningToBringBack(lane)) return { words: BRING_WORDS, color: HINT_COLOR };
     return null;
   }
@@ -603,7 +613,7 @@ export function createWatch({
     const middle = laneY(player);
     ctx.save();
     clipToLaneScene(ctx, middle);
-    drawBackdrop(ctx, middle, sky.phase);
+    drawBackdrop(ctx, middle, sky.phase, elapsed);
     drawFoldSheep(ctx, lane, middle, sky);
     drawFence(ctx, middle);
     drawField(ctx, lane, middle);

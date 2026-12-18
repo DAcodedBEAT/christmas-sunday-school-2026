@@ -381,3 +381,12 @@ test("a steady load shows no warning", () => {
   game.update([idle, idle], FRAME);
   assert.deepEqual(game.leanWarnings(), [0, 0]);
 });
+
+test("a swing with no bump to brace says too soon, and the words fade after the lock", () => {
+  const game = gifts(NO_BUMPS);
+  game.update([{ ...idle, swing: true }, idle], FRAME);
+  assert.equal(game.messages()[0], "Too soon!");
+  assert.notEqual(game.messages()[1], "Too soon!");
+  for (let time = 0; time < 1.1; time += FRAME) game.update([idle, idle], FRAME);
+  assert.notEqual(game.messages()[0], "Too soon!");
+});

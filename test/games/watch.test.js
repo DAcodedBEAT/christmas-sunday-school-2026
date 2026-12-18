@@ -237,7 +237,7 @@ test("a flick hooks a sheep from farther away than walking up to it", () => {
 test("a flick with nothing straying costs nothing", () => {
   const game = createWatch({ strayEvery: 100, lights: 0, random: seeded(2) });
   const flick = { ...idle, swing: true };
-  play(game, [always(flick), stand], 1.5);
+  play(game, [always(flick), stand], 0.9);
   assert.deepEqual(game.safeSheep(), [8, 8]);
 });
 
@@ -273,4 +273,14 @@ test("every light, not only the first, reminds the players to be still", () => {
   }
   assert.ok(lights >= 2, String(lights));
   assert.equal(reminded, lights);
+});
+
+test("a hook that reaches no sheep says too far until the crook is ready again", () => {
+  const game = createWatch({ random: () => 0.9 });
+  play(game, [always({ ...idle, x: -1 }), always(idle)], 1.5);
+  game.update([{ ...idle, swing: true }, idle], FRAME);
+  assert.equal(game.messages()[0], "Too far!");
+  assert.notEqual(game.messages()[1], "Too far!");
+  play(game, [always(idle), always(idle)], 0.6);
+  assert.notEqual(game.messages()[0], "Too far!");
 });

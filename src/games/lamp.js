@@ -19,6 +19,7 @@ import {
   snap,
 } from "../stage.js";
 import { drawChevron } from "../scenery.js";
+import { calmMotionWanted } from "../motion.js";
 import { BAD, BIG, GOOD, createEventLog } from "./events.js";
 import { lerp } from "./blend.js";
 import { bothPlayers } from "./inputs.js";
@@ -80,6 +81,19 @@ const DAWN_SKIES = [
   PALETTE.amber2,
 ];
 const MOON = { x: 320, y: 250 };
+const SKY_STARS = [
+  [140, 14],
+  [420, 40],
+  [560, 18],
+  [700, 44],
+  [840, 12],
+  [980, 36],
+  [1120, 20],
+  [1240, 46],
+];
+const STAR_LAST_DAWN_SHARE = 0.6;
+const STAR_TWINKLE_SECONDS = 0.7;
+const calmMotion = calmMotionWanted();
 const HALFWAY_LINE = { height: 2 * PIXEL, color: PALETTE.gold };
 const ROCKS_COLOR = PALETTE.stone;
 const PALM = { gap: 150, halfHeight: 105, scale: 2 };
@@ -347,6 +361,23 @@ export function createLamp({
     fillPanel(ctx, { ...SCENE, color: DARK_GROUND });
     fillPanel(ctx, { x: SCENE.x, y: SCENE.y, width: SCENE.width, height: SKY_HEIGHT, color });
     drawSprite(ctx, "moon", MOON.x, MOON.y);
+    drawSkyStars(ctx);
+  }
+
+  function drawSkyStars(ctx) {
+    if (1 - secondsLeft / seconds > STAR_LAST_DAWN_SHARE) return;
+    SKY_STARS.forEach(([x, y], index) => {
+      const dim = !calmMotion && Math.floor(secondsLeft / STAR_TWINKLE_SECONDS + index) % 3 === 0;
+      const size = dim ? PIXEL : 2 * PIXEL;
+      fillPanel(ctx, {
+        x: SCENE.x + x,
+        y: SCENE.y + y,
+        width: size,
+        height: size,
+        color: PALETTE.light,
+        edge: dawnSky(0),
+      });
+    });
   }
 
   function lightFor(ahead, lit) {

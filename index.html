@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Follow the Story</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main id="frame" data-mode="card">
+      <span id="guide-star" aria-hidden="true">★</span>
+      <div id="earned-stars" aria-label="Stars earned"></div>
+      <time id="clock"></time>
+      <canvas id="stage" width="1600" height="900"></canvas>
+      <p id="banner" aria-live="polite"></p>
+      <section id="card"></section>
+      <ol id="path"></ol>
+    </main>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

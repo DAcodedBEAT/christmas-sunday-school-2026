@@ -1,0 +1,208 @@
+:root {
+  --night-top: #060b24;
+  --night-bottom: #1b2a5c;
+  --starlight: #ffe9a8;
+  --ink: #f6f3ea;
+  --muted: #b9c0dc;
+  --gold: #ffb703;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  background: #000;
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+  height: 100vh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+#frame {
+  position: relative;
+  width: min(100vw, 177.78vh);
+  aspect-ratio: 16 / 9;
+  container-type: size;
+  background: linear-gradient(var(--night-top), var(--night-bottom));
+  overflow: hidden;
+}
+
+#guide-star {
+  position: absolute;
+  top: 2cqh;
+  left: 50%;
+  translate: -50% 0;
+  font-size: 7cqh;
+  color: var(--starlight);
+  text-shadow: 0 0 3cqh var(--starlight);
+}
+
+#earned-stars {
+  position: absolute;
+  top: 2.4cqh;
+  right: 10cqw;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6cqw;
+  width: 30cqw;
+  font-size: 4cqh;
+}
+
+.earned-star {
+  text-shadow: 0 0 1.5cqh currentColor;
+}
+
+#clock {
+  position: absolute;
+  top: 3cqh;
+  right: 3cqw;
+  font-size: 2.6cqh;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+#clock.late {
+  color: var(--gold);
+}
+
+#stage,
+#banner,
+#card {
+  position: absolute;
+  inset: 0;
+}
+
+#stage {
+  width: 100%;
+  height: 100%;
+}
+
+#banner {
+  display: grid;
+  place-items: center;
+  font-size: 13cqh;
+  font-weight: 800;
+  text-align: center;
+  text-shadow: 0 0.6cqh 2cqh #000;
+  pointer-events: none;
+}
+
+#card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.2cqh;
+  padding: 12cqh 9cqw 14cqh;
+  text-align: center;
+}
+
+[data-mode="card"] #stage,
+[data-mode="card"] #banner,
+[data-mode="play"] #card,
+[data-mode="play"] #guide-star {
+  display: none;
+}
+
+.place {
+  font-size: 3cqh;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--starlight);
+}
+
+.scene {
+  font-size: 13cqh;
+  line-height: 1;
+}
+
+.headline {
+  font-size: 7.5cqh;
+  line-height: 1.1;
+}
+
+.narration {
+  font-size: 4.2cqh;
+  line-height: 1.35;
+  max-width: 70cqw;
+}
+
+.scripture {
+  font-size: 3.8cqh;
+  line-height: 1.35;
+  font-style: italic;
+  max-width: 70cqw;
+  padding: 2cqh 3cqw;
+  border-left: 0.5cqw solid var(--starlight);
+  background: rgb(255 255 255 / 0.07);
+  text-align: left;
+}
+
+.reference {
+  display: block;
+  margin-top: 1cqh;
+  font-size: 2.8cqh;
+  font-style: normal;
+  color: var(--muted);
+}
+
+.room-line,
+.verdict {
+  font-size: 4.6cqh;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.controls {
+  font-size: 3cqh;
+  color: var(--muted);
+  white-space: pre;
+}
+
+.prompt {
+  font-size: 3.2cqh;
+  color: var(--muted);
+}
+
+.notice {
+  position: absolute;
+  bottom: 11cqh;
+  max-width: 80cqw;
+  font-size: 1.6cqh;
+  color: var(--muted);
+}
+
+#path {
+  position: absolute;
+  inset: auto 3cqw 2.5cqh;
+  display: flex;
+  justify-content: space-between;
+  gap: 1cqw;
+  padding: 0;
+  list-style: none;
+}
+
+.stop {
+  flex: 1;
+  padding-top: 1.6cqh;
+  border-top: 0.6cqh solid rgb(255 255 255 / 0.2);
+  font-size: 2.1cqh;
+  color: var(--muted);
+  text-align: center;
+}
+
+.stop.lit {
+  border-color: var(--starlight);
+  color: var(--ink);
+}
+
+.stop.current {
+  border-color: var(--gold);
+  color: var(--gold);
+  font-weight: 700;
+}

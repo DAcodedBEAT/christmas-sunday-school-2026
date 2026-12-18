@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createKeyboardInput } from "../src/input/keyboard.js";
+
+function press(target, type, code) {
+  target.dispatchEvent(Object.assign(new Event(type), { code }));
+}
+
+test("each player reads only their own keys", () => {
+  const target = new EventTarget();
+  const keyboard = createKeyboardInput(target);
+  press(target, "keydown", "KeyD");
+  press(target, "keydown", "KeyI");
+  const [gold, blue] = keyboard.read(0);
+  assert.deepEqual([gold.x, gold.pressed], [1, false]);
+  assert.deepEqual([blue.x, blue.pressed], [0, true]);
+});
+
+test("mashing builds energy and resting lets it fade", () => {
+  const target = new EventTarget();
+  const keyboard = createKeyboardInput(target);
+  for (let taps = 0; taps < 4; taps += 1) {
+    press(target, "keydown", "KeyA");
+    press(target, "keyup", "KeyA");
+  }
+  const mashed = keyboard.read(0)[0].energy;
+  const rested = keyboard.read(2)[0].energy;
+  assert.ok(mashed > 0.5);
+  assert.ok(rested < 0.05);
+  assert.equal(keyboard.read(0)[1].energy, 0);
+});

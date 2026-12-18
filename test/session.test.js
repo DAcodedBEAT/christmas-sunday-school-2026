@@ -1,0 +1,110 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { BOTH, NONE } from "../src/scoring.js";
+import { createSession } from "../src/session.js";
+
+const steps = [
+  { kind: "title" },
+  { kind: "story", beat: {} },
+  { kind: "duel", beat: { game: { type: "fake" } } },
+  { kind: "quiz" },
+  { kind: "finale" },
+];
+
+function startSession(gameResult = 1) {
+  const cues = [];
+  const createGame = () => {
+    let result = null;
+    return { update: () => (result = gameResult), winner: () => result };
+  };
+  const session = createSession({ steps, createGame, notify: (cue) => cues.push(cue) });
+  return { session, cues };
+}
+
+function reachDuel(session) {
+  session.advance();
+  session.advance();
+}
+
+function playDuel(session) {
+  session.advance();
+  session.tick(3, []);
+  session.tick(0.016, []);
+}
+
+test("advancing walks title, story, then the duel's how-to card", () => {
+  const { session } = startSession();
+  reachDuel(session);
+  assert.deepEqual([session.snapshot().step.kind, session.snapshot().phase], ["duel", "howTo"]);
+});
+
+test("a duel counts down, plays, and awards the winner a star", () => {
+  const { session, cues } = startSession(1);
+  reachDuel(session);
+  session.advance();
+  assert.equal(session.snapshot().countdownShown, 3);
+  session.tick(1.5, []);
+  assert.equal(session.snapshot().countdownShown, 2);
+  session.tick(2, []);
+  assert.equal(session.snapshot().phase, "playing");
+  session.tick(0.016, []);
+  assert.deepEqual([session.snapshot().phase, session.snapshot().result], ["result", 1]);
+  assert.deepEqual(session.snapshot().starOwners, [1]);
+  assert.deepEqual(cues.slice(-4), ["tick", "tick", "go", "win"]);
+});
+
+test("advance is ignored while a duel is being played", () => {
+  const { session } = startSession(null);
+  reachDuel(session);
+  session.advance();
+  session.advance();
+  assert.equal(session.snapshot().step.kind, "duel");
+});
+
+test("a shared win gives both players a star and a miss gives none", () => {
+  const shared = startSession(BOTH).session;
+  reachDuel(shared);
+  playDuel(shared);
+  assert.deepEqual(shared.snapshot().starOwners, [0, 1]);
+
+  const { session: missed, cues } = startSession(NONE);
+  reachDuel(missed);
+  playDuel(missed);
+  assert.deepEqual(missed.snapshot().starOwners, []);
+  assert.equal(cues.at(-1), "miss");
+});
+
+test("the host can award a duel by hand, once", () => {
+  const { session } = startSession(null);
+  reachDuel(session);
+  session.awardByHand(0);
+  session.awardByHand(1);
+  assert.deepEqual(session.snapshot().starOwners, [0]);
+});
+
+test("replaying a duel takes its star back", () => {
+  const { session } = startSession(1);
+  reachDuel(session);
+  playDuel(session);
+  session.replay();
+  assert.deepEqual([session.snapshot().phase, session.snapshot().starOwners], ["howTo", []]);
+});
+
+test("a quiz step reveals its answer before moving on", () => {
+  const { session } = startSession();
+  reachDuel(session);
+  session.skip();
+  assert.equal(session.snapshot().phase, "ask");
+  session.advance();
+  assert.equal(session.snapshot().phase, "reveal");
+  session.advance();
+  assert.equal(session.snapshot().step.kind, "finale");
+});
+
+test("stepping stops at the first and last steps", () => {
+  const { session } = startSession();
+  session.back();
+  assert.equal(session.snapshot().stepIndex, 0);
+  for (let presses = 0; presses < 10; presses += 1) session.skip();
+  assert.equal(session.snapshot().stepIndex, steps.length - 1);
+});

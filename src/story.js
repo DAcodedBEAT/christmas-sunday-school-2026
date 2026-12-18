@@ -59,10 +59,10 @@ export const beats = [
     },
     roomLine: "On to Bethlehem!",
     game: {
-      type: "race",
-      name: "Road to Bethlehem",
-      howTo: "Shake your controller, or tap fast, to walk. First one to Bethlehem wins!",
-      settings: { cooperative: false, seconds: 30, walker: "donkey", goal: "town" },
+      type: "road",
+      name: "The long road",
+      howTo: "Walk the road to Bethlehem and jump the rocks and streams.",
+      settings: {},
     },
   },
   {
@@ -78,10 +78,10 @@ export const beats = [
     },
     roomLine: "Jesus is born!",
     game: {
-      type: "gentle",
-      name: "Rock the baby",
-      howTo: "Rock your controller, or tap, gently and steadily. Too hard wakes the baby!",
-      settings: { seconds: 25 },
+      type: "cradle",
+      name: "Rock the cradle",
+      howTo: "Rock in time with the lullaby and hush the animals. Too rough wakes the baby!",
+      settings: {},
     },
   },
   {
@@ -97,10 +97,10 @@ export const beats = [
     },
     roomLine: "Glory to God in the highest heaven!",
     game: {
-      type: "draw",
-      name: "Watch the sky",
-      howTo: "Watch the night sky. Press only when you see the angel!",
-      settings: { target: "angel", decoys: ["owl", "comet", "sheep"], watcher: "shepherd" },
+      type: "watch",
+      name: "Night watch",
+      howTo: "Bring straying sheep back to the fold. When the light shines, be still.",
+      settings: {},
     },
   },
   {
@@ -149,10 +149,10 @@ export const beats = [
     },
     roomLine: "Get up and go!",
     game: {
-      type: "race",
-      name: "Get up and go",
-      howTo: "Shake or tap together! Work as a team to reach Egypt before time runs out.",
-      settings: { cooperative: true, seconds: 30, walker: "donkey", goal: "palm" },
+      type: "lamp",
+      name: "Lamp and donkey",
+      howTo: "One keeps the lamp lit, one guides the donkey. Reach Egypt before dawn.",
+      settings: {},
     },
   },
 ];

@@ -25,8 +25,8 @@ test("players on the same kind of control share its wording, otherwise wording c
 
 test("the walking game tells Joy-Con players to shake and keyboard players to tap", () => {
   assert.match(stepsFor(explainers.journey, ["motion", "motion"])[0], /Shake your Joy-Con/);
-  assert.match(stepsFor(explainers.journey, ["keys", "keys"])[0], /Tap your keys/);
-  assert.match(stepsFor(explainers.journey, ["motion", "keys"])[0], /or tap fast/);
+  assert.match(stepsFor(explainers.journey, ["keys", "keys"])[0], /Tap your left and right keys/);
+  assert.match(stepsFor(explainers.journey, ["motion", "keys"])[0], /or tap left and right fast/);
 });
 
 test("every game has three short steps for every kind of control", () => {

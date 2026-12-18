@@ -1,0 +1,167 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createRoad } from "../../src/games/road.js";
+import { BOTH, NONE } from "../../src/scoring.js";
+
+const FRAME = 1 / 64;
+const SETTLE = 2 * FRAME;
+const STUMBLE_SECONDS = 1;
+const STEADY = 0.3;
+const NO_OBSTACLES = { obstacleSpacing: 1e9 };
+const SPREAD = [0.2, 0.7, 0.5, 0.9, 0.1, 0.4];
+
+const idle = { pressed: false, action: false, x: 0, energy: 0 };
+
+function cycling(values) {
+  let next = 0;
+  return () => values[next++ % values.length];
+}
+
+function road(settings = {}) {
+  return createRoad({ random: cycling(SPREAD), ...settings });
+}
+
+function still() {
+  return idle;
+}
+
+function walk(energy = STEADY) {
+  return () => ({ ...idle, pressed: true, energy });
+}
+
+function walkAndKeepJumping(energy = STEADY) {
+  return (frame) => ({ ...idle, pressed: true, energy, action: frame % 2 === 0 });
+}
+
+function walkHoldingAction(energy = STEADY) {
+  return () => ({ ...idle, pressed: true, energy, action: true });
+}
+
+function startingAfter(seconds, script) {
+  return (frame) => (frame * FRAME < seconds ? idle : script(frame));
+}
+
+function stoppingAfter(seconds, script) {
+  return (frame) => (frame * FRAME < seconds ? script(frame) : idle);
+}
+
+function play(game, scripts, limit = game.longestSeconds + 1) {
+  let frame = 0;
+  while (game.winner() === null && frame * FRAME < limit) {
+    game.update(
+      scripts.map((script) => script(frame)),
+      FRAME,
+    );
+    frame += 1;
+  }
+  return frame * FRAME;
+}
+
+test("a player who walks and jumps beats one who only walks", () => {
+  const game = road();
+  play(game, [walkAndKeepJumping(), walk()]);
+  assert.equal(game.winner(), 0);
+});
+
+test("steady tapping while jumping reaches Bethlehem in about 40 to 50 seconds", () => {
+  const game = road();
+  const arrival = play(game, [walkAndKeepJumping(), still]);
+  assert.equal(game.winner(), 0);
+  assert.ok(arrival >= 40 && arrival <= 50, String(arrival));
+});
+
+test("a player who never moves gets nowhere", () => {
+  const game = road();
+  play(game, [still, walk()]);
+  assert.equal(game.winner(), 1);
+  const jumpingOnTheSpot = road();
+  play(jumpingOnTheSpot, [walkAndKeepJumping(0), still]);
+  assert.equal(jumpingOnTheSpot.winner(), NONE);
+});
+
+test("hitting an obstacle costs time", () => {
+  const withObstacles = play(road(), [walk(), still]);
+  const clearRoad = play(road(NO_OBSTACLES), [walk(), still]);
+  assert.ok(withObstacles >= clearRoad + STUMBLE_SECONDS, `${withObstacles} vs ${clearRoad}`);
+});
+
+test("a held action button jumps only once", () => {
+  const game = road();
+  play(game, [walkHoldingAction(), walk()]);
+  assert.equal(game.winner(), BOTH);
+});
+
+test("both players meet the same obstacles", () => {
+  const goldAlone = road();
+  const blueAlone = road();
+  const goldTime = play(goldAlone, [walk(), still]);
+  const blueTime = play(blueAlone, [still, walk()]);
+  assert.equal(goldAlone.winner(), 0);
+  assert.equal(blueAlone.winner(), 1);
+  assert.equal(goldTime, blueTime);
+  const together = road();
+  play(together, [walk(), walk()]);
+  assert.equal(together.winner(), BOTH);
+});
+
+test("the catch-up bonus closes a gap for the player behind", () => {
+  const game = road({ ...NO_OBSTACLES, seconds: 20 });
+  play(game, [walk(), startingAfter(0.5, walk())]);
+  assert.equal(game.winner(), BOTH);
+});
+
+test("the catch-up bonus never lets a player win by doing less", () => {
+  const slower = road(NO_OBSTACLES);
+  play(slower, [walk(), walk(0.25)]);
+  assert.equal(slower.winner(), 0);
+  const idler = road({ seconds: 30 });
+  play(idler, [stoppingAfter(2, walk()), still]);
+  assert.equal(idler.winner(), 0);
+});
+
+test("when time runs out the player further along wins", () => {
+  const game = road({ seconds: 10 });
+  play(game, [walk(0.2), walk()]);
+  assert.equal(game.winner(), 1);
+});
+
+test("a near tie when time runs out is shared", () => {
+  const game = road({ seconds: 10 });
+  play(game, [walk(), startingAfter(FRAME, walk())]);
+  assert.equal(game.winner(), BOTH);
+});
+
+test("nobody moving is no winner", () => {
+  const game = road({ seconds: 10 });
+  play(game, [still, still]);
+  assert.equal(game.winner(), NONE);
+});
+
+test("update does nothing after a result", () => {
+  const game = road({ seconds: 10 });
+  play(game, [walk(), still]);
+  assert.equal(game.winner(), 0);
+  play(game, [still, walk(1)], 60);
+  assert.equal(game.winner(), 0);
+});
+
+test("a run with no input never exceeds its longest time", () => {
+  [{}, { seconds: 30 }].forEach((settings) => {
+    const game = road(settings);
+    const clock = { now: 0 };
+    while (clock.now < game.longestSeconds - SETTLE) {
+      game.update([idle, idle], FRAME);
+      clock.now += FRAME;
+    }
+    assert.equal(game.winner(), null);
+    game.update([idle, idle], FRAME);
+    game.update([idle, idle], FRAME);
+    assert.equal(game.winner(), NONE);
+  });
+});
+
+test("a longer road takes longer to walk", () => {
+  const standard = play(road(NO_OBSTACLES), [walk(), still]);
+  const longer = play(road({ ...NO_OBSTACLES, roadLength: 8000, seconds: 70 }), [walk(), still]);
+  assert.ok(longer > standard);
+});

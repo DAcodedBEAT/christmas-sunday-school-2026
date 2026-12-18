@@ -164,3 +164,16 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - Each story window plays a short scripted pixel animation once when its card appears, such as a "!" over Mary when the angel arrives, then settles.
 - The controller readout also shows the live room level and whether the microphone and speech recognition are available.
 - Checked: in Chrome with a pretend room (`?room=fake`), the meter filled, showed "We heard you!" and advanced by itself; all cards in all phases measured clear of the path band; 210 tests and lint pass. Not checked: a real microphone, real speech recognition, the loudness threshold in a real room, a real Joy-Con.
+
+### Five real minigames
+
+- The one-mechanic micro games for five beats were replaced by minigames of 45 to 60 seconds with build-up and skill:
+  - Joseph's dream, "Remember the message": repeat the angel's growing sequence of symbols.
+  - Road to Bethlehem, "The long road": side-scrolling walk with rocks and streams to jump across three stretches.
+  - Jesus is born, "Rock the cradle": rock in time with a sway that changes tempo, and hush the stable animals.
+  - Shepherds, "Night watch": bring straying sheep back to the fold, and be still when the sky fills with light.
+  - Escape to Egypt, "Lamp and donkey": co-operative, one player keeps the lamp lit while the other guides the donkey along the lit path, swapping halfway; the only pressures are darkness and dawn.
+- Each has its own explainer steps per control type, a difficulty rating and settings scaled by the adaptive pacing. The time plan was re-budgeted (story 90 s, game 150 s) and still fits 45 minutes.
+- A survey of party-game mechanics informed the designs and is the source of the remaining proposals (a three-round stillness game for the angel's visit, a balancing game for the Magi, a "two doves" game for the temple).
+- `npm run serve` now runs a no-cache server, so the browser never shows a stale page.
+- Checked: 63 rule tests across the five games; each played in Chrome inside the real game with no console errors; 236 tests, lint, format and fallow pass. Not checked: real controllers, balance with real children.

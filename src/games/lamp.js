@@ -1,0 +1,497 @@
+import { BOTH, NONE, clamp } from "../scoring.js";
+import { PALETTE } from "../art/palette.js";
+import {
+  PIXEL,
+  PLAYER_COLORS,
+  PLAYER_NAMES,
+  STAGE,
+  drawHalo,
+  drawMeter,
+  drawSecondsLeft,
+  drawSprite,
+  drawText,
+  fillPanel,
+  laneY,
+  snap,
+} from "../stage.js";
+
+const GOLD = 0;
+const BLUE = 1;
+const STRETCHES = [
+  { label: "Out of Bethlehem", bend: 170, halfWidth: 125, burn: 1, longestReach: 380 },
+  { label: "The desert road", bend: 280, halfWidth: 110, burn: 1.5, longestReach: 300 },
+  { label: "Almost there", bend: 240, halfWidth: 100, burn: 1.8, longestReach: 200 },
+];
+const BEND_SPACING = 480;
+const LEAST_BEND_SHARE = 0.5;
+const FORK_AT_SHARE = 0.8;
+const FORK_SPREAD = 300;
+const DEAD_END_LENGTH = 300;
+const DEAD_END_ROCKS = 40;
+
+const WALK_SPEED = 130;
+const CRAWL_SHARE = 0.3;
+const STEER_SPEED = 480;
+const FAMILY_RANGE = 540;
+const FULL_OIL = 1;
+const REFILL_PER_ENERGY = 0.6;
+const LOW_OIL = 0.3;
+const SHORTEST_REACH = 60;
+const FLARE_REACH = 430;
+const FLARE_SECONDS = 1.2;
+const FLARE_COOLDOWN_SECONDS = 4;
+const SWAP_SECONDS = 2;
+
+const SCENE = { x: 240, y: 215, width: 1325, height: 540 };
+const SCENE_CENTER_X = 900;
+const SKY_HEIGHT = 70;
+const GROUND_TOP = SCENE.y + SKY_HEIGHT;
+const FEET_Y = 715;
+const LIT_BEHIND = SCENE.y + SCENE.height - FEET_Y;
+const DARK_GROUND = PALETTE.night1;
+const NEAR_LIGHT = { ground: PALETTE.night3, path: PALETTE.sand };
+const FAR_LIGHT = { ground: PALETTE.night2, path: PALETTE.amber1 };
+const FLARE_NEAR_LIGHT = { ground: PALETTE.night4, path: PALETTE.light };
+const FLARE_FAR_LIGHT = { ground: PALETTE.night3, path: PALETTE.sand };
+const NEAR_LIGHT_SHARE = 0.6;
+const POOL_LEAST_HALF_WIDTH = 150;
+const POOL_WIDTH_PER_REACH = 0.6;
+const DAWN_SKIES = [
+  PALETTE.night1,
+  PALETTE.night2,
+  PALETTE.night3,
+  PALETTE.violet,
+  PALETTE.amber1,
+  PALETTE.amber2,
+];
+const MOON = { x: 320, y: 250 };
+const HALFWAY_LINE = { height: 2 * PIXEL, color: PALETTE.gold };
+const ROCKS_COLOR = PALETTE.stone;
+const PALM_GAP = 60;
+const PALM_HALF_HEIGHT = 50;
+
+const JOSEPH_OFFSET_X = -60;
+const DONKEY_OFFSET_X = 45;
+const MARY_OFFSET = { x: 30, y: -95 };
+const PERSON_HALF_HEIGHT = 62;
+const DONKEY_HALF_HEIGHT = 47;
+const LAMP_OFFSET = { x: -40, y: -135 };
+const LAMP_HALO_LEAST = 40;
+const LAMP_HALO_PER_OIL = 40;
+const STRIDE_LENGTH = 30;
+
+const HEADING_Y = 105;
+const HEADING_COLOR = PALETTE.light;
+const PROGRESS = { x: 1200, y: 92, width: 300, height: 25, color: PALETTE.light };
+const ROLE_WORD_OFFSET_Y = -15;
+const ROLE_ICON_OFFSET_Y = 50;
+const ROLE_X = 130;
+const OIL_METER = { x: 50, offsetY: 90, width: 120, height: 20 };
+const FLARE_READY_OFFSET_X = 60;
+const HINT_Y = 340;
+const CHEVRON = { gap: 190, size: 3 * PIXEL, rows: 3 };
+const SWAP_Y = 330;
+const SWAP_LINE_GAP = 75;
+const OPENING_HINT_SECONDS = 2.5;
+const SCORE = { y: 175, size: 25, spacing: 40, most: 30, color: PALETTE.gold };
+
+function stretchIndex(distance, pathLength) {
+  return clamp(Math.floor((STRETCHES.length * distance) / pathLength), 0, STRETCHES.length - 1);
+}
+
+function forkIndex(pathLength) {
+  return Math.round((pathLength * FORK_AT_SHARE) / BEND_SPACING);
+}
+
+function bendOffsets(pathLength, random) {
+  const fork = forkIndex(pathLength);
+  const forkSide = random() < 0.5 ? -1 : 1;
+  const count = Math.ceil(pathLength / BEND_SPACING) + 2;
+  return Array.from({ length: count }, (_, index) => {
+    if (index === 0 || index === fork) return 0;
+    if (index === fork + 1) return forkSide * FORK_SPREAD;
+    const { bend } = STRETCHES[stretchIndex(index * BEND_SPACING, pathLength)];
+    const side = index % 2 === 0 ? 1 : -1;
+    return side * bend * (LEAST_BEND_SHARE + (1 - LEAST_BEND_SHARE) * random());
+  });
+}
+
+function smoothStep(share) {
+  return share * share * (3 - 2 * share);
+}
+
+function centreAt(offsets, distance) {
+  const place = clamp(distance / BEND_SPACING, 0, offsets.length - 1);
+  const index = Math.min(Math.floor(place), offsets.length - 2);
+  const share = smoothStep(place - index);
+  return offsets[index] + (offsets[index + 1] - offsets[index]) * share;
+}
+
+function dawnSky(share) {
+  const step = Math.floor(clamp(share, 0, 1) * DAWN_SKIES.length);
+  return DAWN_SKIES[Math.min(step, DAWN_SKIES.length - 1)];
+}
+
+function poolHalfWidth(ahead, reach) {
+  const middle = (reach - LIT_BEHIND) / 2;
+  const halfSpan = (reach + LIT_BEHIND) / 2;
+  const across = (ahead - middle) / halfSpan;
+  if (Math.abs(across) >= 1) return 0;
+  const widest = POOL_LEAST_HALF_WIDTH + POOL_WIDTH_PER_REACH * reach;
+  return snap(widest * Math.sqrt(1 - across * across));
+}
+
+function fillSpan(ctx, y, left, right, color) {
+  if (right <= left) return;
+  ctx.fillStyle = color;
+  ctx.fillRect(snap(left), y, snap(right) - snap(left), PIXEL);
+}
+
+function drawChevron(ctx, x, y, direction, color) {
+  ctx.fillStyle = color;
+  for (let row = -CHEVRON.rows; row <= CHEVRON.rows; row += 1) {
+    const inset = (CHEVRON.rows - Math.abs(row)) * CHEVRON.size * direction;
+    ctx.fillRect(snap(x + inset), snap(y + row * CHEVRON.size), CHEVRON.size, CHEVRON.size);
+  }
+}
+
+function drawScoreRow(ctx, count) {
+  const shown = Math.min(count, SCORE.most);
+  const left = STAGE.width / 2 - ((shown - 1) * SCORE.spacing) / 2;
+  for (let pane = 0; pane < shown; pane += 1) {
+    const x = left + pane * SCORE.spacing - SCORE.size / 2;
+    fillPanel(ctx, {
+      x,
+      y: SCORE.y - SCORE.size / 2,
+      width: SCORE.size,
+      height: SCORE.size,
+      color: SCORE.color,
+    });
+  }
+}
+
+export function createLamp({
+  seconds = 55,
+  pathLength = 5400,
+  oilBurnPerSecond = 0.1,
+  random = Math.random,
+} = {}) {
+  const offsets = bendOffsets(pathLength, random);
+  const forkStart = forkIndex(pathLength) * BEND_SPACING;
+  const halfway = pathLength / 2;
+  let actionWasDown = [false, false];
+  let oil = FULL_OIL;
+  let familyX = 0;
+  let travelled = 0;
+  let secondsLeft = seconds;
+  let swapped = false;
+  let swapLeft = 0;
+  let sinceRolesSet = 0;
+  let flareLeft = 0;
+  let flareCooldown = 0;
+  let result = null;
+
+  const lampCarrier = () => (swapped ? BLUE : GOLD);
+  const guide = () => (swapped ? GOLD : BLUE);
+  const stretch = () => STRETCHES[stretchIndex(travelled, pathLength)];
+  const pathX = (distance) => centreAt(offsets, distance);
+
+  function deadEndX(distance) {
+    const onBranch = distance >= forkStart && distance <= forkStart + DEAD_END_LENGTH;
+    return onBranch ? -pathX(distance) : null;
+  }
+
+  function isOnPath() {
+    const { halfWidth } = stretch();
+    const branchX = deadEndX(travelled);
+    const nearBranch = branchX !== null && Math.abs(familyX - branchX) <= halfWidth;
+    return nearBranch || Math.abs(familyX - pathX(travelled)) <= halfWidth;
+  }
+
+  function isBrightlyLit() {
+    return flareLeft > 0 || result === BOTH;
+  }
+
+  function flareReady() {
+    return flareCooldown <= 0 && oil > 0;
+  }
+
+  function reach() {
+    if (isBrightlyLit()) return FLARE_REACH;
+    if (oil <= 0) return 0;
+    return SHORTEST_REACH + (stretch().longestReach - SHORTEST_REACH) * oil;
+  }
+
+  function freshActions(inputs) {
+    const down = inputs.map((input) => Boolean(input.action));
+    const fresh = down.map((isDown, player) => isDown && !actionWasDown[player]);
+    actionWasDown = down;
+    return fresh;
+  }
+
+  function flare(pressed) {
+    if (!pressed || !flareReady()) return;
+    flareLeft = FLARE_SECONDS;
+    flareCooldown = FLARE_COOLDOWN_SECONDS;
+  }
+
+  function tendLamp(input, pressed, dt) {
+    flareLeft = Math.max(flareLeft - dt, 0);
+    flareCooldown = Math.max(flareCooldown - dt, 0);
+    const burn = oilBurnPerSecond * stretch().burn;
+    oil = clamp(oil + (input.energy * REFILL_PER_ENERGY - burn) * dt, 0, FULL_OIL);
+    flare(pressed);
+  }
+
+  function steer(input, dt) {
+    familyX = clamp(familyX + input.x * STEER_SPEED * dt, -FAMILY_RANGE, FAMILY_RANGE);
+  }
+
+  function walk(dt) {
+    const canWalk = oil > 0 && isOnPath();
+    travelled += WALK_SPEED * (canWalk ? 1 : CRAWL_SHARE) * dt;
+  }
+
+  function startSwapAtHalfway() {
+    if (swapped || travelled < halfway) return;
+    swapped = true;
+    swapLeft = SWAP_SECONDS;
+    sinceRolesSet = 0;
+    flareLeft = 0;
+    flareCooldown = 0;
+  }
+
+  function settle() {
+    if (travelled >= pathLength) result = BOTH;
+    else if (secondsLeft <= 0) result = NONE;
+  }
+
+  function journey(inputs, fresh, dt) {
+    secondsLeft -= dt;
+    sinceRolesSet += dt;
+    tendLamp(inputs[lampCarrier()], fresh[lampCarrier()], dt);
+    steer(inputs[guide()], dt);
+    walk(dt);
+    startSwapAtHalfway();
+    settle();
+  }
+
+  function update(inputs, dt) {
+    if (result !== null) return;
+    const fresh = freshActions(inputs);
+    if (swapLeft > 0) swapLeft -= dt;
+    else journey(inputs, fresh, dt);
+  }
+
+  function screenY(distance) {
+    return FEET_Y - (distance - travelled);
+  }
+
+  function sceneX(offset) {
+    return SCENE_CENTER_X + offset;
+  }
+
+  function drawSky(ctx) {
+    const color = dawnSky(1 - secondsLeft / seconds);
+    fillPanel(ctx, { ...SCENE, color: DARK_GROUND });
+    fillPanel(ctx, { x: SCENE.x, y: SCENE.y, width: SCENE.width, height: SKY_HEIGHT, color });
+    drawSprite(ctx, "moon", MOON.x, MOON.y);
+  }
+
+  function lightFor(ahead, lit) {
+    const isNear = ahead <= lit * NEAR_LIGHT_SHARE;
+    if (isBrightlyLit()) return isNear ? FLARE_NEAR_LIGHT : FLARE_FAR_LIGHT;
+    return isNear ? NEAR_LIGHT : FAR_LIGHT;
+  }
+
+  function drawStrip(ctx, row, centre, color) {
+    const { halfWidth } = stretch();
+    const x = sceneX(centre);
+    fillSpan(
+      ctx,
+      row.y,
+      Math.max(x - halfWidth - PIXEL, row.left),
+      Math.min(x + halfWidth + PIXEL, row.right),
+      PALETTE.lead,
+    );
+    fillSpan(
+      ctx,
+      row.y,
+      Math.max(x - halfWidth, row.left),
+      Math.min(x + halfWidth, row.right),
+      color,
+    );
+  }
+
+  function drawDeadEnd(ctx, row, distance, light) {
+    const branchX = deadEndX(distance);
+    if (branchX === null) return;
+    const rocky = distance >= forkStart + DEAD_END_LENGTH - DEAD_END_ROCKS;
+    drawStrip(ctx, row, branchX, rocky ? ROCKS_COLOR : light.path);
+  }
+
+  function drawLitRow(ctx, ahead, lit) {
+    const halfWidth = poolHalfWidth(ahead, lit);
+    const y = FEET_Y - ahead - PIXEL;
+    if (halfWidth === 0 || y < GROUND_TOP) return;
+    const centre = sceneX(snap(familyX));
+    const row = { y, left: centre - halfWidth, right: centre + halfWidth };
+    const light = lightFor(ahead, lit);
+    const distance = travelled + ahead;
+    fillSpan(ctx, y, row.left, row.right, light.ground);
+    if (distance > pathLength) return;
+    drawDeadEnd(ctx, row, distance, light);
+    drawStrip(ctx, row, pathX(distance), light.path);
+  }
+
+  function drawPool(ctx) {
+    const lit = reach();
+    if (lit <= 0) return;
+    for (let ahead = -LIT_BEHIND; ahead <= lit; ahead += PIXEL) drawLitRow(ctx, ahead, lit);
+  }
+
+  function isInView(y) {
+    return y >= GROUND_TOP && y <= SCENE.y + SCENE.height;
+  }
+
+  function drawHalfwayLine(ctx) {
+    const y = screenY(halfway);
+    if (swapped && swapLeft <= 0) return;
+    if (!isInView(y)) return;
+    const { halfWidth } = STRETCHES[stretchIndex(halfway, pathLength)];
+    const x = sceneX(pathX(halfway));
+    fillPanel(ctx, {
+      x: x - halfWidth,
+      y,
+      width: 2 * halfWidth,
+      height: HALFWAY_LINE.height,
+      color: HALFWAY_LINE.color,
+    });
+  }
+
+  function drawPalms(ctx) {
+    const y = screenY(pathLength) - PALM_HALF_HEIGHT;
+    if (!isInView(y)) return;
+    const x = sceneX(pathX(pathLength));
+    const { halfWidth } = STRETCHES.at(-1);
+    [-1, 1].forEach((side) => drawSprite(ctx, "palm", x + side * (halfWidth + PALM_GAP), y));
+  }
+
+  function strideLift() {
+    return Math.floor(travelled / STRIDE_LENGTH) % 2 === 0 ? 0 : PIXEL;
+  }
+
+  function drawFamily(ctx) {
+    const x = sceneX(snap(familyX));
+    const lift = result === null ? strideLift() : 0;
+    const donkeyX = x + DONKEY_OFFSET_X;
+    drawSprite(ctx, "mary", donkeyX - MARY_OFFSET.x, FEET_Y + MARY_OFFSET.y - lift);
+    drawSprite(ctx, "donkey", donkeyX, FEET_Y - DONKEY_HALF_HEIGHT - lift);
+    drawSprite(ctx, "joseph", x + JOSEPH_OFFSET_X, FEET_Y - PERSON_HALF_HEIGHT);
+    drawLamp(ctx, x);
+  }
+
+  function drawLamp(ctx, x) {
+    const lampX = x + LAMP_OFFSET.x;
+    const lampY = FEET_Y + LAMP_OFFSET.y;
+    if (oil > 0) drawHalo(ctx, lampX, lampY, LAMP_HALO_LEAST + LAMP_HALO_PER_OIL * oil);
+    drawSprite(ctx, "lamp", lampX, lampY);
+  }
+
+  function drawRole(ctx, player) {
+    const isLamp = player === lampCarrier();
+    const y = laneY(player);
+    const color = PLAYER_COLORS[player];
+    drawText(ctx, isLamp ? "lamp" : "guide", ROLE_X, y + ROLE_WORD_OFFSET_Y, color);
+    drawSprite(ctx, isLamp ? "lamp" : "guideArrows", ROLE_X, y + ROLE_ICON_OFFSET_Y);
+    if (!isLamp) return;
+    if (flareReady())
+      drawSprite(ctx, "spark", ROLE_X + FLARE_READY_OFFSET_X, y + ROLE_ICON_OFFSET_Y);
+    drawMeter(ctx, {
+      x: OIL_METER.x,
+      y: y + OIL_METER.offsetY,
+      width: OIL_METER.width,
+      height: OIL_METER.height,
+      fraction: oil,
+      color,
+    });
+  }
+
+  function drawHeading(ctx) {
+    drawSecondsLeft(ctx, secondsLeft, seconds);
+    drawMeter(ctx, { ...PROGRESS, fraction: clamp(travelled / pathLength, 0, 1) });
+    drawText(ctx, headingWords(), STAGE.width / 2, HEADING_Y, HEADING_COLOR);
+    if (result === BOTH) drawScoreRow(ctx, Math.ceil(secondsLeft));
+  }
+
+  function headingWords() {
+    if (result === BOTH) return `Egypt! ${Math.ceil(secondsLeft)} to spare`;
+    if (result === NONE) return "Dawn came";
+    return stretch().label;
+  }
+
+  function hint() {
+    if (sinceRolesSet < OPENING_HINT_SECONDS)
+      return { words: "Keep the lamp lit", player: lampCarrier() };
+    if (!isOnPath()) return { words: "Back on the path", player: guide() };
+    if (oil < LOW_OIL) return { words: "Keep the lamp lit", player: lampCarrier() };
+    if (isForkAhead()) return { words: "Flare!", player: lampCarrier() };
+    if (sinceRolesSet < 2 * OPENING_HINT_SECONDS)
+      return { words: "Stay on the path", player: guide() };
+    return null;
+  }
+
+  function isForkAhead() {
+    const toFork = forkStart - travelled;
+    return toFork > -DEAD_END_LENGTH && toFork < FLARE_REACH && flareReady();
+  }
+
+  function drawHint(ctx) {
+    const shown = hint();
+    if (shown === null) return;
+    const color = PLAYER_COLORS[shown.player];
+    drawText(ctx, shown.words, SCENE_CENTER_X, HINT_Y, color);
+    if (shown.words === "Back on the path") drawBackArrow(ctx, color);
+  }
+
+  function drawBackArrow(ctx, color) {
+    const direction = pathX(travelled) > familyX ? 1 : -1;
+    const x = sceneX(familyX) + direction * CHEVRON.gap;
+    drawChevron(ctx, x, FEET_Y - PERSON_HALF_HEIGHT, -direction, color);
+  }
+
+  function drawSwap(ctx) {
+    drawText(ctx, "Swap!", SCENE_CENTER_X, SWAP_Y, HEADING_COLOR);
+    [GOLD, BLUE].forEach((player, line) => {
+      const job = player === lampCarrier() ? "lamp" : "guide";
+      const y = SWAP_Y + (line + 1) * SWAP_LINE_GAP;
+      drawText(ctx, `${PLAYER_NAMES[player]}: ${job}`, SCENE_CENTER_X, y, PLAYER_COLORS[player]);
+    });
+  }
+
+  function draw(ctx) {
+    drawSky(ctx);
+    drawPool(ctx);
+    drawHalfwayLine(ctx);
+    drawPalms(ctx);
+    drawFamily(ctx);
+    [GOLD, BLUE].forEach((player) => drawRole(ctx, player));
+    drawHeading(ctx);
+    if (result !== null) return;
+    if (swapLeft > 0) drawSwap(ctx);
+    else drawHint(ctx);
+  }
+
+  return {
+    update,
+    draw,
+    winner: () => result,
+    oil: () => oil,
+    reach,
+    travelled: () => travelled,
+    familyX: () => familyX,
+    pathX,
+    lampCarrier,
+    longestSeconds: seconds + SWAP_SECONDS,
+  };
+}

@@ -1,10 +1,13 @@
 import { cellAt, createGrid, flipped, forEachCell, mapCells, setCell } from "./grid.js";
 import { LEGEND, unlit } from "./palette.js";
 import { ANIMALS } from "./sprites/animals.js";
+import { CRADLE } from "./sprites/cradle.js";
 import { ICONS } from "./sprites/icons.js";
+import { JOURNEY } from "./sprites/journey.js";
 import { PEOPLE } from "./sprites/people.js";
 import { SYMBOLS } from "./sprites/symbols.js";
 import { THINGS } from "./sprites/things.js";
+import { WATCH } from "./sprites/watch.js";
 
 const OUTLINE = "lead";
 const OUTLINE_WIDTH = 1;
@@ -15,7 +18,16 @@ const NEIGHBOURS = [
   [0, -1],
 ];
 
-const DRAWINGS = { ...PEOPLE, ...ANIMALS, ...THINGS, ...ICONS, ...SYMBOLS };
+const DRAWINGS = {
+  ...PEOPLE,
+  ...ANIMALS,
+  ...THINGS,
+  ...ICONS,
+  ...SYMBOLS,
+  ...CRADLE,
+  ...WATCH,
+  ...JOURNEY,
+};
 
 const VARIANTS = {
   anna: { of: "mary", swaps: { 3: "V", R: "g", L: "." } },

@@ -141,7 +141,7 @@ function walkingSpeed(energy) {
   return TOP_SPEED * clamp(effort, 0, 1);
 }
 
-function newTraveller() {
+function newTraveler() {
   return {
     distance: 0,
     sinceJump: Infinity,
@@ -154,71 +154,71 @@ function newTraveller() {
   };
 }
 
-function airborne(traveller) {
-  return traveller.sinceJump < JUMP_SECONDS;
+function airborne(traveler) {
+  return traveler.sinceJump < JUMP_SECONDS;
 }
 
-function boosting(traveller) {
-  return traveller.boostLeft > 0;
+function boosting(traveler) {
+  return traveler.boostLeft > 0;
 }
 
-function readyToJump(traveller) {
-  return traveller.sinceJump >= JUMP_SECONDS + JUMP_RECOVERY_SECONDS && traveller.stumbleLeft <= 0;
+function readyToJump(traveler) {
+  return traveler.sinceJump >= JUMP_SECONDS + JUMP_RECOVERY_SECONDS && traveler.stumbleLeft <= 0;
 }
 
-function jumpLift(traveller) {
-  if (!airborne(traveller)) return 0;
-  const share = traveller.sinceJump / JUMP_SECONDS;
+function jumpLift(traveler) {
+  if (!airborne(traveler)) return 0;
+  const share = traveler.sinceJump / JUMP_SECONDS;
   return snap(4 * share * (1 - share) * JUMP_HEIGHT);
 }
 
-function gait(traveller) {
-  if (airborne(traveller)) return [];
+function gait(traveler) {
+  if (airborne(traveler)) return [];
   return [{ kind: "walk", clock: "strides", stepSeconds: 2 * STRIDE_LENGTH }];
 }
 
-function travellersActor(centre, traveller) {
+function travelersActor(center, traveler) {
   return {
-    sprite: "travellers",
+    sprite: "travelers",
     x: GROUP_X,
-    feet: centre + FEET,
-    hop: jumpLift(traveller) / PIXEL,
+    feet: center + FEET,
+    hop: jumpLift(traveler) / PIXEL,
     shadow: true,
-    motions: [...gait(traveller), JUMP_SQUASH, STUMBLE_SHAKE],
+    motions: [...gait(traveler), JUMP_SQUASH, STUMBLE_SHAKE],
   };
 }
 
-function travellerClocks(traveller) {
+function travelerClocks(traveler) {
   return {
-    strides: traveller.distance,
-    sinceJump: traveller.sinceJump,
-    sinceStumble: STUMBLE_SECONDS - traveller.stumbleLeft,
+    strides: traveler.distance,
+    sinceJump: traveler.sinceJump,
+    sinceStumble: STUMBLE_SECONDS - traveler.stumbleLeft,
   };
 }
 
-function drawStars(ctx, centre) {
-  STARS.forEach((star) => drawSprite(ctx, "spark", star.x, centre + star.y));
+function drawStars(ctx, center) {
+  STARS.forEach((star) => drawSprite(ctx, "spark", star.x, center + star.y));
 }
 
-function drawBackdrop(ctx, centre, distance, stretch) {
+function drawBackdrop(ctx, center, distance, stretch) {
   const horizon = stretch.water ? RIVER_TOP : ROAD_TOP;
-  fillLaneBand(ctx, centre, -LANE_SCENE.halfHeight, LANE_SCENE.halfHeight, stretch.sky);
-  if (stretch.stars) drawStars(ctx, centre);
+  fillLaneBand(ctx, center, -LANE_SCENE.halfHeight, LANE_SCENE.halfHeight, stretch.sky);
+  if (stretch.stars) drawStars(ctx, center);
   drawHillRange(ctx, {
-    base: centre + horizon,
+    base: center + horizon,
     shift: distance * HILL_PARALLAX,
     color: stretch.hills,
   });
-  if (stretch.water) fillLeadedLaneBand(ctx, centre, RIVER_TOP, ROAD_TOP, stretch.water);
-  fillLeadedLaneBand(ctx, centre, ROAD_TOP, LANE_SCENE.halfHeight, stretch.road);
-  drawRoadMarks(ctx, centre + ROAD_MARK_TOP, distance);
+  if (stretch.water) fillLeadedLaneBand(ctx, center, RIVER_TOP, ROAD_TOP, stretch.water);
+  fillLeadedLaneBand(ctx, center, ROAD_TOP, LANE_SCENE.halfHeight, stretch.road);
+  drawRoadMarks(ctx, center + ROAD_MARK_TOP, distance);
 }
 
-function drawStream(ctx, x, centre) {
+function drawStream(ctx, x, center) {
   const width = OBSTACLE_LENGTHS[STREAM] + 2 * STREAM_BANK;
   STREAM_REACHES.forEach(({ top, height, shift }) => {
     const left = x - STREAM_BANK + shift;
-    const y = centre + ROAD_TOP + top;
+    const y = center + ROAD_TOP + top;
     fillPanel(ctx, { x: left, y, width, height, color: STREAM_COLOR });
     ctx.fillStyle = STREAM_RIPPLE.color;
     ctx.fillRect(
@@ -230,23 +230,23 @@ function drawStream(ctx, x, centre) {
   });
 }
 
-function drawSparkles(ctx, centre, traveller) {
-  if (!boosting(traveller)) return;
+function drawSparkles(ctx, center, traveler) {
+  if (!boosting(traveler)) return;
   SPARKLES.forEach(({ behind, height, phase }) => {
-    const wobble = Math.sin(traveller.boostLeft * SPARKLE_SPEED + phase) * SPARKLE_WOBBLE;
-    drawSprite(ctx, "spark", GROUP_X - behind, centre + FEET - height + wobble);
+    const wobble = Math.sin(traveler.boostLeft * SPARKLE_SPEED + phase) * SPARKLE_WOBBLE;
+    drawSprite(ctx, "spark", GROUP_X - behind, center + FEET - height + wobble);
   });
 }
 
-function drawTravellers(ctx, centre, traveller) {
-  drawSparkles(ctx, centre, traveller);
-  drawCast(ctx, travellersActor(centre, traveller), travellerClocks(traveller));
+function drawTravelers(ctx, center, traveler) {
+  drawSparkles(ctx, center, traveler);
+  drawCast(ctx, travelersActor(center, traveler), travelerClocks(traveler));
 }
 
-function drawStrip(ctx, travellers, roadLength) {
+function drawStrip(ctx, travelers, roadLength) {
   drawProgressStrip(ctx, {
     colors: STRETCHES.map((stretch) => stretch.strip),
-    shares: travellers.map((traveller) => traveller.distance / roadLength),
+    shares: travelers.map((traveler) => traveler.distance / roadLength),
   });
   drawStandingSprite(ctx, "town", PROGRESS_GOAL);
 }
@@ -258,7 +258,7 @@ export function createRoad({
   random = Math.random,
 } = {}) {
   const obstacles = layObstacles();
-  const travellers = [newTraveller(), newTraveller()];
+  const travelers = [newTraveler(), newTraveler()];
   let secondsLeft = seconds;
   let result = null;
   const events = createEventLog();
@@ -285,66 +285,66 @@ export function createRoad({
     return laid;
   }
 
-  function startJumpOnSwing(traveller, swing) {
-    if (swing && readyToJump(traveller)) traveller.sinceJump = 0;
+  function startJumpOnSwing(traveler, swing) {
+    if (swing && readyToJump(traveler)) traveler.sinceJump = 0;
   }
 
-  function stride(traveller, energy, gap, dt) {
-    if (traveller.stumbleLeft > 0) return 0;
-    const boost = boosting(traveller) ? BOOST_SPEED : 1;
+  function stride(traveler, energy, gap, dt) {
+    if (traveler.stumbleLeft > 0) return 0;
+    const boost = boosting(traveler) ? BOOST_SPEED : 1;
     return walkingSpeed(energy) * (1 + catchUpShare(gap, roadLength, CATCH_UP)) * boost * dt;
   }
 
-  function clearObstacle(traveller, player) {
-    traveller.clears += 1;
+  function clearObstacle(traveler, player) {
+    traveler.clears += 1;
     events.push(GOOD, player);
-    if (traveller.clears < CLEARS_FOR_BOOST) return;
-    traveller.clears = 0;
-    traveller.boostLeft = BOOST_SECONDS;
+    if (traveler.clears < CLEARS_FOR_BOOST) return;
+    traveler.clears = 0;
+    traveler.boostLeft = BOOST_SECONDS;
     events.push(BIG, player);
   }
 
-  function stumble(traveller, player) {
-    traveller.clears = 0;
-    traveller.boostLeft = 0;
-    traveller.stumbleLeft = STUMBLE_SECONDS;
+  function stumble(traveler, player) {
+    traveler.clears = 0;
+    traveler.boostLeft = 0;
+    traveler.stumbleLeft = STUMBLE_SECONDS;
     events.push(BAD, player);
   }
 
-  function meetObstacle(traveller, from, to, player) {
-    const obstacle = obstacles[traveller.nextObstacle];
+  function meetObstacle(traveler, from, to, player) {
+    const obstacle = obstacles[traveler.nextObstacle];
     if (!obstacle || to < obstacle.at) return to;
-    const touched = !airborne(traveller) && from <= obstacle.end;
+    const touched = !airborne(traveler) && from <= obstacle.end;
     if (!touched && to <= obstacle.end) return to;
-    traveller.nextObstacle += 1;
+    traveler.nextObstacle += 1;
     if (!touched) {
-      clearObstacle(traveller, player);
+      clearObstacle(traveler, player);
       return to;
     }
-    stumble(traveller, player);
+    stumble(traveler, player);
     return Math.max(Math.min(to, obstacle.at) - STUMBLE_SETBACK, 0);
   }
 
-  function noteStretch(traveller, dt, player) {
-    const stretch = stretchAt(traveller.distance);
-    if (stretch !== traveller.stretch) events.push(BIG, player);
-    traveller.sinceStretch = stretch === traveller.stretch ? traveller.sinceStretch + dt : 0;
-    traveller.stretch = stretch;
+  function noteStretch(traveler, dt, player) {
+    const stretch = stretchAt(traveler.distance);
+    if (stretch !== traveler.stretch) events.push(BIG, player);
+    traveler.sinceStretch = stretch === traveler.stretch ? traveler.sinceStretch + dt : 0;
+    traveler.stretch = stretch;
   }
 
-  function move(traveller, input, gap, dt, player) {
-    startJumpOnSwing(traveller, input.swing);
-    const from = traveller.distance;
-    const to = Math.min(from + stride(traveller, input.energy, gap, dt), roadLength);
-    traveller.distance = meetObstacle(traveller, from, to, player);
-    traveller.sinceJump += dt;
-    traveller.stumbleLeft = Math.max(traveller.stumbleLeft - dt, 0);
-    traveller.boostLeft = Math.max(traveller.boostLeft - dt, 0);
-    noteStretch(traveller, dt, player);
+  function move(traveler, input, gap, dt, player) {
+    startJumpOnSwing(traveler, input.swing);
+    const from = traveler.distance;
+    const to = Math.min(from + stride(traveler, input.energy, gap, dt), roadLength);
+    traveler.distance = meetObstacle(traveler, from, to, player);
+    traveler.sinceJump += dt;
+    traveler.stumbleLeft = Math.max(traveler.stumbleLeft - dt, 0);
+    traveler.boostLeft = Math.max(traveler.boostLeft - dt, 0);
+    noteStretch(traveler, dt, player);
   }
 
   function decide() {
-    const distances = travellers.map((traveller) => traveller.distance);
+    const distances = travelers.map((traveler) => traveler.distance);
     if (distances.some((distance) => distance >= roadLength)) {
       return higherScoreIfAnyoneScored(distances);
     }
@@ -355,87 +355,87 @@ export function createRoad({
   function update(givenInputs, dt) {
     const inputs = bothPlayers(givenInputs);
     if (result !== null) return;
-    const lead = Math.max(...travellers.map((traveller) => traveller.distance));
-    travellers.forEach((traveller, player) => {
-      move(traveller, inputs[player], lead - traveller.distance, dt, player);
+    const lead = Math.max(...travelers.map((traveler) => traveler.distance));
+    travelers.forEach((traveler, player) => {
+      move(traveler, inputs[player], lead - traveler.distance, dt, player);
     });
     secondsLeft -= dt;
     result = decide();
   }
 
-  function screenX(traveller, at) {
-    return HIT_X + at - traveller.distance;
+  function screenX(traveler, at) {
+    return HIT_X + at - traveler.distance;
   }
 
-  function visibleObstacles(traveller) {
+  function visibleObstacles(traveler) {
     return obstacles.filter((obstacle) => {
-      const ahead = obstacle.at - traveller.distance;
-      const onScreen = screenX(traveller, obstacle.end) > LANE_SCENE.left - ROCK_SHAPE.base.width;
+      const ahead = obstacle.at - traveler.distance;
+      const onScreen = screenX(traveler, obstacle.end) > LANE_SCENE.left - ROCK_SHAPE.base.width;
       return onScreen && ahead < obstacle.stretch.sightDistance;
     });
   }
 
-  function drawObstacles(ctx, centre, traveller) {
-    visibleObstacles(traveller).forEach((obstacle) => {
-      const x = screenX(traveller, obstacle.at);
-      if (obstacle.kind === STREAM) drawStream(ctx, x, centre);
-      else drawRock(ctx, { ...ROCK_SHAPE, x, bottom: centre + FEET });
+  function drawObstacles(ctx, center, traveler) {
+    visibleObstacles(traveler).forEach((obstacle) => {
+      const x = screenX(traveler, obstacle.at);
+      if (obstacle.kind === STREAM) drawStream(ctx, x, center);
+      else drawRock(ctx, { ...ROCK_SHAPE, x, bottom: center + FEET });
     });
   }
 
-  function drawTown(ctx, centre, traveller) {
-    const middle = screenX(traveller, roadLength) + TOWN_HALF_WIDTH;
+  function drawTown(ctx, center, traveler) {
+    const middle = screenX(traveler, roadLength) + TOWN_HALF_WIDTH;
     if (middle - TOWN_HALF_WIDTH > LANE_SCENE_RIGHT) return;
-    if (traveller.distance >= roadLength) {
-      drawHalo(ctx, middle, centre + FEET - TOWN_HALO_HEIGHT, TOWN_HALO_RADIUS);
+    if (traveler.distance >= roadLength) {
+      drawHalo(ctx, middle, center + FEET - TOWN_HALO_HEIGHT, TOWN_HALO_RADIUS);
     }
-    drawStandingSprite(ctx, "town", { x: middle, feet: centre + FEET, scale: TOWN_SCALE });
+    drawStandingSprite(ctx, "town", { x: middle, feet: center + FEET, scale: TOWN_SCALE });
   }
 
-  function drawScene(ctx, centre, traveller) {
+  function drawScene(ctx, center, traveler) {
     ctx.save();
-    clipToLaneScene(ctx, centre);
-    drawBackdrop(ctx, centre, traveller.distance, STRETCHES[traveller.stretch]);
-    drawTown(ctx, centre, traveller);
-    drawObstacles(ctx, centre, traveller);
-    drawTravellers(ctx, centre, traveller);
+    clipToLaneScene(ctx, center);
+    drawBackdrop(ctx, center, traveler.distance, STRETCHES[traveler.stretch]);
+    drawTown(ctx, center, traveler);
+    drawObstacles(ctx, center, traveler);
+    drawTravelers(ctx, center, traveler);
     ctx.restore();
   }
 
-  function distanceToObstacle(traveller) {
-    const next = obstacles[traveller.nextObstacle];
-    return next ? next.at - traveller.distance : Infinity;
+  function distanceToObstacle(traveler) {
+    const next = obstacles[traveler.nextObstacle];
+    return next ? next.at - traveler.distance : Infinity;
   }
 
-  function obstacleCue(traveller) {
-    if (airborne(traveller)) return null;
-    const ahead = distanceToObstacle(traveller);
+  function obstacleCue(traveler) {
+    if (airborne(traveler)) return null;
+    const ahead = distanceToObstacle(traveler);
     if (ahead <= JUMP_CUE_DISTANCE) return { words: JUMP_WORDS };
     return ahead <= READY_DISTANCE ? { words: READY_WORDS } : null;
   }
 
-  function captionFor(traveller) {
-    if (traveller.stumbleLeft > 0) return { words: STUMBLE_WORDS, color: WORD_COLORS.warning };
-    if (boosting(traveller)) return { words: BOOST_WORDS };
-    const cue = obstacleCue(traveller);
+  function captionFor(traveler) {
+    if (traveler.stumbleLeft > 0) return { words: STUMBLE_WORDS, color: WORD_COLORS.warning };
+    if (boosting(traveler)) return { words: BOOST_WORDS };
+    const cue = obstacleCue(traveler);
     if (cue) return cue;
-    if (traveller.sinceStretch < LABEL_SECONDS && result === null) {
-      return { words: STRETCHES[traveller.stretch].name };
+    if (traveler.sinceStretch < LABEL_SECONDS && result === null) {
+      return { words: STRETCHES[traveler.stretch].name };
     }
     return null;
   }
 
-  function drawWords(ctx, player, traveller) {
-    const caption = captionFor(traveller);
+  function drawWords(ctx, player, traveler) {
+    const caption = captionFor(traveler);
     if (caption) drawLaneCaption(ctx, player, caption.words, caption.color);
   }
 
   function draw(ctx) {
-    travellers.forEach((traveller, player) => {
-      drawScene(ctx, laneY(player), traveller);
-      drawWords(ctx, player, traveller);
+    travelers.forEach((traveler, player) => {
+      drawScene(ctx, laneY(player), traveler);
+      drawWords(ctx, player, traveler);
     });
-    drawStrip(ctx, travellers, roadLength);
+    drawStrip(ctx, travelers, roadLength);
     drawSecondsLeft(ctx, secondsLeft, seconds);
   }
 
@@ -443,10 +443,10 @@ export function createRoad({
     update,
     draw,
     winner: () => result,
-    progress: () => travellers.reduce((total, traveller) => total + traveller.distance, 0),
-    distances: () => travellers.map((traveller) => traveller.distance),
-    obstacleGaps: () => travellers.map(distanceToObstacle),
-    boosts: () => travellers.map((traveller) => traveller.boostLeft),
+    progress: () => travelers.reduce((total, traveler) => total + traveler.distance, 0),
+    distances: () => travelers.map((traveler) => traveler.distance),
+    obstacleGaps: () => travelers.map(distanceToObstacle),
+    boosts: () => travelers.map((traveler) => traveler.boostLeft),
     takeEvents: events.take,
     longestSeconds: seconds,
   };

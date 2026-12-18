@@ -9,13 +9,13 @@ import { MARKERS } from "./sprites/markers.js";
 import { PEOPLE } from "./sprites/people.js";
 import { SYMBOLS } from "./sprites/symbols.js";
 import { TEMPLE } from "./sprites/temple.js";
-import { TRAVELLERS } from "./sprites/travellers.js";
+import { TRAVELERS } from "./sprites/travelers.js";
 import { THINGS } from "./sprites/things.js";
 import { WATCH } from "./sprites/watch.js";
 
 const OUTLINE = "lead";
 const OUTLINE_WIDTH = 1;
-const NEIGHBOURS = [
+const NEIGHBORS = [
   [1, 0],
   [-1, 0],
   [0, 1],
@@ -34,7 +34,7 @@ const DRAWINGS = {
   ...GIFTS,
   ...TEMPLE,
   ...MARKERS,
-  ...TRAVELLERS,
+  ...TRAVELERS,
 };
 
 const VARIANTS = {
@@ -74,7 +74,7 @@ function painted(rows, swaps) {
 }
 
 function touchesPaint(grid, x, y) {
-  return NEIGHBOURS.some(([dx, dy]) => cellAt(grid, x + dx, y + dy) !== null);
+  return NEIGHBORS.some(([dx, dy]) => cellAt(grid, x + dx, y + dy) !== null);
 }
 
 function outlined(grid) {

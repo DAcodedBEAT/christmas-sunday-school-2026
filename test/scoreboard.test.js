@@ -10,7 +10,7 @@ test("each seat gets a star for each game it won, and both for a shared game", (
   assert.deepEqual(starsPerSeat([]), [0, 0]);
 });
 
-test("each medallion takes the colour of its game's result", () => {
+test("each medallion takes the color of its game's result", () => {
   assert.deepEqual(mixedNight.map(medallionTone), [
     "gold",
     "blue",

@@ -19,8 +19,8 @@ export function drawCast(ctx, actor, clocks) {
   drawPose(ctx, castPose(actor, clocks));
 }
 
-export function feetBelow(sprite, centreY, scale = 1) {
-  return centreY + (spritePixels(sprite).height * PIXEL * scale) / 2;
+export function feetBelow(sprite, centerY, scale = 1) {
+  return centerY + (spritePixels(sprite).height * PIXEL * scale) / 2;
 }
 
 export function liftOf(pose, feet) {

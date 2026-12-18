@@ -71,7 +71,7 @@ test("sky figures hang far away, the town sits on the hills, everyone else stand
   assert.equal(depthOfRole("mary"), "near");
 });
 
-test("every window splits into far, mid and near glass in palette colours", () => {
+test("every window splits into far, mid and near glass in palette colors", () => {
   SCENE_IDS.forEach((sceneId) => {
     const { layers } = windowStage(sceneId);
     assert.equal(layers.length, GLASS_DEPTHS.length, sceneId);

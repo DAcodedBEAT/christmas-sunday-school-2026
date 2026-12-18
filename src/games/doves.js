@@ -23,8 +23,8 @@ const ONE_DOVE = "oneDove";
 const NO_BABY = "noBaby";
 const LAMB = "lamb";
 const BASKET = "basket";
-const TRAVELLERS = "travellers";
-const EASY_DECOYS = [LAMB, BASKET, TRAVELLERS];
+const TRAVELERS = "travelers";
+const EASY_DECOYS = [LAMB, BASKET, TRAVELERS];
 const NEAR_MISSES = [ONE_DOVE, NO_BABY];
 const STAGES = [
   { from: 0, nearMissChance: 0 },
@@ -111,9 +111,9 @@ const GROUP_PARTS = {
     { sprite: "basketCarrier", dx: 0, rise: 0, walking: LEFT_FOOT },
     { sprite: "templeBasket", dx: 0, rise: 335, scale: PROP_SCALE, walking: LEFT_FOOT },
   ],
-  [TRAVELLERS]: [
-    { sprite: "templeTraveller", dx: -110, rise: 0, walking: LEFT_FOOT },
-    { sprite: "templeTraveller", dx: 110, rise: 0, walking: RIGHT_FOOT },
+  [TRAVELERS]: [
+    { sprite: "templeTraveler", dx: -110, rise: 0, walking: LEFT_FOOT },
+    { sprite: "templeTraveler", dx: 110, rise: 0, walking: RIGHT_FOOT },
   ],
 };
 const SIMEON_BREATH = { kind: "breathe", every: 1.6 };

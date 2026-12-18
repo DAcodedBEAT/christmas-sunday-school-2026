@@ -25,7 +25,7 @@ const VERSE_COUNT = VERSE_WORDS.length;
 const SECONDS_PER_MINUTE = 60;
 const FULL_TURN = 2 * Math.PI;
 
-const CENTRE_ZONE = 0.5;
+const CENTER_ZONE = 0.5;
 const SIDE_REACH = 0.25;
 const FULL_AFTER_SHARE = 1;
 const DRAIN_SHARE = 0.5;
@@ -86,7 +86,7 @@ function verseTempo(verse, shareOfVerse) {
 
 function targetSide(phase) {
   const sway = Math.sin(phase);
-  return Math.abs(sway) < CENTRE_ZONE ? 0 : Math.sign(sway);
+  return Math.abs(sway) < CENTER_ZONE ? 0 : Math.sign(sway);
 }
 
 function heldSide(x) {

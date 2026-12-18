@@ -21,8 +21,8 @@ const MOTE_DRIFTS = [0, 1, 1, 0, -1, -1];
 function insideShaft({ slope, width, widening }, [starX, starY], x, y) {
   const fall = y - starY;
   if (fall < SHAFT_STARTS_BELOW_STAR || fall > SHAFT_ENDS_BELOW_STAR) return false;
-  const centre = starX + slope * fall;
-  return Math.abs(x + 0.5 - centre) <= (width + widening * fall) / 2;
+  const center = starX + slope * fall;
+  return Math.abs(x + 0.5 - center) <= (width + widening * fall) / 2;
 }
 
 export function shaftPixels(shaft, star, { width, height }) {

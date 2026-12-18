@@ -7,7 +7,7 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 ### Research
 
 - Prior art, Joy-Con browser support and biblical accuracy researched and written up in `docs/research/`.
-- Checked: links and licences fetched by the research agents; items they could not confirm are marked in each document.
+- Checked: links and licenses fetched by the research agents; items they could not confirm are marked in each document.
 
 ### Tooling
 
@@ -75,13 +75,13 @@ Finished work only, newest last. Each entry says what was done and how it was ch
   - Story text overlapped the star on the longest cards; type sizes were reduced.
   - Keys could stay "held" after the window lost focus; they are released on blur.
   - Mashing or shaking during the countdown carried into the round; inputs are cleared at "go".
-- Also: travellers stay fully on screen in follow-the-star, and the last race says it is a team game.
-- Checked: new unit tests for each behaviour fix; every card measured in Chrome to sit below the star and above the path; 61 tests, lint, format and fallow pass.
+- Also: travelers stay fully on screen in follow-the-star, and the last race says it is a team game.
+- Checked: new unit tests for each behavior fix; every card measured in Chrome to sit below the star and above the path; 61 tests, lint, format and fallow pass.
 
 ### Visual and sound polish
 
 - One always-on night sky with twinkling stars, hills and horizon glow behind both cards and play fields; a silhouette scene for each beat (Nazareth, a sleeping town, Bethlehem, the stable, the fields, the house, the desert).
-- Display serif titles, pull-quote scripture, card entrances, a weighted countdown, a ray-and-sparkle burst on wins in the winner's colour, earned stars flying into the sky, path stops lighting with a chime.
+- Display serif titles, pull-quote scripture, card entrances, a weighted countdown, a ray-and-sparkle burst on wins in the winner's color, earned stars flying into the sky, path stops lighting with a chime.
 - Play fields: ring timer, rounded meters, lane tints, mangers, a labelled "soft / just right / too hard" gauge, captions for flinches and early presses.
 - Softer synthesized sounds, with cues for a lit stop, a quiz reveal and the finale.
 - The guide star is still a plain star. Story and quiz text were not touched.
@@ -102,7 +102,7 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 ### 45-minute limit enforced
 
 - When the host advances into the quiz, the game drops as many quiz statements as needed for the closing card and wrap-up to fit inside 45 minutes. Story slides and games are never dropped.
-- Checked: unit tests for on-time, slightly late and very late sessions, and for the session flow honouring the rule.
+- Checked: unit tests for on-time, slightly late and very late sessions, and for the session flow honoring the rule.
 
 ### Sound signal
 
@@ -125,16 +125,16 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 
 ### Visual design review
 
-- A design critique of every screen, then fixes: emoji on play fields were drawing half-transparent and are now solid; lanes span the full width; the result banner no longer has a star crossing its words and its rays are quieter; earned stars stay in one row; the how-to card shows each player's keys in their colour; "Everyone say" is a small cue before the room line; random sparkles and a doubled star beam were removed.
+- A design critique of every screen, then fixes: emoji on play fields were drawing half-transparent and are now solid; lanes span the full width; the result banner no longer has a star crossing its words and its rays are quieter; earned stars stay in one row; the how-to card shows each player's keys in their color; "Everyone say" is a small cue before the room line; random sparkles and a doubled star beam were removed.
 - Checked: all screens viewed in Chrome with no console errors; the tightest story cards measured clear of the path, and 14 earned stars measured clear of the guide star and the clock; 104 tests, lint, format and fallow pass.
 
 ## 2026-12-18
 
 ### Pixel stained-glass reskin
 
-- The whole game was redrawn in one art direction: pixel art with stained-glass panes. One 320x180 pixel grid, a fixed palette (a lead colour, a light colour and 16 glass tones), flat panes divided by dark lead lines, no blur or gradients.
+- The whole game was redrawn in one art direction: pixel art with stained-glass panes. One 320x180 pixel grid, a fixed palette (a lead color, a light color and 16 glass tones), flat panes divided by dark lead lines, no blur or gradients.
 - 27 sprites stored as character grids replace every emoji; nine arched windows, one per story stop, are built procedurally and shown beside each story card. The Magi window shows a house, not the manger.
-- Type: Jersey 10 for titles and labels, Atkinson Hyperlegible for narration and scripture, both SIL OFL and vendored with their licences.
+- Type: Jersey 10 for titles and labels, Atkinson Hyperlegible for narration and scripture, both SIL OFL and vendored with their licenses.
 - The story path is a solid band with large labels and three distinct states for done, current and upcoming stops.
 - (Superseded: three.js is now vendored and used for the 3D windows, see below.) three.js was tried as a low-poly world, then dropped because it did not match flat leaded panes.
 - Checked: every card and all five games viewed in Chrome with no console errors; all cards measured clear of the path band (lowest content 82.9, band top 86.1, in hundredths of frame height); 132 tests, lint, format and fallow pass. Not checked: the projector, and reduced motion in the live page.
@@ -147,7 +147,7 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 ### Adaptive pacing
 
 - (Superseded: the help after 15 seconds was removed because no shipped game needs it.) Each game starts easier or harder depending on how far the session is behind or ahead of its plan (two steps each way), and a race or rocking game that drags on gets help after 15 seconds. The host sees "easier games" or "harder games" beside the clock.
-- Checked: tests that on-plan games are unchanged, that every game fits its time slot at every level, and the help behaviour; forcing each direction in Chrome changed the game timers as expected.
+- Checked: tests that on-plan games are unchanged, that every game fits its time slot at every level, and the help behavior; forcing each direction in Chrome changed the game timers as expected.
 
 ### Declutter, difficulty ratings and control-aware cards
 
@@ -197,17 +197,17 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - Sprite scale and labels were brought into line across the games: larger main actors, a shared set of drawing helpers for scaled sprites, headings, lane captions and score panes, and a shared scenery module for hills, rocks and progress strips.
 - Specific fixes: the road has rounded hills, brook-shaped streams and rocks that show at night, with its progress strip moved up out of the path band; the cradle's sway marker is a lantern instead of a star; the Magi game has rounded hills and a star beside the house; Night watch has full-size fold sheep and a clearer headcloth; Two doves has a larger baby and Simeon in front; Lamp and donkey has a lit dawn; Remember the message shows a symbol in each answer slot.
 - Added `?sound=off` to the page address, which silences every cue and the music, for testing without noise.
-- Checked: each game viewed in at least two states; the road, Two doves and Night watch viewed again in the real game; 268 tests, lint, format and fallow pass. Not checked: reduced motion, real controllers, real children. Known weak: the road's travellers are still about half the lane height, because a larger group would need a new, taller sprite.
+- Checked: each game viewed in at least two states; the road, Two doves and Night watch viewed again in the real game; 268 tests, lint, format and fallow pass. Not checked: reduced motion, real controllers, real children. Known weak: the road's travelers are still about half the lane height, because a larger group would need a new, taller sprite.
 
-### Host guide and road travellers
+### Host guide and road travelers
 
 - The host guide was rewritten for the eight games, the shout meter and its microphone permission, the controller chips, adaptive timing and silent rehearsal. Four stale statements were corrected (the old "too close to call" advice, the old help-after-15-seconds line, "no internet needed", and the tune count).
-- The road's travellers are a new combined sprite about 70% of the lane height (was about 50%), with the jump lowered so the head clears the lane top.
+- The road's travelers are a new combined sprite about 70% of the lane height (was about 50%), with the jump lowered so the head clears the lane top.
 - Checked: the road viewed in the real game walking and mid-jump with no console errors; 268 tests, lint, format and fallow pass.
 
 ### Final in-browser checks
 
-- Two doves ran to its result in the real game (52 seconds, with a locked-out player, the right family, decoys and Simeon on screen); the road's stumble and jump states were seen with the larger travellers.
+- Two doves ran to its result in the real game (52 seconds, with a locked-out player, the right family, decoys and Simeon on screen); the road's stumble and jump states were seen with the larger travelers.
 - Every card in the session was stepped through in the real game with no console errors; the lowest content on any card ended at 82.0% of the screen height against the path band at 86.1%.
 - Not checked: Joy-Cons on real hardware, a real microphone and speech recognition, sound by ear, full screen on the projector, and a run with real children.
 
@@ -222,7 +222,7 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 ### 3D windows (pixel-grid 2.5D)
 
 - The story windows, title and finale included, can be drawn by a three.js stage (`src/stage3d/`, three.js 0.170 vendored in `vendor/three/`): the glass is split into far sky, mid hills and near ground, each figure is its own card with its shadow, the wall and arch are the front layer, and the camera sways up to 3 pixels and glides along the wall between stops. Two light shafts fall from the star and a few dust motes drift.
-- Everything is drawn at 320x180 with nearest-neighbour textures on whole pixels, and a final pass snaps every pixel to the palette, with Bayer dither where light falls between two colours. Reduced motion has no sway and no glide.
+- Everything is drawn at 320x180 with nearest-neighbor textures on whole pixels, and a final pass snaps every pixel to the palette, with Bayer dither where light falls between two colors. Reduced motion has no sway and no glide.
 - It is the default. `?stage=2d` or Shift+V switches to the flat windows; the flat windows are also used, silently, when three.js or WebGL is missing (`?webgl=off` pretends so), when the WebGL context is lost, or when a default-on stage runs under 20 frames a second for 3 seconds while a window is shown. Games, cards, the path band and the HUD are unchanged.
 - Checked in Chrome: at rest with the light off, all nine windows are pixel-identical to the flat ones (0 of 57,600 pixels differ); with shafts and motes 0.63% to 0.80% differ. Over 630 frames of glide and sway no pixel was off the palette, before or after the snapping pass. Frame time on a story card was 10.0 ms in 3D against 10.1 ms flat. 375 tests, lint, format and fallow pass.
 - Not checked: the projector Mac's graphics, a real lost WebGL context, the slow-frame fallback in a real browser (tests only), reduced motion in the live page. One page load during testing came up blank and did not recur in six further loads.
@@ -250,7 +250,7 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 ### Adversarial review and fixes
 
 - Six independent reviewers (spec compliance, runtime correctness, the eight minigames, performance, maintainability and documentation, security and deployment) traced and reproduced defects; the fixes were made with a test that fails without each one.
-- Core fixes: speech recognition no longer restarts in a loop, restarts within a card after a quiet spell, pauses when the tab is hidden or an overlay is open, and ignores stale errors; the microphone can be retried and is released on page close; skipping a card no longer raises difficulty; a failing sound or view can no longer freeze the picture or blank the games; Cmd combinations are left to the browser; the music scheduler survives a hidden window; the 3D stage frees its resources and retries once after a slow spell; the dev server binds to localhost only; vendored licences documented.
+- Core fixes: speech recognition no longer restarts in a loop, restarts within a card after a quiet spell, pauses when the tab is hidden or an overlay is open, and ignores stale errors; the microphone can be retried and is released on page close; skipping a card no longer raises difficulty; a failing sound or view can no longer freeze the picture or blank the games; Cmd combinations are left to the browser; the music scheduler survives a hidden window; the 3D stage frees its resources and retries once after a slow spell; the dev server binds to localhost only; vendored licenses documented.
 - Game fixes: the road needs a landing and a pause between jumps and has a gentler catch-up; hushing with nothing to hush stirs the baby; Remember the message uses a lamp instead of a star and shorter sequences at easier levels; fallen gifts cost real time and a held key can pick one up; Two doves late rounds and Night watch's last light were made fairer; shared helpers moved to `src/games/blend.js` and `src/games/inputs.js`.
 - Game feel: each game reports its key moments; the loop plays a quiet cue, a stepped screen shake on the play area (none under calm motion) and a controller rumble (Joy-Con and standard gamepads). Rumble was tested only with fakes.
 - Scoreboard ceremony before the closing card (stars per seat, crowning line, and always "Together you lit N stars"), and an optional "Statues at night" whole-room bonus round after Night watch; late sessions drop the bonus, then quiz statements. The plan is 44.8 minutes.
@@ -276,7 +276,7 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 
 ### Stuck-game reminder
 
-- If neither player gives any input for 10 seconds during a duel, the game pauses and the how-to card comes back with "Let's try again! Here is how to play." Space carries on from where the game was. The pause does not count towards the game's time limit.
+- If neither player gives any input for 10 seconds during a duel, the game pauses and the how-to card comes back with "Let's try again! Here is how to play." Space carries on from where the game was. The pause does not count toward the game's time limit.
 - It also pauses after 15 seconds of no progress, even if players are pressing: each game reports a `progress()` number (road and gifts: distance; Echo: rounds and correct entries; Rock the baby: seconds in time with the lullaby; Night watch: sheep brought home; Two doves: right families welcomed; Lamp and donkey: distance walked with the lamp lit and on the path).
 - Stay calm is exempt, because doing nothing is how you play it. The bonus round is host-judged and is not paused.
 - Checked: 4 new session tests (pauses when idle, input keeps it going, resumes on Space, Stay calm exempt); 502 tests, lint, format and fallow pass. A random-mashing bot never stalled road or gifts for more than about 2 seconds; it stalled Rock the baby, Night watch and Two doves longer than 15 seconds, which is the intended pause for random play. Not checked: in a browser, or with real Joy-Con tilt noise (a resting Joy-Con that drifts above 0.05 would never count as idle).
@@ -317,6 +317,6 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 
 ## Keeping the little ones engaged
 
-- Cheer bar: while two players duel, the room's loudness (microphone) fills a "Cheer!" bar at the top. Each fill is a cheer: both colours burst with sparkles and the count shows (x2). It gives everyone not playing a job. Needs the microphone; without it, the bar simply stays empty. How-to card now says "Everyone else: cheer for your colour!".
+- Cheer bar: while two players duel, the room's loudness (microphone) fills a "Cheer!" bar at the top. Each fill is a cheer: both colors burst with sparkles and the count shows (x2). It gives everyone not playing a job. Needs the microphone; without it, the bar simply stays empty. How-to card now says "Everyone else: cheer for your color!".
 - Story-only cards have an "Everyone do" action (zip your lips for 5 seconds, jump for joy, point to the star) so the room moves instead of only listening.
 - Verified: 533 tests, lint, format, fallow clean; cheer bar and sparkles seen on screen with a pretend room.

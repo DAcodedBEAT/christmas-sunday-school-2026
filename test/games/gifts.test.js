@@ -179,7 +179,7 @@ test("a held action button alone does not scoop, a fresh swing does", () => {
   assert.ok(held < pressed, `${held} vs ${pressed}`);
 });
 
-test("after a pick-up the load still leans towards the side it fell", () => {
+test("after a pick-up the load still leans toward the side it fell", () => {
   const game = gifts();
   let leanBeforeDrop = 0;
   let leanAfterPickUp = 0;

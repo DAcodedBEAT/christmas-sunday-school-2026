@@ -87,7 +87,7 @@ const SHOWN_LIT_COLOR = PALETTE.night3;
 const SHOWN_OUTER_HALO_RADIUS = 210;
 const VERDICT_COLORS = { [REMEMBERED]: WORD_COLORS.praise, [OOPS]: WORD_COLORS.warning };
 const FEEL_OF_ENTRY = { [ENTERING]: GOOD, [REMEMBERED]: BIG, [OOPS]: BAD };
-const SLOTS_CENTRE_X = SLOTS_LEFT + SLOTS_WIDTH / 2;
+const SLOTS_CENTER_X = SLOTS_LEFT + SLOTS_WIDTH / 2;
 
 function listenSeconds(length, showSeconds) {
   return LEAD_IN_SECONDS + length * showSeconds * (1 + GAP_SHARE);
@@ -322,7 +322,7 @@ export function createEcho({
     const count = lengths[round];
     const size = Math.min(LARGEST_SLOT, SLOTS_WIDTH / count - SLOT_GAP);
     const spacing = size + SLOT_GAP;
-    const left = SLOTS_CENTRE_X - ((count - 1) * spacing) / 2;
+    const left = SLOTS_CENTER_X - ((count - 1) * spacing) / 2;
     const y = laneY(player);
     for (let slot = 0; slot < count; slot += 1) {
       drawSlot(ctx, entered[slot], left + slot * spacing, y, size);
@@ -331,7 +331,7 @@ export function createEcho({
       drawText(
         ctx,
         VERDICT_WORDS[status],
-        SLOTS_CENTRE_X,
+        SLOTS_CENTER_X,
         y + VERDICT_OFFSET_Y,
         VERDICT_COLORS[status],
       );
@@ -349,7 +349,7 @@ export function createEcho({
     drawText(
       ctx,
       `${STREAK_WORDS}${streaks[player]}`,
-      SLOTS_CENTRE_X,
+      SLOTS_CENTER_X,
       laneY(player) + STREAK_OFFSET_Y,
       WORD_COLORS.praise,
     );

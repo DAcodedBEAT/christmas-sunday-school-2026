@@ -131,7 +131,7 @@ export const explainers = {
     fromTheStory:
       "An angel told Joseph in a dream to get up and escape to Egypt. He got up and left during the night.",
     reference: "Matthew 2:13-14",
-    whyThisGame: "The family travelled together by night. You travel together too.",
+    whyThisGame: "The family traveled together by night. You travel together too.",
     steps: [
       {
         motion: "Lamp: shake your Joy-Con to keep it lit. Flick it for a flare.",

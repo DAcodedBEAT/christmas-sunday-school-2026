@@ -11,15 +11,15 @@ function shadowCanvas(shadow) {
   );
 }
 
-function drawScaled(ctx, canvas, { centreX, top, size }) {
-  const left = centreX - Math.floor(canvas.width / 2) * size;
+function drawScaled(ctx, canvas, { centerX, top, size }) {
+  const left = centerX - Math.floor(canvas.width / 2) * size;
   ctx.drawImage(canvas, left, top, canvas.width * size, canvas.height * size);
 }
 
 function drawShadow(ctx, { shadow, scaleY }, unit) {
   const size = scaleY * unit;
   drawScaled(ctx, shadowCanvas(shadow), {
-    centreX: shadow.x * unit,
+    centerX: shadow.x * unit,
     top: shadow.y * unit - SHADOW_ROWS_BEHIND_FEET * size,
     size,
   });
@@ -29,7 +29,7 @@ function drawFigure(ctx, pose, unit) {
   const size = pose.scaleY * unit;
   const canvas = poseCanvas(pose);
   drawScaled(ctx, canvas, {
-    centreX: pose.x * unit,
+    centerX: pose.x * unit,
     top: pose.y * unit - canvas.height * size,
     size,
   });

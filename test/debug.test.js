@@ -99,7 +99,7 @@ test("restart needs a second press within five seconds", () => {
   assert.deepEqual(pressRestart(first.armedAt, 106), { restart: false, armedAt: 106 });
 });
 
-test("frames per second settle towards the frame rate", () => {
+test("frames per second settle toward the frame rate", () => {
   let fps = 0;
   for (let frame = 0; frame < 200; frame += 1) fps = smoothedFps(fps, 1000 / 60);
   assert.ok(Math.abs(fps - 60) < 0.5);

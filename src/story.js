@@ -96,7 +96,7 @@ export const beats = [
       reference: "Luke 2:4",
     },
     alsoInTheStory: {
-      text: "Caesar Augustus ordered everyone to be counted, so families travelled to their hometowns.",
+      text: "Caesar Augustus ordered everyone to be counted, so families traveled to their hometowns.",
       reference: "Luke 2:1-3",
     },
     roomLine: "On to Bethlehem!",

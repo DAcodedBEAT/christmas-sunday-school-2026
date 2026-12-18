@@ -23,15 +23,15 @@ const PLAYER_MARK = "P";
 const GOLD_MARK = "O";
 const BLUE_MARK = "U";
 
-function inPlayerColour(rows, mark) {
+function inPlayerColor(rows, mark) {
   return rows.map((row) => row.replaceAll(PLAYER_MARK, mark));
 }
 
 export const ICONS = {
-  joyConGold: inPlayerColour(JOY_CON, GOLD_MARK),
-  joyConBlue: inPlayerColour(JOY_CON, BLUE_MARK),
-  controllerGold: inPlayerColour(CONTROLLER, GOLD_MARK),
-  controllerBlue: inPlayerColour(CONTROLLER, BLUE_MARK),
+  joyConGold: inPlayerColor(JOY_CON, GOLD_MARK),
+  joyConBlue: inPlayerColor(JOY_CON, BLUE_MARK),
+  controllerGold: inPlayerColor(CONTROLLER, GOLD_MARK),
+  controllerBlue: inPlayerColor(CONTROLLER, BLUE_MARK),
   exclaim: ["LLL", "LLL", "LLL", "LLL", ".L.", "...", "LLL", "LLL"],
   spark: ["...L...", "...L...", "..LLL..", "LLLLLLL", "..LLL..", "...L...", "...L..."],
   medallion: [

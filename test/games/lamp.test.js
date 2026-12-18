@@ -27,7 +27,7 @@ function lampGame(settings = {}) {
 }
 
 function steering(game) {
-  const ahead = game.pathX(game.travelled() + LOOK_AHEAD);
+  const ahead = game.pathX(game.traveled() + LOOK_AHEAD);
   return Math.max(-1, Math.min(1, (ahead - game.familyX()) * STEER_GAIN));
 }
 
@@ -80,7 +80,7 @@ test("the lamp reaches further with more oil and less far as it burns", () => {
 test("the family walks on the path and only crawls off it", () => {
   const game = lampGame();
   hold(game, [{ ...idle, energy: 1 }, idle], 0.5);
-  const walked = game.travelled();
+  const walked = game.traveled();
   hold(
     game,
     [
@@ -89,7 +89,7 @@ test("the family walks on the path and only crawls off it", () => {
     ],
     2,
   );
-  const before = game.travelled();
+  const before = game.traveled();
   hold(
     game,
     [
@@ -98,7 +98,7 @@ test("the family walks on the path and only crawls off it", () => {
     ],
     0.5,
   );
-  const crawled = game.travelled() - before;
+  const crawled = game.traveled() - before;
   assert.ok(Math.abs(crawled - walked * CRAWL_SHARE) < 1, `${walked} ${crawled}`);
 });
 
@@ -134,7 +134,7 @@ test("walking well together fills the team meter into a burst of speed and light
   while (!game.boosted() && game.winner() === null) game.update(teamInputs(game), FRAME);
   assert.ok(game.boosted());
   assert.ok(game.reach() === FLARE_REACH);
-  const before = game.travelled();
+  const before = game.traveled();
   hold(
     game,
     [
@@ -143,7 +143,7 @@ test("walking well together fills the team meter into a burst of speed and light
     ],
     1,
   );
-  assert.ok(game.travelled() - before > 130 * 1.2);
+  assert.ok(game.traveled() - before > 130 * 1.2);
 });
 
 test("a team that does nothing never gets the burst", () => {
@@ -174,10 +174,10 @@ test("the jobs swap at halfway and the other inputs then drive the lamp and the 
     game.update(teamInputs(game), FRAME);
   }
   assert.equal(game.lampCarrier(), BLUE);
-  assert.ok(game.travelled() >= 5400 / 2);
-  const atSwap = game.travelled();
+  assert.ok(game.traveled() >= 5400 / 2);
+  const atSwap = game.traveled();
   hold(game, [idle, idle], SWAP_SECONDS);
-  assert.equal(game.travelled(), atSwap);
+  assert.equal(game.traveled(), atSwap);
   const oil = game.oil();
   hold(game, [{ ...idle, energy: 1 }, idle], 0.5);
   assert.ok(game.oil() < oil);
@@ -222,10 +222,10 @@ test("a short path is reached and ends the game with both players winning", () =
 test("update does nothing after a result", () => {
   const game = lampGame({ seconds: 5 });
   hold(game, [idle, idle], 6);
-  const travelled = game.travelled();
+  const traveled = game.traveled();
   hold(game, [flare, { ...idle, x: 1, energy: 1 }], 5);
   assert.equal(game.winner(), NONE);
-  assert.equal(game.travelled(), travelled);
+  assert.equal(game.traveled(), traveled);
   assert.equal(game.familyX(), 0);
 });
 

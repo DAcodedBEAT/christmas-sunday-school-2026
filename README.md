@@ -61,9 +61,9 @@ Flags combine, for example `?sound=off&stage=2d`.
 
 The game is static files with no build step, and `.nojekyll` is already in place. In the repository, open Settings > Pages and deploy from the branch root. Pages serves HTTPS, which the microphone, WebHID and speech need.
 
-## Licences
+## Licenses
 
-Vendored code and fonts keep their own licences: see `vendor/README.md`.
+Vendored code and fonts keep their own licenses: see `vendor/README.md`.
 
 ## Running a session
 

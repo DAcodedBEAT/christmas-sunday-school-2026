@@ -138,7 +138,7 @@ function smoothStep(share) {
   return share * share * (3 - 2 * share);
 }
 
-function centreAt(offsets, distance) {
+function centerAt(offsets, distance) {
   const place = clamp(distance / BEND_SPACING, 0, offsets.length - 1);
   const index = Math.min(Math.floor(place), offsets.length - 2);
   const share = smoothStep(place - index);
@@ -199,7 +199,7 @@ export function createLamp({
   const halfway = pathLength / 2;
   let oil = FULL_OIL;
   let familyX = 0;
-  let travelled = 0;
+  let traveled = 0;
   let distanceWalkedWell = 0;
   let secondsLeft = seconds;
   let swapped = false;
@@ -216,8 +216,8 @@ export function createLamp({
 
   const lampCarrier = () => (swapped ? BLUE : GOLD);
   const guide = () => (swapped ? GOLD : BLUE);
-  const stretch = () => STRETCHES[stretchIndex(travelled, pathLength)];
-  const pathX = (distance) => centreAt(offsets, distance);
+  const stretch = () => STRETCHES[stretchIndex(traveled, pathLength)];
+  const pathX = (distance) => centerAt(offsets, distance);
 
   function deadEndX(distance) {
     const onBranch = distance >= forkStart && distance <= forkStart + DEAD_END_LENGTH;
@@ -226,9 +226,9 @@ export function createLamp({
 
   function isOnPath() {
     const { halfWidth } = stretch();
-    const branchX = deadEndX(travelled);
+    const branchX = deadEndX(traveled);
     const nearBranch = branchX !== null && Math.abs(familyX - branchX) <= halfWidth;
-    return nearBranch || Math.abs(familyX - pathX(travelled)) <= halfWidth;
+    return nearBranch || Math.abs(familyX - pathX(traveled)) <= halfWidth;
   }
 
   function isBrightlyLit() {
@@ -298,13 +298,13 @@ export function createLamp({
     noteBackOnPath(onPath);
     const canWalk = oil > 0 && onPath;
     const boost = boostLeft > 0 ? TEAM_BOOST_SPEED : 1;
-    travelled += WALK_SPEED * (canWalk ? 1 : CRAWL_SHARE) * boost * dt;
+    traveled += WALK_SPEED * (canWalk ? 1 : CRAWL_SHARE) * boost * dt;
     if (canWalk) distanceWalkedWell += WALK_SPEED * dt;
     fillTeam((canWalk ? TEAM_FILL_PER_SECOND : -TEAM_DRAIN_PER_SECOND) * dt);
   }
 
   function startSwapAtHalfway() {
-    if (swapped || travelled < halfway) return;
+    if (swapped || traveled < halfway) return;
     swapped = true;
     swapLeft = SWAP_SECONDS;
     sinceRolesSet = 0;
@@ -315,7 +315,7 @@ export function createLamp({
   }
 
   function settle() {
-    if (travelled >= pathLength) result = BOTH;
+    if (traveled >= pathLength) result = BOTH;
     else if (secondsLeft <= 0) result = NONE;
   }
 
@@ -337,7 +337,7 @@ export function createLamp({
   }
 
   function screenY(distance) {
-    return FEET_Y - (distance - travelled);
+    return FEET_Y - (distance - traveled);
   }
 
   function sceneX(offset) {
@@ -357,9 +357,9 @@ export function createLamp({
     return isNear ? NEAR_LIGHT : FAR_LIGHT;
   }
 
-  function drawStrip(ctx, row, centre, color) {
+  function drawStrip(ctx, row, center, color) {
     const { halfWidth } = stretch();
-    const x = sceneX(centre);
+    const x = sceneX(center);
     fillSpan(
       ctx,
       row.y,
@@ -387,14 +387,14 @@ export function createLamp({
     const halfWidth = dawnHasCome() ? SCENE.width : poolHalfWidth(ahead, lit);
     const y = FEET_Y - ahead - PIXEL;
     if (halfWidth === 0 || y < GROUND_TOP) return;
-    const centre = sceneX(snap(familyX));
+    const center = sceneX(snap(familyX));
     const row = {
       y,
-      left: Math.max(centre - halfWidth, SCENE.x),
-      right: Math.min(centre + halfWidth, SCENE_RIGHT),
+      left: Math.max(center - halfWidth, SCENE.x),
+      right: Math.min(center + halfWidth, SCENE_RIGHT),
     };
     const light = lightFor(ahead, lit);
-    const distance = travelled + ahead;
+    const distance = traveled + ahead;
     fillSpan(ctx, y, row.left, row.right, light.ground);
     if (distance > pathLength) return;
     drawDeadEnd(ctx, row, distance, light);
@@ -440,11 +440,11 @@ export function createLamp({
     );
   }
 
-  function walker(sprite, x, centreY, gait) {
+  function walker(sprite, x, centerY, gait) {
     return {
       sprite,
       x,
-      feet: feetBelow(sprite, centreY, FAMILY_SCALE),
+      feet: feetBelow(sprite, centerY, FAMILY_SCALE),
       scale: FAMILY_SCALE,
       motions: result === null && swapLeft <= 0 ? gait : [],
     };
@@ -490,7 +490,7 @@ export function createLamp({
     ];
     drawLampGlow(ctx, x);
     drawFlareBurst(ctx, x);
-    family.forEach((member) => drawCast(ctx, member, travelled));
+    family.forEach((member) => drawCast(ctx, member, traveled));
     drawSprite(ctx, "lamp", lamp.x, lamp.y, FAMILY_SCALE);
   }
 
@@ -515,7 +515,7 @@ export function createLamp({
 
   function drawHeader(ctx) {
     drawSecondsLeft(ctx, secondsLeft, seconds);
-    drawMeter(ctx, { ...PROGRESS, fraction: clamp(travelled / pathLength, 0, 1) });
+    drawMeter(ctx, { ...PROGRESS, fraction: clamp(traveled / pathLength, 0, 1) });
     drawHeading(ctx, headingWords());
     if (result === null) drawTeamMeter(ctx);
     if (result === BOTH) drawScoreRow(ctx, Math.ceil(secondsLeft));
@@ -547,7 +547,7 @@ export function createLamp({
   }
 
   function isForkAhead() {
-    const toFork = forkStart - travelled;
+    const toFork = forkStart - traveled;
     return toFork > -DEAD_END_LENGTH && toFork < FLARE_REACH && flareReady();
   }
 
@@ -560,7 +560,7 @@ export function createLamp({
   }
 
   function drawBackArrow(ctx, color) {
-    const direction = pathX(travelled) > familyX ? 1 : -1;
+    const direction = pathX(traveled) > familyX ? 1 : -1;
     const x = sceneX(familyX) + direction * CHEVRON.gap;
     drawChevron(ctx, x, FEET_Y - PERSON_HALF_HEIGHT, -direction, color);
   }
@@ -610,7 +610,7 @@ export function createLamp({
     boosted: () => boostLeft > 0,
     oil: () => oil,
     reach,
-    travelled: () => travelled,
+    traveled: () => traveled,
     familyX: () => familyX,
     pathX,
     lampCarrier,

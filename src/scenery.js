@@ -21,41 +21,41 @@ export function wrapped(value, period) {
   return ((value % period) + period) % period;
 }
 
-export function clipToLaneScene(ctx, centre) {
+export function clipToLaneScene(ctx, center) {
   ctx.beginPath();
   ctx.rect(
     LANE_SCENE.left,
-    centre - LANE_SCENE.halfHeight,
+    center - LANE_SCENE.halfHeight,
     LANE_SCENE.width,
     2 * LANE_SCENE.halfHeight,
   );
   ctx.clip();
 }
 
-export function fillLaneBand(ctx, centre, top, bottom, color) {
+export function fillLaneBand(ctx, center, top, bottom, color) {
   ctx.fillStyle = color;
-  ctx.fillRect(LANE_SCENE.left, centre + top, LANE_SCENE.width, bottom - top);
+  ctx.fillRect(LANE_SCENE.left, center + top, LANE_SCENE.width, bottom - top);
 }
 
-export function fillLeadedLaneBand(ctx, centre, top, bottom, color) {
-  fillLaneBand(ctx, centre, top - PIXEL, bottom, PALETTE.lead);
-  fillLaneBand(ctx, centre, top, bottom, color);
+export function fillLeadedLaneBand(ctx, center, top, bottom, color) {
+  fillLaneBand(ctx, center, top - PIXEL, bottom, PALETTE.lead);
+  fillLaneBand(ctx, center, top, bottom, color);
 }
 
-function fillDome(ctx, { centre, base, halfWidth, height }, color) {
+function fillDome(ctx, { center, base, halfWidth, height }, color) {
   ctx.fillStyle = color;
   for (let rise = PIXEL; rise <= height; rise += PIXEL) {
     const share = (rise - PIXEL / 2) / height;
     const half = snap(halfWidth * Math.sqrt(1 - share * share));
-    ctx.fillRect(snap(centre) - half, base - rise, 2 * half, PIXEL);
+    ctx.fillRect(snap(center) - half, base - rise, 2 * half, PIXEL);
   }
 }
 
-function drawHill(ctx, { centre, base, halfWidth, height }, color) {
+function drawHill(ctx, { center, base, halfWidth, height }, color) {
   if (height <= 0) return;
-  const leadedDome = { centre, base, halfWidth: halfWidth + PIXEL, height: height + PIXEL };
+  const leadedDome = { center, base, halfWidth: halfWidth + PIXEL, height: height + PIXEL };
   fillDome(ctx, leadedDome, PALETTE.lead);
-  fillDome(ctx, { centre, base, halfWidth, height }, color);
+  fillDome(ctx, { center, base, halfWidth, height }, color);
 }
 
 export function drawHillRange(ctx, { base, shift, color, heightShare = 1 }) {
@@ -64,7 +64,7 @@ export function drawHillRange(ctx, { base, shift, color, heightShare = 1 }) {
     HILLS.forEach(({ width, height }) => {
       const halfWidth = (width * (1 + HILL_OVERLAP_SHARE)) / 2;
       const hill = {
-        centre: left + width / 2,
+        center: left + width / 2,
         base,
         halfWidth,
         height: snap(height * heightShare),

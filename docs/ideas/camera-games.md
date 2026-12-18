@@ -47,7 +47,7 @@ Both would be skippable like the existing bonus round and dropped automatically 
 - Privacy. A camera pointed at children in a church room is sensitive. Video would stay on the laptop, never be recorded, stored or sent anywhere, and be shown only as a mirrored silhouette with an on-screen camera indicator that stays visible while the camera is on. Check that the church leaders and parents are comfortable before using it, and say so in the host guide. Chrome also shows its own recording indicator.
 - Lighting. Projector flicker, a dark room and changing screen brightness can look like motion. Mitigations: a noise floor measured during calibration, ignoring global brightness change, and a manual sensitivity key.
 - Camera position. The laptop camera must face the players, so the laptop sits at the front of the room facing the audience. Check that this is possible with the projector setup.
-- Distance. Children may stand two to three metres away; a 64 by 36 comparison copes, but fine gestures will not register.
+- Distance. Children may stand two to three meters away; a 64 by 36 comparison copes, but fine gestures will not register.
 - It cannot be verified without a real camera and a real room, so it needs a rehearsal.
 
 ## Done means

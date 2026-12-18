@@ -21,7 +21,7 @@ const MICROPHONE_ASK_NOTICE =
 const METER_SEGMENTS = 20;
 const MOVE_CUE = "Everyone do";
 const CHEER_LABEL = "Cheer!";
-const CHEER_PROMPT = "Everyone else: cheer for your colour!";
+const CHEER_PROMPT = "Everyone else: cheer for your color!";
 
 const TITLE_KICKER = "The Christmas story, to play together";
 const EARNED_STAR_SPRITES = ["goldStar", "blueStar"];

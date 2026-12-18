@@ -4,7 +4,7 @@ Researched 2026-12-17. Conclusion: nothing worth forking; the game was built fro
 
 ## Nativity games
 
-| Project                                                                                       | What it is                             | Licence     | Verdict                                          |
+| Project                                                                                       | What it is                             | License     | Verdict                                          |
 | --------------------------------------------------------------------------------------------- | -------------------------------------- | ----------- | ------------------------------------------------ |
 | [ld-nativity](https://github.com/goeroeg/ld-nativity)                                         | 3D Lego-style nativity scene, three.js | GPL-3.0     | Single player, a diorama. Visual reference only. |
 | [Nativity by gmx0](https://gmx0.itch.io/nativity)                                             | Walking simulator, GameMaker, browser  | none stated | Not reusable.                                    |
@@ -14,11 +14,11 @@ No open-source, single-screen, multiplayer nativity game was found.
 
 ## Party-game frameworks for one shared screen
 
-| Project                                                              | Stack     | Licence         | Verdict                                                                                         |
+| Project                                                              | Stack     | License         | Verdict                                                                                         |
 | -------------------------------------------------------------------- | --------- | --------------- | ----------------------------------------------------------------------------------------------- |
 | [rush](https://github.com/AdamSpannbauer/rush)                       | p5.js     | MIT             | Keyboard and mouse only. Its "one small object per minigame" structure was borrowed as an idea. |
 | [little-warioware](https://github.com/NEW-CYLANDIA/little-warioware) | Godot     | MIT             | Wrong engine.                                                                                   |
-| [Loungeware](https://github.com/Tabicoh/Loungeware)                  | GameMaker | no licence file | Ideas only.                                                                                     |
+| [Loungeware](https://github.com/Tabicoh/Loungeware)                  | GameMaker | no license file | Ideas only.                                                                                     |
 | [Pizza Peers](https://github.com/Pandaqi/pizza-peers)                | browser   | —               | Needs phones.                                                                                   |
 
 No open-source browser minigame collection supports several gamepads on one screen.
@@ -42,6 +42,6 @@ No open-source browser minigame collection supports several gamepads on one scre
 
 ## Art and audio
 
-- Emoji are used for all art, so no asset licences apply.
+- Emoji are used for all art, so no asset licenses apply.
 - Considered and not used: Sweet Publishing illustrations (CC BY-SA 3.0), Kenney holiday packs (CC0, not biblical), LibriVox carols (public domain).
 - freebibleimages.org sets are CC BY-NC-ND and may not be modified.

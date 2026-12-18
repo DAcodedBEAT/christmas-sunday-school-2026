@@ -1,5 +1,5 @@
-export const TRAVELLERS = {
-  travellers: [
+export const TRAVELERS = {
+  travelers: [
     "..............................................N",
     "..........LLLLLLL.............................N",
     ".........LLLLLLLLL..................NNNNNNN...N",

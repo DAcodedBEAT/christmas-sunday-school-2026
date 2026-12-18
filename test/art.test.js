@@ -11,7 +11,7 @@ import { questions } from "../src/quiz.js";
 import { beats, finale, intro } from "../src/story.js";
 
 const EMOJI = /\p{Extended_Pictographic}/u;
-const SPRITE_SETTINGS = ["figure", "visitor", "target", "watcher", "walker", "goal", "traveller"];
+const SPRITE_SETTINGS = ["figure", "visitor", "target", "watcher", "walker", "goal", "traveler"];
 
 function usesOnlyPalette({ cells }) {
   return cells.every((color) => color === null || color in PALETTE);
@@ -25,7 +25,7 @@ function edgeCells(grid) {
   });
 }
 
-test("every sprite is drawn only in palette colours", () => {
+test("every sprite is drawn only in palette colors", () => {
   SPRITE_IDS.forEach((id) => assert.ok(usesOnlyPalette(spritePixels(id)), id));
 });
 
@@ -40,7 +40,7 @@ test("every sprite is bounded by a lead outline", () => {
   });
 });
 
-test("earned stars are drawn in the player colours", () => {
+test("earned stars are drawn in the player colors", () => {
   assert.ok(spritePixels("goldStar").cells.includes("gold"));
   assert.ok(spritePixels("blueStar").cells.includes("blue"));
   assert.ok(!spritePixels("goldStar").cells.includes("light"));
@@ -54,7 +54,7 @@ test("a mirrored sprite keeps its size and its paint", () => {
   assert.notDeepEqual(facingLeft.cells, facingRight.cells);
 });
 
-test("unlit glass keeps its lead and loses its colour", () => {
+test("unlit glass keeps its lead and loses its color", () => {
   assert.equal(unlit("lead"), "lead");
   assert.equal(unlit(null), null);
   assert.equal(unlit("light"), "unlitPale");

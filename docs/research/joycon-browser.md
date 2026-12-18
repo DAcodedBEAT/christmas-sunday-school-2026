@@ -4,10 +4,10 @@ Researched 2026-12-17 from Chromium source, Chrome and MDN documentation and lib
 
 ## Gamepad API
 
-- Chromium has a Nintendo driver that recognises a single Joy-Con L (`0x2006`) or R (`0x2007`) over Bluetooth ([nintendo_controller.cc](https://chromium.googlesource.com/chromium/src/+/main/device/gamepad/nintendo_controller.cc)).
+- Chromium has a Nintendo driver that recognizes a single Joy-Con L (`0x2006`) or R (`0x2007`) over Bluetooth ([nintendo_controller.cc](https://chromium.googlesource.com/chromium/src/+/main/device/gamepad/nintendo_controller.cc)).
 - It gives buttons, the stick and rumble. It gives no motion data.
 - Chrome hides a gamepad until a button on it is pressed.
-- Unconfirmed: behaviour on macOS, the `mapping` value for a single Joy-Con, and when Chrome merges two Joy-Cons into one pad.
+- Unconfirmed: behavior on macOS, the `mapping` value for a single Joy-Con, and when Chrome merges two Joy-Cons into one pad.
 
 ## WebHID
 

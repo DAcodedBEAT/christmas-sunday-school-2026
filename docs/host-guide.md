@@ -80,7 +80,7 @@ The keyboard always works. Joy-Cons add shaking and tilting.
 3. The first Joy-Con connected is Gold. Press minus again for the second; it is Blue.
 4. Press the backtick key (`) to see the live readout.
 5. Calibrate. Both players hold their Joy-Con flat and still: press `[`. Then both tilt to the right, as far as feels comfortable: press `]`. The readout shows "calibrated" for each player.
-6. Check the readout: tilting right makes "steer" go up to 1, tilting left down to -1; holding still gives "energy" 0; shaking pushes it towards 1.
+6. Check the readout: tilting right makes "steer" go up to 1, tilting left down to -1; holding still gives "energy" 0; shaking pushes it toward 1.
 7. Each player holds one Joy-Con sideways. Any button is the action button. Calibrate again if a player changes how they hold it.
 
 After the session, re-attach the Joy-Cons to the Switch to pair them with it again.
@@ -128,7 +128,7 @@ Running a round:
 1. Pick two players. Sit them at the Gold and Blue keys or controllers.
 2. Read the game card aloud.
 3. When both are ready, press Space. A 3-2-1 countdown starts.
-4. The game runs. The first winner gets a star in their colour. If both win together, both get a star. If the game ends with no winner, the screen says "So close!" and you can press 9 to try again.
+4. The game runs. The first winner gets a star in their color. If both win together, both get a star. If the game ends with no winner, the screen says "So close!" and you can press 9 to try again.
 5. Press Space to go on. The star is added to the earned stars on screen, and the stop on the path lights.
 
 ## The eleven story cards (eight have games)
@@ -163,7 +163,7 @@ How to run it:
 
 1. Read the card aloud. Stand at the far side of the room: you are Bethlehem. Everyone else lines up at the other side.
 2. Press Space to start. The round lasts 55 seconds. There is no countdown.
-3. When the screen is dark and says "Tiptoe...", everyone tiptoes towards you.
+3. When the screen is dark and says "Tiptoe...", everyone tiptoes toward you.
 4. The sky brightens in steps for a moment, then the light floods the screen with "FREEZE!" and a soft chime. Everyone freezes like a statue.
 5. Anyone you see moving in the light goes back to the start. The dark gets shorter as the round goes on.
 6. The first person to reach you wins. Say who. The game keeps no score for this round: there is no star and it is not on the scoreboard.
@@ -173,7 +173,7 @@ To skip it, press 0 or Space at any time. When the session is running late, the 
 
 ## Scoreboard
 
-After the last quiz statement comes the scoreboard, before the closing card. It shows a medallion for each game in story order, coloured by its result: gold, blue, half and half for a shared star, or plain for no star or a skipped game. Below are the stars per colour ("Gold 4 stars, Blue 3 stars"), a line for the leading colour ("Gold takes the night!", or a shared line on a tie), and the line for everyone: "Together you lit 7 stars and finished the whole story." Gold and Blue are seats, not people, so cheer for the colours and for the room. Press Space to go on to the closing card.
+After the last quiz statement comes the scoreboard, before the closing card. It shows a medallion for each game in story order, colored by its result: gold, blue, half and half for a shared star, or plain for no star or a skipped game. Below are the stars per color ("Gold 4 stars, Blue 3 stars"), a line for the leading color ("Gold takes the night!", or a shared line on a tie), and the line for everyone: "Together you lit 7 stars and finished the whole story." Gold and Blue are seats, not people, so cheer for the colors and for the room. Press Space to go on to the closing card.
 
 ## Music
 

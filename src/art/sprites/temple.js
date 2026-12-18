@@ -51,7 +51,7 @@ export const TEMPLE = {
     "VVVVVVVVVVV",
     "VVVVVVVVVVV",
   ],
-  templeTraveller: [
+  templeTraveler: [
     "....YYYY.....",
     "...YYYYYY...N",
     "..YYFFFFYY..N",

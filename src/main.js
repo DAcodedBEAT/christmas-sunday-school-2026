@@ -3,7 +3,7 @@ import { createKeyboardInput } from "./input/keyboard.js";
 import { questions } from "./quiz.js";
 import { createSession } from "./session.js";
 import { playGo, playMiss, playTick, playWin } from "./sound.js";
-import { STAGE, drawPlayerLabels } from "./stage.js";
+import { STAGE, drawBackdrop, drawPlayerLabels } from "./stage.js";
 import { buildSteps, litBeats } from "./steps.js";
 import { NIV_NOTICE, beats, finale, intro } from "./story.js";
 import { createViews, resultMessage } from "./views.js";
@@ -79,6 +79,7 @@ window.addEventListener("keydown", (event) => {
 
 function drawDuel(game) {
   if (!game) return;
+  drawBackdrop(ctx);
   game.draw(ctx);
   drawPlayerLabels(ctx);
 }

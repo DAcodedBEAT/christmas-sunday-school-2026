@@ -1,5 +1,12 @@
 import { BOTH, NONE, clamp, higherScoreIfAnyoneScored } from "../scoring.js";
-import { PLAYER_COLORS, drawEmoji, drawMeter, drawSecondsLeft, laneY } from "../stage.js";
+import {
+  PLAYER_COLORS,
+  drawEmoji,
+  drawEmojiFacingRight,
+  drawMeter,
+  drawSecondsLeft,
+  laneY,
+} from "../stage.js";
 
 const START_X = 150;
 const GOAL_X = 1450;
@@ -48,7 +55,7 @@ export function createRace({
         color: PLAYER_COLORS[player],
       });
       drawEmoji(ctx, goal, GOAL_X, y, 130);
-      drawEmoji(ctx, walker, START_X + (GOAL_X - START_X) * distance, y, 110);
+      drawEmojiFacingRight(ctx, walker, START_X + (GOAL_X - START_X) * distance, y, 110);
     });
     drawSecondsLeft(ctx, secondsLeft);
   }

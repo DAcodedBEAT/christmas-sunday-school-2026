@@ -39,3 +39,33 @@ export function drawPlayerLabels(ctx) {
     drawText(ctx, name, 110, laneY(player) - 110, 36, PLAYER_COLORS[player]);
   });
 }
+
+const BACKDROP_STAR_COUNT = 60;
+const HORIZON_Y = 800;
+const BACKDROP_STARS = Array.from({ length: BACKDROP_STAR_COUNT }, (_, index) => ({
+  x: (index * 547) % STAGE.width,
+  y: (index * 233) % HORIZON_Y,
+  radius: 1 + (index % 3),
+}));
+
+export function drawBackdrop(ctx) {
+  ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+  BACKDROP_STARS.forEach(({ x, y, radius }) => {
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.fillStyle = "#0b1230";
+  ctx.beginPath();
+  ctx.ellipse(400, STAGE.height, 700, STAGE.height - HORIZON_Y, 0, Math.PI, 0);
+  ctx.ellipse(1250, STAGE.height, 600, STAGE.height - HORIZON_Y + 30, 0, Math.PI, 0);
+  ctx.fill();
+}
+
+export function drawEmojiFacingRight(ctx, emoji, x, y, size) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(-1, 1);
+  drawEmoji(ctx, emoji, 0, 0, size);
+  ctx.restore();
+}

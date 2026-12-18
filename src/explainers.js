@@ -21,20 +21,20 @@ export const explainers = {
   },
   joseph: {
     difficulty: 2,
-    bestFor: "quick reactions",
+    bestFor: "a good memory",
     fromTheStory:
       "An angel of the Lord spoke to Joseph in a dream. When Joseph woke up, he did what the angel had told him.",
     reference: "Matthew 1:20, 24",
-    whyThisGame: "When Joseph woke up, he obeyed. Be ready to act.",
+    whyThisGame: "Joseph did what the angel told him. Can you remember the message?",
     steps: [
-      "It is a quiet night. Wait.",
+      "Watch the angel's message: star, heart, house.",
       {
-        motion: "When the angel appears, press any button.",
-        buttons: "When the angel appears, press any button.",
-        keys: "When the angel appears, press any of your keys.",
-        mixed: "When the angel appears, press any button or key.",
+        motion: "Repeat it: tilt left, press a button, or tilt right.",
+        buttons: "Repeat it: stick left, press a button, or stick right.",
+        keys: "Repeat it with your three keys, in the same order.",
+        mixed: "Repeat it in the same order: left, middle or right.",
       },
-      "First to press wins. Press too early and you are out.",
+      "The messages get longer. Remember the most to win.",
     ],
   },
   journey: {

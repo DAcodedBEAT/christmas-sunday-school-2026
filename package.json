@@ -8,7 +8,7 @@
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
     "quality": "fallow --fail-on-issues",
-    "serve": "python3 -m http.server 8000"
+    "serve": "python3 tools/serve.py"
   },
   "devDependencies": {
     "fallow": "^3.59.0",

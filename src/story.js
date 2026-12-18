@@ -40,10 +40,10 @@ export const beats = [
     },
     roomLine: "Joseph, wake up!",
     game: {
-      type: "draw",
-      name: "Wake up, Joseph",
-      howTo: "Wait for the angel. Press as soon as it appears, but not before!",
-      settings: { target: "angel", decoys: [], watcher: "josephAsleep" },
+      type: "echo",
+      name: "Remember the message",
+      howTo: "Watch the angel's message, then repeat it in the same order.",
+      settings: {},
     },
   },
   {

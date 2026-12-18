@@ -11,6 +11,7 @@ const STANDARD = {
   draw: { maxDecoys: 3, maxWait: 5 },
   steer: { seconds: 20, tolerance: 120 },
   still: { seconds: 10 },
+  echo: { showSeconds: 0.6 },
 };
 
 const CHANGE_PER_LEVEL = {
@@ -19,6 +20,7 @@ const CHANGE_PER_LEVEL = {
   draw: { maxDecoys: 1 },
   steer: { seconds: 2.5, tolerance: -15 },
   still: { seconds: 1.5 },
+  echo: { showSeconds: -0.1 },
 };
 
 const QUICKER_WAIT_PER_EASIER_LEVEL = 1;

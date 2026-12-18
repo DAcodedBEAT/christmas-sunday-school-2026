@@ -3,6 +3,7 @@ import { LEGEND, unlit } from "./palette.js";
 import { ANIMALS } from "./sprites/animals.js";
 import { ICONS } from "./sprites/icons.js";
 import { PEOPLE } from "./sprites/people.js";
+import { SYMBOLS } from "./sprites/symbols.js";
 import { THINGS } from "./sprites/things.js";
 
 const OUTLINE = "lead";
@@ -14,7 +15,7 @@ const NEIGHBOURS = [
   [0, -1],
 ];
 
-const DRAWINGS = { ...PEOPLE, ...ANIMALS, ...THINGS, ...ICONS };
+const DRAWINGS = { ...PEOPLE, ...ANIMALS, ...THINGS, ...ICONS, ...SYMBOLS };
 
 const VARIANTS = {
   anna: { of: "mary", swaps: { 3: "V", R: "g", L: "." } },

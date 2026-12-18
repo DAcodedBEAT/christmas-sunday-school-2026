@@ -1,23 +1,23 @@
 import { higherScoreIfAnyoneScored } from "../scoring.js";
 import { PALETTE } from "../art/palette.js";
-import { spriteCanvas } from "../art/raster.js";
 import {
-  PIXEL,
-  PLAYER_COLORS,
-  STAGE,
+  SHARED_SCENE,
+  UNLIT_PANE_COLOR,
+  WORD_COLORS,
   drawHalo,
+  drawHeading,
+  drawScorePanes,
   drawSecondsLeft,
   drawSprite,
   drawText,
   fillPanel,
   laneY,
-  snap,
 } from "../stage.js";
 
 const SYMBOLS = [
-  { sprite: "messageStar", color: PALETTE.gold },
-  { sprite: "messageHeart", color: PALETTE.ruby },
-  { sprite: "messageHouse", color: PALETTE.green2 },
+  { sprite: "messageStar", mark: "markStar" },
+  { sprite: "messageHeart", mark: "markHeart" },
+  { sprite: "messageHouse", mark: "markHouse" },
 ];
 const LEFT = 0;
 const MIDDLE = 1;
@@ -40,20 +40,19 @@ const REPEAT_BASE_SECONDS = 2;
 const REPEAT_SECONDS_PER_SYMBOL = 1.2;
 const PAUSE_SECONDS = 1;
 
-const HEADING_Y = 105;
-const HEADING_COLOR = PALETTE.light;
 const LISTEN_WORDS = "Listen";
 const REPEAT_WORDS = "Your turn";
-const LISTEN_WINDOW = { x: 230, y: 200, width: 1140, height: 570, color: PALETTE.night1 };
-const ANGEL_Y = 290;
-const SHOWN_Y = 525;
-const SHOWN_SPACING = 340;
+const LISTEN_WINDOW = { ...SHARED_SCENE, color: PALETTE.night1 };
+const ANGEL = { x: 420, y: 475, scale: 2 };
+const SHOWN_XS = [760, 1050, 1340];
+const SHOWN_Y = 465;
 const SHOWN_PANE_SIZE = 260;
 const SHOWN_SCALE = 2;
 const SHOWN_HALO_RADIUS = 150;
-const COUNT_Y = 715;
-const COUNT_PANE_SIZE = 30;
+const COUNT_Y = 685;
+const COUNT_PANE_SIZE = 35;
 const COUNT_SPACING = 50;
+const COUNT_COLOR = PALETTE.light;
 const BUTTON_XS = [420, 590, 760];
 const BUTTON_SIZE = 150;
 const BUTTON_COLOR = PALETTE.night1;
@@ -62,13 +61,11 @@ const SLOTS_LEFT = 900;
 const SLOTS_WIDTH = 620;
 const SLOT_GAP = 20;
 const LARGEST_SLOT = 90;
-const EMPTY_SLOT_COLOR = PALETTE.unlitDark;
+const FILLED_SLOT_COLOR = PALETTE.night1;
 const VERDICT_OFFSET_Y = -85;
 const VERDICT_WORDS = { [REMEMBERED]: "Remembered!", [OOPS]: "Oops!" };
-const VERDICT_COLORS = { [REMEMBERED]: PALETTE.green3, [OOPS]: PALETTE.ruby };
-const PLAYING_SCORE = { left: 70, offsetY: 75, size: 25, spacing: 40 };
-const RESTING_SCORE = { left: 330, offsetY: 0, size: 60, spacing: 85 };
-const UNLIT_SCORE_COLOR = PALETTE.unlitDark;
+const VERDICT_COLORS = { [REMEMBERED]: WORD_COLORS.praise, [OOPS]: WORD_COLORS.warning };
+const SLOTS_CENTRE_X = SLOTS_LEFT + SLOTS_WIDTH / 2;
 
 function listenSeconds(length, showSeconds) {
   return LEAD_IN_SECONDS + length * showSeconds * (1 + GAP_SHARE);
@@ -106,22 +103,15 @@ function freshAttempt() {
   return { entered: [], status: ENTERING };
 }
 
-function drawLargeSprite(ctx, id, x, y, scale) {
-  const sprite = spriteCanvas(id);
-  const width = sprite.width * PIXEL * scale;
-  const height = sprite.height * PIXEL * scale;
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(sprite, snap(x - width / 2), snap(y - height / 2), width, height);
-}
-
 function drawSquare(ctx, x, y, size, color) {
   fillPanel(ctx, { x: x - size / 2, y: y - size / 2, width: size, height: size, color });
 }
 
-function drawPaneRow(ctx, { count, lit, x, y, size, spacing, color }) {
+function drawShownCount(ctx, count, lit) {
+  const left = LISTEN_WINDOW.x + LISTEN_WINDOW.width / 2 - ((count - 1) * COUNT_SPACING) / 2;
   for (let index = 0; index < count; index += 1) {
-    const paneColor = index < lit ? color : UNLIT_SCORE_COLOR;
-    drawSquare(ctx, x + index * spacing, y, size, paneColor);
+    const color = index < lit ? COUNT_COLOR : UNLIT_PANE_COLOR;
+    drawSquare(ctx, left + index * COUNT_SPACING, COUNT_Y, COUNT_PANE_SIZE, color);
   }
 }
 
@@ -228,11 +218,11 @@ export function createEcho({
   }
 
   function drawShownSymbol(ctx, symbol, position) {
-    const x = STAGE.width / 2 + (position - MIDDLE) * SHOWN_SPACING;
+    const x = SHOWN_XS[position];
     drawSquare(ctx, x, SHOWN_Y, SHOWN_PANE_SIZE, PALETTE.night2);
     if (symbol === null) return;
     drawHalo(ctx, x, SHOWN_Y, SHOWN_HALO_RADIUS);
-    drawLargeSprite(ctx, SYMBOLS[symbol].sprite, x, SHOWN_Y, SHOWN_SCALE);
+    drawSprite(ctx, SYMBOLS[symbol].sprite, x, SHOWN_Y, SHOWN_SCALE);
   }
 
   function drawListen(ctx) {
@@ -240,20 +230,12 @@ export function createEcho({
     const { index, lit } = shownIndex();
     const current = lit ? sequence[index] : null;
     fillPanel(ctx, LISTEN_WINDOW);
-    drawText(ctx, LISTEN_WORDS, STAGE.width / 2, HEADING_Y, HEADING_COLOR);
-    drawSprite(ctx, "angel", STAGE.width / 2, ANGEL_Y);
+    drawHeading(ctx, LISTEN_WORDS);
+    drawSprite(ctx, "angel", ANGEL.x, ANGEL.y, ANGEL.scale);
     SYMBOL_IDS.forEach((position) =>
       drawShownSymbol(ctx, current === position ? current : null, position),
     );
-    drawPaneRow(ctx, {
-      count: sequence.length,
-      lit: Math.max(index + 1, 0),
-      x: STAGE.width / 2 - ((sequence.length - 1) * COUNT_SPACING) / 2,
-      y: COUNT_Y,
-      size: COUNT_PANE_SIZE,
-      spacing: COUNT_SPACING,
-      color: HEADING_COLOR,
-    });
+    drawShownCount(ctx, sequence.length, Math.max(index + 1, 0));
   }
 
   function drawButtons(ctx, player) {
@@ -266,53 +248,49 @@ export function createEcho({
     });
   }
 
+  function drawSlot(ctx, symbol, x, y, size) {
+    drawSquare(ctx, x, y, size, symbol === undefined ? UNLIT_PANE_COLOR : FILLED_SLOT_COLOR);
+    if (symbol !== undefined) drawSprite(ctx, SYMBOLS[symbol].mark, x, y);
+  }
+
   function drawSlots(ctx, player) {
     const { entered, status } = attempts[player];
     const count = lengths[round];
     const size = Math.min(LARGEST_SLOT, SLOTS_WIDTH / count - SLOT_GAP);
     const spacing = size + SLOT_GAP;
-    const left = SLOTS_LEFT + (SLOTS_WIDTH - count * spacing) / 2 + spacing / 2;
+    const left = SLOTS_CENTRE_X - ((count - 1) * spacing) / 2;
     const y = laneY(player);
     for (let slot = 0; slot < count; slot += 1) {
-      const symbol = entered[slot];
-      const color = symbol === undefined ? EMPTY_SLOT_COLOR : SYMBOLS[symbol].color;
-      drawSquare(ctx, left + slot * spacing, y, size, color);
+      drawSlot(ctx, entered[slot], left + slot * spacing, y, size);
     }
     if (status !== ENTERING) {
-      const centre = SLOTS_LEFT + SLOTS_WIDTH / 2;
-      drawText(ctx, VERDICT_WORDS[status], centre, y + VERDICT_OFFSET_Y, VERDICT_COLORS[status]);
+      drawText(
+        ctx,
+        VERDICT_WORDS[status],
+        SLOTS_CENTRE_X,
+        y + VERDICT_OFFSET_Y,
+        VERDICT_COLORS[status],
+      );
     }
   }
 
-  function drawScore(ctx, player, { left, offsetY, size, spacing }) {
-    drawPaneRow(ctx, {
-      count: rounds,
-      lit: scores[player],
-      x: left,
-      y: laneY(player) + offsetY,
-      size,
-      spacing,
-      color: PLAYER_COLORS[player],
-    });
+  function drawScores(ctx) {
+    [0, 1].forEach((player) => drawScorePanes(ctx, player, { count: rounds, lit: scores[player] }));
   }
 
   function drawRepeat(ctx) {
     const length = lengths[round];
-    drawText(ctx, REPEAT_WORDS, STAGE.width / 2, HEADING_Y, HEADING_COLOR);
+    drawHeading(ctx, REPEAT_WORDS);
     drawSecondsLeft(ctx, repeatSeconds(length) - phaseElapsed, repeatSeconds(length));
     [0, 1].forEach((player) => {
       drawButtons(ctx, player);
       drawSlots(ctx, player);
-      drawScore(ctx, player, PLAYING_SCORE);
     });
   }
 
   function drawRest(ctx) {
-    if (result === null) drawText(ctx, nextRoundWords(), STAGE.width / 2, HEADING_Y, HEADING_COLOR);
-    [0, 1].forEach((player) => {
-      drawSlots(ctx, player);
-      drawScore(ctx, player, RESTING_SCORE);
-    });
+    if (result === null) drawHeading(ctx, nextRoundWords());
+    [0, 1].forEach((player) => drawSlots(ctx, player));
   }
 
   function nextRoundWords() {
@@ -323,6 +301,7 @@ export function createEcho({
     if (result !== null || phase === PAUSE) drawRest(ctx);
     else if (phase === LISTEN) drawListen(ctx);
     else drawRepeat(ctx);
+    drawScores(ctx);
   }
 
   return {

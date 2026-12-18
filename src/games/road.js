@@ -1,13 +1,25 @@
 import { clamp, higherScoreIfAnyoneScored } from "../scoring.js";
 import { PALETTE } from "../art/palette.js";
-import { spriteCanvas } from "../art/raster.js";
+import {
+  LANE_SCENE,
+  LANE_SCENE_RIGHT,
+  PROGRESS_GOAL,
+  clipToLaneScene,
+  drawHillRange,
+  drawProgressStrip,
+  drawRoadMarks,
+  drawRock,
+  fillLaneBand,
+  fillLeadedLaneBand,
+} from "../scenery.js";
 import {
   PIXEL,
-  PLAYER_COLORS,
+  WORD_COLORS,
   drawHalo,
+  drawLaneCaption,
   drawSecondsLeft,
   drawSprite,
-  drawText,
+  drawStandingSprite,
   fillPanel,
   laneY,
   snap,
@@ -64,9 +76,6 @@ const STRETCHES = [
   },
 ];
 
-const LANE_LEFT = 35;
-const LANE_WIDTH = 1530;
-const LANE_HALF_HEIGHT = 125;
 const ROAD_TOP = 70;
 const RIVER_TOP = 40;
 const FEET = 90;
@@ -83,15 +92,6 @@ const STRIDE_LENGTH = 40;
 const STUMBLE_SHAKE_SECONDS = 0.1;
 
 const HILL_PARALLAX = 0.3;
-const HILLS = [
-  { width: 240, height: 70 },
-  { width: 180, height: 110 },
-  { width: 280, height: 50 },
-  { width: 200, height: 95 },
-];
-const HILL_PERIOD = HILLS.reduce((total, hill) => total + hill.width, 0);
-const HILL_CAP_SHARE = 0.5;
-const HILL_CAP_HEIGHT = 25;
 const STARS = [
   { x: 470, y: -60 },
   { x: 1120, y: -95 },
@@ -99,32 +99,25 @@ const STARS = [
   { x: 1430, y: -100 },
   { x: 1530, y: -60 },
 ];
-const ROAD_MARK = { spacing: 140, width: 25, height: 10, top: 105, color: PALETTE.amber1 };
-const ROCK_BASE = { width: 80, height: 35, color: PALETTE.unlitPale };
-const ROCK_CAP = { width: 50, height: 20, color: PALETTE.stone };
-const STREAM_RIPPLE = { inset: 10, top: 90, height: 5, color: PALETTE.white };
-const STREAM_COLOR = PALETTE.night3;
+const ROAD_MARK_TOP = 105;
+const ROCK_SHAPE = { base: { width: 80, height: 35 }, cap: { width: 50, height: 20 } };
+const STREAM_COLOR = PALETTE.blue;
+const STREAM_BANK = 15;
+const STREAM_REACHES = [
+  { top: 0, height: 20, shift: 15 },
+  { top: 20, height: 20, shift: 0 },
+  { top: 40, height: 15, shift: -15 },
+];
+const STREAM_RIPPLE = { inset: 20, top: 10, height: PIXEL, color: PALETTE.white };
 const TOWN_SCALE = 2;
+const TOWN_HALF_WIDTH = 140;
 const TOWN_HALO_RADIUS = 150;
 const TOWN_HALO_HEIGHT = 40;
 
 const LABEL_SECONDS = 2.5;
-const LABEL_X = 800;
-const LABEL_Y = -95;
-const LABEL_COLOR = PALETTE.light;
 const HINT_WORDS = "Jump!";
 const HINT_DISTANCE = 600;
-const HINT_Y = -20;
-const HINT_COLOR = PALETTE.light;
 const STUMBLE_WORDS = "Stumble!";
-const STUMBLE_Y = -60;
-const STUMBLE_X = GROUP_X + 260;
-const STUMBLE_COLOR = PALETTE.ruby;
-
-const STRIP = { left: 200, right: 1320, y: 815, height: 20 };
-const STRIP_MARKER_SIZE = 30;
-const STRIP_MARKER_YS = [790, 860];
-const STRIP_TOWN = { x: 1430, y: 822 };
 
 function walkingSpeed(energy) {
   const effort = (energy - RESTING_ENERGY) / (STRIDING_ENERGY - RESTING_ENERGY);
@@ -166,156 +159,58 @@ function strideBob(traveller) {
   return Math.floor(traveller.distance / STRIDE_LENGTH) % 2 === 0 ? 0 : PIXEL;
 }
 
-function wrapped(value, period) {
-  return ((value % period) + period) % period;
-}
-
-function drawSpriteFrom(ctx, id, { centerX, bottom, rows, scale = 1 }) {
-  const sprite = spriteCanvas(id);
-  const shownRows = Math.min(rows ?? sprite.height, sprite.height);
-  const width = sprite.width * PIXEL * scale;
-  const height = shownRows * PIXEL * scale;
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(
-    sprite,
-    0,
-    0,
-    sprite.width,
-    shownRows,
-    snap(centerX - width / 2),
-    snap(bottom - height),
-    width,
-    height,
-  );
-}
-
-function drawBand(ctx, centre, top, bottom, color) {
-  ctx.fillStyle = color;
-  ctx.fillRect(LANE_LEFT, centre + top, LANE_WIDTH, bottom - top);
-}
-
-function drawHill(ctx, left, horizon, { width, height }, color) {
-  const capWidth = width * HILL_CAP_SHARE;
-  fillPanel(ctx, {
-    x: left + (width - capWidth) / 2,
-    y: horizon - height - HILL_CAP_HEIGHT,
-    width: capWidth,
-    height: HILL_CAP_HEIGHT + PIXEL,
-    color,
-  });
-  fillPanel(ctx, { x: left, y: horizon - height, width, height, color });
-}
-
-function drawHills(ctx, centre, distance, stretch) {
-  const horizon = centre + (stretch.water ? RIVER_TOP : ROAD_TOP);
-  let left = LANE_LEFT - wrapped(distance * HILL_PARALLAX, HILL_PERIOD);
-  while (left < LANE_LEFT + LANE_WIDTH) {
-    HILLS.forEach((hill) => {
-      drawHill(ctx, left, horizon, hill, stretch.hills);
-      left += hill.width;
-    });
-  }
-}
-
 function drawStars(ctx, centre) {
   STARS.forEach((star) => drawSprite(ctx, "spark", star.x, centre + star.y));
 }
 
-function drawRoadMarks(ctx, centre, distance) {
-  let x = LANE_LEFT - wrapped(distance, ROAD_MARK.spacing);
-  for (; x < LANE_LEFT + LANE_WIDTH; x += ROAD_MARK.spacing) {
-    ctx.fillStyle = ROAD_MARK.color;
-    ctx.fillRect(snap(x), centre + ROAD_MARK.top, ROAD_MARK.width, ROAD_MARK.height);
-  }
-}
-
 function drawBackdrop(ctx, centre, distance, stretch) {
-  drawBand(ctx, centre, -LANE_HALF_HEIGHT, LANE_HALF_HEIGHT, stretch.sky);
+  const horizon = stretch.water ? RIVER_TOP : ROAD_TOP;
+  fillLaneBand(ctx, centre, -LANE_SCENE.halfHeight, LANE_SCENE.halfHeight, stretch.sky);
   if (stretch.stars) drawStars(ctx, centre);
-  drawHills(ctx, centre, distance, stretch);
-  if (stretch.water) fillPanel(ctx, waterBand(centre, stretch.water));
-  fillPanel(ctx, roadBand(centre, stretch.road));
-  drawRoadMarks(ctx, centre, distance);
-}
-
-function waterBand(centre, color) {
-  return {
-    x: LANE_LEFT,
-    y: centre + RIVER_TOP,
-    width: LANE_WIDTH,
-    height: ROAD_TOP - RIVER_TOP,
-    color,
-  };
-}
-
-function roadBand(centre, color) {
-  return {
-    x: LANE_LEFT,
-    y: centre + ROAD_TOP,
-    width: LANE_WIDTH,
-    height: LANE_HALF_HEIGHT - ROAD_TOP,
-    color,
-  };
-}
-
-function drawRock(ctx, x, centre) {
-  const bottom = centre + FEET;
-  fillPanel(ctx, { ...ROCK_BASE, x: x - ROCK_BASE.width / 2, y: bottom - ROCK_BASE.height });
-  fillPanel(ctx, {
-    ...ROCK_CAP,
-    x: x - ROCK_CAP.width / 2,
-    y: bottom - ROCK_BASE.height - ROCK_CAP.height,
+  drawHillRange(ctx, {
+    base: centre + horizon,
+    shift: distance * HILL_PARALLAX,
+    color: stretch.hills,
   });
+  if (stretch.water) fillLeadedLaneBand(ctx, centre, RIVER_TOP, ROAD_TOP, stretch.water);
+  fillLeadedLaneBand(ctx, centre, ROAD_TOP, LANE_SCENE.halfHeight, stretch.road);
+  drawRoadMarks(ctx, centre + ROAD_MARK_TOP, distance);
 }
 
 function drawStream(ctx, x, centre) {
-  const width = OBSTACLE_LENGTHS[STREAM];
-  const height = LANE_HALF_HEIGHT - ROAD_TOP;
-  fillPanel(ctx, { x, y: centre + ROAD_TOP, width, height, color: STREAM_COLOR });
-  ctx.fillStyle = STREAM_RIPPLE.color;
-  ctx.fillRect(
-    snap(x + STREAM_RIPPLE.inset),
-    centre + STREAM_RIPPLE.top,
-    width - 2 * STREAM_RIPPLE.inset,
-    STREAM_RIPPLE.height,
-  );
+  const width = OBSTACLE_LENGTHS[STREAM] + 2 * STREAM_BANK;
+  STREAM_REACHES.forEach(({ top, height, shift }) => {
+    const left = x - STREAM_BANK + shift;
+    const y = centre + ROAD_TOP + top;
+    fillPanel(ctx, { x: left, y, width, height, color: STREAM_COLOR });
+    ctx.fillStyle = STREAM_RIPPLE.color;
+    ctx.fillRect(
+      snap(left + STREAM_RIPPLE.inset),
+      y + STREAM_RIPPLE.top,
+      width - 2 * STREAM_RIPPLE.inset,
+      STREAM_RIPPLE.height,
+    );
+  });
 }
 
 function drawTravellers(ctx, centre, traveller) {
   const shift = stumbleShake(traveller);
   const lift = jumpLift(traveller) + (airborne(traveller) ? 0 : strideBob(traveller));
-  drawSpriteFrom(ctx, "mary", {
-    centerX: MARY_X + shift,
-    bottom: centre + MARY_SEAT - lift,
+  drawStandingSprite(ctx, "mary", {
+    x: MARY_X + shift,
+    feet: centre + MARY_SEAT - lift,
     rows: MARY_SHOWN_ROWS,
   });
-  drawSpriteFrom(ctx, "donkey", { centerX: DONKEY_X + shift, bottom: centre + FEET - lift });
-  drawSpriteFrom(ctx, "joseph", { centerX: JOSEPH_X + shift, bottom: centre + JOSEPH_FEET - lift });
+  drawStandingSprite(ctx, "donkey", { x: DONKEY_X + shift, feet: centre + FEET - lift });
+  drawStandingSprite(ctx, "joseph", { x: JOSEPH_X + shift, feet: centre + JOSEPH_FEET - lift });
 }
 
 function drawStrip(ctx, travellers, roadLength) {
-  const width = STRIP.right - STRIP.left;
-  STRETCHES.forEach((stretch, index) => {
-    const left = STRIP.left + (index * width) / STRETCHES.length;
-    fillPanel(ctx, {
-      x: left,
-      y: STRIP.y,
-      width: width / STRETCHES.length,
-      height: STRIP.height,
-      color: stretch.strip,
-    });
+  drawProgressStrip(ctx, {
+    colors: STRETCHES.map((stretch) => stretch.strip),
+    shares: travellers.map((traveller) => traveller.distance / roadLength),
   });
-  drawSprite(ctx, "town", STRIP_TOWN.x, STRIP_TOWN.y);
-  travellers.forEach((traveller, player) => {
-    const x = STRIP.left + (width * traveller.distance) / roadLength;
-    fillPanel(ctx, {
-      x: x - STRIP_MARKER_SIZE / 2,
-      y: STRIP_MARKER_YS[player] - STRIP_MARKER_SIZE / 2,
-      width: STRIP_MARKER_SIZE,
-      height: STRIP_MARKER_SIZE,
-      color: PLAYER_COLORS[player],
-    });
-  });
+  drawStandingSprite(ctx, "town", PROGRESS_GOAL);
 }
 
 export function createRoad({
@@ -415,7 +310,7 @@ export function createRoad({
   function visibleObstacles(traveller) {
     return obstacles.filter((obstacle) => {
       const ahead = obstacle.at - traveller.distance;
-      const onScreen = screenX(traveller, obstacle.end) > LANE_LEFT - ROCK_BASE.width;
+      const onScreen = screenX(traveller, obstacle.end) > LANE_SCENE.left - ROCK_SHAPE.base.width;
       return onScreen && ahead < obstacle.stretch.sightDistance;
     });
   }
@@ -424,26 +319,22 @@ export function createRoad({
     visibleObstacles(traveller).forEach((obstacle) => {
       const x = screenX(traveller, obstacle.at);
       if (obstacle.kind === STREAM) drawStream(ctx, x, centre);
-      else drawRock(ctx, x, centre);
+      else drawRock(ctx, { ...ROCK_SHAPE, x, bottom: centre + FEET });
     });
   }
 
   function drawTown(ctx, centre, traveller) {
-    const left = screenX(traveller, roadLength);
-    if (left > LANE_LEFT + LANE_WIDTH) return;
-    const width = spriteCanvas("town").width * PIXEL * TOWN_SCALE;
-    const middle = left + width / 2;
+    const middle = screenX(traveller, roadLength) + TOWN_HALF_WIDTH;
+    if (middle - TOWN_HALF_WIDTH > LANE_SCENE_RIGHT) return;
     if (traveller.distance >= roadLength) {
       drawHalo(ctx, middle, centre + FEET - TOWN_HALO_HEIGHT, TOWN_HALO_RADIUS);
     }
-    drawSpriteFrom(ctx, "town", { centerX: middle, bottom: centre + FEET, scale: TOWN_SCALE });
+    drawStandingSprite(ctx, "town", { x: middle, feet: centre + FEET, scale: TOWN_SCALE });
   }
 
   function drawScene(ctx, centre, traveller) {
     ctx.save();
-    ctx.beginPath();
-    ctx.rect(LANE_LEFT, centre - LANE_HALF_HEIGHT, LANE_WIDTH, 2 * LANE_HALF_HEIGHT);
-    ctx.clip();
+    clipToLaneScene(ctx, centre);
     drawBackdrop(ctx, centre, traveller.distance, STRETCHES[traveller.stretch]);
     drawTown(ctx, centre, traveller);
     drawObstacles(ctx, centre, traveller);
@@ -451,28 +342,30 @@ export function createRoad({
     ctx.restore();
   }
 
-  function drawHint(ctx, centre, traveller) {
+  function firstObstacleIsNear(traveller) {
     const first = obstacles[0];
-    if (!first || traveller.nextObstacle > 0) return;
-    if (first.at - traveller.distance > HINT_DISTANCE) return;
-    drawText(ctx, HINT_WORDS, screenX(traveller, first.at), centre + HINT_Y, HINT_COLOR);
+    if (!first || traveller.nextObstacle > 0) return false;
+    return first.at - traveller.distance <= HINT_DISTANCE;
   }
 
-  function drawWords(ctx, centre, traveller) {
+  function captionFor(traveller) {
+    if (traveller.stumbleLeft > 0) return { words: STUMBLE_WORDS, color: WORD_COLORS.warning };
+    if (firstObstacleIsNear(traveller)) return { words: HINT_WORDS };
     if (traveller.sinceStretch < LABEL_SECONDS && result === null) {
-      drawText(ctx, STRETCHES[traveller.stretch].name, LABEL_X, centre + LABEL_Y, LABEL_COLOR);
+      return { words: STRETCHES[traveller.stretch].name };
     }
-    if (traveller.stumbleLeft > 0) {
-      drawText(ctx, STUMBLE_WORDS, STUMBLE_X, centre + STUMBLE_Y, STUMBLE_COLOR);
-    }
-    drawHint(ctx, centre, traveller);
+    return null;
+  }
+
+  function drawWords(ctx, player, traveller) {
+    const caption = captionFor(traveller);
+    if (caption) drawLaneCaption(ctx, player, caption.words, caption.color);
   }
 
   function draw(ctx) {
     travellers.forEach((traveller, player) => {
-      const centre = laneY(player);
-      drawScene(ctx, centre, traveller);
-      drawWords(ctx, centre, traveller);
+      drawScene(ctx, laneY(player), traveller);
+      drawWords(ctx, player, traveller);
     });
     drawStrip(ctx, travellers, roadLength);
     drawSecondsLeft(ctx, secondsLeft, seconds);

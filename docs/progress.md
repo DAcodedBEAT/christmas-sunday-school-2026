@@ -191,3 +191,10 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - Every story slide and every game card was read aloud by the Mac's voice at 140 words a minute and timed. Each game's running time is its real longest length times 0.9.
 - Allowances for people: 2.5 minutes of rules at the start, readers 50% slower than the voice, 30 seconds of talk per story, 25 seconds to pick players, a 3-second countdown, 15 seconds of cheering per game, 32 seconds per quiz statement and 4 minutes to wrap up.
 - Result: about 38.7 minutes (stories 9.3, games 16.4, quiz 6.1, start and finish the rest), 6 minutes inside the 45 limit. The planned schedule shown on the pace clock is 44.2 minutes. Still not measured with a real group.
+
+### Consistency and legibility pass on the eight games
+
+- Sprite scale and labels were brought into line across the games: larger main actors, a shared set of drawing helpers for scaled sprites, headings, lane captions and score panes, and a shared scenery module for hills, rocks and progress strips.
+- Specific fixes: the road has rounded hills, brook-shaped streams and rocks that show at night, with its progress strip moved up out of the path band; the cradle's sway marker is a lantern instead of a star; the Magi game has rounded hills and a star beside the house; Night watch has full-size fold sheep and a clearer headcloth; Two doves has a larger baby and Simeon in front; Lamp and donkey has a lit dawn; Remember the message shows a symbol in each answer slot.
+- Added `?sound=off` to the page address, which silences every cue and the music, for testing without noise.
+- Checked: each game viewed in at least two states; the road, Two doves and Night watch viewed again in the real game; 268 tests, lint, format and fallow pass. Not checked: reduced motion, real controllers, real children. Known weak: the road's travellers are still about half the lane height, because a larger group would need a new, taller sprite.

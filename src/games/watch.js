@@ -1,9 +1,17 @@
 import { clamp, higherScoreIfAnyoneScored } from "../scoring.js";
-import { PALETTE, unlit } from "../art/palette.js";
-import { mapCells } from "../art/grid.js";
-import { spritePixels } from "../art/pixels.js";
-import { canvasOf, remembered, spriteCanvas } from "../art/raster.js";
-import { PIXEL, PLAYER_COLORS, drawSecondsLeft, drawText, laneY, snap } from "../stage.js";
+import { PALETTE } from "../art/palette.js";
+import { LANE_SCENE, LANE_SCENE_RIGHT, clipToLaneScene } from "../scenery.js";
+import {
+  PIXEL,
+  PLAYER_COLORS,
+  WORD_COLORS,
+  drawLaneCaption,
+  drawSecondsLeft,
+  drawStandingSprite,
+  drawText,
+  laneY,
+  snap,
+} from "../stage.js";
 
 const LEFT = -1;
 const RIGHT = 1;
@@ -39,9 +47,9 @@ const LAST_LIGHT_SECONDS = 4.5;
 const LIGHT_GAP_SECONDS = 1.5;
 const LIGHT_GRACE_SECONDS = 0.15;
 
-const LANE_LEFT = 35;
-const LANE_RIGHT = 1565;
-const LANE_HALF_HEIGHT = 125;
+const LANE_LEFT = LANE_SCENE.left;
+const LANE_RIGHT = LANE_SCENE_RIGHT;
+const LANE_HALF_HEIGHT = LANE_SCENE.halfHeight;
 const LOST_EDGE_MARGIN = 60;
 const SHEPHERD_EDGE_MARGIN = 45;
 const OFF_LANE_MARGIN = 200;
@@ -50,7 +58,8 @@ const FOLD_SLOT_WIDTH = 90;
 const FOLD_PADDING = 20;
 const FOLD_NARROWEST_HALF_WIDTH = 200;
 const FOLD_ROWS = 2;
-const FOLD_ROW_FEET = [110, 70];
+const FOLD_ROW_FEET = [110, 75];
+const FOLD_BACK_ROW_SHIFT = -45;
 const FOLD_POST_SPACING = 100;
 const FOLD_POST = { top: 80, width: 10, height: 30, color: PALETTE.brown };
 const FOLD_RAIL_TOPS = [85];
@@ -58,7 +67,8 @@ const FOLD_RAIL_HEIGHT = 10;
 const FEET_OFFSET = 110;
 const GROUND_OFFSET = 45;
 const SKY_PANES = 6;
-const FIELD_SHEEP_SCALE = 2;
+const LOST_FEET_OFFSET = 90;
+const SHEEP_SCALE = 2;
 const SKY_COLORS = {
   [NIGHT]: [PALETTE.night1, PALETTE.night2],
   [WARNING]: [PALETTE.night3, PALETTE.night4],
@@ -77,8 +87,7 @@ const STARS = [
   [1470, -95],
 ];
 const STAR_COLOR = PALETTE.light;
-const COUNT_OFFSET_Y = -25;
-const MESSAGE_OFFSET_Y = -90;
+const COUNT = { x: 110, offsetY: -25 };
 const BRING_HINT_SECONDS = 6;
 const BRING_HINT_LONGEST_SECONDS = 12;
 const CAUGHT_MESSAGE_SECONDS = 2;
@@ -86,7 +95,6 @@ const BRING_WORDS = "Bring them back";
 const STILL_WORDS = "Be still";
 const HINT_COLOR = PALETTE.light;
 const HINT_IN_LIGHT_COLOR = PALETTE.night1;
-const CAUGHT_COLOR = PALETTE.ruby;
 
 function lerp(from, to, share) {
   return from + (to - from) * share;
@@ -179,21 +187,6 @@ function freshLane(flockSize) {
   };
 }
 
-function unlitCanvas(id) {
-  return remembered(`unlit:${id}`, () => canvasOf(mapCells(spritePixels(id), unlit)));
-}
-
-function drawStanding(ctx, canvas, { x, feet, scale = 1, mirrored = false }) {
-  const width = canvas.width * PIXEL * scale;
-  const height = canvas.height * PIXEL * scale;
-  ctx.save();
-  ctx.imageSmoothingEnabled = false;
-  ctx.translate(snap(x), snap(feet));
-  if (mirrored) ctx.scale(-1, 1);
-  ctx.drawImage(canvas, snap(-width / 2), -height, width, height);
-  ctx.restore();
-}
-
 function fillBlock(ctx, { x, y, width, height, color }) {
   ctx.fillStyle = color;
   ctx.fillRect(snap(x), snap(y), snap(width), snap(height));
@@ -212,8 +205,8 @@ function fillLeaded(ctx, block) {
 
 function sheepSprite(sheep) {
   const facingRight = sheep.state === RETURNING ? sheep.side === LEFT : sheep.side === RIGHT;
-  const id = facingRight ? "sheep" : "sheepFacingLeft";
-  return sheep.state === LOST ? unlitCanvas(id) : spriteCanvas(id);
+  if (sheep.state === LOST) return facingRight ? "sheepOut" : "sheepOutFacingLeft";
+  return facingRight ? "sheep" : "sheepFacingLeft";
 }
 
 function drawSky(ctx, top, phase) {
@@ -277,12 +270,6 @@ function drawBackdrop(ctx, middle, phase) {
   drawSky(ctx, middle - LANE_HALF_HEIGHT, phase);
   if (phase === NIGHT) drawStars(ctx, middle);
   drawGround(ctx, middle, phase);
-}
-
-function clipToLane(ctx, middle) {
-  ctx.beginPath();
-  ctx.rect(LANE_LEFT, middle - LANE_HALF_HEIGHT, LANE_RIGHT - LANE_LEFT, 2 * LANE_HALF_HEIGHT);
-  ctx.clip();
 }
 
 export function createWatch({
@@ -395,13 +382,18 @@ export function createWatch({
     const left = FOLD_X - (columns * FOLD_SLOT_WIDTH) / 2;
     const column = index % columns;
     const row = Math.floor(index / columns);
-    return { x: left + (column + 0.5) * FOLD_SLOT_WIDTH, row, mirrored: (column + row) % 2 === 1 };
+    const stagger = row * FOLD_BACK_ROW_SHIFT;
+    return { x: left + (column + 0.5) * FOLD_SLOT_WIDTH + stagger, row };
   }
 
   function drawFoldSheep(ctx, lane, middle) {
     const slots = Array.from({ length: lane.safe }, (_, index) => foldSlot(index)).reverse();
-    slots.forEach(({ x, row, mirrored }) => {
-      drawStanding(ctx, spriteCanvas("sheep"), { x, feet: middle + FOLD_ROW_FEET[row], mirrored });
+    slots.forEach(({ x, row }) => {
+      drawStandingSprite(ctx, "sheep", {
+        x,
+        feet: middle + FOLD_ROW_FEET[row],
+        scale: SHEEP_SCALE,
+      });
     });
   }
 
@@ -418,25 +410,29 @@ export function createWatch({
     });
   }
 
+  function drawFieldSheep(ctx, sheep, feet) {
+    drawStandingSprite(ctx, sheepSprite(sheep), { x: sheep.x, feet, scale: SHEEP_SCALE });
+  }
+
   function drawField(ctx, lane, middle) {
-    lane.field.forEach((sheep) => {
-      const feet = middle + FEET_OFFSET;
-      drawStanding(ctx, sheepSprite(sheep), { x: sheep.x, feet, scale: FIELD_SHEEP_SCALE });
-    });
+    const [lost, near] = [true, false].map((isLost) =>
+      lane.field.filter((sheep) => (sheep.state === LOST) === isLost),
+    );
+    lost.forEach((sheep) => drawFieldSheep(ctx, sheep, middle + LOST_FEET_OFFSET));
+    near.forEach((sheep) => drawFieldSheep(ctx, sheep, middle + FEET_OFFSET));
   }
 
   function drawShepherd(ctx, lane, middle) {
-    const mirrored = lane.facing === LEFT;
-    drawStanding(ctx, spriteCanvas("watchShepherd"), {
+    drawStandingSprite(ctx, "watchShepherd", {
       x: lane.shepherdX,
       feet: middle + FEET_OFFSET,
-      mirrored,
+      mirrored: lane.facing === LEFT,
     });
   }
 
   function messageFor(lane, sky) {
     if (elapsed - lane.caughtAt < CAUGHT_MESSAGE_SECONDS)
-      return { words: STILL_WORDS, color: CAUGHT_COLOR };
+      return { words: STILL_WORDS, color: WORD_COLORS.warning };
     if (sky.index === 0) {
       return { words: STILL_WORDS, color: sky.phase === LIGHT ? HINT_IN_LIGHT_COLOR : HINT_COLOR };
     }
@@ -450,16 +446,16 @@ export function createWatch({
   }
 
   function drawWords(ctx, lane, sky, player) {
-    const middle = laneY(player);
-    drawText(ctx, String(lane.safe), FOLD_X, middle + COUNT_OFFSET_Y, PLAYER_COLORS[player]);
+    const y = laneY(player) + COUNT.offsetY;
+    drawText(ctx, String(lane.safe), COUNT.x, y, PLAYER_COLORS[player]);
     const message = messageFor(lane, sky);
-    if (message) drawText(ctx, message.words, FOLD_X, middle + MESSAGE_OFFSET_Y, message.color);
+    if (message) drawLaneCaption(ctx, player, message.words, message.color);
   }
 
   function drawLane(ctx, lane, player, sky) {
     const middle = laneY(player);
     ctx.save();
-    clipToLane(ctx, middle);
+    clipToLaneScene(ctx, middle);
     drawBackdrop(ctx, middle, sky.phase);
     drawFoldSheep(ctx, lane, middle);
     drawFence(ctx, middle);

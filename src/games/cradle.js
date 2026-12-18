@@ -1,13 +1,14 @@
 import { clamp, higherScoreIfAnyoneScored } from "../scoring.js";
 import { PALETTE } from "../art/palette.js";
-import { spriteCanvas } from "../art/raster.js";
 import {
   PIXEL,
   PLAYER_COLORS,
-  STAGE,
+  WORD_COLORS,
   drawHalo,
+  drawHeading,
   drawMeter,
   drawSecondsLeft,
+  drawSprite,
   drawText,
   fillPanel,
   laneY,
@@ -41,8 +42,6 @@ const IN_STEP = "inStep";
 const OUT_OF_STEP = "outOfStep";
 const BETWEEN = "between";
 
-const HEADING_Y = 105;
-const HEADING_COLOR = PALETTE.light;
 const VERSE_LABEL_SECONDS = 2.5;
 const ROCK_HINT = { words: "Rock in time", until: 7 };
 const HUSH_WORDS = "Hush!";
@@ -52,13 +51,13 @@ const AWAKE_MARK = { words: "!", offsetX: -120, offsetY: -60, color: PALETTE.amb
 const TRACK = { left: 640, width: 660, offsetY: 35, height: 50 };
 const TRACK_RESTING = PALETTE.night1;
 const TRACK_TARGET = PALETTE.night3;
-const GUIDE = { sprite: "spark", offsetY: -15, scale: 2, haloRadius: 50 };
+const GUIDE = { sprite: "swayBob", offsetY: -20, scale: 2, haloRadius: 60 };
 const GUIDE_INSET = 40;
 const PLAYER_MARKER = { width: 30, height: 70, offsetY: 60 };
 const SLEEP_METER = { offsetY: -100, height: 35 };
 const BEST_TICK = { width: 2 * PIXEL, rise: 10, color: PALETTE.light };
 const ANIMAL = { x: 1440, offsetY: 25, scale: 2 };
-const ALERT = { words: "!", offsetY: -85, color: PALETTE.ruby };
+const ALERT = { words: "!", offsetY: -85, color: WORD_COLORS.warning };
 const HUSHED_MARK = { sprite: "check", offsetY: -75, scale: 2 };
 
 function verseTempo(verse, shareOfVerse) {
@@ -74,13 +73,6 @@ function targetSide(phase) {
 function heldSide(x) {
   if (Math.abs(x) < SIDE_REACH) return 0;
   return Math.sign(x);
-}
-
-function drawScaledSprite(ctx, id, x, y, scale) {
-  const sprite = spriteCanvas(id);
-  const [width, height] = [sprite.width, sprite.height].map((cells) => cells * PIXEL * scale);
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(sprite, snap(x - width / 2), snap(y - height / 2), width, height);
 }
 
 function trackX(position) {
@@ -220,21 +212,15 @@ export function createCradle({
     return elapsed < ROCK_HINT.until ? ROCK_HINT.words : null;
   }
 
-  function drawHeading(ctx) {
+  function drawVerseHeading(ctx) {
     const words = result === null ? headingWords() : null;
-    if (words) drawText(ctx, words, STAGE.width / 2, HEADING_Y, HEADING_COLOR);
+    if (words) drawHeading(ctx, words);
   }
 
   function drawManger(ctx, player, y) {
     const x = MANGER.x + rocking[player] * MANGER.rockReach;
     const stirring = isAwake(player) && result === null;
-    drawScaledSprite(
-      ctx,
-      stirring ? "mangerStirring" : "manger",
-      x,
-      y + MANGER.offsetY,
-      MANGER.scale,
-    );
+    drawSprite(ctx, stirring ? "mangerStirring" : "manger", x, y + MANGER.offsetY, MANGER.scale);
     if (stirring) {
       drawText(
         ctx,
@@ -244,7 +230,7 @@ export function createCradle({
         AWAKE_MARK.color,
       );
     } else if (steps[player] === IN_STEP) {
-      drawScaledSprite(
+      drawSprite(
         ctx,
         ASLEEP_MARK.sprite,
         x + ASLEEP_MARK.offsetX,
@@ -287,7 +273,7 @@ export function createCradle({
   function drawGuide(ctx, y) {
     const x = trackX(Math.sin(phase));
     drawHalo(ctx, x, y + GUIDE.offsetY, GUIDE.haloRadius);
-    drawScaledSprite(ctx, GUIDE.sprite, x, y + GUIDE.offsetY, GUIDE.scale);
+    drawSprite(ctx, GUIDE.sprite, x, y + GUIDE.offsetY, GUIDE.scale);
   }
 
   function drawSleepMeter(ctx, player, y) {
@@ -313,22 +299,16 @@ export function createCradle({
   function drawAnimal(ctx, player, y) {
     const interruption = activeInterruption();
     if (!interruption || result !== null) return;
-    drawScaledSprite(ctx, interruption.animal, ANIMAL.x, y + ANIMAL.offsetY, ANIMAL.scale);
+    drawSprite(ctx, interruption.animal, ANIMAL.x, y + ANIMAL.offsetY, ANIMAL.scale);
     if (interruption.hushed[player]) {
-      drawScaledSprite(
-        ctx,
-        HUSHED_MARK.sprite,
-        ANIMAL.x,
-        y + HUSHED_MARK.offsetY,
-        HUSHED_MARK.scale,
-      );
+      drawSprite(ctx, HUSHED_MARK.sprite, ANIMAL.x, y + HUSHED_MARK.offsetY, HUSHED_MARK.scale);
     } else {
       drawText(ctx, ALERT.words, ANIMAL.x, y + ALERT.offsetY, ALERT.color);
     }
   }
 
   function draw(ctx) {
-    drawHeading(ctx);
+    drawVerseHeading(ctx);
     [0, 1].forEach((player) => {
       const y = laneY(player);
       drawManger(ctx, player, y);

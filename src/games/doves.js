@@ -1,15 +1,16 @@
 import { higherScoreIfAnyoneScored } from "../scoring.js";
 import { PALETTE } from "../art/palette.js";
-import { spriteCanvas } from "../art/raster.js";
 import {
   PIXEL,
-  PLAYER_COLORS,
+  SHARED_SCENE,
+  WORD_COLORS,
   drawHalo,
+  drawScorePanes,
   drawSecondsLeft,
+  drawStandingSprite,
   drawText,
   fillPanel,
   laneY,
-  snap,
 } from "../stage.js";
 
 const FAMILY = "family";
@@ -33,44 +34,49 @@ const END_MARGIN_SECONDS = 0.5;
 const STILL_SECONDS = 1.2;
 const LOCK_SECONDS = 1.5;
 
-const SCENE = { x: 290, y: 40, width: 1280, height: 820 };
-const GATE_X = SCENE.x + SCENE.width / 2;
+const SCENE_TOP = 60;
+const SCENE = {
+  ...SHARED_SCENE,
+  y: SCENE_TOP,
+  height: SHARED_SCENE.y + SHARED_SCENE.height - SCENE_TOP,
+};
+const GATE_X = 900;
 const WALK_DISTANCE = 1000;
-const FEET_Y = 820;
+const FEET_Y = 735;
 const FIGURE_SCALE = 3;
 const PROP_SCALE = 2;
-const SKY = { bottom: 230, panes: 10, colors: [PALETTE.night4, PALETTE.night3] };
-const CORNICE = { y: 230, height: 30, color: PALETTE.white };
-const WALL = { top: 260, bottom: 710, rowHeight: 90, blockWidth: 210, color: PALETTE.sand };
-const FLOOR = { top: 710, tileWidth: 160, colors: [PALETTE.stone, PALETTE.unlitPale] };
+const SKY = { bottom: 200, panes: 10, colors: [PALETTE.night4, PALETTE.night3] };
+const CORNICE = { y: 200, height: 25, color: PALETTE.white };
+const WALL = { top: 225, bottom: 665, rowHeight: 110, blockWidth: 210, color: PALETTE.sand };
+const FLOOR = { top: 665, tileWidth: 160, colors: [PALETTE.stone, PALETTE.unlitPale] };
 const PILLARS = [
-  { x: 615, y: 330, width: 50, height: 380, color: PALETTE.white },
-  { x: 1185, y: 330, width: 50, height: 380, color: PALETTE.white },
+  { x: 585, y: 290, width: 50, height: 375, color: PALETTE.white },
+  { x: 1155, y: 290, width: 50, height: 375, color: PALETTE.white },
 ];
-const LINTEL = { x: 595, y: 300, width: 660, height: 30, color: PALETTE.amber2 };
+const LINTEL = { x: 565, y: 260, width: 660, height: 30, color: PALETTE.amber2 };
 const DOORWAY_STEPS = [
-  { x: 665, y: 400, width: 520, height: 310 },
-  { x: 705, y: 370, width: 440, height: 30 },
-  { x: 755, y: 340, width: 340, height: 30 },
+  { x: 635, y: 360, width: 520, height: 305 },
+  { x: 675, y: 330, width: 440, height: 30 },
+  { x: 725, y: 300, width: 340, height: 30 },
 ];
 const DOORWAY_EMPTY_COLOR = PALETTE.night1;
 const DOORWAY_OCCUPIED_COLOR = PALETTE.green2;
 const LOOK_FOR = {
-  panel: { x: 790, y: 70, width: 270, height: 130, color: PALETTE.light },
+  panel: { x: 640, y: 70, width: 520, height: 120, color: PALETTE.light },
   parts: [
-    { sprite: "templeBaby", x: 860, feet: 180 },
-    { sprite: "templeDove", x: 950, feet: 175 },
-    { sprite: "templeDove", x: 1015, feet: 175 },
+    { sprite: "templeBaby", x: 740, feet: 180 },
+    { sprite: "templeDove", x: 915, feet: 185 },
+    { sprite: "templeDove", x: 1065, feet: 185 },
   ],
 };
-const SIMEON = { x: 1440, feet: FEET_Y, haloRadius: 230, haloRise: 190 };
+const SIMEON = { x: 1410, feet: FEET_Y + 15, haloRadius: 230, haloRise: 190 };
 const FAMILY_HALO = { radius: 330, rise: 190 };
 
 const WOMAN = { sprite: "mary", dx: -120, rise: 0 };
 const MAN = { sprite: "joseph", dx: 120, rise: 0 };
-const BABY = { sprite: "templeBaby", dx: -110, rise: 150, scale: PROP_SCALE };
-const FIRST_DOVE = { sprite: "templeDove", dx: 20, rise: 200, scale: PROP_SCALE };
-const SECOND_DOVE = { sprite: "templeDove", dx: 220, rise: 200, scale: PROP_SCALE };
+const BABY = { sprite: "templeBaby", dx: -120, rise: 105, scale: FIGURE_SCALE };
+const FIRST_DOVE = { sprite: "templeDove", dx: 0, rise: 240, scale: PROP_SCALE };
+const SECOND_DOVE = { sprite: "templeDove", dx: 245, rise: 240, scale: PROP_SCALE };
 const GROUP_PARTS = {
   [FAMILY]: [WOMAN, MAN, BABY, FIRST_DOVE, SECOND_DOVE],
   [ONE_DOVE]: [WOMAN, MAN, BABY, FIRST_DOVE],
@@ -80,7 +86,7 @@ const GROUP_PARTS = {
     { sprite: "sheep", dx: 110, rise: 0, scale: PROP_SCALE },
   ],
   [BASKET]: [
-    { sprite: "anna", dx: 0, rise: 0 },
+    { sprite: "basketCarrier", dx: 0, rise: 0 },
     { sprite: "templeBasket", dx: 0, rise: 335, scale: PROP_SCALE },
   ],
   [TRAVELLERS]: [
@@ -89,14 +95,9 @@ const GROUP_PARTS = {
   ],
 };
 
-const SCORE = { left: 45, width: 210, rows: 2, columns: 3, offsetY: -45, paneShare: 0.8 };
-const LARGEST_SCORE_SPACING = 75;
-const UNLIT_SCORE_COLOR = PALETTE.unlitDark;
-const SCORED_HALO_RADIUS = 110;
 const WAIT_WORDS = "Wait";
-const WAIT_COLOR = PALETTE.ruby;
-const WAIT_OFFSET_Y = 95;
-const WAIT_X = SCORE.left + SCORE.width / 2;
+const WAIT_OFFSET_Y = 85;
+const WAIT_X = 135;
 
 function lerp(from, to, share) {
   return from + (to - from) * share;
@@ -166,13 +167,6 @@ function placeInQueue(group, time) {
   return leaving <= 1 ? leaving : null;
 }
 
-function drawStanding(ctx, id, { x, feet, scale = FIGURE_SCALE }) {
-  const sprite = spriteCanvas(id);
-  const [width, height] = [sprite.width, sprite.height].map((size) => size * PIXEL * scale);
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(sprite, snap(x - width / 2), snap(feet - height), width, height);
-}
-
 function drawRowOfBlocks(ctx, { y, height, width, offset, colors }) {
   for (let x = SCENE.x - offset; x < SCENE.x + SCENE.width; x += width) {
     const color = colors[Math.round((x - SCENE.x + offset) / width) % colors.length];
@@ -224,12 +218,14 @@ function drawGate(ctx, occupied) {
 
 function drawLookFor(ctx) {
   fillPanel(ctx, LOOK_FOR.panel);
-  LOOK_FOR.parts.forEach(({ sprite, x, feet }) => drawStanding(ctx, sprite, { x, feet, scale: 1 }));
+  LOOK_FOR.parts.forEach(({ sprite, x, feet }) =>
+    drawStandingSprite(ctx, sprite, { x, feet, scale: PROP_SCALE }),
+  );
 }
 
 function drawGroup(ctx, kind, x) {
-  GROUP_PARTS[kind].forEach(({ sprite, dx, rise, scale }) => {
-    drawStanding(ctx, sprite, { x: x + dx, feet: FEET_Y - rise, scale });
+  GROUP_PARTS[kind].forEach(({ sprite, dx, rise, scale = FIGURE_SCALE }) => {
+    drawStandingSprite(ctx, sprite, { x: x + dx, feet: FEET_Y - rise, scale });
   });
 }
 
@@ -237,20 +233,6 @@ function clipToScene(ctx) {
   ctx.beginPath();
   ctx.rect(SCENE.x, SCENE.y, SCENE.width, SCENE.height);
   ctx.clip();
-}
-
-function scoreSpacing(families) {
-  const across = Math.max(SCORE.columns, Math.ceil(families / SCORE.rows));
-  return Math.min(LARGEST_SCORE_SPACING, SCORE.width / across);
-}
-
-function scorePane(player, index, families) {
-  const spacing = scoreSpacing(families);
-  const across = Math.round(SCORE.width / spacing);
-  const size = spacing * SCORE.paneShare;
-  const x = SCORE.left + (index % across) * spacing;
-  const y = laneY(player) + SCORE.offsetY + Math.floor(index / across) * spacing - size / 2;
-  return { x, y, width: size, height: size };
 }
 
 export function createDoves({
@@ -264,7 +246,6 @@ export function createDoves({
   const familyCount = groups.filter((group) => group.kind === FAMILY).length;
   const scores = [0, 0];
   const lockedUntil = [-Infinity, -Infinity];
-  let thankful = [];
   let held = null;
   let elapsed = 0;
   let queueTime = 0;
@@ -289,7 +270,6 @@ export function createDoves({
   function welcome(group, pressers) {
     group.claimed = true;
     pressers.forEach((player) => (scores[player] += 1));
-    thankful = pressers;
     stillLeft = STILL_SECONDS;
   }
 
@@ -324,15 +304,17 @@ export function createDoves({
     });
   }
 
+  function drawThanksGlow(ctx) {
+    if (stillLeft <= 0) return;
+    drawHalo(ctx, GATE_X, FEET_Y - FAMILY_HALO.rise, FAMILY_HALO.radius);
+    drawHalo(ctx, SIMEON.x, SIMEON.feet - SIMEON.haloRise, SIMEON.haloRadius);
+  }
+
   function drawSimeon(ctx) {
-    const lifting = stillLeft > 0;
-    if (lifting) {
-      drawHalo(ctx, GATE_X, FEET_Y - FAMILY_HALO.rise, FAMILY_HALO.radius);
-      drawHalo(ctx, SIMEON.x, SIMEON.feet - SIMEON.haloRise, SIMEON.haloRadius);
-    }
-    drawStanding(ctx, lifting ? "elderLifting" : "templeSimeon", {
+    drawStandingSprite(ctx, stillLeft > 0 ? "elderLifting" : "templeSimeon", {
       x: SIMEON.x,
       feet: SIMEON.feet,
+      scale: FIGURE_SCALE,
     });
   }
 
@@ -345,24 +327,22 @@ export function createDoves({
     drawWall(ctx);
     drawFloor(ctx);
     drawGate(ctx, groupInGateway() !== undefined);
-    drawSimeon(ctx);
+    drawThanksGlow(ctx);
     drawQueue(ctx);
+    drawSimeon(ctx);
     ctx.restore();
   }
 
   function drawScore(ctx, player) {
     const waiting = lockedOut(player);
-    const edge = waiting ? WAIT_COLOR : PALETTE.lead;
-    for (let index = 0; index < familyCount; index += 1) {
-      const pane = scorePane(player, index, familyCount);
-      const lit = index < scores[player];
-      const justEarned = stillLeft > 0 && thankful.includes(player) && index === scores[player] - 1;
-      if (justEarned) {
-        drawHalo(ctx, pane.x + pane.width / 2, pane.y + pane.height / 2, SCORED_HALO_RADIUS);
-      }
-      fillPanel(ctx, { ...pane, color: lit ? PLAYER_COLORS[player] : UNLIT_SCORE_COLOR, edge });
+    drawScorePanes(ctx, player, {
+      count: familyCount,
+      lit: scores[player],
+      edge: waiting ? WORD_COLORS.warning : PALETTE.lead,
+    });
+    if (waiting) {
+      drawText(ctx, WAIT_WORDS, WAIT_X, laneY(player) + WAIT_OFFSET_Y, WORD_COLORS.warning);
     }
-    if (waiting) drawText(ctx, WAIT_WORDS, WAIT_X, laneY(player) + WAIT_OFFSET_Y, WAIT_COLOR);
   }
 
   function draw(ctx) {

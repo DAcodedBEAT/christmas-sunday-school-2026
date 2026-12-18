@@ -1,14 +1,14 @@
 import { clamp, decayed, higherScoreIfAnyoneScored, lowerScore, winnersOf } from "../scoring.js";
-import { PALETTE } from "../art/palette.js";
 import {
   PLAYER_COLORS,
-  STAGE,
+  WORD_COLORS,
   drawHalo,
+  drawHeading,
   drawMeter,
+  drawScorePanes,
   drawSecondsLeft,
   drawSprite,
   drawText,
-  fillPanel,
   laneY,
 } from "../stage.js";
 
@@ -21,20 +21,19 @@ const JITTER_HALF_LIFE_SECONDS = 0.2;
 const JITTER_GAIN = 3;
 const MAX_JITTER_PIXELS = 40;
 const FIGURE_X = 400;
-const VISITOR_X = 1480;
-const VISITOR_Y = 150;
-const VISITOR_HALO_RADIUS = 90;
+const FIGURE_SCALE = 2;
+const VISITOR_X = 1470;
+const VISITOR_Y = 130;
+const VISITOR_HALO_RADIUS = 60;
 const HOVER_SPEED = 1.6;
-const HOVER_PIXELS = 8;
+const HOVER_PIXELS = 5;
 const METER_X = 560;
 const METER_WIDTH = 800;
 const METER_HEIGHT = 40;
 const CAPTION_X = METER_X + METER_WIDTH / 2;
 const CAPTION_OFFSET_Y = 70;
-const CAPTION_COLOR = PALETTE.stone;
 const CAREFUL_FROM = 0.6;
-const WARNING_COLOR = PALETTE.ruby;
-const STILLNESS_WORDS = "Wobble meter: keep it empty";
+const STILLNESS_WORDS = "Hold still";
 const CAREFUL_WORDS = "Careful!";
 const MOVED_WORDS = "Moved!";
 const ROUND_SENSITIVITY = [1, 1.6, 2.4];
@@ -43,13 +42,6 @@ const ROUND_LABELS = [
   "Round 2: room may whisper, wave",
   "Round 3: the room may cheer!",
 ];
-const HEADING_Y = 105;
-const HEADING_COLOR = PALETTE.light;
-const PANES_X = 110;
-const PANES_OFFSET_Y = 75;
-const PANE_SIZE = 30;
-const PANE_SPACING = 50;
-const UNLIT_PANE_COLOR = PALETTE.unlitDark;
 
 function excess(value, deadZone) {
   return Math.max(0, Math.abs(value) - deadZone);
@@ -157,8 +149,7 @@ export function createStill({
   }
 
   function drawFigure(ctx, player) {
-    const x = FIGURE_X + jitterOffset(player);
-    drawSprite(ctx, figure, x, laneY(player) + jitterOffset(player) / 2);
+    drawSprite(ctx, figure, FIGURE_X + jitterOffset(player), laneY(player), FIGURE_SCALE);
   }
 
   function warningFor(amount) {
@@ -175,23 +166,10 @@ export function createStill({
       width: METER_WIDTH,
       height: METER_HEIGHT,
       fraction: amount,
-      color: worried ? WARNING_COLOR : PLAYER_COLORS[player],
+      color: worried ? WORD_COLORS.warning : PLAYER_COLORS[player],
     });
-    const captionColor = worried ? WARNING_COLOR : CAPTION_COLOR;
+    const captionColor = worried ? WORD_COLORS.warning : WORD_COLORS.hint;
     drawText(ctx, warningFor(amount), CAPTION_X, y + CAPTION_OFFSET_Y, captionColor);
-  }
-
-  function drawRoundsWon(ctx, player) {
-    for (let pane = 0; pane < rounds; pane += 1) {
-      const x = PANES_X + (pane - (rounds - 1) / 2) * PANE_SPACING;
-      fillPanel(ctx, {
-        x: x - PANE_SIZE / 2,
-        y: laneY(player) + PANES_OFFSET_Y - PANE_SIZE / 2,
-        width: PANE_SIZE,
-        height: PANE_SIZE,
-        color: pane < roundsWon[player] ? PLAYER_COLORS[player] : UNLIT_PANE_COLOR,
-      });
-    }
   }
 
   function headingWords() {
@@ -201,11 +179,11 @@ export function createStill({
 
   function draw(ctx) {
     drawVisitor(ctx);
-    drawText(ctx, headingWords(), STAGE.width / 2, HEADING_Y, HEADING_COLOR);
+    drawHeading(ctx, headingWords());
     wobble.forEach((amount, player) => {
       drawFigure(ctx, player);
       if (phase === PLAYING) drawWobble(ctx, amount, player);
-      drawRoundsWon(ctx, player);
+      drawScorePanes(ctx, player, { count: rounds, lit: roundsWon[player] });
     });
     if (phase === PLAYING) drawSecondsLeft(ctx, secondsLeft, seconds);
   }

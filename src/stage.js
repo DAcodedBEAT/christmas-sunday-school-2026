@@ -23,6 +23,18 @@ const LANE = { left: 30, halfHeight: 130, glass: PALETTE.lead };
 const LANE_WIDTH = STAGE.width - 2 * LANE.left;
 const LABEL_X = 110;
 const LABEL_OFFSET_Y = -95;
+const HEADING = { x: STAGE.width / 2, y: 105 };
+const CAPTION = { x: 900, offsetY: -90 };
+const SCORE_PANES = { left: 45, offsetY: -20, size: 35, spacing: 45, mostInOneRow: 4 };
+
+export const WORD_COLORS = {
+  heading: PALETTE.light,
+  hint: PALETTE.light,
+  warning: PALETTE.ruby,
+  praise: PALETTE.green3,
+};
+export const UNLIT_PANE_COLOR = PALETTE.unlitMid;
+export const SHARED_SCENE = { x: 240, y: 215, width: 1325, height: 540 };
 
 const DITHER_ORDER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const DITHER_CELLS = 4;
@@ -30,7 +42,7 @@ const HALO_INNER_SHARE = 0.55;
 const HALO_OUTER_DENSITY = 0.25;
 const HALO_INNER_DENSITY = 0.5;
 
-const METER_TRACK = PALETTE.unlitDark;
+const METER_TRACK = PALETTE.unlitMid;
 const METER_SEGMENT = 4 * PIXEL;
 const TIMER = { x: 110, y: 105, halfSize: 55 };
 const TIMER_URGENT_SECONDS = 5;
@@ -46,14 +58,22 @@ export function laneY(player) {
   return LANE_CENTERS[player];
 }
 
-function drawPixels(ctx, canvas, left, top) {
+export function drawStandingSprite(ctx, id, { x, feet, scale = 1, rows, mirrored = false }) {
+  const sprite = spriteCanvas(id);
+  const shownRows = Math.min(rows ?? sprite.height, sprite.height);
+  const width = sprite.width * PIXEL * scale;
+  const height = shownRows * PIXEL * scale;
+  ctx.save();
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(canvas, snap(left), snap(top), canvas.width * PIXEL, canvas.height * PIXEL);
+  ctx.translate(snap(x), snap(feet));
+  if (mirrored) ctx.scale(-1, 1);
+  ctx.drawImage(sprite, 0, 0, sprite.width, shownRows, snap(-width / 2), -height, width, height);
+  ctx.restore();
 }
 
-export function drawSprite(ctx, id, x, y) {
-  const sprite = spriteCanvas(id);
-  drawPixels(ctx, sprite, x - (sprite.width * PIXEL) / 2, y - (sprite.height * PIXEL) / 2);
+export function drawSprite(ctx, id, x, y, scale = 1) {
+  const halfHeight = (spriteCanvas(id).height * PIXEL * scale) / 2;
+  drawStandingSprite(ctx, id, { x, feet: y + halfHeight, scale });
 }
 
 export function drawText(ctx, text, x, y, color = PALETTE.white) {
@@ -160,4 +180,31 @@ export function drawPlayerLabels(ctx) {
   PLAYER_NAMES.forEach((name, player) => {
     drawText(ctx, name, LABEL_X, laneY(player) + LABEL_OFFSET_Y, PLAYER_COLORS[player]);
   });
+}
+
+export function drawHeading(ctx, words, color = WORD_COLORS.heading) {
+  drawText(ctx, words, HEADING.x, HEADING.y, color);
+}
+
+export function drawLaneCaption(ctx, player, words, color = WORD_COLORS.hint) {
+  drawText(ctx, words, CAPTION.x, laneY(player) + CAPTION.offsetY, color);
+}
+
+function scorePanesInARow(count) {
+  return count > SCORE_PANES.mostInOneRow ? Math.ceil(count / 2) : count;
+}
+
+export function drawScorePanes(ctx, player, { count, lit, edge = PALETTE.lead }) {
+  const inARow = scorePanesInARow(count);
+  const top = laneY(player) + SCORE_PANES.offsetY - SCORE_PANES.size / 2;
+  for (let pane = 0; pane < count; pane += 1) {
+    fillPanel(ctx, {
+      x: SCORE_PANES.left + (pane % inARow) * SCORE_PANES.spacing,
+      y: top + Math.floor(pane / inARow) * SCORE_PANES.spacing,
+      width: SCORE_PANES.size,
+      height: SCORE_PANES.size,
+      color: pane < lit ? PLAYER_COLORS[player] : UNLIT_PANE_COLOR,
+      edge,
+    });
+  }
 }

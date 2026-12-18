@@ -5,6 +5,7 @@ import { CRADLE } from "./sprites/cradle.js";
 import { GIFTS } from "./sprites/gifts.js";
 import { ICONS } from "./sprites/icons.js";
 import { JOURNEY } from "./sprites/journey.js";
+import { MARKERS } from "./sprites/markers.js";
 import { PEOPLE } from "./sprites/people.js";
 import { SYMBOLS } from "./sprites/symbols.js";
 import { TEMPLE } from "./sprites/temple.js";
@@ -31,6 +32,7 @@ const DRAWINGS = {
   ...JOURNEY,
   ...GIFTS,
   ...TEMPLE,
+  ...MARKERS,
 };
 
 const VARIANTS = {
@@ -40,6 +42,9 @@ const VARIANTS = {
   goldStar: { of: "spark", swaps: { L: "O" } },
   blueStar: { of: "spark", swaps: { L: "U" } },
   sheepFacingLeft: { of: "sheep", faces: "left" },
+  sheepOut: { of: "sheep", tone: "unlit" },
+  sheepOutFacingLeft: { of: "sheep", faces: "left", tone: "unlit" },
+  basketCarrier: { of: "mary", swaps: { 3: "G", R: "a", L: "." } },
   donkeyFacingLeft: { of: "donkey", faces: "left" },
   josephOut: { of: "josephAsleep", tone: "unlit" },
   shepherdOut: { of: "shepherd", tone: "unlit" },

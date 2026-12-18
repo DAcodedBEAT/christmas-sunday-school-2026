@@ -2,11 +2,27 @@ import { clamp, higherScoreIfAnyoneScored } from "../scoring.js";
 import { PALETTE } from "../art/palette.js";
 import { spriteCanvas } from "../art/raster.js";
 import {
+  LANE_SCENE,
+  LANE_SCENE_RIGHT,
+  PROGRESS_GOAL,
+  clipToLaneScene,
+  drawHillRange,
+  drawProgressStrip,
+  drawRoadMarks,
+  drawRock,
+  fillLaneBand,
+  fillLeadedLaneBand,
+  wrapped,
+} from "../scenery.js";
+import {
   PIXEL,
   PLAYER_COLORS,
+  WORD_COLORS,
   drawHalo,
+  drawLaneCaption,
   drawSecondsLeft,
-  drawText,
+  drawSprite,
+  drawStandingSprite,
   fillPanel,
   laneY,
   snap,
@@ -65,15 +81,12 @@ const STRETCHES = [
     calmLength: 0,
     sky: PALETTE.night1,
     land: PALETTE.green1,
-    road: PALETTE.stone,
+    road: PALETTE.unlitMid,
     hills: PALETTE.night2,
     hillHeight: 0.7,
   },
 ];
 
-const LANE_LEFT = 35;
-const LANE_WIDTH = 1530;
-const LANE_HALF_HEIGHT = 125;
 const HORIZON = 30;
 const ROAD_TOP = 80;
 const FEET = 115;
@@ -88,25 +101,11 @@ const TOP_GIFT_SHIFT = 90;
 const FALLEN_GIFT_REACH = 190;
 const STRIDE_LENGTH = 45;
 const BUMP_LIFT = 2 * PIXEL;
-const ROCK = { width: 50, height: 20, color: PALETTE.unlitPale };
+const ROCK_SHAPE = { base: { width: 60, height: 20 }, cap: { width: 30, height: 10 } };
 const ROCK_UNDER_FOOT = 35;
-const ROAD_MARK = { spacing: 160, width: 30, height: 10, top: 100, color: PALETTE.amber2 };
+const ROAD_MARK_TOP = 100;
 
 const HILL_PARALLAX = 0.25;
-const HILLS = [
-  { width: 300, height: 60 },
-  { width: 220, height: 95 },
-  { width: 340, height: 45 },
-  { width: 260, height: 80 },
-];
-const HILL_PERIOD = HILLS.reduce((total, hill) => total + hill.width, 0);
-const HILL_TIERS = [
-  { inset: 0, rise: 0.3 },
-  { inset: 0.12, rise: 0.55 },
-  { inset: 0.24, rise: 0.8 },
-  { inset: 0.36, rise: 1 },
-];
-
 const HOUSE_SCALE = 2;
 const HOUSE_GAP = 40;
 const HOUSE_FEET = 105;
@@ -114,7 +113,8 @@ const HOUSE_HALO_RADIUS = 170;
 const HOUSE_HALO_HEIGHT = 70;
 const DOOR_GIFT_SPACING = 70;
 const STAR_REST_X = 1350;
-const STAR_Y = -82;
+const STAR_BESIDE_DOME = 60;
+const STAR_Y = -80;
 
 const WIND_STREAKS = [
   { offset: 0, y: -100 },
@@ -131,21 +131,10 @@ const GAUGE = { left: 90, width: 220, top: -45, height: 20, marker: 15 };
 const GAUGE_DANGER_SHARE = 0.75;
 const GAUGE_TRACK = PALETTE.unlitMid;
 
-const WORDS_X = 1050;
-const WORDS_Y = -95;
 const LABEL_SECONDS = 2.5;
 const WIND_WORDS = "Wind!";
 const WIND_WORDS_SECONDS = 1.5;
 const PICK_UP_WORDS = "Pick it up!";
-const PICK_UP_X = CAMEL_X + 330;
-const PICK_UP_Y = -40;
-const WORDS_COLOR = PALETTE.light;
-const PICK_UP_COLOR = PALETTE.ruby;
-
-const STRIP = { left: 200, right: 1320, y: 815, height: 20 };
-const STRIP_MARKER_SIZE = 30;
-const STRIP_MARKER_YS = [790, 860];
-const STRIP_HOUSE = { x: 1430, feet: 850 };
 
 function steering(x) {
   return Math.abs(x) <= TILT_DEAD_ZONE ? 0 : clamp(x, -1, 1);
@@ -153,10 +142,6 @@ function steering(x) {
 
 function catchUpShare(gap, roadLength) {
   return clamp((CATCH_UP_PER_SHARE_BEHIND * gap) / roadLength, 0, CATCH_UP_LIMIT);
-}
-
-function wrapped(value, period) {
-  return ((value % period) + period) % period;
 }
 
 function lerp(from, to, share) {
@@ -186,80 +171,21 @@ function scaledSize(canvas, scale) {
   return { width: canvas.width * PIXEL * scale, height: canvas.height * PIXEL * scale };
 }
 
-function drawStanding(ctx, id, { x, feet, scale = 1, rows }) {
-  const canvas = spriteCanvas(id);
-  const shown = Math.min(rows ?? canvas.height, canvas.height);
-  const { width } = scaledSize(canvas, scale);
-  const height = shown * PIXEL * scale;
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(
-    canvas,
-    0,
-    0,
-    canvas.width,
-    shown,
-    snap(x - width / 2),
-    snap(feet - height),
-    width,
-    height,
-  );
-}
-
 function giftHeight(id) {
   return spriteCanvas(id).height * PIXEL - GIFT_OVERLAP;
 }
 
-function fillLaneBand(ctx, centre, top, bottom, color) {
-  ctx.fillStyle = color;
-  ctx.fillRect(LANE_LEFT, centre + top, LANE_WIDTH, bottom - top);
-}
-
-function drawHill(ctx, horizon, { x, width, tall, color }) {
-  HILL_TIERS.forEach(({ inset, rise }) => {
-    const height = tall * rise;
-    const side = width * inset;
-    fillPanel(ctx, { x: x + side, y: horizon - height, width: width - 2 * side, height, color });
-  });
-}
-
-function drawHillRange(ctx, centre, distance, stretch) {
-  if (stretch.hillHeight === 0) return;
-  let left = LANE_LEFT - wrapped(distance * HILL_PARALLAX, HILL_PERIOD);
-  for (; left < LANE_LEFT + LANE_WIDTH; left += HILL_PERIOD) {
-    HILLS.reduce((x, { width, height }) => {
-      const tall = height * stretch.hillHeight;
-      drawHill(ctx, centre + HORIZON, { x, width, tall, color: stretch.hills });
-      return x + width;
-    }, left);
-  }
-}
-
-function drawRoadMarks(ctx, centre, distance) {
-  let x = LANE_LEFT - wrapped(distance, ROAD_MARK.spacing);
-  ctx.fillStyle = ROAD_MARK.color;
-  for (; x < LANE_LEFT + LANE_WIDTH; x += ROAD_MARK.spacing) {
-    ctx.fillRect(snap(x), centre + ROAD_MARK.top, ROAD_MARK.width, ROAD_MARK.height);
-  }
-}
-
 function drawLand(ctx, centre, distance, stretch) {
-  fillLaneBand(ctx, centre, -LANE_HALF_HEIGHT, HORIZON, stretch.sky);
-  drawHillRange(ctx, centre, distance, stretch);
-  fillPanel(ctx, {
-    x: LANE_LEFT,
-    y: centre + HORIZON,
-    width: LANE_WIDTH,
-    height: ROAD_TOP - HORIZON,
-    color: stretch.land,
+  fillLaneBand(ctx, centre, -LANE_SCENE.halfHeight, HORIZON, stretch.sky);
+  drawHillRange(ctx, {
+    base: centre + HORIZON,
+    shift: distance * HILL_PARALLAX,
+    color: stretch.hills,
+    heightShare: stretch.hillHeight,
   });
-  fillPanel(ctx, {
-    x: LANE_LEFT,
-    y: centre + ROAD_TOP,
-    width: LANE_WIDTH,
-    height: LANE_HALF_HEIGHT - ROAD_TOP,
-    color: stretch.road,
-  });
-  drawRoadMarks(ctx, centre, distance);
+  fillLeadedLaneBand(ctx, centre, HORIZON, ROAD_TOP, stretch.land);
+  fillLeadedLaneBand(ctx, centre, ROAD_TOP, LANE_SCENE.halfHeight, stretch.road);
+  drawRoadMarks(ctx, centre + ROAD_MARK_TOP, distance);
 }
 
 function drawWind(ctx, centre, gust, sinceGust) {
@@ -267,13 +193,10 @@ function drawWind(ctx, centre, gust, sinceGust) {
   ctx.fillStyle = WIND_STREAK.color;
   WIND_STREAKS.forEach(({ offset, y }) => {
     const x =
-      LANE_LEFT + wrapped(offset + gust.direction * WIND_STREAK_SPEED * sinceGust, LANE_WIDTH);
+      LANE_SCENE.left +
+      wrapped(offset + gust.direction * WIND_STREAK_SPEED * sinceGust, LANE_SCENE.width);
     ctx.fillRect(snap(x), centre + y, WIND_STREAK.width, WIND_STREAK.height);
   });
-}
-
-function drawRock(ctx, x, centre) {
-  fillPanel(ctx, { ...ROCK, x: x - ROCK.width / 2, y: centre + FEET - ROCK.height });
 }
 
 function kneeling(caravan) {
@@ -294,7 +217,7 @@ function camelDrop(caravan) {
 }
 
 function drawCamel(ctx, centre, caravan) {
-  drawStanding(ctx, "camel", {
+  drawStandingSprite(ctx, "camel", {
     x: CAMEL_X,
     feet: centre + FEET - camelLift(caravan),
     scale: CAMEL_SCALE,
@@ -312,7 +235,7 @@ function drawStack(ctx, centre, caravan) {
   const gifts = stackedGifts(caravan);
   gifts.forEach((id, level) => {
     const shift = (caravan.lean * TOP_GIFT_SHIFT * (level + 1)) / GIFT_IDS.length;
-    drawStanding(ctx, id, { x: CAMEL_X + STACK_OFFSET_X + shift, feet });
+    drawStandingSprite(ctx, id, { x: CAMEL_X + STACK_OFFSET_X + shift, feet });
     feet -= giftHeight(id);
   });
 }
@@ -337,7 +260,7 @@ function looseGiftSpot(caravan) {
 function drawLooseGift(ctx, centre, caravan) {
   if (caravan.phase !== FALLEN && caravan.phase !== STOOPING) return;
   const spot = looseGiftSpot(caravan);
-  drawStanding(ctx, GIFT_IDS.at(-1), { x: spot.x, feet: centre + spot.feet });
+  drawStandingSprite(ctx, GIFT_IDS.at(-1), { x: spot.x, feet: centre + spot.feet });
 }
 
 function drawGauge(ctx, centre, caravan, player) {
@@ -360,24 +283,11 @@ function drawGauge(ctx, centre, caravan, player) {
 }
 
 function drawStrip(ctx, caravans, roadLength) {
-  const width = STRIP.right - STRIP.left;
-  STRETCHES.forEach(({ hills: color }, index) => {
-    const left = STRIP.left + (index * width) / STRETCHES.length;
-    fillPanel(ctx, {
-      x: left,
-      y: STRIP.y,
-      width: width / STRETCHES.length,
-      height: STRIP.height,
-      color,
-    });
+  drawProgressStrip(ctx, {
+    colors: STRETCHES.map((stretch) => stretch.hills),
+    shares: caravans.map((caravan) => caravan.distance / roadLength),
   });
-  drawStanding(ctx, "house", { x: STRIP_HOUSE.x, feet: STRIP_HOUSE.feet });
-  caravans.forEach((caravan, player) => {
-    const x = STRIP.left + (width * caravan.distance) / roadLength - STRIP_MARKER_SIZE / 2;
-    const y = STRIP_MARKER_YS[player] - STRIP_MARKER_SIZE / 2;
-    const size = STRIP_MARKER_SIZE;
-    fillPanel(ctx, { x, y, width: size, height: size, color: PLAYER_COLORS[player] });
-  });
+  drawStandingSprite(ctx, "house", PROGRESS_GOAL);
 }
 
 export function createGifts({
@@ -546,47 +456,38 @@ export function createGifts({
 
   function drawHouse(ctx, centre, caravan) {
     const middle = houseMiddle(caravan);
-    if (houseLeft(caravan) > LANE_LEFT + LANE_WIDTH) return;
+    if (houseLeft(caravan) > LANE_SCENE_RIGHT) return;
     if (caravan.phase === ARRIVED)
       drawHalo(ctx, middle, centre + HOUSE_FEET - HOUSE_HALO_HEIGHT, HOUSE_HALO_RADIUS);
-    drawStanding(ctx, "house", { x: middle, feet: centre + HOUSE_FEET, scale: HOUSE_SCALE });
+    drawStandingSprite(ctx, "house", { x: middle, feet: centre + HOUSE_FEET, scale: HOUSE_SCALE });
     if (caravan.phase !== ARRIVED) return;
     GIFT_IDS.forEach((id, index) => {
       const x = middle + (index - 1) * DOOR_GIFT_SPACING;
-      drawStanding(ctx, id, { x, feet: centre + FEET });
+      drawStandingSprite(ctx, id, { x, feet: centre + FEET });
     });
   }
 
   function drawStar(ctx, centre, caravan) {
-    const x = Math.min(STAR_REST_X, houseMiddle(caravan));
-    const star = scaledSize(spriteCanvas("star"), 1);
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(
-      spriteCanvas("star"),
-      snap(x - star.width / 2),
-      snap(centre + STAR_Y - star.height / 2),
-      star.width,
-      star.height,
-    );
+    const x = Math.min(STAR_REST_X, houseMiddle(caravan) + STAR_BESIDE_DOME);
+    drawSprite(ctx, "star", x, centre + STAR_Y);
   }
 
   function drawRocks(ctx, centre, caravan) {
     bumps.forEach((bump) => {
       const x = CAMEL_X + ROCK_UNDER_FOOT + bump.at - caravan.distance;
-      if (x > LANE_LEFT - ROCK.width && x < LANE_LEFT + LANE_WIDTH + ROCK.width)
-        drawRock(ctx, x, centre);
+      const onScreen =
+        x > LANE_SCENE.left - ROCK_SHAPE.base.width && x < LANE_SCENE_RIGHT + ROCK_SHAPE.base.width;
+      if (onScreen) drawRock(ctx, { ...ROCK_SHAPE, x, bottom: centre + FEET });
     });
   }
 
   function drawScene(ctx, centre, caravan, player) {
     ctx.save();
-    ctx.beginPath();
-    ctx.rect(LANE_LEFT, centre - LANE_HALF_HEIGHT, LANE_WIDTH, 2 * LANE_HALF_HEIGHT);
-    ctx.clip();
+    clipToLaneScene(ctx, centre);
     drawLand(ctx, centre, caravan.distance, STRETCHES[caravan.stretch]);
     drawWind(ctx, centre, caravan.phase === WALKING ? caravan.gust : null, caravan.sinceGust);
-    drawStar(ctx, centre, caravan);
     drawHouse(ctx, centre, caravan);
+    drawStar(ctx, centre, caravan);
     drawRocks(ctx, centre, caravan);
     drawCamel(ctx, centre, caravan);
     drawStack(ctx, centre, caravan);
@@ -602,18 +503,22 @@ export function createGifts({
     return null;
   }
 
-  function drawWords(ctx, centre, caravan) {
+  function captionFor(caravan) {
+    if (caravan.phase === FALLEN) return { words: PICK_UP_WORDS, color: WORD_COLORS.warning };
     const words = headline(caravan);
-    if (words) drawText(ctx, words, WORDS_X, centre + WORDS_Y, WORDS_COLOR);
-    if (caravan.phase === FALLEN)
-      drawText(ctx, PICK_UP_WORDS, PICK_UP_X, centre + PICK_UP_Y, PICK_UP_COLOR);
+    return words ? { words } : null;
+  }
+
+  function drawWords(ctx, player, caravan) {
+    const caption = captionFor(caravan);
+    if (caption) drawLaneCaption(ctx, player, caption.words, caption.color);
   }
 
   function draw(ctx) {
     caravans.forEach((caravan, player) => {
       const centre = laneY(player);
       drawScene(ctx, centre, caravan, player);
-      drawWords(ctx, centre, caravan);
+      drawWords(ctx, player, caravan);
     });
     drawStrip(ctx, caravans, roadLength);
     drawSecondsLeft(ctx, secondsLeft, seconds);

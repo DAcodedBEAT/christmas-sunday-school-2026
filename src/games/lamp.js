@@ -4,8 +4,11 @@ import {
   PIXEL,
   PLAYER_COLORS,
   PLAYER_NAMES,
+  SHARED_SCENE,
   STAGE,
+  WORD_COLORS,
   drawHalo,
+  drawHeading,
   drawMeter,
   drawSecondsLeft,
   drawSprite,
@@ -42,12 +45,14 @@ const FLARE_SECONDS = 1.2;
 const FLARE_COOLDOWN_SECONDS = 4;
 const SWAP_SECONDS = 2;
 
-const SCENE = { x: 240, y: 215, width: 1325, height: 540 };
+const SCENE = SHARED_SCENE;
+const SCENE_RIGHT = SCENE.x + SCENE.width;
 const SCENE_CENTER_X = 900;
 const SKY_HEIGHT = 70;
 const GROUND_TOP = SCENE.y + SKY_HEIGHT;
 const FEET_Y = 715;
 const LIT_BEHIND = SCENE.y + SCENE.height - FEET_Y;
+const DAYLIGHT_REACH = FEET_Y - GROUND_TOP;
 const DARK_GROUND = PALETTE.night1;
 const NEAR_LIGHT = { ground: PALETTE.night3, path: PALETTE.sand };
 const FAR_LIGHT = { ground: PALETTE.night2, path: PALETTE.amber1 };
@@ -67,29 +72,27 @@ const DAWN_SKIES = [
 const MOON = { x: 320, y: 250 };
 const HALFWAY_LINE = { height: 2 * PIXEL, color: PALETTE.gold };
 const ROCKS_COLOR = PALETTE.stone;
-const PALM_GAP = 60;
-const PALM_HALF_HEIGHT = 50;
+const PALM = { gap: 150, halfHeight: 105, scale: 2 };
 
-const JOSEPH_OFFSET_X = -60;
-const DONKEY_OFFSET_X = 45;
-const MARY_OFFSET = { x: 30, y: -95 };
-const PERSON_HALF_HEIGHT = 62;
-const DONKEY_HALF_HEIGHT = 47;
-const LAMP_OFFSET = { x: -40, y: -135 };
-const LAMP_HALO_LEAST = 40;
-const LAMP_HALO_PER_OIL = 40;
+const FAMILY_SCALE = 2;
+const JOSEPH_OFFSET_X = -100;
+const DONKEY_OFFSET_X = 80;
+const MARY_OFFSET = { x: 60, y: -190 };
+const PERSON_HALF_HEIGHT = 125;
+const DONKEY_HALF_HEIGHT = 95;
+const LAMP_OFFSET = { x: -60, y: -270 };
+const LAMP_HALO_LEAST = 60;
+const LAMP_HALO_PER_OIL = 50;
 const STRIDE_LENGTH = 30;
+const STRIDE_LIFT = 2 * PIXEL;
 
-const HEADING_Y = 105;
-const HEADING_COLOR = PALETTE.light;
 const PROGRESS = { x: 1200, y: 92, width: 300, height: 25, color: PALETTE.light };
-const ROLE_WORD_OFFSET_Y = -15;
-const ROLE_ICON_OFFSET_Y = 50;
-const ROLE_X = 130;
-const OIL_METER = { x: 50, offsetY: 90, width: 120, height: 20 };
-const FLARE_READY_OFFSET_X = 60;
-const HINT_Y = 340;
-const CHEVRON = { gap: 190, size: 3 * PIXEL, rows: 3 };
+const ROLE_WORD_OFFSET_Y = -30;
+const ROLE_ICON = { offsetY: 45, scale: 2, readyHaloRadius: 50 };
+const ROLE_X = 135;
+const OIL_METER = { x: 55, offsetY: 105, width: 160, height: 15 };
+const HINT_Y = SCENE.y + SKY_HEIGHT / 2;
+const CHEVRON = { gap: 270, size: 4 * PIXEL, rows: 3 };
 const SWAP_Y = 330;
 const SWAP_LINE_GAP = 75;
 const OPENING_HINT_SECONDS = 2.5;
@@ -331,11 +334,15 @@ export function createLamp({
   }
 
   function drawLitRow(ctx, ahead, lit) {
-    const halfWidth = poolHalfWidth(ahead, lit);
+    const halfWidth = dawnHasCome() ? SCENE.width : poolHalfWidth(ahead, lit);
     const y = FEET_Y - ahead - PIXEL;
     if (halfWidth === 0 || y < GROUND_TOP) return;
     const centre = sceneX(snap(familyX));
-    const row = { y, left: centre - halfWidth, right: centre + halfWidth };
+    const row = {
+      y,
+      left: Math.max(centre - halfWidth, SCENE.x),
+      right: Math.min(centre + halfWidth, SCENE_RIGHT),
+    };
     const light = lightFor(ahead, lit);
     const distance = travelled + ahead;
     fillSpan(ctx, y, row.left, row.right, light.ground);
@@ -344,8 +351,12 @@ export function createLamp({
     drawStrip(ctx, row, pathX(distance), light.path);
   }
 
+  function dawnHasCome() {
+    return result === NONE;
+  }
+
   function drawPool(ctx) {
-    const lit = reach();
+    const lit = dawnHasCome() ? DAYLIGHT_REACH : reach();
     if (lit <= 0) return;
     for (let ahead = -LIT_BEHIND; ahead <= lit; ahead += PIXEL) drawLitRow(ctx, ahead, lit);
   }
@@ -370,32 +381,39 @@ export function createLamp({
   }
 
   function drawPalms(ctx) {
-    const y = screenY(pathLength) - PALM_HALF_HEIGHT;
+    const y = screenY(pathLength) - PALM.halfHeight;
     if (!isInView(y)) return;
     const x = sceneX(pathX(pathLength));
     const { halfWidth } = STRETCHES.at(-1);
-    [-1, 1].forEach((side) => drawSprite(ctx, "palm", x + side * (halfWidth + PALM_GAP), y));
+    [-1, 1].forEach((side) =>
+      drawSprite(ctx, "palm", x + side * (halfWidth + PALM.gap), y, PALM.scale),
+    );
   }
 
   function strideLift() {
-    return Math.floor(travelled / STRIDE_LENGTH) % 2 === 0 ? 0 : PIXEL;
+    return Math.floor(travelled / STRIDE_LENGTH) % 2 === 0 ? 0 : STRIDE_LIFT;
+  }
+
+  function lampSpot(x) {
+    return { x: x + LAMP_OFFSET.x, y: FEET_Y + LAMP_OFFSET.y };
+  }
+
+  function drawLampGlow(ctx, x) {
+    const lamp = lampSpot(x);
+    if (oil > 0) drawHalo(ctx, lamp.x, lamp.y, LAMP_HALO_LEAST + LAMP_HALO_PER_OIL * oil);
   }
 
   function drawFamily(ctx) {
     const x = sceneX(snap(familyX));
     const lift = result === null ? strideLift() : 0;
     const donkeyX = x + DONKEY_OFFSET_X;
-    drawSprite(ctx, "mary", donkeyX - MARY_OFFSET.x, FEET_Y + MARY_OFFSET.y - lift);
-    drawSprite(ctx, "donkey", donkeyX, FEET_Y - DONKEY_HALF_HEIGHT - lift);
-    drawSprite(ctx, "joseph", x + JOSEPH_OFFSET_X, FEET_Y - PERSON_HALF_HEIGHT);
-    drawLamp(ctx, x);
-  }
-
-  function drawLamp(ctx, x) {
-    const lampX = x + LAMP_OFFSET.x;
-    const lampY = FEET_Y + LAMP_OFFSET.y;
-    if (oil > 0) drawHalo(ctx, lampX, lampY, LAMP_HALO_LEAST + LAMP_HALO_PER_OIL * oil);
-    drawSprite(ctx, "lamp", lampX, lampY);
+    const maryX = donkeyX - MARY_OFFSET.x;
+    const lamp = lampSpot(x);
+    drawLampGlow(ctx, x);
+    drawSprite(ctx, "mary", maryX, FEET_Y + MARY_OFFSET.y - lift, FAMILY_SCALE);
+    drawSprite(ctx, "donkey", donkeyX, FEET_Y - DONKEY_HALF_HEIGHT - lift, FAMILY_SCALE);
+    drawSprite(ctx, "joseph", x + JOSEPH_OFFSET_X, FEET_Y - PERSON_HALF_HEIGHT, FAMILY_SCALE);
+    drawSprite(ctx, "lamp", lamp.x, lamp.y, FAMILY_SCALE);
   }
 
   function drawRole(ctx, player) {
@@ -403,10 +421,10 @@ export function createLamp({
     const y = laneY(player);
     const color = PLAYER_COLORS[player];
     drawText(ctx, isLamp ? "lamp" : "guide", ROLE_X, y + ROLE_WORD_OFFSET_Y, color);
-    drawSprite(ctx, isLamp ? "lamp" : "guideArrows", ROLE_X, y + ROLE_ICON_OFFSET_Y);
+    const iconY = y + ROLE_ICON.offsetY;
+    if (isLamp && flareReady()) drawHalo(ctx, ROLE_X, iconY, ROLE_ICON.readyHaloRadius);
+    drawSprite(ctx, isLamp ? "lamp" : "guideArrows", ROLE_X, iconY, ROLE_ICON.scale);
     if (!isLamp) return;
-    if (flareReady())
-      drawSprite(ctx, "spark", ROLE_X + FLARE_READY_OFFSET_X, y + ROLE_ICON_OFFSET_Y);
     drawMeter(ctx, {
       x: OIL_METER.x,
       y: y + OIL_METER.offsetY,
@@ -417,10 +435,10 @@ export function createLamp({
     });
   }
 
-  function drawHeading(ctx) {
+  function drawHeader(ctx) {
     drawSecondsLeft(ctx, secondsLeft, seconds);
     drawMeter(ctx, { ...PROGRESS, fraction: clamp(travelled / pathLength, 0, 1) });
-    drawText(ctx, headingWords(), STAGE.width / 2, HEADING_Y, HEADING_COLOR);
+    drawHeading(ctx, headingWords());
     if (result === BOTH) drawScoreRow(ctx, Math.ceil(secondsLeft));
   }
 
@@ -461,7 +479,7 @@ export function createLamp({
   }
 
   function drawSwap(ctx) {
-    drawText(ctx, "Swap!", SCENE_CENTER_X, SWAP_Y, HEADING_COLOR);
+    drawText(ctx, "Swap!", SCENE_CENTER_X, SWAP_Y, WORD_COLORS.heading);
     [GOLD, BLUE].forEach((player, line) => {
       const job = player === lampCarrier() ? "lamp" : "guide";
       const y = SWAP_Y + (line + 1) * SWAP_LINE_GAP;
@@ -476,7 +494,7 @@ export function createLamp({
     drawPalms(ctx);
     drawFamily(ctx);
     [GOLD, BLUE].forEach((player) => drawRole(ctx, player));
-    drawHeading(ctx);
+    drawHeader(ctx);
     if (result !== null) return;
     if (swapLeft > 0) drawSwap(ctx);
     else drawHint(ctx);

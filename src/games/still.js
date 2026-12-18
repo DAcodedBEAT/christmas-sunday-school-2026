@@ -1,4 +1,4 @@
-import { BOTH, NONE, clamp, decayed, lowerScore } from "../scoring.js";
+import { clamp, decayed, higherScoreIfAnyoneScored, lowerScore, winnersOf } from "../scoring.js";
 import { PALETTE } from "../art/palette.js";
 import {
   PLAYER_COLORS,
@@ -21,8 +21,9 @@ const JITTER_HALF_LIFE_SECONDS = 0.2;
 const JITTER_GAIN = 3;
 const MAX_JITTER_PIXELS = 40;
 const FIGURE_X = 400;
-const VISITOR_Y = 100;
-const VISITOR_HALO_RADIUS = 120;
+const VISITOR_X = 1480;
+const VISITOR_Y = 150;
+const VISITOR_HALO_RADIUS = 90;
 const HOVER_SPEED = 1.6;
 const HOVER_PIXELS = 8;
 const METER_X = 560;
@@ -36,27 +37,50 @@ const WARNING_COLOR = PALETTE.ruby;
 const STILLNESS_WORDS = "Wobble meter: keep it empty";
 const CAREFUL_WORDS = "Careful!";
 const MOVED_WORDS = "Moved!";
-const PROMPT_PANEL = { x: 250, width: STAGE.width - 500, height: 170 };
-const PROMPT_LINE_SPACING = 70;
-const PROMPT_PANEL_COLOR = PALETTE.lead;
-const PROMPT_COLOR = PALETTE.light;
-const HOST_VERDICT_PROMPT = ["Too close to call!", "Host: 1 Gold · 2 Blue · 3 both"];
+const ROUND_SENSITIVITY = [1, 1.6, 2.4];
+const ROUND_LABELS = [
+  "Round 1: quiet room",
+  "Round 2: room may whisper, wave",
+  "Round 3: the room may cheer!",
+];
+const HEADING_Y = 105;
+const HEADING_COLOR = PALETTE.light;
+const PANES_X = 110;
+const PANES_OFFSET_Y = 75;
+const PANE_SIZE = 30;
+const PANE_SPACING = 50;
+const UNLIT_PANE_COLOR = PALETTE.unlitDark;
 
 function excess(value, deadZone) {
   return Math.max(0, Math.abs(value) - deadZone);
 }
 
+const PLAYING = "playing";
+const RESTING = "resting";
+
+function roundIndexFor(round, list) {
+  return Math.min(round, list.length - 1);
+}
+
 export function createStill({
-  seconds = 10,
+  rounds = 3,
+  seconds = 12,
+  pause = 3,
   figure = "mary",
   visitor = "angel",
   deadZone = 0.05,
   random = Math.random,
 } = {}) {
-  const wobble = [0, 0];
-  const recentMovement = [0, 0];
+  const roundsWon = [0, 0];
+  let wobble = [0, 0];
+  let recentMovement = [0, 0];
+  let round = 0;
+  let phase = PLAYING;
   let secondsLeft = seconds;
   let result = null;
+
+  const timeIsUp = () => secondsLeft <= 0;
+  const sensitivity = () => ROUND_SENSITIVITY[roundIndexFor(round, ROUND_SENSITIVITY)];
 
   function movementOf(input) {
     const pressing = input.pressed ? PRESS_MOVEMENT : 0;
@@ -64,33 +88,57 @@ export function createStill({
   }
 
   function settle(player, movement, dt) {
-    const change =
-      movement * WOBBLE_PER_MOVEMENT_SECOND - (movement === 0 ? CALM_RECOVERY_PER_SECOND : 0);
+    const rise = movement * WOBBLE_PER_MOVEMENT_SECOND * sensitivity();
+    const change = rise - (movement === 0 ? CALM_RECOVERY_PER_SECOND : 0);
     wobble[player] = clamp(wobble[player] + change * dt, 0, FLINCHED);
     recentMovement[player] =
       decayed(recentMovement[player], dt, JITTER_HALF_LIFE_SECONDS) + movement * dt;
   }
 
-  const timeIsUp = () => secondsLeft <= 0;
+  function roundWinners() {
+    const flinched = wobble.map((amount) => amount >= FLINCHED);
+    if (flinched[0] && flinched[1]) return [];
+    if (flinched[0]) return [1];
+    if (flinched[1]) return [0];
+    return timeIsUp() ? winnersOf(lowerScore(wobble, TIE_MARGIN)) : null;
+  }
 
-  function update(inputs, dt) {
-    if (result !== null || timeIsUp()) return;
+  function startRound() {
+    wobble = [0, 0];
+    recentMovement = [0, 0];
+    secondsLeft = seconds;
+    phase = PLAYING;
+  }
+
+  function endRound(winners) {
+    winners.forEach((player) => {
+      roundsWon[player] += 1;
+    });
+    if (round === rounds - 1) {
+      result = higherScoreIfAnyoneScored(roundsWon);
+      return;
+    }
+    round += 1;
+    secondsLeft = pause;
+    phase = RESTING;
+  }
+
+  function updatePlay(inputs, dt) {
     inputs.forEach((input, player) => settle(player, movementOf(input), dt));
     secondsLeft -= dt;
-    result = resultNow();
+    const winners = roundWinners();
+    if (winners !== null) endRound(winners);
   }
 
-  function resultNow() {
-    const flinched = wobble.map((amount) => amount >= FLINCHED);
-    if (flinched[0] && flinched[1]) return NONE;
-    if (flinched[0]) return 1;
-    if (flinched[1]) return 0;
-    return timeIsUp() ? stillerPlayer() : null;
+  function updateRest(dt) {
+    secondsLeft -= dt;
+    if (timeIsUp()) startRound();
   }
 
-  function stillerPlayer() {
-    const stiller = lowerScore(wobble, TIE_MARGIN);
-    return stiller === BOTH ? null : stiller;
+  function update(inputs, dt) {
+    if (result !== null) return;
+    if (phase === PLAYING) updatePlay(inputs, dt);
+    else updateRest(dt);
   }
 
   function jitterOffset(player) {
@@ -99,9 +147,13 @@ export function createStill({
   }
 
   function drawVisitor(ctx) {
-    const hover = Math.sin((seconds - secondsLeft) * HOVER_SPEED) * HOVER_PIXELS;
-    drawHalo(ctx, STAGE.width / 2, VISITOR_Y + hover, VISITOR_HALO_RADIUS);
-    drawSprite(ctx, visitor, STAGE.width / 2, VISITOR_Y + hover);
+    const hover = Math.sin(elapsedSeconds() * HOVER_SPEED) * HOVER_PIXELS;
+    drawHalo(ctx, VISITOR_X, VISITOR_Y + hover, VISITOR_HALO_RADIUS);
+    drawSprite(ctx, visitor, VISITOR_X, VISITOR_Y + hover);
+  }
+
+  function elapsedSeconds() {
+    return round * (seconds + pause) + (phase === PLAYING ? seconds - secondsLeft : seconds);
   }
 
   function drawFigure(ctx, player) {
@@ -129,32 +181,39 @@ export function createStill({
     drawText(ctx, warningFor(amount), CAPTION_X, y + CAPTION_OFFSET_Y, captionColor);
   }
 
-  function drawHostVerdictPrompt(ctx) {
-    const y = (laneY(0) + laneY(1)) / 2;
-    const { x, width, height } = PROMPT_PANEL;
-    fillPanel(ctx, {
-      x,
-      y: y - height / 2,
-      width,
-      height,
-      color: PROMPT_PANEL_COLOR,
-      edge: PROMPT_COLOR,
-    });
-    HOST_VERDICT_PROMPT.forEach((line, row) => {
-      const lineY = y + (row - (HOST_VERDICT_PROMPT.length - 1) / 2) * PROMPT_LINE_SPACING;
-      drawText(ctx, line, STAGE.width / 2, lineY, PROMPT_COLOR);
-    });
+  function drawRoundsWon(ctx, player) {
+    for (let pane = 0; pane < rounds; pane += 1) {
+      const x = PANES_X + (pane - (rounds - 1) / 2) * PANE_SPACING;
+      fillPanel(ctx, {
+        x: x - PANE_SIZE / 2,
+        y: laneY(player) + PANES_OFFSET_Y - PANE_SIZE / 2,
+        width: PANE_SIZE,
+        height: PANE_SIZE,
+        color: pane < roundsWon[player] ? PLAYER_COLORS[player] : UNLIT_PANE_COLOR,
+      });
+    }
   }
 
-  function draw(ctx, { decided }) {
+  function headingWords() {
+    if (phase === RESTING) return `Round ${round + 1} of ${rounds}`;
+    return ROUND_LABELS[roundIndexFor(round, ROUND_LABELS)];
+  }
+
+  function draw(ctx) {
     drawVisitor(ctx);
+    drawText(ctx, headingWords(), STAGE.width / 2, HEADING_Y, HEADING_COLOR);
     wobble.forEach((amount, player) => {
       drawFigure(ctx, player);
-      drawWobble(ctx, amount, player);
+      if (phase === PLAYING) drawWobble(ctx, amount, player);
+      drawRoundsWon(ctx, player);
     });
-    drawSecondsLeft(ctx, secondsLeft, seconds);
-    if (timeIsUp() && !decided) drawHostVerdictPrompt(ctx);
+    if (phase === PLAYING) drawSecondsLeft(ctx, secondsLeft, seconds);
   }
 
-  return { update, draw, winner: () => result, longestSeconds: seconds };
+  return {
+    update,
+    draw,
+    winner: () => result,
+    longestSeconds: rounds * seconds + (rounds - 1) * pause,
+  };
 }

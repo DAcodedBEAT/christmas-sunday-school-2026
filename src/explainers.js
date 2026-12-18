@@ -15,8 +15,8 @@ export const explainers = {
         keys: "Hands off! Do not touch your keys.",
         mixed: "Hold your controller still. On keys, hands off!",
       },
-      "Every wobble fills your meter.",
-      "When time is up, the emptiest meter wins.",
+      "Three rounds. The room may whisper, then cheer, to make you wobble.",
+      "Flinch and you lose the round. Win the most rounds to win.",
     ],
   },
   joseph: {

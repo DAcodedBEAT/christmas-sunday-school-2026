@@ -10,7 +10,7 @@ const STANDARD = {
   gentle: { fillSeconds: 8 },
   draw: { maxDecoys: 3, maxWait: 5 },
   steer: { seconds: 20, tolerance: 120 },
-  still: { seconds: 10 },
+  still: { seconds: 12 },
   echo: { showSeconds: 0.6 },
   cradle: { swaysPerMinute: 30, interruptionEvery: 5 },
   road: { obstacleSpacing: 600, roadLength: 6600 },

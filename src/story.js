@@ -22,9 +22,9 @@ export const beats = [
     roomLine: "Do not be afraid!",
     game: {
       type: "still",
-      name: "Do not be afraid",
-      howTo: "Hold perfectly still. The stillest player wins.",
-      settings: { seconds: 10, figure: "mary", visitor: "angel" },
+      name: "Stay calm",
+      howTo: "Hold still for three rounds. The room may try to make you laugh.",
+      settings: {},
     },
   },
   {

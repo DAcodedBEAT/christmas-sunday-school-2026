@@ -1,12 +1,5 @@
 export const questions = [
   {
-    statement: "An angel spoke to Joseph in a dream.",
-    inTheBible: true,
-    explanation:
-      "Yes, and more than once! God guided Joseph through dreams about Mary, about Egypt, and about going home.",
-    reference: "Matthew 1:20; 2:13, 19, 22",
-  },
-  {
     statement: "Three wise men visited Jesus.",
     inTheBible: false,
     explanation:
@@ -28,13 +21,6 @@ export const questions = [
     reference: "Matthew 2:11",
   },
   {
-    statement: "Shepherds hurried to see the baby in the manger.",
-    inTheBible: true,
-    explanation:
-      "Yes! Fun fact: only Luke's Gospel tells about the shepherds. Matthew tells about the wise men instead.",
-    reference: "Luke 2:15-16",
-  },
-  {
     statement: "Mary and Joseph rode into Bethlehem on a donkey.",
     inTheBible: false,
     explanation:
@@ -46,11 +32,5 @@ export const questions = [
     inTheBible: true,
     explanation: "Yes! Elizabeth was glad, and Mary sang a song of praise to God.",
     reference: "Luke 1:39-56",
-  },
-  {
-    statement: "Mary and Joseph named the baby Jesus.",
-    inTheBible: true,
-    explanation: "Yes! The angel had told them his name before he was born.",
-    reference: "Luke 2:21",
   },
 ];

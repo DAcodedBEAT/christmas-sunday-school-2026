@@ -1,13 +1,13 @@
 const PLANNED_SECONDS = {
-  title: 160,
-  story: 80,
+  title: 140,
+  story: 70,
   duel: 135,
   bonus: 70,
   quiz: 40,
   scoreboard: 30,
   finale: 210,
 };
-const STORY_ONLY_SECONDS = 60;
+const STORY_ONLY_SECONDS = 50;
 const OPTIONAL_KINDS = ["bonus", "quiz"];
 
 export function plannedSeconds(step) {

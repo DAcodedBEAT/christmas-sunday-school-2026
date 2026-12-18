@@ -305,3 +305,7 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - Their scripture card says "Read this part aloud from the Bible" with the NIV reference, because the NIV wording could not be copied verbatim from a source.
 - Time kept at 44.8 minutes: story slides 80 s, title 160 s, quiz back to 8 statements.
 - Verified: 532 tests, lint, format, fallow clean; first new slide and the 11-stop path checked on screen.
+
+## Buffer time
+
+- Planned session now 40.7 minutes (was 44.8) so a slow room has about four minutes in hand. Story slides 70 s (story-only beats 50 s), title 140 s, quiz down to 5 statements. Slide text trimmed to fit. The late-running logic still drops the bonus round and quiz first.

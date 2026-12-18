@@ -14,10 +14,10 @@ export const beats = [
     title: "Zechariah and Elizabeth",
     scene: "temple",
     narration:
-      "Before Jesus was born, an old man named Zechariah was serving in the temple. An angel told him that his wife Elizabeth would have a son named John. John would help people get ready for the Lord.",
+      "An old man named Zechariah was serving in the temple. An angel told him his wife Elizabeth would have a son named John, who would help people get ready for the Lord.",
     scripture: { reference: "Luke 1:13-17" },
     alsoInTheStory: {
-      text: "Zechariah found it hard to believe and could not speak until the baby was born. Then he wrote that the baby's name is John, and he praised God.",
+      text: "When the baby was born, Zechariah wrote that his name is John, and he praised God.",
       reference: "Luke 1:18-20, 57-64",
     },
     roomLine: "Do not be afraid, Zechariah!",
@@ -140,7 +140,7 @@ export const beats = [
       reference: "Luke 2:13-14",
     },
     alsoInTheStory: {
-      text: "The angel brought good news of great joy: a Savior is born, and you will find him lying in a manger. The shepherds told everyone, and Mary treasured it all in her heart.",
+      text: "The angel said a Savior is born. The shepherds told everyone, and Mary treasured it all in her heart.",
       reference: "Luke 2:10-12, 17-19",
     },
     roomLine: "Glory to God in the highest heaven!",

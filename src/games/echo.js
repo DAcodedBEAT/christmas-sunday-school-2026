@@ -47,7 +47,7 @@ const REPEAT_BASE_SECONDS = 2;
 const REPEAT_SECONDS_PER_SYMBOL = 1.2;
 const PAUSE_SECONDS = 1;
 
-const LISTEN_WORDS = "Listen";
+const LISTEN_WORDS = "Watch";
 const REPEAT_WORDS = "Your turn";
 const LISTEN_WINDOW = { ...SHARED_SCENE, color: PALETTE.night1 };
 const ANGEL = {
@@ -82,7 +82,7 @@ const VERDICT_OFFSET_Y = -85;
 const VERDICT_WORDS = { [REMEMBERED]: "Remembered!", [OOPS]: "Oops!" };
 const STREAK_WORDS = "Streak x";
 const STREAK_OFFSET_Y = 95;
-const SWING_LABEL = { words: "swing", offsetY: 100 };
+const SWING_LABEL = { words: "flick", offsetY: 100 };
 const SHOWN_LIT_COLOR = PALETTE.night3;
 const SHOWN_OUTER_HALO_RADIUS = 210;
 const VERDICT_COLORS = { [REMEMBERED]: WORD_COLORS.praise, [OOPS]: WORD_COLORS.warning };

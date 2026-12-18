@@ -68,6 +68,7 @@ const TRACK_TARGET = PALETTE.night3;
 const GUIDE = { sprite: "swayBob", offsetY: -20, scale: 2, haloRadius: 60 };
 const GUIDE_INSET = 40;
 const PLAYER_MARKER = { width: 30, height: 70, offsetY: 60 };
+const IN_STEP_HALO_RADIUS = 50;
 const SLEEP_METER = { offsetY: -100, height: 35 };
 const BEST_TICK = { width: 2 * PIXEL, rise: 10, color: PALETTE.light };
 const ANIMAL = { x: 1440, offsetY: 25, scale: 2 };
@@ -351,6 +352,9 @@ export function createCradle({
     });
     drawTrackHalf(ctx, -1, top);
     drawTrackHalf(ctx, 1, top);
+    if (steps[player] === IN_STEP && result === null) {
+      drawHalo(ctx, trackX(reaches[player]), y + PLAYER_MARKER.offsetY, IN_STEP_HALO_RADIUS);
+    }
     const markerX = trackX(reaches[player]) - PLAYER_MARKER.width / 2;
     const markerY = y + PLAYER_MARKER.offsetY - PLAYER_MARKER.height / 2;
     fillPanel(ctx, {

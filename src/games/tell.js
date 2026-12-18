@@ -35,6 +35,7 @@ const STREET_AFTER_LAST_DOOR = 200;
 const DOOR_REACH = 90;
 const TRAILING_DOOR_REACH = 140;
 const MISSED_WORDS_SECONDS = 1;
+const LIT_WORDS_SECONDS = 0.8;
 
 const STREET_TOP = 75;
 const FEET = 105;
@@ -54,6 +55,7 @@ const STARS = [
 ];
 const SHARE_WORDS = "Share the news!";
 const MISSED_WORDS = "Missed a door!";
+const LIT_WORDS = "Lit!";
 
 const doorAt = (door) => FIRST_DOOR + door * DOOR_SPACING;
 
@@ -71,6 +73,7 @@ export function createTell({ seconds = 35, doorCount = 8 } = {}) {
       nextDoor: 0,
       reach: DOOR_REACH,
       sinceMiss: Infinity,
+      sinceLit: Infinity,
     };
   }
 
@@ -81,6 +84,7 @@ export function createTell({ seconds = 35, doorCount = 8 } = {}) {
 
   function lightWindow(runner, player) {
     runner.lit[runner.nextDoor] = true;
+    runner.sinceLit = 0;
     runner.nextDoor += 1;
     events.push(litCount(runner) === doorCount ? BIG : GOOD, player, RUNNER_X);
   }
@@ -97,6 +101,7 @@ export function createTell({ seconds = 35, doorCount = 8 } = {}) {
     runner.distance = Math.min(runner.distance + stride, streetLength);
     runner.reach = reach;
     runner.sinceMiss += dt;
+    runner.sinceLit += dt;
     if (input.swing && atDoor(runner)) lightWindow(runner, player);
     else if (gapToDoor(runner) < -runner.reach) passDoor(runner, player);
   }
@@ -182,6 +187,7 @@ export function createTell({ seconds = 35, doorCount = 8 } = {}) {
 
   function captionFor(runner) {
     if (result !== null) return null;
+    if (runner.sinceLit < LIT_WORDS_SECONDS) return { words: LIT_WORDS, color: WORD_COLORS.praise };
     if (atDoor(runner)) return { words: SHARE_WORDS };
     if (runner.sinceMiss < MISSED_WORDS_SECONDS) {
       return { words: MISSED_WORDS, color: WORD_COLORS.warning };

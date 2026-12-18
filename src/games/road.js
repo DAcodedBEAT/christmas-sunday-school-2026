@@ -55,6 +55,7 @@ const STRETCHES = [
     sightDistance: Infinity,
     sky: PALETTE.night4,
     hills: PALETTE.green2,
+    farHills: PALETTE.night3,
     road: PALETTE.sand,
     strip: PALETTE.green3,
   },
@@ -65,6 +66,7 @@ const STRETCHES = [
     sightDistance: Infinity,
     sky: PALETTE.night3,
     hills: PALETTE.green1,
+    farHills: PALETTE.night2,
     road: PALETTE.sand,
     water: PALETTE.blue,
     strip: PALETTE.blue,
@@ -76,6 +78,7 @@ const STRETCHES = [
     sightDistance: 360,
     sky: PALETTE.night1,
     hills: PALETTE.night2,
+    farHills: PALETTE.night3,
     road: PALETTE.unlitMid,
     stars: true,
     strip: PALETTE.night3,
@@ -98,6 +101,9 @@ const STUMBLE_SHAKE = {
 };
 
 const HILL_PARALLAX = 0.3;
+const FAR_HILLS = { parallax: 0.12, heightShare: 0.55 };
+const CLEARED_SECONDS = 0.8;
+const CLEARED_WORDS = "Cleared!";
 const STARS = [
   { x: 470, y: -60 },
   { x: 1120, y: -95 },
@@ -142,6 +148,7 @@ function newTraveler() {
     behind: 0,
     sinceJump: Infinity,
     stumbleLeft: 0,
+    sinceClear: Infinity,
     clears: 0,
     boostLeft: 0,
     nextObstacle: 0,
@@ -200,6 +207,12 @@ function drawBackdrop(ctx, center, distance, stretch) {
   const horizon = stretch.water ? RIVER_TOP : ROAD_TOP;
   fillLaneBand(ctx, center, -LANE_SCENE.halfHeight, LANE_SCENE.halfHeight, stretch.sky);
   if (stretch.stars) drawStars(ctx, center);
+  drawHillRange(ctx, {
+    base: center + horizon,
+    shift: distance * FAR_HILLS.parallax,
+    color: stretch.farHills,
+    heightShare: FAR_HILLS.heightShare,
+  });
   drawHillRange(ctx, {
     base: center + horizon,
     shift: distance * HILL_PARALLAX,
@@ -295,6 +308,7 @@ export function createRoad({
 
   function clearObstacle(traveler, player) {
     traveler.clears += 1;
+    traveler.sinceClear = 0;
     events.push(GOOD, player, GROUP_X);
     if (traveler.clears < CLEARS_FOR_BOOST) return;
     traveler.clears = 0;
@@ -338,6 +352,7 @@ export function createRoad({
     const to = Math.min(from + stride(traveler, input.energy, gap, dt), roadLength);
     traveler.distance = meetObstacle(traveler, from, to, player);
     traveler.sinceJump += dt;
+    traveler.sinceClear += dt;
     traveler.stumbleLeft = Math.max(traveler.stumbleLeft - dt, 0);
     traveler.boostLeft = Math.max(traveler.boostLeft - dt, 0);
     noteStretch(traveler, dt, player);
@@ -428,6 +443,9 @@ export function createRoad({
   function captionFor(traveler) {
     if (traveler.stumbleLeft > 0) return { words: STUMBLE_WORDS, color: WORD_COLORS.warning };
     if (boosting(traveler)) return { words: BOOST_WORDS };
+    if (traveler.sinceClear < CLEARED_SECONDS) {
+      return { words: CLEARED_WORDS, color: WORD_COLORS.praise };
+    }
     const cue = obstacleCue(traveler);
     if (cue) return cue;
     if (traveler.sinceStretch < LABEL_SECONDS && result === null) {

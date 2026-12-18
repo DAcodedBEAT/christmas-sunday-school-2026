@@ -41,6 +41,15 @@ const METER = { x: 480, top: 40, width: 560, height: 30 };
 const HOUSE = { x: 1400, scale: 2 };
 const MARY_X = 1230;
 const LEAP_WORDS = "Leap!";
+const JOY_WORDS = "Joy!";
+const JOY_WORDS_SECONDS = 0.8;
+const STARS = [
+  { x: 560, y: -90 },
+  { x: 760, y: -60 },
+  { x: 980, y: -100 },
+  { x: 1180, y: -65 },
+  { x: 1480, y: -95 },
+];
 const SHAKE_WORDS = "Shake!";
 const WAIT_WORDS = "Wait for the glow...";
 
@@ -121,6 +130,7 @@ export function createLeap({ seconds = 35 } = {}) {
 
   function drawBackdrop(ctx, center) {
     fillLaneBand(ctx, center, -LANE_SCENE.halfHeight, LANE_SCENE.halfHeight, PALETTE.night4);
+    STARS.forEach((star) => drawSprite(ctx, "spark", star.x, center + star.y));
     drawHillRange(ctx, { base: center + GROUND_TOP, shift: 0, color: PALETTE.green2 });
     fillLeadedLaneBand(ctx, center, GROUND_TOP, LANE_SCENE.halfHeight, PALETTE.sand);
     drawStandingSprite(ctx, "house", { ...HOUSE, feet: center + FEET });
@@ -148,8 +158,12 @@ export function createLeap({ seconds = 35 } = {}) {
     ctx.restore();
   }
 
+  const celebrating = (player) =>
+    player.sinceLeap < JOY_WORDS_SECONDS && player.leapHeight === LEAP_HEIGHT.inTheGlow;
+
   function captionFor(player) {
     if (result !== null || finished(player)) return null;
+    if (celebrating(player)) return JOY_WORDS;
     if (canLeapNow(player)) return LEAP_WORDS;
     return player.joy < FULL_JOY ? SHAKE_WORDS : WAIT_WORDS;
   }

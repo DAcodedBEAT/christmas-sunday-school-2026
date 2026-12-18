@@ -91,3 +91,10 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 
 - Checked in Chrome: after a key press the audio context is running and tones are scheduled (12 by the end of the first duel); with reduced motion forced on, a duel plays, awards its star and moves on with no errors.
 - Full screen: the key reaches the game and the request is made, but Chrome refuses it for automated key presses, so it was not seen working. A refusal is now silent, and the host guide gives Chrome's own full screen as a fallback.
+
+### Measured session length
+
+- Every slide was read aloud by the Mac's speech synthesis at 140 words a minute and timed: all the reading in the session takes 6.6 minutes. All seven duels with their countdowns take about 2.2 minutes (from the scripted playthrough).
+- Adding allowances for people (2.5 minutes of rules at the start, readers 50% slower than the synthetic voice, 30 seconds of talk per story, 50 seconds to pick players per game, 15 seconds of cheering, 20 seconds of hands-up and 12 seconds of discussion per quiz statement, 4 minutes to wrap up) gives 33.0 minutes, which leaves 12 minutes of slack inside 45.
+- A real-time unattended run in Chrome was tried and abandoned: Chrome throttles a tab nobody is looking at, so duels stalled. That affects only unattended automation, not a session in front of people.
+- Not checked: a run with the real group.

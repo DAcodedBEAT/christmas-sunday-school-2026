@@ -213,6 +213,7 @@ The game compares the clock with the plan and adjusts the next games. You do not
 - You skipped a game by mistake: press Left arrow to go back, then Space to play it again.
 - You skipped a game on purpose (time, or a stuck game): press 0. The beat gets no star, but the path still lights.
 - You went past a story card by mistake: press Left arrow to return to it.
+- The screen is blank, or says "The game did not finish loading": press Cmd+Shift+R in Chrome. If it happens twice, press Control+C in the Terminal window, then run `npm run serve` again and reload.
 - The screen looks wrong: press Cmd+Shift+R in Chrome to reload fully.
 - Everything is still and nothing animates: the Mac's Reduce motion setting is on (see "Before the session").
 - The windows look wrong or the screen is slow: press Shift+V to switch the 3D windows off.

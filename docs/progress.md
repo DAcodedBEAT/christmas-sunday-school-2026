@@ -233,3 +233,10 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - Forced WebGL context loss in Chrome: the flat windows took over immediately and the story continued with no errors.
 - Reduced motion is checked live: `?motion=calm` (new) or the Mac's Reduce motion setting gives still windows (1 distinct frame over 4 seconds against 8 normally); the road game still plays. The host guide now warns that Reduce motion on the presenting Mac makes the game look static.
 - Checked: eight page loads in a row all drew the window with no console errors; 379 tests, lint, format and fallow pass. Not checked: the projector GPU, the automatic slow-frame fallback in a browser.
+
+### Unexplained blank page found and fixed
+
+- Stress test: six copies of the game loading at once showed about 3 failures in 24 (a page with the card text missing and 93 files loaded instead of 96). Cause: Python's built-in web server queues only 5 pending connections, and a page requests about 96 files at once, so some requests were dropped. This very likely explains the blank loads seen earlier.
+- Fix: `npm run serve` now runs `tools/serve.py`, a threaded server with a backlog of 256 (and no-cache headers). Same stress test: 18 of 18 pages loaded fully, each with 96 files.
+- Safety net: if the game has not started within 8 seconds, the card says "The game did not finish loading. Press Cmd+Shift+R to reload" (checked with the main script removed; a normal load never shows it). GitHub Pages is not affected.
+- The host guide covers what to do if the screen is blank. Checked: 379 tests, lint, format and fallow pass.

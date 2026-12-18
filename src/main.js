@@ -267,3 +267,4 @@ function runFrame(now) {
 listenForPageErrors(window, errorLog);
 render();
 requestAnimationFrame(frame);
+document.documentElement.dataset.ready = "true";

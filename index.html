@@ -23,5 +23,15 @@
       <section id="debug" class="overlay" hidden></section>
     </main>
     <script type="module" src="src/main.js"></script>
+    <script>
+      setTimeout(() => {
+        if (document.documentElement.dataset.ready) return;
+        const card = document.querySelector("#card");
+        card.style.cssText =
+          "display:grid;place-content:center;text-align:center;color:#fff3c4;font:5vh sans-serif;padding:8vh";
+        card.textContent =
+          "The game did not finish loading. Press Cmd+Shift+R to reload. If it happens again, restart the server (npm run serve).";
+      }, 8000);
+    </script>
   </body>
 </html>

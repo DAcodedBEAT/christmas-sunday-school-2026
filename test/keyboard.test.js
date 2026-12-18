@@ -38,3 +38,20 @@ test("a tap shorter than one frame is still seen once", () => {
   assert.equal(keyboard.read(0)[0].pressed, true);
   assert.equal(keyboard.read(0)[0].pressed, false);
 });
+
+test("losing window focus releases held keys", () => {
+  const target = new EventTarget();
+  const keyboard = createKeyboardInput(target);
+  press(target, "keydown", "KeyW");
+  keyboard.read(0);
+  target.dispatchEvent(new Event("blur"));
+  assert.equal(keyboard.read(0)[0].pressed, false);
+});
+
+test("settling clears energy built up before the round starts", () => {
+  const target = new EventTarget();
+  const keyboard = createKeyboardInput(target);
+  for (let taps = 0; taps < 5; taps += 1) press(target, "keydown", "KeyA");
+  keyboard.settle();
+  assert.equal(keyboard.read(0)[0].energy, 0);
+});

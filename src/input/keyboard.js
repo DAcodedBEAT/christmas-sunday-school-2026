@@ -20,6 +20,7 @@ export function createKeyboardInput(target) {
     if (player >= 0) mashEnergy[player] = clamp(mashEnergy[player] + MASH_IMPULSE, 0, 1);
   });
   target.addEventListener("keyup", (event) => heldKeys.delete(event.code));
+  target.addEventListener("blur", () => heldKeys.clear());
 
   const isDown = (code) => heldKeys.has(code) || tappedSinceLastRead.has(code);
 
@@ -36,5 +37,9 @@ export function createKeyboardInput(target) {
     return inputs;
   }
 
-  return { read };
+  function settle() {
+    mashEnergy.fill(0);
+  }
+
+  return { read, settle };
 }

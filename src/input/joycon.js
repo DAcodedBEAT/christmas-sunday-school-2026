@@ -51,6 +51,7 @@ export function createJoyConInput() {
   return {
     connect,
     read: () => slots.map((slot) => slot?.read() ?? IDLE_INPUT),
+    settle: () => connectedSlots().forEach((slot) => slot.settle()),
     captureLevel: () => connectedSlots().forEach((slot) => slot.captureLevel()),
     captureTiltedRight: () => connectedSlots().forEach((slot) => slot.captureTiltedRight()),
     status: () =>

@@ -16,9 +16,8 @@ export function createSession({ steps, createGame, notify }) {
 
   function goTo(targetIndex) {
     stepIndex = clamp(targetIndex, 0, steps.length - 1);
-    phase = FIRST_PHASE[step().kind] ?? null;
+    phase = results.has(stepIndex) ? "result" : (FIRST_PHASE[step().kind] ?? null);
     game = step().kind === "duel" ? createGame(step().beat.game) : null;
-    results.delete(stepIndex);
     notify("changed");
   }
 
@@ -56,7 +55,9 @@ export function createSession({ steps, createGame, notify }) {
   }
 
   function replay() {
-    if (step().kind === "duel") goTo(stepIndex);
+    if (step().kind !== "duel") return;
+    results.delete(stepIndex);
+    goTo(stepIndex);
   }
 
   function tickCountdown(dt) {

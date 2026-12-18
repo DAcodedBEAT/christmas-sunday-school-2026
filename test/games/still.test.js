@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createStill } from "../../src/games/still.js";
-import { BOTH } from "../../src/scoring.js";
+import { NONE } from "../../src/scoring.js";
 
 const FRAME = 1 / 60;
 const idle = { pressed: false, x: 0, energy: 0 };
@@ -25,8 +25,8 @@ test("continuous shaking loses in about a second", () => {
   assert.equal(play(createStill(), [idle, shaking], 1.2), 0);
 });
 
-test("both flinching on the same frame is a shared result", () => {
-  assert.equal(play(createStill(), [shaking, shaking], 5), BOTH);
+test("both flinching on the same frame earns nobody a star", () => {
+  assert.equal(play(createStill(), [shaking, shaking], 5), NONE);
 });
 
 test("timeout: the lower wobble wins", () => {
@@ -39,8 +39,8 @@ test("timeout: equal stillness is left for the host to judge", () => {
   assert.equal(play(createStill(), [idle, idle], 11), null);
 });
 
-test("input inside the dead zone counts as still", () => {
-  const faint = { pressed: false, x: 0.04, energy: 0.04 };
+test("a steady tilt and energy inside the dead zone count as still", () => {
+  const faint = { pressed: false, x: 0.6, energy: 0.04 };
   assert.equal(play(createStill(), [faint, idle], 11), null);
 });
 

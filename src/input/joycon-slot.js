@@ -98,9 +98,14 @@ export function createJoyConSlot(joyCon) {
     return { pressed: pressedNow, x: steering(), energy: shakeEnergy(shake) };
   }
 
+  function settle() {
+    shake = STILL_SHAKE;
+  }
+
   return {
     joyCon,
     read,
+    settle,
     captureLevel,
     captureTiltedRight,
     calibrated: () => Boolean(level && tiltedRight),

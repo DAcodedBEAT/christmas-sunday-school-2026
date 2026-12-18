@@ -1,4 +1,4 @@
-import { BOTH, clamp, decayed, lowerScore } from "../scoring.js";
+import { BOTH, NONE, clamp, decayed, lowerScore } from "../scoring.js";
 import {
   PLAYER_COLORS,
   STAGE,
@@ -47,7 +47,7 @@ export function createStill({
 
   function movementOf(input) {
     const pressing = input.pressed ? PRESS_MOVEMENT : 0;
-    return excess(input.energy, deadZone) + excess(input.x, deadZone) + pressing;
+    return excess(input.energy, deadZone) + pressing;
   }
 
   function settle(player, movement, dt) {
@@ -81,7 +81,7 @@ export function createStill({
 
   function resultNow() {
     const flinched = wobble.map((amount) => amount >= FLINCHED);
-    if (flinched[0] && flinched[1]) return BOTH;
+    if (flinched[0] && flinched[1]) return NONE;
     if (flinched[0]) return 1;
     if (flinched[1]) return 0;
     return timeIsUp() ? stillerPlayer() : null;

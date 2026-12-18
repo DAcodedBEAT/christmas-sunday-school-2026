@@ -65,3 +65,15 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - Tilt axis, tilt direction and acceleration units are no longer assumed: the host presses `[` with the controllers held level and `]` with them tilted right, and steering and shake are measured against those two captures.
 - Controller report handling moved to `src/input/joycon-slot.js`.
 - Checked: unit tests feed simulated controller reports in the library's own shape, in raw units and on an axis the old code did not expect, and confirm steering reaches -1 and 1, stillness reads 0 energy, shaking reads above 0.9, short presses are caught, and the other half's undefined buttons are ignored. No Joy-Con is paired with this Mac, so nothing was checked on real controllers.
+
+### Independent code review
+
+- A reviewer read all of `src/` looking for crashes, stranded states, wrong outcomes and layout problems. It found no way to crash or strand the session, and six defects, all fixed:
+  - Going back to a finished duel deleted its star; results are now kept and only replay clears one.
+  - Hold-still counted a steady tilt as movement; only shaking and button presses count now.
+  - Both players flinching at once earned two stars; it now earns none.
+  - Story text overlapped the star on the longest cards; type sizes were reduced.
+  - Keys could stay "held" after the window lost focus; they are released on blur.
+  - Mashing or shaking during the countdown carried into the round; inputs are cleared at "go".
+- Also: travellers stay fully on screen in follow-the-star, and the last race says it is a team game.
+- Checked: new unit tests for each behaviour fix; every card measured in Chrome to sit below the star and above the path; 61 tests, lint, format and fallow pass.

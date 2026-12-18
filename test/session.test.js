@@ -108,3 +108,14 @@ test("stepping stops at the first and last steps", () => {
   for (let presses = 0; presses < 10; presses += 1) session.skip();
   assert.equal(session.snapshot().stepIndex, steps.length - 1);
 });
+
+test("going back to a finished duel keeps its star and its result", () => {
+  const { session } = startSession(1);
+  reachDuel(session);
+  playDuel(session);
+  session.advance();
+  session.back();
+  assert.deepEqual([session.snapshot().phase, session.snapshot().starOwners], ["result", [1]]);
+  session.advance();
+  assert.equal(session.snapshot().step.kind, "quiz");
+});

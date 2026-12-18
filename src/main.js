@@ -24,7 +24,14 @@ const session = createSession({ steps, createGame, notify: onSessionCue });
 let sessionStartedAt = null;
 let lastFrameAt = performance.now();
 
+function settleInputsAtGo(cue) {
+  if (cue !== "go") return;
+  keyboard.settle();
+  joyCons.settle();
+}
+
 function onSessionCue(cue) {
+  settleInputsAtGo(cue);
   SOUND_FOR_CUE[cue]?.();
   render();
 }

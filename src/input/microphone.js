@@ -24,8 +24,13 @@ export function createMicrophone(mediaDevices = globalThis.navigator?.mediaDevic
     audio.createMediaStreamSource(stream).connect(analyser);
   }
 
+  function wake() {
+    if (audio?.state === "suspended") audio.resume().catch(() => {});
+  }
+
   function start() {
-    if (asked || !mediaDevices?.getUserMedia) return;
+    if (!mediaDevices?.getUserMedia) return;
+    if (asked) return wake();
     asked = true;
     openMicrophone().catch(release);
   }

@@ -14,6 +14,10 @@ const HELD_CONTROLS = {
 const ROOM_LINE_CUE = "Everyone say";
 const SHOUT_PROMPTS = { shout: "Louder!", shouted: "We heard you!" };
 const HOST_HINTS = { telling: "Space: cue the room", shout: "Space: move on" };
+const MICROPHONE_OFF_NOTICE =
+  "Microphone is off. Press P then M and click Allow, or press Space to move on.";
+const MICROPHONE_ASK_NOTICE =
+  "Chrome will ask to use the microphone for the Everyone say moments. Click Allow.";
 const METER_SEGMENTS = 20;
 
 const TITLE_KICKER = "The Christmas story, to play together";
@@ -86,12 +90,13 @@ function roomLine(words) {
   return line;
 }
 
-function titleCard({ intro, notice }) {
+function titleCard({ intro, notice, roomListening }) {
   return [
     element("p", "place", TITLE_KICKER),
     element("h1", "headline", intro.title),
     element("p", "narration", intro.narration),
     element("p", "prompt call-to-action", "Press Space to begin"),
+    ...(roomListening ? [] : [element("p", "microphone-notice", MICROPHONE_ASK_NOTICE)]),
     element("p", "notice", notice),
   ];
 }
@@ -108,29 +113,34 @@ function shoutMeter() {
   return meter;
 }
 
-function shoutPanel(words, phase) {
+function microphoneNotice(roomListening) {
+  return roomListening ? [] : [element("p", "microphone-notice", MICROPHONE_OFF_NOTICE)];
+}
+
+function shoutPanel(words, phase, roomListening) {
   return section(`shout ${phase}`, [
     element("span", "cue", ROOM_LINE_CUE),
     element("p", "shout-line", `“${words}”`),
     shoutMeter(),
     element("p", "shout-prompt", SHOUT_PROMPTS[phase]),
+    ...microphoneNotice(roomListening),
   ]);
 }
 
-function hostHint(phase, roomListening) {
-  return roomListening && phase in HOST_HINTS ? [element("p", "host-hint", HOST_HINTS[phase])] : [];
+function hostHint(phase) {
+  return phase in HOST_HINTS ? [element("p", "host-hint", HOST_HINTS[phase])] : [];
 }
 
 function storyCard({ beat, roomListening }, phase) {
   if (phase in SHOUT_PROMPTS)
-    return [shoutPanel(beat.roomLine, phase), ...hostHint(phase, roomListening)];
+    return [shoutPanel(beat.roomLine, phase, roomListening), ...hostHint(phase)];
   return [
     element("p", "place", beat.place),
     element("h2", "headline", beat.title),
     element("p", "narration", beat.narration),
     scriptureQuote(beat.scripture),
     roomLine(beat.roomLine),
-    ...hostHint(phase, roomListening),
+    ...hostHint(phase),
   ];
 }
 

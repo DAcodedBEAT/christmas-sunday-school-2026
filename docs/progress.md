@@ -260,3 +260,9 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 
 - The four old games (race, gentle, draw, steer), their tests, registry entries, rubber-banding help in `src/pacing.js`, the session's `adjustInputs` hook, `fillDithered` and four unused sprites were deleted. Shout and Joy-Con slot comments became constant names (`UNTUNED_...`). The quiz item about the angels now reads "The angels praised God and said, ..." and is in the Bible. A top-level `README.md` was added and the host guide lists every URL flag.
 - Checked: tests, lint, format and fallow pass; every card stepped through in Chrome.
+
+### "Everyone say" is on by default
+
+- The shout phase used to start only if the microphone was already listening; when it was not (permission unanswered, denied or dismissed), Space silently skipped past the meter. Now Space on a story card always cues the room, the meter and speech check always run, and a missing microphone is shown on the card ("Microphone is off. Press P then M and click Allow, or press Space to move on") and on the title screen.
+- The microphone is requested as soon as the page opens, so the prompt is answered before the session; every later host key press retries and wakes the audio context if it was suspended.
+- Checked: denied microphone in a sandboxed frame (notice shown, Space moves on); pretend room (hint, meter fills, "We heard you!", moves to the game card); 492 tests, lint, format and fallow pass. Not checked: a real microphone and real speech recognition.

@@ -16,7 +16,6 @@ export function createSession({
   createBonus = () => null,
   notify,
   chooseNextStep = (stepIndex) => stepIndex,
-  roomIsListening = () => false,
   reportGameError = () => {},
 }) {
   const results = new Map();
@@ -108,7 +107,6 @@ export function createSession({
   }
 
   function cueTheRoom() {
-    if (!roomIsListening()) return goToNextStep();
     shout.startOver();
     secondsWaitingForShout = 0;
     phase = "shout";

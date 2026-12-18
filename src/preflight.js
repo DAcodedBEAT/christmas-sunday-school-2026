@@ -19,7 +19,7 @@ const REQUIRED_IDS = ["keyboard", "microphone", "sound"];
 
 const KEYBOARD_ADVICE = "Press A, W or D for Gold and J, I or L for Blue.";
 const MICROPHONE_ADVICE =
-  "Click Allow when Chrome asks after the title screen, or press M now. Clap: the bar should move.";
+  "Click Allow when Chrome asks (it asks as soon as the game opens), or press M now. Clap: the bar should move.";
 const MICROPHONE_MISSING_ADVICE = `${MICROPHONE_ADVICE} Without it the story still moves on with Space.`;
 const SPEECH_ADVICE =
   "Needs the internet. It sends audio to Google only while the 'Everyone say' meter is live.";

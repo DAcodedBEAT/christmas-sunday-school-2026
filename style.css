@@ -1130,3 +1130,13 @@ body {
 #banner[data-tone="none"] .banner-text {
   max-width: 80cqw;
 }
+
+.microphone-notice {
+  max-width: 70cqw;
+  padding: calc(var(--px) * 2) calc(var(--px) * 3);
+  font-size: 3.2cqh;
+  line-height: 1.25;
+  color: var(--lead);
+  background: var(--gold);
+  box-shadow: 0 0 0 var(--px) var(--lead);
+}

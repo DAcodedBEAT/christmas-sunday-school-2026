@@ -14,7 +14,7 @@ Run sheet for one 45-minute session. Keep this page open or printed.
 - [ ] Press the equals key (=) for full screen. If that does nothing, use Chrome's own full screen: View > Enter Full Screen.
 - [ ] Ten minutes early, press P for the Pre-flight check (see below).
 - [ ] Test once: press Space, check the clock appears, check both player keys work.
-- [ ] When Chrome asks to use the microphone (after the title), click Allow.
+- [ ] When Chrome asks to use the microphone (as soon as the game opens), click Allow.
 - [ ] Pick two players for each game (see the game table). Aim for everyone to play about twice.
 - [ ] Set out jingle bells for the infant.
 - [ ] Turn the sound on.
@@ -109,8 +109,8 @@ The story card:
 
 The microphone:
 
-- Chrome asks to use the microphone once, after the title. Click Allow.
-- If the microphone is blocked or missing, Space moves straight on. Nothing else changes.
+- Chrome asks to use the microphone once, as soon as the game opens. Click Allow.
+- If the microphone is blocked or missing, the card says so on screen and the meter stays empty. Press Space again to move on; nothing else changes. To fix it, press P, then M, and click Allow.
 - Loudness is measured on the laptop and goes nowhere.
 - Speech recognition sends audio to Google's speech service. It does this only while the meter is live (after you cue the room, until it fills or you move on). It needs Chrome and internet. Without it, the room's loudness alone fills the meter.
 - The meter was tuned by reasoning, not in a real room. Check it in rehearsal with the backtick readout (room level, microphone, speech, "line heard").

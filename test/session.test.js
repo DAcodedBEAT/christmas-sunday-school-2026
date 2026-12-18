@@ -24,6 +24,7 @@ function startSession(gameResult = 1) {
 function reachDuel(session) {
   session.advance();
   session.advance();
+  session.advance();
 }
 
 function playDuel(session) {
@@ -142,7 +143,6 @@ function listeningSession() {
     steps,
     createGame: () => ({ update: () => {}, winner: () => null }),
     notify: (cue) => cues.push(cue),
-    roomIsListening: () => true,
   });
   session.advance();
   return { session, cues };
@@ -418,4 +418,16 @@ test("the scoreboard is a card the host moves on from to the closing", () => {
   assert.equal(session.snapshot().phase, null);
   session.advance();
   assert.equal(session.snapshot().step.kind, "finale");
+});
+
+test("the room is always cued, and Space moves on when nobody can hear it", () => {
+  const { session } = startSession();
+  session.advance();
+  session.advance();
+  assert.equal(session.snapshot().phase, "shout");
+  session.tick(30, [], { level: 0, saidTheLine: false });
+  assert.equal(session.snapshot().phase, "shout");
+  assert.equal(session.snapshot().shoutWaitedLong, true);
+  session.advance();
+  assert.equal(session.snapshot().step.kind, "duel");
 });

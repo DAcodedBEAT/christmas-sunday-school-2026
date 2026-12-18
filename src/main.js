@@ -92,7 +92,6 @@ const session = createSession({
   createBonus: () => createStatues({ onLight: () => attempt(() => SOUNDS.chime()) }),
   reportGameError: errorLog.note,
   notify: onSessionCue,
-  roomIsListening: room.listening,
   chooseNextStep: (stepIndex) =>
     skippingOptionalStepsToFinishOnTime(steps, stepIndex, paceClock.secondsSinceSessionBegan()),
 });
@@ -329,6 +328,7 @@ function showDebug(inputs, heard) {
 listenForPageErrors(window, errorLog);
 document.addEventListener("visibilitychange", holdSpeechWhileAway);
 window.addEventListener("pagehide", room.release);
+room.start();
 render();
 requestAnimationFrame(frame);
 document.documentElement.dataset.ready = "true";

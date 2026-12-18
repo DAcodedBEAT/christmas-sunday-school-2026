@@ -503,3 +503,16 @@ test("a game that keeps making progress is never paused", () => {
   for (let second = 0; second < 60; second += 1) session.tick(1, busy);
   assert.equal(session.snapshot().phase, "playing");
 });
+
+test("the room cheering during a duel fills the cheer bar and counts a cheer", () => {
+  const cues = [];
+  const createGame = () => ({ update: () => {}, winner: () => null, progress: () => 0 });
+  const session = createSession({ steps, createGame, notify: (cue) => cues.push(cue) });
+  reachDuel(session);
+  session.advance();
+  session.tick(3.1, []);
+  const busy = { pressed: true };
+  for (let second = 0; second < 5; second += 0.1) session.tick(0.1, [busy, busy], { level: 1 });
+  assert.equal(session.snapshot().cheer.count, 1);
+  assert.ok(cues.includes("cheer"));
+});

@@ -705,6 +705,31 @@ body {
   color: var(--stone);
 }
 
+#cheer {
+  position: absolute;
+  inset: calc(var(--px) * 5) 12% auto auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--px) * 2);
+  font-family: var(--display);
+  pointer-events: none;
+}
+
+#cheer[hidden] {
+  display: none;
+}
+
+#cheer .shout-meter {
+  zoom: 0.3;
+}
+
+.cheer-label,
+.cheer-count {
+  font-size: var(--label);
+  color: var(--gold);
+}
+
 #path {
   position: absolute;
   inset: auto 0 0;

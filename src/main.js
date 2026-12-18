@@ -47,7 +47,7 @@ const FINALE_SHOWER = {
   colors: [STARLIGHT, ...PLAYER_COLORS],
 };
 const FINALE_SHOWER_XS = [200, 500, 800, 1100, 1400];
-const PHASES_THAT_HEAR_THE_ROOM = ["telling", "shout"];
+const PHASES_THAT_HEAR_THE_ROOM = ["telling", "shout", "playing"];
 
 const canvasContext = (selector) => document.querySelector(selector).getContext("2d");
 
@@ -146,9 +146,14 @@ function burstForWinners() {
   });
 }
 
+function cheerBurst() {
+  PLAYER_COLORS.forEach((color) => sparkles.burst({ ...WIN_BURST, colors: [color, STARLIGHT] }));
+}
+
 const CELEBRATIONS = {
   win: () => (session.snapshot().step.kind === "scoreboard" ? showerTheRoom() : burstForWinners()),
   finale: showerTheRoom,
+  reveal: cheerBurst,
 };
 
 function celebrate(sound) {
@@ -310,6 +315,7 @@ function runFrame(now) {
   attempt(renderWhenControlsChange);
   attempt(() => views.showRoomVolume(session.snapshot().shout));
   attempt(() => views.showShoutWait(session.snapshot().shoutWaitedLong));
+  attempt(() => views.showCheer(session.snapshot()));
   attempt(() => showReadout(inputs, heard));
   attempt(() => preflight.update(inputs, heard, session.snapshot().shout));
   attempt(() => backdrop.draw(dt, now));

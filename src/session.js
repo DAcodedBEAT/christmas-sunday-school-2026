@@ -3,6 +3,7 @@ import { anyoneActed } from "./games/inputs.js";
 import { createShoutMeter } from "./shout.js";
 
 const COUNTDOWN_SECONDS = 3;
+const SECONDS_OF_CHEERING_PER_CHEER = 4;
 const SECONDS_TO_ENJOY_A_GOOD_SHOUT = 1.2;
 const QUIET_ROOM = { level: 0, saidTheLine: false };
 const FIRST_PHASE = { story: "telling", duel: "howTo", bonus: "howTo", quiz: "ask" };
@@ -35,6 +36,9 @@ export function createSession({
   let secondsWaitingForShout = 0;
   let roomLoudness = 0;
   const shout = createShoutMeter();
+  const cheer = createShoutMeter({ secondsOfShoutingNeeded: SECONDS_OF_CHEERING_PER_CHEER });
+  let cheers = 0;
+  let cheerLoudness = 0;
   const duelStepIndexes = steps.flatMap((each, index) => (each.kind === "duel" ? [index] : []));
 
   const step = () => steps[stepIndex];
@@ -83,6 +87,7 @@ export function createSession({
     secondsWithoutInput = 0;
     secondsWithoutProgress = 0;
     bestProgress = 0;
+    cheer.startOver();
     notify("go");
   }
 
@@ -203,10 +208,21 @@ export function createSession({
     if (idle || stalled) remindHowToPlay();
   }
 
-  function tickGame(dt, inputs) {
+  function cheerOn(dt, room) {
+    if (phase !== "playing") return;
+    cheer.listenToRoom(room.level, dt);
+    cheer.hear(room.level, dt);
+    if (!cheer.reached()) return;
+    cheers += 1;
+    cheer.startOver();
+    notify("cheer");
+  }
+
+  function tickGame(dt, inputs, room) {
     secondsPlaying += dt;
     try {
       updateGame(dt, inputs);
+      cheerOn(dt, room);
       watchForNoProgress(dt, inputs);
     } catch (error) {
       reportGameError(error);
@@ -250,6 +266,7 @@ export function createSession({
 
   function tick(dt, inputs, room = QUIET_ROOM) {
     roomLoudness = shout.loudnessShare(room.level);
+    cheerLoudness = cheer.loudnessShare(room.level);
     TICK_IN_PHASE[phase]?.(dt, inputs, room);
   }
 
@@ -265,6 +282,7 @@ export function createSession({
       shoutWaitedLong:
         phase === "shout" && secondsWaitingForShout >= SECONDS_BEFORE_SHOUT_WAIT_IS_LONG,
       shout: { filled: shout.filled(), loudness: roomLoudness },
+      cheer: { filled: cheer.filled(), loudness: cheerLoudness, count: cheers },
       starOwners: [...results.values()].flatMap(winnersOf),
       beatResults: duelStepIndexes.map((index) => results.get(index)),
     };

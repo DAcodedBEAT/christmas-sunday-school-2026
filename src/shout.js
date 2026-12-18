@@ -30,7 +30,9 @@ export function saysTheLine(transcript, line) {
   return heard.join(" ").includes(plainWords(line).join(" "));
 }
 
-export function createShoutMeter() {
+export function createShoutMeter({
+  secondsOfShoutingNeeded = UNTUNED_SECONDS_OF_SHOUTING_NEEDED,
+} = {}) {
   let roomNoise = 0;
   let filled = 0;
 
@@ -44,7 +46,7 @@ export function createShoutMeter() {
   function hear(level, dt) {
     const change =
       level >= loudEnough()
-        ? dt / UNTUNED_SECONDS_OF_SHOUTING_NEEDED
+        ? dt / secondsOfShoutingNeeded
         : -dt / UNTUNED_SECONDS_TO_EMPTY_WHEN_QUIET;
     filled = clamp(filled + change, 0, 1);
   }

@@ -314,3 +314,9 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 
 - Four reviewers (fun for every age, games, accuracy, running it live). Fixed: swing threshold raised to 10 g/s (still unverified on hardware), easier Remember the message (starts at 2 symbols, slower), "before dawn" and "glory of the Lord" wording softened, Simeon room line now "Thank you, God!", Zechariah's silence explained, shorter read-aloud passages for the story-only cards, an innkeeper quiz statement, larger notice and side-line text, host guide timing table and card counts corrected.
 - Not changed, noted for the host: the star appears outside Matthew 2 as the narrator's viewpoint by design; clicking advances cards (kept as a host convenience); Joy-Con dropout does not pause the game; the pace clock assumes the title takes 140 s.
+
+## Keeping the little ones engaged
+
+- Cheer bar: while two players duel, the room's loudness (microphone) fills a "Cheer!" bar at the top. Each fill is a cheer: both colours burst with sparkles and the count shows (x2). It gives everyone not playing a job. Needs the microphone; without it, the bar simply stays empty. How-to card now says "Everyone else: cheer for your colour!".
+- Story-only cards have an "Everyone do" action (zip your lips for 5 seconds, jump for joy, point to the star) so the room moves instead of only listening.
+- Verified: 533 tests, lint, format, fallow clean; cheer bar and sparkles seen on screen with a pretend room.

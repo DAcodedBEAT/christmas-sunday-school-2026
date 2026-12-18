@@ -20,6 +20,7 @@ export const beats = [
       text: "Zechariah could not talk until the baby was born. Then he wrote that his name is John, and he praised God.",
       reference: "Luke 1:18-20, 57-64",
     },
+    moveLine: "Zip your lips and sit very still for 5 seconds!",
     roomLine: "Do not be afraid, Zechariah!",
   },
   {
@@ -57,6 +58,7 @@ export const beats = [
       text: "Mary stayed with Elizabeth for about three months, and then went home.",
       reference: "Luke 1:39-45, 56",
     },
+    moveLine: "Jump for joy, like Elizabeth's baby did!",
     roomLine: "My soul glorifies the Lord!",
   },
   {
@@ -187,6 +189,7 @@ export const beats = [
       text: "King Herod asked the wise men to tell him when they found the child.",
       reference: "Matthew 2:7-8",
     },
+    moveLine: "Look up and point to the star!",
     roomLine: "We have come to worship him!",
   },
   {

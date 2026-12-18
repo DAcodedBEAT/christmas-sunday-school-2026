@@ -19,6 +19,9 @@ const MICROPHONE_OFF_NOTICE =
 const MICROPHONE_ASK_NOTICE =
   "Chrome will ask to use the microphone for the Everyone say moments. Click Allow.";
 const METER_SEGMENTS = 20;
+const MOVE_CUE = "Everyone do";
+const CHEER_LABEL = "Cheer!";
+const CHEER_PROMPT = "Everyone else: cheer for your colour!";
 
 const TITLE_KICKER = "The Christmas story, to play together";
 const EARNED_STAR_SPRITES = ["goldStar", "blueStar"];
@@ -105,6 +108,13 @@ function alsoInTheStory({ text, reference }) {
   return note;
 }
 
+function moveLine(words) {
+  if (!words) return [];
+  const line = element("p", "room-line", words);
+  line.prepend(element("span", "cue", MOVE_CUE));
+  return [line];
+}
+
 function roomLine(words) {
   const line = element("p", "room-line", `“${words}”`);
   line.prepend(element("span", "cue", ROOM_LINE_CUE));
@@ -161,6 +171,7 @@ function storyCard({ beat, roomListening }, phase) {
     element("p", "narration", beat.narration),
     scriptureQuote(beat.scripture),
     alsoInTheStory(beat.alsoInTheStory),
+    ...moveLine(beat.moveLine),
     roomLine(beat.roomLine),
     ...hostHint(phase),
   ];
@@ -209,6 +220,7 @@ function howToCard({ beat, controlModes }, phase) {
     explainerSection(explainer, stepsFor(explainer, controlModes)),
     section("ready", [
       controlsHint(controlModes),
+      ...(stuck ? [] : [element("p", "host-hint", CHEER_PROMPT)]),
       element(
         "p",
         "prompt call-to-action",
@@ -368,6 +380,7 @@ export function createViews(root) {
   const frame = root.querySelector("#frame");
   const card = root.querySelector("#card");
   const banner = root.querySelector("#banner");
+  const cheerBar = root.querySelector("#cheer");
   const path = root.querySelector("#path");
   const earnedStars = root.querySelector("#earned-stars");
   const clock = root.querySelector("#clock");
@@ -406,6 +419,26 @@ export function createViews(root) {
     shoutMeterShown.dataset.segments = segments.join();
     shoutMeterShown.style.setProperty("--filled", segments[0] / METER_SEGMENTS);
     shoutMeterShown.style.setProperty("--loudness", segments[1] / METER_SEGMENTS);
+  }
+
+  function showCheer({ phase, step, cheer }) {
+    const wanted = phase === "playing" && step.kind === "duel";
+    cheerBar.hidden = !wanted;
+    if (!wanted) return;
+    if (cheerBar.children.length === 0) {
+      cheerBar.append(
+        element("span", "cheer-label", CHEER_LABEL),
+        shoutMeter(),
+        element("span", "cheer-count"),
+      );
+    }
+    const [, meter, count] = cheerBar.children;
+    const segments = [cheer.filled, cheer.loudness].map((share) =>
+      Math.floor(share * METER_SEGMENTS),
+    );
+    meter.style.setProperty("--filled", segments[0] / METER_SEGMENTS);
+    meter.style.setProperty("--loudness", segments[1] / METER_SEGMENTS);
+    count.textContent = cheer.count > 0 ? `x${cheer.count}` : "";
   }
 
   function showShoutWait(waitedLong) {
@@ -477,6 +510,7 @@ export function createViews(root) {
     showCard,
     showRoomVolume,
     showShoutWait,
+    showCheer,
     showPlay,
     showPath,
     showEarnedStars,

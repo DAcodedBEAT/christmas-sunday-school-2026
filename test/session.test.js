@@ -152,3 +152,45 @@ test("inputs pass through the pacing hook with the time played so far", () => {
     ["raw", 0.75],
   ]);
 });
+
+const SHOUTING = 0.9;
+
+function listeningSession() {
+  const cues = [];
+  const session = createSession({
+    steps,
+    createGame: () => ({ update: () => {}, winner: () => null }),
+    notify: (cue) => cues.push(cue),
+    roomIsListening: () => true,
+  });
+  session.advance();
+  return { session, cues };
+}
+
+test("with a microphone, the host cues the room and a loud shout moves the story on", () => {
+  const { session, cues } = listeningSession();
+  session.advance();
+  assert.equal(session.snapshot().phase, "shout");
+  session.tick(0.5, [], 0.2);
+  assert.equal(session.snapshot().phase, "shout");
+  session.tick(1, [], SHOUTING);
+  assert.deepEqual([session.snapshot().phase, cues.at(-1)], ["shouted", "cheer"]);
+  session.tick(2, [], 0);
+  assert.equal(session.snapshot().step.kind, "duel");
+});
+
+test("the host can move on without waiting for the room", () => {
+  const { session } = listeningSession();
+  session.advance();
+  session.advance();
+  assert.equal(session.snapshot().step.kind, "duel");
+});
+
+test("the snapshot reports how full the shout meter is", () => {
+  const { session } = listeningSession();
+  session.advance();
+  session.tick(0.35, [], SHOUTING);
+  const { filled, loudness } = session.snapshot().shout;
+  assert.ok(filled > 0.4 && filled < 0.6);
+  assert.equal(loudness, 1);
+});

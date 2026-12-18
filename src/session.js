@@ -1,7 +1,9 @@
 import { NONE, clamp, winnersOf } from "./scoring.js";
+import { createShoutMeter } from "./shout.js";
 
 const COUNTDOWN_SECONDS = 3;
-const FIRST_PHASE = { duel: "howTo", quiz: "ask" };
+const SECONDS_TO_ENJOY_A_GOOD_SHOUT = 1.2;
+const FIRST_PHASE = { story: "telling", duel: "howTo", quiz: "ask" };
 
 export function createSession({
   steps,
@@ -9,6 +11,7 @@ export function createSession({
   notify,
   chooseNextStep = (stepIndex) => stepIndex,
   adjustInputs = (inputs) => inputs,
+  roomIsListening = () => false,
 }) {
   const results = new Map();
   let stepIndex = 0;
@@ -16,6 +19,9 @@ export function createSession({
   let game = null;
   let countdown = 0;
   let secondsPlaying = 0;
+  let secondsSinceShout = 0;
+  let roomLoudness = 0;
+  const shout = createShoutMeter();
 
   const step = () => steps[stepIndex];
   const duelUndecided = () => step().kind === "duel" && phase !== "result";
@@ -44,7 +50,19 @@ export function createSession({
     notify(result === NONE ? "miss" : "win");
   }
 
+  function cueTheRoom() {
+    if (!roomIsListening()) return goToNextStep();
+    shout.startOver();
+    phase = "shout";
+    notify("changed");
+  }
+
+  function goToNextStep() {
+    goTo(chooseNextStep(stepIndex + 1));
+  }
+
   const ADVANCE_FROM_PHASE = {
+    telling: cueTheRoom,
     howTo: startCountdown,
     countdown: () => {},
     playing: () => {},
@@ -52,7 +70,7 @@ export function createSession({
   };
 
   function advance() {
-    const next = ADVANCE_FROM_PHASE[phase] ?? (() => goTo(chooseNextStep(stepIndex + 1)));
+    const next = ADVANCE_FROM_PHASE[phase] ?? goToNextStep;
     next();
   }
 
@@ -82,10 +100,30 @@ export function createSession({
     if (game.winner() !== null) finishDuel(game.winner());
   }
 
-  const TICK_IN_PHASE = { countdown: tickCountdown, playing: tickGame };
+  function tickShout(dt, inputs, roomLevel) {
+    shout.hear(roomLevel, dt);
+    if (!shout.reached()) return;
+    phase = "shouted";
+    secondsSinceShout = 0;
+    notify("cheer");
+  }
 
-  function tick(dt, inputs) {
-    TICK_IN_PHASE[phase]?.(dt, inputs);
+  function tickAfterShout(dt) {
+    secondsSinceShout += dt;
+    if (secondsSinceShout >= SECONDS_TO_ENJOY_A_GOOD_SHOUT) goToNextStep();
+  }
+
+  const TICK_IN_PHASE = {
+    telling: (dt, inputs, roomLevel) => shout.listenToRoom(roomLevel, dt),
+    shout: tickShout,
+    shouted: tickAfterShout,
+    countdown: tickCountdown,
+    playing: tickGame,
+  };
+
+  function tick(dt, inputs, roomLevel = 0) {
+    roomLoudness = shout.loudnessShare(roomLevel);
+    TICK_IN_PHASE[phase]?.(dt, inputs, roomLevel);
   }
 
   function snapshot() {
@@ -96,6 +134,7 @@ export function createSession({
       game,
       countdownShown: Math.ceil(countdown),
       result: results.get(stepIndex),
+      shout: { filled: shout.filled(), loudness: roomLoudness },
       starOwners: [...results.values()].flatMap(winnersOf),
     };
   }

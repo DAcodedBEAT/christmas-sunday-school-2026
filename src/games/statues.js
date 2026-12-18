@@ -15,6 +15,7 @@ const ROUND_SECONDS = 55;
 const OVER = "over";
 const HORIZON = 600;
 const SKY_PANES = 8;
+const FRAME_WIDTH = 24;
 const WORD_SCALE = 2;
 const WORD_Y = 330;
 const WORD_LINE_SPACING = 180;
@@ -51,6 +52,7 @@ const LIGHT_LOOK = {
   words: ["FREEZE!"],
   wordColor: PALETTE.ruby,
   timerColor: PALETTE.night2,
+  frame: PALETTE.ruby,
 };
 const OVER_LOOK = {
   sky: [PALETTE.sand, PALETTE.light],
@@ -64,7 +66,13 @@ const OVER_LOOK = {
 function warningLook(secondsIntoWarning) {
   const steps = WARNING_SKIES.length;
   const shownStep = Math.min(Math.floor((secondsIntoWarning / WARNING_SECONDS) * steps), steps - 1);
-  return { ...NIGHT_LOOK, sky: WARNING_SKIES[shownStep], stars: shownStep === 0 };
+  return {
+    ...NIGHT_LOOK,
+    sky: WARNING_SKIES[shownStep],
+    stars: shownStep === 0,
+    words: ["Freeze soon..."],
+    wordColor: PALETTE.gold,
+  };
 }
 
 const LOOKS = {
@@ -90,6 +98,14 @@ function drawStars(ctx) {
     ctx.fillRect(x - PIXEL, y, 3 * PIXEL, PIXEL);
     ctx.fillRect(x, y - PIXEL, PIXEL, 3 * PIXEL);
   });
+}
+
+function drawFrame(ctx, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, STAGE.width, FRAME_WIDTH);
+  ctx.fillRect(0, STAGE.height - FRAME_WIDTH, STAGE.width, FRAME_WIDTH);
+  ctx.fillRect(0, 0, FRAME_WIDTH, STAGE.height);
+  ctx.fillRect(STAGE.width - FRAME_WIDTH, 0, FRAME_WIDTH, STAGE.height);
 }
 
 function drawLand(ctx, color) {
@@ -148,6 +164,7 @@ export function createStatues({
     drawLand(ctx, look.land);
     drawStandingSprite(ctx, "town", BETHLEHEM);
     drawBigWords(ctx, look.words, look.wordColor);
+    if (look.frame) drawFrame(ctx, look.frame);
     if (!over) drawTimer(ctx, look.timerColor);
   }
 

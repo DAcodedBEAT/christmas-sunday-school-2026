@@ -17,7 +17,7 @@ export const explainers = {
         keys: "Hands off! Do not touch your keys.",
         mixed: "Hold your controller still. On keys, hands off!",
       },
-      "Three rounds. The room may whisper, then cheer, to make you wobble.",
+      "Three rounds. Each round, even tinier movements count against you.",
       "If you move, you lose the round. Win the most rounds to win.",
     ],
   },

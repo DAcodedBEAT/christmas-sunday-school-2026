@@ -18,7 +18,7 @@ import { bothPlayers } from "./inputs.js";
 const FLINCHED = 1;
 const WOBBLE_PER_MOVEMENT_SECOND = 1.1;
 const PRESS_MOVEMENT = 0.5;
-const CALM_RECOVERY_PER_SECOND = 0.01;
+const CALM_RECOVERY_PER_SECOND = 0.08;
 const TIE_MARGIN = 0.02;
 const JITTER_HALF_LIFE_SECONDS = 0.2;
 const JITTER_GAIN = 3;
@@ -39,11 +39,11 @@ const STILLNESS_WORDS = "Hold still";
 const CAREFUL_WORDS = "Careful!";
 const MOVED_WORDS = "Moved!";
 const STEADY_WORDS = "Steady!";
-const ROUND_SENSITIVITY = [1, 1.6, 2.4];
+const ROUND_SENSITIVITY = [1, 1.6, 2.1];
 const ROUND_LABELS = [
-  "Round 1: quiet room",
-  "Round 2: room may whisper, wave",
-  "Round 3: the room may cheer!",
+  "Round 1: hold very still",
+  "Round 2: even tinier moves count",
+  "Round 3: the tiniest moves count!",
 ];
 
 function excess(value, deadZone) {
@@ -69,6 +69,7 @@ export function createStill({
   const roundsWon = [0, 0];
   let wobble = [0, 0];
   let recentMovement = [0, 0];
+  let totalMovement = [0, 0];
   let round = 0;
   let phase = PLAYING;
   let secondsLeft = seconds;
@@ -88,6 +89,7 @@ export function createStill({
     const rise = movement * WOBBLE_PER_MOVEMENT_SECOND * sensitivity();
     const change = rise - (movement === 0 ? CALM_RECOVERY_PER_SECOND : 0);
     wobble[player] = clamp(wobble[player] + change * dt, 0, FLINCHED);
+    totalMovement[player] += movement * dt;
     recentMovement[player] =
       decayed(recentMovement[player], dt, JITTER_HALF_LIFE_SECONDS) + movement * dt;
   }
@@ -97,12 +99,18 @@ export function createStill({
     if (flinched[0] && flinched[1]) return [];
     if (flinched[0]) return [1];
     if (flinched[1]) return [0];
-    return timeIsUp() ? winnersOf(lowerScore(wobble, TIE_MARGIN)) : null;
+    return timeIsUp() ? timeoutWinners() : null;
+  }
+
+  function timeoutWinners() {
+    const byWobble = winnersOf(lowerScore(wobble, TIE_MARGIN));
+    return byWobble.length === 2 ? winnersOf(lowerScore(totalMovement, TIE_MARGIN)) : byWobble;
   }
 
   function startRound() {
     wobble = [0, 0];
     recentMovement = [0, 0];
+    totalMovement = [0, 0];
     secondsLeft = seconds;
     phase = PLAYING;
     events.push(BIG);

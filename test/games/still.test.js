@@ -155,3 +155,10 @@ test("after a round each player is told how they did", () => {
   flinchRound(game, 0);
   assert.deepEqual(game.roundVerdicts(), ["Moved!", "Steady!"]);
 });
+
+test("a brief twitch that settles still loses a round to a player who never moved", () => {
+  const game = createStill({ rounds: 1 });
+  for (let frame = 0; frame < 20; frame++) game.update([twitching, idle], FRAME);
+  timeOutRound(game, [idle, idle]);
+  assert.equal(game.winner(), 1);
+});

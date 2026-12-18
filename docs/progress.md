@@ -53,3 +53,9 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - Each card has a planned time; the clock shows elapsed time next to the time the host should have reached, and turns amber when behind. The plan totals 40.8 minutes.
 - The hold-still game no longer awards a tie automatically: it asks the host to judge, and key 3 awards both players.
 - Checked: `test/session-length.test.js` proves the plan fits in 45 minutes, that every story slide and quiz statement can be read aloud in its planned time, and that every duel fits even at its longest. Tie prompt and key 3 viewed in Chrome.
+
+### Full playthrough and input fix
+
+- Key taps shorter than one frame were being missed, so quick-draw could ignore a press. Keyboard and Joy-Con presses are now latched until the next read.
+- NIV copyright notice set to the exact wording from Bible Gateway's Copyright tab; quoting limits confirmed on Biblica's terms page.
+- Checked: a scripted run in Chrome played every step in order with all seven duels reaching a real result, 8 stars earned, all 8 path stops lit, the quiz and finale shown, and no console errors. Machine time for the whole flow was 2 minutes 10 seconds, so the session length is set by reading and discussion, which the pace clock budgets at 40.8 minutes. 53 tests, lint, format and fallow pass.

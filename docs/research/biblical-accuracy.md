@@ -61,4 +61,4 @@ Only what the text contradicts is left out. Details the text is silent on may ap
 
 - Public domain: KJV, WEB, ASV, BSB.
 - NIV (used in the game): up to 500 verses may be quoted without written permission, not a complete book, and under 25% of the work. The game quotes 15 verses. A copyright notice is shown on the title and closing screens.
-- The NIV notice wording came from a summary of Bible Gateway's NIV page, because Biblica's own page blocked automated access. Check it against [Biblica's terms](https://www.biblica.com/terms-of-use/) in a browser.
+- The notice wording was read word for word from the Copyright tab of [Bible Gateway's NIV page](https://www.biblegateway.com/versions/New-International-Version-NIV-Bible/#copy), and the 500-verse and 25% limits from [Biblica's terms](https://www.biblica.com/terms-of-use/). For non-saleable media such as orders of service, the initials NIV after each quotation are enough; the game shows both.

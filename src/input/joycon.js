@@ -53,14 +53,23 @@ function anyButtonDown(buttonStatus) {
   return PRESS_BUTTONS.some((button) => buttonStatus?.[button] === true);
 }
 
-function updateSlot(slot, { detail, timeStamp }) {
-  slot.pressed = anyButtonDown(detail.buttonStatus);
-  if (!detail.accelerometers?.length) return;
-  const sample = averageAcceleration(detail.accelerometers);
+function updateButtons(slot, buttonStatus) {
+  slot.pressed = anyButtonDown(buttonStatus);
+  slot.pressedSinceLastRead ||= slot.pressed;
+}
+
+function updateMotion(slot, accelerometers, timeStamp) {
+  if (!accelerometers?.length) return;
+  const sample = averageAcceleration(accelerometers);
   const seconds = timeStamp / MILLISECONDS_PER_SECOND;
   slot.shake = nextShake(slot.shake, sample, seconds - (slot.lastSampleSeconds ?? seconds));
   slot.lastSampleSeconds = seconds;
   slot.x = tiltSteering(sample, STEERING_AXIS, slot.steeringSign);
+}
+
+function updateSlot(slot, { detail, timeStamp }) {
+  updateButtons(slot, detail.buttonStatus);
+  updateMotion(slot, detail.accelerometers, timeStamp);
 }
 
 function attachSlot(joyCon) {
@@ -70,6 +79,7 @@ function attachSlot(joyCon) {
     shake: STILL_SHAKE,
     lastSampleSeconds: null,
     pressed: false,
+    pressedSinceLastRead: false,
     x: 0,
   };
   joyCon.addEventListener("hidinput", (event) => updateSlot(slot, event));
@@ -78,7 +88,9 @@ function attachSlot(joyCon) {
 
 function slotInput(slot) {
   if (!slot) return idleInput();
-  return { pressed: slot.pressed, x: slot.x, energy: shakeEnergy(slot.shake) };
+  const pressed = slot.pressed || slot.pressedSinceLastRead;
+  slot.pressedSinceLastRead = false;
+  return { pressed, x: slot.x, energy: shakeEnergy(slot.shake) };
 }
 
 export function createJoyConInput() {

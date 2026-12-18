@@ -29,3 +29,12 @@ test("mashing builds energy and resting lets it fade", () => {
   assert.ok(rested < 0.05);
   assert.equal(keyboard.read(0)[1].energy, 0);
 });
+
+test("a tap shorter than one frame is still seen once", () => {
+  const target = new EventTarget();
+  const keyboard = createKeyboardInput(target);
+  press(target, "keydown", "KeyW");
+  press(target, "keyup", "KeyW");
+  assert.equal(keyboard.read(0)[0].pressed, true);
+  assert.equal(keyboard.read(0)[0].pressed, false);
+});

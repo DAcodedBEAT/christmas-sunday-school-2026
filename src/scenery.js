@@ -18,6 +18,7 @@ const STRIP = { left: 260, right: 1280, y: 100, height: 20 };
 const STRIP_MARKER = { size: 30, ys: [70, 150] };
 
 const CHEVRON = { size: 4 * PIXEL, rows: 3 };
+const SCORE_COLUMN_WIDTH = 195;
 
 export function drawChevron(ctx, x, y, direction, color) {
   ctx.fillStyle = color;
@@ -45,6 +46,16 @@ export function clipToLaneScene(ctx, center) {
 export function fillLaneBand(ctx, center, top, bottom, color) {
   ctx.fillStyle = color;
   ctx.fillRect(LANE_SCENE.left, center + top, LANE_SCENE.width, bottom - top);
+}
+
+export function fillScoreColumn(ctx, center) {
+  fillPanel(ctx, {
+    x: LANE_SCENE.left,
+    y: center - LANE_SCENE.halfHeight,
+    width: SCORE_COLUMN_WIDTH,
+    height: 2 * LANE_SCENE.halfHeight,
+    color: PALETTE.lead,
+  });
 }
 
 export function fillLeadedLaneBand(ctx, center, top, bottom, color) {

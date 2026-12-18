@@ -27,10 +27,8 @@ import {
 } from "../stage.js";
 import { BAD, BIG, GOOD, createEventLog } from "./events.js";
 import { bothPlayers } from "./inputs.js";
-import { catchUpShare } from "./blend.js";
+import { catchUpShare, shakeEffort } from "./blend.js";
 
-const RESTING_ENERGY = 0.05;
-const STRIDING_ENERGY = 0.45;
 const TOP_SPEED = 250;
 const CATCH_UP = { limit: 0.12, deadBand: 250 };
 const JUMP_SECONDS = 0.6;
@@ -137,11 +135,6 @@ const SPARKLES = [
 const SPARKLE_WOBBLE = 10;
 const SPARKLE_SPEED = 12;
 const JUMP_GLOW = { radius: 75, rise: 25 };
-
-function walkingSpeed(energy) {
-  const effort = (energy - RESTING_ENERGY) / (STRIDING_ENERGY - RESTING_ENERGY);
-  return TOP_SPEED * clamp(effort, 0, 1);
-}
 
 function newTraveler() {
   return {
@@ -295,7 +288,9 @@ export function createRoad({
   function stride(traveler, energy, gap, dt) {
     if (traveler.stumbleLeft > 0) return 0;
     const boost = boosting(traveler) ? BOOST_SPEED : 1;
-    return walkingSpeed(energy) * (1 + catchUpShare(gap, roadLength, CATCH_UP)) * boost * dt;
+    return (
+      TOP_SPEED * shakeEffort(energy) * (1 + catchUpShare(gap, roadLength, CATCH_UP)) * boost * dt
+    );
   }
 
   function clearObstacle(traveler, player) {

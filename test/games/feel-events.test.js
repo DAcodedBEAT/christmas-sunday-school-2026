@@ -6,8 +6,10 @@ import { createDoves } from "../../src/games/doves.js";
 import { createEcho } from "../../src/games/echo.js";
 import { createGifts } from "../../src/games/gifts.js";
 import { createLamp } from "../../src/games/lamp.js";
+import { createLeap } from "../../src/games/leap.js";
 import { createRoad } from "../../src/games/road.js";
 import { createStill } from "../../src/games/still.js";
+import { createTell } from "../../src/games/tell.js";
 import { createWatch } from "../../src/games/watch.js";
 
 const FRAME = 1 / 64;
@@ -70,6 +72,8 @@ const SCRIPTED_RUNS = {
       () => leaningRight,
     ]),
   lamp: () => playCollecting(createLamp({ random: () => 0.5 }), [swinging, () => idle]),
+  leap: () => playCollecting(createLeap(), [walkingAndJumping, walking]),
+  tell: () => playCollecting(createTell(), [walkingAndJumping, walking]),
 };
 
 Object.entries(SCRIPTED_RUNS).forEach(([name, run]) => {

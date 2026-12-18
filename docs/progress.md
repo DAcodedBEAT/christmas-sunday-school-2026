@@ -185,3 +185,9 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - Two doves (Simeon and Anna at the temple, which had no game): press only for the family with a baby and two doves as groups pass the temple gate; decoys get closer to the real family as the game speeds up.
 - With eight games the plan came to 46.7 minutes, so the duel slot is now 135 s (the longest game needs about 120 s with rules, countdown and cheering) and the closing slot 4.5 minutes. The plan is 44.2 minutes and a test enforces it.
 - Checked: rule tests for each game (266 tests in all); Gifts on the road ran its full 55 seconds in the real game to a result; Two doves was seen mid-game in the real game. Not checked: Two doves to its final result in the real game, real controllers, balance with real children.
+
+### Session length with eight games
+
+- Every story slide and every game card was read aloud by the Mac's voice at 140 words a minute and timed. Each game's running time is its real longest length times 0.9.
+- Allowances for people: 2.5 minutes of rules at the start, readers 50% slower than the voice, 30 seconds of talk per story, 25 seconds to pick players, a 3-second countdown, 15 seconds of cheering per game, 32 seconds per quiz statement and 4 minutes to wrap up.
+- Result: about 38.7 minutes (stories 9.3, games 16.4, quiz 6.1, start and finish the rest), 6 minutes inside the 45 limit. The planned schedule shown on the pace clock is 44.2 minutes. Still not measured with a real group.

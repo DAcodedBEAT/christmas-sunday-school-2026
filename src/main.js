@@ -1,4 +1,6 @@
 import { createGame } from "./games/index.js";
+import { combineInputs } from "./input/combine.js";
+import { createJoyConInput } from "./input/joycon.js";
 import { createKeyboardInput } from "./input/keyboard.js";
 import { questions } from "./quiz.js";
 import { createSession } from "./session.js";
@@ -14,6 +16,7 @@ const SOUND_FOR_CUE = { tick: playTick, go: playGo, win: playWin, miss: playMiss
 const steps = buildSteps({ beats, questions });
 const views = createViews(document);
 const keyboard = createKeyboardInput(window);
+const joyCons = createJoyConInput();
 const ctx = document.querySelector("#stage").getContext("2d");
 const session = createSession({ steps, createGame, notify: onSessionCue });
 
@@ -68,6 +71,8 @@ const HOST_KEYS = {
   Digit9: session.replay,
   Digit0: session.skip,
   Equal: toggleFullScreen,
+  Minus: joyCons.connect,
+  Backquote: views.toggleInputReadout,
 };
 
 window.addEventListener("keydown", (event) => {
@@ -87,7 +92,9 @@ function drawDuel(game) {
 function frame(now) {
   const dt = Math.min((now - lastFrameAt) / 1000, LONGEST_FRAME_SECONDS);
   lastFrameAt = now;
-  session.tick(dt, keyboard.read(dt));
+  const inputs = combineInputs(keyboard.read(dt), joyCons.read());
+  session.tick(dt, inputs);
+  views.showInputReadout(inputs, joyCons.connectedCount());
   ctx.clearRect(0, 0, STAGE.width, STAGE.height);
   drawDuel(session.snapshot().game);
   if (sessionStartedAt !== null) views.showClock((now - sessionStartedAt) / 1000);

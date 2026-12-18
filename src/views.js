@@ -40,6 +40,7 @@ function storyCard({ beat }) {
 function howToCard({ beat }) {
   return [
     element("p", "place", "Game time: pick two players"),
+    element("p", "scene", beat.scene),
     element("h2", "headline", beat.game.name),
     element("p", "narration", beat.game.howTo),
     element("p", "controls", CONTROLS_HINT),
@@ -93,6 +94,7 @@ export function createViews(root) {
   const path = root.querySelector("#path");
   const earnedStars = root.querySelector("#earned-stars");
   const clock = root.querySelector("#clock");
+  const readout = root.querySelector("#readout");
 
   function showCard(step, phase, extras) {
     frame.dataset.mode = "card";
@@ -133,5 +135,26 @@ export function createViews(root) {
     clock.classList.toggle("late", minutes >= CLOCK_WARNING_MINUTES);
   }
 
-  return { showCard, showPlay, showPath, showEarnedStars, showClock };
+  function toggleInputReadout() {
+    readout.hidden = !readout.hidden;
+  }
+
+  function showInputReadout(inputs, joyConCount) {
+    if (readout.hidden) return;
+    const lines = inputs.map(
+      ({ pressed, x, energy }, player) =>
+        `${PLAYER_NAMES[player]}  press ${pressed ? "■" : "□"}  steer ${x.toFixed(2)}  energy ${energy.toFixed(2)}`,
+    );
+    readout.textContent = [`Joy-Cons connected: ${joyConCount}`, ...lines].join("\n");
+  }
+
+  return {
+    showCard,
+    showPlay,
+    showPath,
+    showEarnedStars,
+    showClock,
+    toggleInputReadout,
+    showInputReadout,
+  };
 }

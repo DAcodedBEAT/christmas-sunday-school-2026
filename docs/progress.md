@@ -30,3 +30,20 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 
 - Eight beats from Luke 1-2 and Matthew 1-2 with NIV lines copied from Bible Gateway, and an eight-question "In the Bible, or not?" quiz.
 - Checked: both files load; quotations were fetched, not typed from memory.
+
+### Accuracy review
+
+- An independent reviewer compared every on-screen quotation with the NIV text and checked the narration and quiz against Matthew 1-2 and Luke 1-2.
+- Result: all nine quotations and all eight quiz answers were correct. Four narration wordings were changed (Mary's description, Simeon's age, the angels, the three-gifts explanation).
+
+### Joy-Con input
+
+- Joy-Cons read through WebHID with the vendored `joy-con-webhid` library: any button is the action, tilt steers, shaking gives energy. Keyboard and Joy-Con input are combined, so either works at any time.
+- Host keys added: minus connects a Joy-Con, backtick shows a live input readout.
+- Checked: unit tests for the motion maths and input combining; the game loads and plays on the keyboard with the Joy-Con code present. Not checked: real Joy-Cons.
+
+### Host guide and polish
+
+- One-page run sheet in `docs/host-guide.md`.
+- Night backdrop and player labels on every duel, scene art on how-to cards.
+- Checked: all screens viewed in Chrome; 48 tests, lint, format and fallow pass.

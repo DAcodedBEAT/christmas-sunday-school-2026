@@ -27,6 +27,8 @@ Host keys (for you):
 | 9                    | Replay this game from the start.                                                   |
 | 0                    | Skip to the next card. Works on any card, including story cards.                   |
 | =                    | Full screen on or off.                                                             |
+| - (minus)            | Connect one Joy-Con. Press once per controller.                                    |
+| ` (backtick)         | Show or hide the live controller readout, for testing.                             |
 
 Player keys (for the two players):
 
@@ -36,6 +38,20 @@ Player keys (for the two players):
 | Blue   | J    | L     | I                                    |
 
 For shaking games, tapping any of the player's three keys counts.
+
+## Joy-Cons (optional)
+
+The keyboard always works. Joy-Cons add shaking and tilting.
+
+1. Pair each Joy-Con with the Mac first: hold the small sync button on its rail until the lights run, then choose it in System Settings > Bluetooth. Pair one at a time.
+2. In the game, press the minus key (-). Chrome shows a list. Choose the Joy-Con and click Connect.
+3. The first Joy-Con connected is Gold. Press minus again for the second; it is Blue.
+4. Press the backtick key (`) to see the live readout. Check that pressing a button, tilting and shaking each change the numbers for the right player.
+5. Each player holds one Joy-Con sideways. Any button is the action button.
+
+After the session, re-attach the Joy-Cons to the Switch to pair them with it again.
+
+Joy-Con support has not been tested on real controllers yet. Try it before Sunday. If it does not work, use the keyboard.
 
 ## How each round runs
 

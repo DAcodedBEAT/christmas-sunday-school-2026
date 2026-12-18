@@ -320,3 +320,19 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - Cheer bar: while two players duel, the room's loudness (microphone) fills a "Cheer!" bar at the top. Each fill is a cheer: both colors burst with sparkles and the count shows (x2). It gives everyone not playing a job. Needs the microphone; without it, the bar simply stays empty. How-to card now says "Everyone else: cheer for your color!".
 - Story-only cards have an "Everyone do" action (zip your lips for 5 seconds, jump for joy, point to the star) so the room moves instead of only listening.
 - Verified: 533 tests, lint, format, fallow clean; cheer bar and sparkles seen on screen with a pretend room.
+
+## Polish pass on every game
+
+- All eight duels: every good, big and missed moment now sparkles in that player's lane, at the place it happened (player color for good, ruby for a miss). Off in calm-motion mode. Events carry an optional `x`.
+- The long road: the obstacle to jump glows while "Jump!" shows; a player far behind gets up from a stumble in 0.6 s instead of 1 s.
+- Gifts on the road: when the load leans far, "Go left!" or "Go right!" and a large arrow show which way to tilt.
+- Night watch: "Be still" shows at every light, not only the first.
+- Two doves: "+1", "+3" shows beside the score after a welcome, so streak, golden and comeback points can be seen.
+- Stay calm: between rounds each lane says "Steady!" or "Moved!".
+- Rock the baby: the player's marker glows while in time with the lullaby.
+- Remember the message: the heading says "Watch" (the message is shown, not spoken) and the middle button says "flick", matching the how-to card.
+- Lamp and donkey: team boost and the halfway swap sparkle for both players; the low-oil hint says "Lamp is low: shake or tap!".
+- Statues at night: Bethlehem stands on the horizon as the place to reach.
+- `showCheer` in `src/views.js` was split in two because the quality check was failing on it before this pass.
+- Assessment of further minigames is in `docs/ideas/more-games.md`: none before Sunday.
+- Verified: 546 tests, lint, format and fallow pass. Seen on screen in a silent tab by drawing each game directly: the road glow, the gifts arrow, the Stay calm verdicts, the Two doves "+1" and the Statues town. Not checked: the sparkles during a live duel in the browser, the Rock the baby glow, the Night watch reminder on screen, or anything on real Joy-Cons or the projector.

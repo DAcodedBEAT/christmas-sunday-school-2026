@@ -195,7 +195,7 @@ export const beats = [
     title: "The wise men follow the star",
     scene: "magi",
     narration:
-      "Wise men from the east saw the star and came looking for the new king. The star went ahead of them and stopped over the place where the child was. They found him in a house and gave him gifts.",
+      "The star went ahead of the wise men and stopped over the place where the child was. They found him in a house and gave him gifts.",
     scripture: {
       text: "After they had heard the king, they went on their way, and the star they had seen when it rose went ahead of them until it stopped over the place where the child was. When they saw the star, they were overjoyed.",
       reference: "Matthew 2:9-10",

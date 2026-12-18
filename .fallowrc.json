@@ -1,0 +1,4 @@
+{
+  "entry": ["index.html", "src/main.js", "test/**/*.test.js"],
+  "ignorePatterns": ["vendor/**"]
+}

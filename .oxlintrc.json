@@ -1,0 +1,7 @@
+{
+  "ignorePatterns": ["node_modules/**", "vendor/**"],
+  "overrides": [
+    { "files": ["src/**/*.js"], "env": { "browser": true } },
+    { "files": ["test/**/*.js"], "env": { "node": true } }
+  ]
+}

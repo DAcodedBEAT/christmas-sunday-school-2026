@@ -101,21 +101,26 @@ export const explainers = {
     ],
   },
   magi: {
-    difficulty: 2,
-    bestFor: "good steering",
+    difficulty: 3,
+    bestFor: "a steady hand and good balance",
     fromTheStory:
-      "The star went ahead of the Magi until it stopped over the place where the child was.",
-    reference: "Matthew 2:9",
-    whyThisGame: "Follow where the star leads.",
+      "The star went ahead of the Magi until it stopped over the place where the child was. They came to the house and gave him gold, frankincense and myrrh.",
+    reference: "Matthew 2:9-11",
+    whyThisGame: "They carried precious gifts a long way. Keep yours safe.",
     steps: [
       {
-        motion: "Tilt your Joy-Con left and right to move.",
-        buttons: "Use the stick to move left and right.",
-        keys: "Move left and right: Gold A and D, Blue J and L.",
-        mixed: "Tilt, or steer left and right, to move.",
+        motion: "Tilt your Joy-Con against the lean to keep the gifts balanced.",
+        buttons: "Move the stick against the lean to keep the gifts balanced.",
+        keys: "Tap the opposite arrow to keep the gifts balanced.",
+        mixed: "Lean against the tilt to keep the gifts balanced.",
       },
-      "Stay under the star as it moves.",
-      "Whoever spends the most time under the star wins.",
+      {
+        motion: "If a gift falls, press a button to pick it up.",
+        buttons: "If a gift falls, press a front button to pick it up.",
+        keys: "If a gift falls, press your middle key to pick it up.",
+        mixed: "If a gift falls, press your action button to pick it up.",
+      },
+      "First to reach the house with all three gifts wins.",
     ],
   },
   egypt: {
@@ -139,6 +144,24 @@ export const explainers = {
         mixed: "Guide: steer to keep the donkey on the lit path.",
       },
       "You swap jobs halfway. Reach Egypt together before dawn.",
+    ],
+  },
+  temple: {
+    difficulty: 2,
+    bestFor: "sharp eyes",
+    fromTheStory:
+      "Mary and Joseph brought the child to the temple with a pair of doves. Simeon had been waiting, and he took the child in his arms and praised God.",
+    reference: "Luke 2:22-28",
+    whyThisGame: "Simeon watched and waited, and he knew the one he was waiting for.",
+    steps: [
+      "Watch the families walk through the temple gate.",
+      {
+        motion: "Press any button only for the family with a baby and two doves.",
+        buttons: "Press any button only for the family with a baby and two doves.",
+        keys: "Press a key only for the family with a baby and two doves.",
+        mixed: "Press only for the family with a baby and two doves.",
+      },
+      "A wrong press makes you wait. Most points wins.",
     ],
   },
 };

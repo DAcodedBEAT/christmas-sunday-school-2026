@@ -16,6 +16,8 @@ const STANDARD = {
   road: { obstacleSpacing: 600, roadLength: 6600 },
   watch: { strayEvery: 4 },
   lamp: { pathLength: 5400, oilBurnPerSecond: 0.1 },
+  gifts: { bumpEvery: 650 },
+  doves: { startInterval: 3.6, endInterval: 1.6 },
 };
 
 const CHANGE_PER_LEVEL = {
@@ -29,6 +31,8 @@ const CHANGE_PER_LEVEL = {
   road: { obstacleSpacing: -75, roadLength: 400 },
   watch: { strayEvery: -0.75 },
   lamp: { pathLength: 475, oilBurnPerSecond: 0.0175 },
+  gifts: { bumpEvery: -100 },
+  doves: { startInterval: -0.5, endInterval: -0.25 },
 };
 
 const QUICKER_WAIT_PER_EASIER_LEVEL = 1;

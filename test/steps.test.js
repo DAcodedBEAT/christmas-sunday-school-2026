@@ -29,7 +29,7 @@ test("on time, every quiz statement is kept", () => {
 });
 
 test("running late drops just enough quiz statements to finish inside 45 minutes", () => {
-  assert.equal(skippingQuizToFinishOnTime(steps, firstQuiz, 38.5 * MINUTE), firstQuiz + 1);
+  assert.equal(skippingQuizToFinishOnTime(steps, firstQuiz, 39.5 * MINUTE), firstQuiz + 1);
   assert.equal(skippingQuizToFinishOnTime(steps, firstQuiz, 44 * MINUTE), finaleIndex);
 });
 

@@ -177,3 +177,11 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - A survey of party-game mechanics informed the designs and is the source of the remaining proposals (a three-round stillness game for the angel's visit, a balancing game for the Magi, a "two doves" game for the temple).
 - `npm run serve` now runs a no-cache server, so the browser never shows a stale page.
 - Checked: 63 rule tests across the five games; each played in Chrome inside the real game with no console errors; 236 tests, lint, format and fallow pass. Not checked: real controllers, balance with real children.
+
+### All eight beats have a real minigame
+
+- Stay calm (the angel's visit): three rounds of holding still, each scored separately, while the room is allowed to whisper, then cheer.
+- Gifts on the road (the Magi): balance gold, frankincense and myrrh on a camel through three stretches of road with bumps and wind, to a house.
+- Two doves (Simeon and Anna at the temple, which had no game): press only for the family with a baby and two doves as groups pass the temple gate; decoys get closer to the real family as the game speeds up.
+- With eight games the plan came to 46.7 minutes, so the duel slot is now 135 s (the longest game needs about 120 s with rules, countdown and cheering) and the closing slot 4.5 minutes. The plan is 44.2 minutes and a test enforces it.
+- Checked: rule tests for each game (266 tests in all); Gifts on the road ran its full 55 seconds in the real game to a result; Two doves was seen mid-game in the real game. Not checked: Two doves to its final result in the real game, real controllers, balance with real children.

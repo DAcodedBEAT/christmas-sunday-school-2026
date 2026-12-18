@@ -1,0 +1,211 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createDoves } from "../../src/games/doves.js";
+import { BOTH, NONE } from "../../src/scoring.js";
+
+const FRAME = 1 / 64;
+const LOCK_SECONDS = 1.5;
+const SEEDS = [1, 2, 3, 4, 5];
+
+const idle = { pressed: false, action: false, x: 0, energy: 0 };
+const down = { ...idle, pressed: true, action: true };
+
+function seeded(seed) {
+  let state = seed;
+  return () => {
+    state = (state * 16807) % 2147483647;
+    return state / 2147483647;
+  };
+}
+
+function step(game, inputs) {
+  game.update(inputs, FRAME);
+}
+
+function runUntil(game, isReady, inputs = [idle, idle]) {
+  let frames = 0;
+  while (!isReady(game) && game.winner() === null) {
+    step(game, inputs);
+    frames += 1;
+  }
+  return frames * FRAME;
+}
+
+function waitFor(game, kind) {
+  runUntil(game, (current) => current.inGateway() !== kind);
+  runUntil(game, (current) => current.inGateway() === kind);
+}
+
+function tap(game, inputs) {
+  step(game, inputs);
+  step(game, [idle, idle]);
+}
+
+function onTheRightFamily(now, previous) {
+  return now === "family" && previous !== "family" ? down : idle;
+}
+
+function onEveryArrival(now, previous) {
+  return now !== null && now !== previous ? down : idle;
+}
+
+function play(game, choosers) {
+  let previous = null;
+  let time = 0;
+  while (game.winner() === null) {
+    const now = game.inGateway();
+    game.update(
+      choosers.map((choose) => choose(now, previous)),
+      FRAME,
+    );
+    previous = now;
+    time += FRAME;
+  }
+  return time;
+}
+
+function never() {
+  return idle;
+}
+
+function arrivals(game) {
+  const times = [];
+  let previous = null;
+  let time = 0;
+  while (game.winner() === null) {
+    step(game, [idle, idle]);
+    time += FRAME;
+    const now = game.inGateway();
+    if (now !== null && now !== previous) times.push({ time, kind: now });
+    previous = now;
+  }
+  return times;
+}
+
+test("a press on the right family scores for the first presser only", () => {
+  const game = createDoves({ random: seeded(1) });
+  waitFor(game, "family");
+  tap(game, [down, idle]);
+  step(game, [idle, down]);
+  assert.deepEqual(game.scores(), [1, 0]);
+});
+
+test("presses on the same frame both score", () => {
+  const game = createDoves({ random: seeded(2) });
+  waitFor(game, "family");
+  tap(game, [down, down]);
+  assert.deepEqual(game.scores(), [1, 1]);
+});
+
+test("a press on a decoy costs a point, never below zero", () => {
+  const game = createDoves({ random: seeded(3) });
+  waitFor(game, "family");
+  tap(game, [down, idle]);
+  runUntil(game, (current) => !["family", null].includes(current.inGateway()));
+  tap(game, [down, down]);
+  assert.deepEqual(game.scores(), [0, 0]);
+});
+
+test("a press on an empty gate locks the player out, so the family then scores nothing", () => {
+  const firstFamily = arrivals(createDoves({ random: seeded(4) })).find(
+    ({ kind }) => kind === "family",
+  );
+  const game = createDoves({ random: seeded(4) });
+  runUntil(game, (current) => current.inGateway() === null);
+  const emptyGateAt = firstFamily.time - LOCK_SECONDS / 2;
+  let time = 0;
+  while (time < emptyGateAt) {
+    step(game, [idle, idle]);
+    time += FRAME;
+  }
+  assert.equal(game.inGateway(), null);
+  tap(game, [down, idle]);
+  waitFor(game, "family");
+  tap(game, [down, idle]);
+  step(game, [idle, down]);
+  assert.deepEqual(game.scores(), [0, 1]);
+});
+
+test("a button held from before does not count", () => {
+  const game = createDoves({ random: seeded(1) });
+  runUntil(game, (current) => current.inGateway() === "family", [down, idle]);
+  step(game, [down, idle]);
+  assert.deepEqual(game.scores(), [0, 0]);
+  step(game, [idle, idle]);
+  step(game, [down, idle]);
+  assert.deepEqual(game.scores(), [1, 0]);
+});
+
+test("the right family comes through exactly as many times as asked", () => {
+  SEEDS.forEach((seed) => {
+    [6, 4, 9].forEach((families) => {
+      const game = createDoves({ families, random: seeded(seed) });
+      const seen = arrivals(game).filter(({ kind }) => kind === "family");
+      assert.equal(seen.length, families, `seed ${seed}, ${families} families`);
+    });
+  });
+});
+
+test("the groups come faster as the game goes on", () => {
+  SEEDS.forEach((seed) => {
+    const times = arrivals(createDoves({ random: seeded(seed) })).map(({ time }) => time);
+    const gaps = times.slice(1).map((time, index) => time - times[index]);
+    const third = Math.floor(gaps.length / 3);
+    const average = (list) => list.reduce((total, gap) => total + gap, 0) / list.length;
+    const early = average(gaps.slice(0, third));
+    const late = average(gaps.slice(-third));
+    assert.ok(late < 0.6 * early, `${early} then ${late}`);
+  });
+});
+
+test("early groups are easy to tell apart and near misses come later", () => {
+  SEEDS.forEach((seed) => {
+    const seen = arrivals(createDoves({ random: seeded(seed) }));
+    const nearMiss = ({ kind }) => kind === "oneDove" || kind === "noBaby";
+    assert.ok(!seen.slice(0, 4).some(nearMiss));
+    assert.ok(seen.slice(-6).some(nearMiss));
+  });
+});
+
+test("a perfect player beats one who presses on everything", () => {
+  SEEDS.forEach((seed) => {
+    const game = createDoves({ random: seeded(seed) });
+    play(game, [onEveryArrival, onTheRightFamily]);
+    const [eager, perfect] = game.scores();
+    assert.equal(perfect, 6);
+    assert.ok(eager < perfect, `${eager} vs ${perfect}`);
+    assert.equal(game.winner(), 1);
+  });
+});
+
+test("equal scores are a shared win and no scores are no winner", () => {
+  const shared = createDoves({ random: seeded(2) });
+  play(shared, [onTheRightFamily, onTheRightFamily]);
+  assert.deepEqual(shared.scores(), [6, 6]);
+  assert.equal(shared.winner(), BOTH);
+  const empty = createDoves({ random: seeded(2) });
+  play(empty, [never, never]);
+  assert.equal(empty.winner(), NONE);
+});
+
+test("update does nothing after a result", () => {
+  const game = createDoves({ seconds: 20, random: seeded(1) });
+  play(game, [onTheRightFamily, never]);
+  const result = game.winner();
+  const scores = game.scores();
+  for (let frame = 0; frame < 600; frame += 1) tap(game, [down, down]);
+  assert.equal(game.winner(), result);
+  assert.deepEqual(game.scores(), scores);
+});
+
+test("a game with no input ends by its longest time", () => {
+  [{}, { seconds: 30 }, { families: 3, startInterval: 5, endInterval: 2 }].forEach((settings) => {
+    const game = createDoves({ random: seeded(1), ...settings });
+    const ran = play(game, [never, never]);
+    assert.ok(ran <= game.longestSeconds + FRAME, `${ran} > ${game.longestSeconds}`);
+  });
+  const perfect = createDoves({ random: seeded(3) });
+  const ran = play(perfect, [onTheRightFamily, never]);
+  assert.ok(ran <= perfect.longestSeconds + FRAME, `${ran} > ${perfect.longestSeconds}`);
+  assert.ok(createDoves().longestSeconds >= 45 && createDoves().longestSeconds <= 60);
+});

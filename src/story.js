@@ -115,7 +115,12 @@ export const beats = [
       reference: "Luke 2:30-32",
     },
     roomLine: "My eyes have seen your salvation!",
-    game: null,
+    game: {
+      type: "doves",
+      name: "Two doves",
+      howTo: "Press only when the family with a baby and two doves reaches the gate.",
+      settings: {},
+    },
   },
   {
     id: "magi",
@@ -130,10 +135,10 @@ export const beats = [
     },
     roomLine: "They were overjoyed!",
     game: {
-      type: "steer",
-      name: "Follow the star",
-      howTo: "Tilt or steer left and right. Stay under the star!",
-      settings: { seconds: 20, traveller: "camel", goal: "house" },
+      type: "gifts",
+      name: "Gifts on the road",
+      howTo: "Keep the gifts balanced on the camel all the way to the house.",
+      settings: {},
     },
   },
   {

@@ -1,4 +1,4 @@
-const PLANNED_SECONDS = { title: 180, story: 90, duel: 150, quiz: 50, finale: 300 };
+const PLANNED_SECONDS = { title: 180, story: 90, duel: 135, quiz: 50, finale: 270 };
 
 export function plannedSeconds(step) {
   return PLANNED_SECONDS[step.kind];

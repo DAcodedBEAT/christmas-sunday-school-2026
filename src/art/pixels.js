@@ -2,10 +2,12 @@ import { cellAt, createGrid, flipped, forEachCell, mapCells, setCell } from "./g
 import { LEGEND, unlit } from "./palette.js";
 import { ANIMALS } from "./sprites/animals.js";
 import { CRADLE } from "./sprites/cradle.js";
+import { GIFTS } from "./sprites/gifts.js";
 import { ICONS } from "./sprites/icons.js";
 import { JOURNEY } from "./sprites/journey.js";
 import { PEOPLE } from "./sprites/people.js";
 import { SYMBOLS } from "./sprites/symbols.js";
+import { TEMPLE } from "./sprites/temple.js";
 import { THINGS } from "./sprites/things.js";
 import { WATCH } from "./sprites/watch.js";
 
@@ -27,6 +29,8 @@ const DRAWINGS = {
   ...CRADLE,
   ...WATCH,
   ...JOURNEY,
+  ...GIFTS,
+  ...TEMPLE,
 };
 
 const VARIANTS = {

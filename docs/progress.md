@@ -115,3 +115,10 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - The host guide lists the fallback order for the day.
 - `.nojekyll` added; all paths are relative, so the folder can be served from GitHub Pages as it is.
 - Checked: unit tests with simulated controllers for seating, steering, tapping and unplugging. Not checked: a real controller.
+
+### Chiptune carols
+
+- Ten public-domain carol melodies, transcribed from scores, with a simple bass, synthesized in the browser (square-wave melody, triangle-wave bass). No audio files and no lyrics.
+- Each stage of the story plays a carol on its subject; the mapping and the reason for each are in the host guide. The music is quiet under reading and fuller during a game. Backslash turns it on or off.
+- Left out: "Gabriel's Message", because no reliable score could be fetched; the annunciation uses "O Come, O Come, Emmanuel".
+- Checked: unit tests for pitch, bar lengths, looping, the stage mapping and the level changes; in Chrome the finale schedules the opening notes of "Joy to the World" (D5, C#5, B4, A4, G4, F#4) and the audio clock advances. Not checked: how it sounds to a person, and note-for-note accuracy of every tune by ear.

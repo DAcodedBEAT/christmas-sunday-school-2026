@@ -30,6 +30,7 @@ Host keys (for you):
 | =                    | Full screen on or off.                                                             |
 | - (minus)            | Connect one Joy-Con. Press once per controller.                                    |
 | ` (backtick)         | Show or hide the live controller readout, for testing.                             |
+| \\ (backslash)       | Music on or off.                                                                   |
 | [ then ]             | Calibrate Joy-Cons: `[` while held level, `]` while tilted right.                  |
 
 Player keys (for the two players):
@@ -96,6 +97,26 @@ Notes:
 - The infant does not play. The infant can shake jingle bells during the room lines.
 - Beat 8 is a team game. Both players win or lose together.
 - When picking players, check who has not played yet and choose them next.
+
+## Music
+
+Each part of the story has its own carol, played as a quiet chiptune. It stays soft while people read and comes up during a game. Press backslash (\\) to turn it off or on.
+
+| Part                     | Carol                        | Why it fits                     |
+| ------------------------ | ---------------------------- | ------------------------------- |
+| Title                    | O Come, All Ye Faithful      | an invitation to come and see   |
+| An angel visits Mary     | O Come, O Come, Emmanuel     | the promised child is announced |
+| Joseph's dream           | O Come, O Come, Emmanuel     | the dream names him Immanuel    |
+| The road to Bethlehem    | O Little Town of Bethlehem   | the road to Bethlehem           |
+| Jesus is born            | Away in a Manger             | the baby laid in a manger       |
+| Shepherds and the angels | Angels We Have Heard on High | angels and shepherds            |
+| Simeon and Anna          | Silent Night                 | a quiet moment of wonder        |
+| The Magi follow the star | We Three Kings               | the Magi follow the star        |
+| Escape to Egypt          | God Rest Ye Merry, Gentlemen | kept safe on the night escape   |
+| Quiz                     | Hark! The Herald Angels Sing | the angels' news retold         |
+| Closing                  | Joy to the World             | joy that the Saviour has come   |
+
+All eleven melodies are public domain and are played by the game itself; there are no recordings.
 
 ## Quiz
 

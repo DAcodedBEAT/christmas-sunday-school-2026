@@ -9,6 +9,7 @@ import { questions } from "./quiz.js";
 import { drawScenery } from "./scenery.js";
 import { BOTH, winnersOf } from "./scoring.js";
 import { createSession } from "./session.js";
+import { createSoundtrack } from "./soundtrack.js";
 import { createSky } from "./sky.js";
 import { SOUNDS } from "./sound.js";
 import { PLAYER_COLORS, STAGE, drawLanes, drawPlayerLabels } from "./stage.js";
@@ -43,6 +44,7 @@ const views = createViews(document);
 const keyboard = createKeyboardInput(window);
 const joyCons = createJoyConInput();
 const gamepads = createGamepadInput();
+const soundtrack = createSoundtrack();
 const ctx = canvasContext("#stage");
 const skyCtx = canvasContext("#sky");
 const effectsCtx = canvasContext("#effects");
@@ -121,6 +123,12 @@ function render() {
   views.showPath(beats, litStops(now), now.step.beatIndex);
   views.showEarnedStars(now.starOwners);
   startClockAfterTitle(now);
+  soundtrack.follow(now);
+}
+
+function toggleMusic() {
+  soundtrack.toggleMuted();
+  soundtrack.follow(session.snapshot());
 }
 
 function toggleFullScreen() {
@@ -143,6 +151,7 @@ const HOST_KEYS = {
   BracketLeft: joyCons.captureLevel,
   BracketRight: joyCons.captureTiltedRight,
   Backquote: views.toggleInputReadout,
+  Backslash: toggleMusic,
 };
 
 window.addEventListener("keydown", (event) => {

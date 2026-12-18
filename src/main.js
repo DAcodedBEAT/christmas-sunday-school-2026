@@ -128,6 +128,11 @@ function restartSession() {
   paceClock.reset();
   views.clearClock();
 }
+function skipOneCardByHand() {
+  const fromIndex = session.snapshot().stepIndex;
+  session.skip();
+  paceClock.movedOffPlan(fromIndex, Math.min(fromIndex + 1, session.snapshot().stepIndex));
+}
 function movedByHand(move) {
   return (...where) => {
     const fromIndex = session.snapshot().stepIndex;
@@ -261,7 +266,7 @@ listenToHost({
     awardBlue: () => session.awardByHand(1),
     awardBoth: () => session.awardByHand(BOTH),
     replay: session.replay,
-    skip: movedByHand(session.skip),
+    skip: skipOneCardByHand,
     toggleFullScreen,
     connectJoyCon: joyCons.connect,
     calibrateLevel: joyCons.captureLevel,

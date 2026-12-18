@@ -291,7 +291,7 @@ export function createSession({
   return {
     advance,
     back: () => goTo(stepIndex - 1),
-    skip: () => goTo(stepIndex + 1),
+    skip: goToNextStep,
     jumpTo: goTo,
     restart,
     failGame: () => failGame(CRASHED),

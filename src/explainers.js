@@ -1,5 +1,7 @@
 export const DIFFICULTY_NAMES = { 1: "Easy", 2: "Medium", 3: "Tricky" };
 
+export const WHOLE_ROOM_WORDS = "Whole room, no controllers";
+
 export const explainers = {
   gabriel: {
     difficulty: 1,
@@ -162,6 +164,18 @@ export const explainers = {
         mixed: "Press only for the family with a baby and two doves.",
       },
       "A wrong press makes you wait. Most points wins.",
+    ],
+  },
+  statues: {
+    wholeRoom: true,
+    fromTheStory:
+      "Shepherds watched their flocks at night. The glory of the Lord shone around them, and they were terrified. Then they hurried off and found Mary, Joseph and the baby.",
+    reference: "Luke 2:8-9, 15-16",
+    whyThisGame: "Creep like the shepherds. When the light shines, freeze!",
+    steps: [
+      "The host is Bethlehem. Everyone starts at the far side.",
+      "Creep forward in the dark. Freeze in the light!",
+      "Caught moving? Back to the start. First to Bethlehem wins.",
     ],
   },
 };

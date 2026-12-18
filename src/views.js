@@ -1,6 +1,7 @@
 import { stepsFor } from "./controls.js";
 import { spriteElement } from "./art/raster.js";
-import { DIFFICULTY_NAMES, explainers } from "./explainers.js";
+import { DIFFICULTY_NAMES, WHOLE_ROOM_WORDS, explainers } from "./explainers.js";
+import { scoreboardSummary } from "./scoreboard.js";
 import { BOTH, NONE } from "./scoring.js";
 import { CRASHED, OVERRAN } from "./session.js";
 import { PLAYER_COLORS, PLAYER_NAMES } from "./stage.js";
@@ -22,6 +23,16 @@ const TIE_IN_LABEL = "From the story";
 const HOW_TO_LABEL = "How to play";
 const EASIER_WORDS = "easier games";
 const HARDER_WORDS = "harder games";
+const SCOREBOARD_KICKER = "The whole night";
+const START_ROUND_WORDS = "Press Space to start the round";
+const MEDALLION_FOR_TONE = {
+  gold: "medallionGold",
+  blue: "medallionBlue",
+  both: "medallionShared",
+  none: "medallionEmpty",
+};
+const SEAT_TONES = ["gold", "blue"];
+const TONE_FOR_LEADER = { 0: "gold", 1: "blue", [BOTH]: "both", [NONE]: "none" };
 const TONE_FOR_RESULT = { 0: "gold", 1: "blue", [BOTH]: "both", [NONE]: "none" };
 const VERDICTS = {
   true: { sprite: "check", className: "in-the-bible", words: "In the Bible" },
@@ -150,15 +161,34 @@ function difficultyRating({ difficulty, bestFor }) {
   return rating;
 }
 
+function explainerSection(explainer, steps) {
+  return section("explainer", [storyTieIn(explainer), numberedSteps(steps)]);
+}
+
 function howToCard({ beat, controlModes }) {
   const explainer = explainers[beat.id];
   return [
     section("game-title", [element("h2", "headline", beat.game.name), difficultyRating(explainer)]),
-    section("explainer", [storyTieIn(explainer), numberedSteps(stepsFor(explainer, controlModes))]),
+    explainerSection(explainer, stepsFor(explainer, controlModes)),
     section("ready", [
       controlsHint(controlModes),
       element("p", "prompt call-to-action", "Press Space when both players are ready"),
     ]),
+  ];
+}
+
+function wholeRoomNote() {
+  const note = element("p", "difficulty");
+  note.append(element("span", "difficulty-name", WHOLE_ROOM_WORDS));
+  return note;
+}
+
+function bonusCard({ beat }) {
+  const explainer = explainers[beat.bonus.id];
+  return [
+    section("game-title", [element("h2", "headline", beat.bonus.name), wholeRoomNote()]),
+    explainerSection(explainer, explainer.steps),
+    section("ready", [element("p", "prompt call-to-action", START_ROUND_WORDS)]),
   ];
 }
 
@@ -195,11 +225,45 @@ function finaleCard({ finale, notice, starCount }) {
   ];
 }
 
+function scoreboardGame(game, tone, order) {
+  const entry = element("li", `scoreboard-game ${tone}`);
+  entry.style.setProperty("--order", order);
+  entry.append(
+    spriteElement(MEDALLION_FOR_TONE[tone], "scoreboard-medallion"),
+    element("span", "scoreboard-game-name", game.name),
+  );
+  return entry;
+}
+
+function seatTotalsLine(seatTotals) {
+  const line = element("p", "scoreboard-totals");
+  seatTotals.forEach((words, seat) => {
+    if (seat > 0) line.append(", ");
+    line.append(element("span", SEAT_TONES[seat], words));
+  });
+  return line;
+}
+
+function scoreboardCard({ games, beatResults }) {
+  const { tones, seatTotals, leader, crowning, together } = scoreboardSummary(beatResults);
+  const medallions = element("ol", "scoreboard-games");
+  medallions.append(...games.map((game, order) => scoreboardGame(game, tones[order], order)));
+  return [
+    element("p", "place", SCOREBOARD_KICKER),
+    element("h1", `headline ${TONE_FOR_LEADER[leader]}`, crowning),
+    medallions,
+    seatTotalsLine(seatTotals),
+    element("p", "room-line", together),
+  ];
+}
+
 const CARDS = {
   title: titleCard,
   story: storyCard,
   duel: howToCard,
+  bonus: bonusCard,
   quiz: quizCard,
+  scoreboard: scoreboardCard,
   finale: finaleCard,
 };
 
@@ -220,7 +284,11 @@ function resultMessage(result) {
   return `${PLAYER_NAMES[result]} wins a star!`;
 }
 
+const NO_BANNER = () => null;
+
 const BANNER_FOR_PHASE = {
+  round: NO_BANNER,
+  roundOver: NO_BANNER,
   countdown: ({ countdownShown }) => ({ kind: "countdown", text: String(countdownShown) }),
   playing: () => ({ kind: "go", text: GO_WORDS }),
   result: ({ result, problem }) => ({
@@ -299,9 +367,11 @@ export function createViews(root) {
   }
 
   function showPlay(now) {
-    const { kind, text, tone = "" } = BANNER_FOR_PHASE[now.phase](now);
     frame.dataset.mode = "play";
     shownStep = null;
+    const shown = BANNER_FOR_PHASE[now.phase](now);
+    if (!shown) return clearBanner();
+    const { kind, text, tone = "" } = shown;
     if (banner.dataset.kind === kind && banner.textContent === text) return;
     banner.dataset.kind = kind;
     banner.dataset.tone = tone;

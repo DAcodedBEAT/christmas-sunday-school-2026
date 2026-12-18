@@ -21,7 +21,7 @@ export const HOST_KEYS = {
 export const SHIFTED_HOST_KEYS = { KeyV: "toggleWindowDepth" };
 
 export const DEBUG_PANEL_KEYS = ["ArrowUp", "ArrowDown", "Enter"];
-const PHASES_A_CLICK_LEAVES_ALONE = ["countdown", "playing"];
+const PHASES_A_CLICK_LEAVES_ALONE = ["countdown", "playing", "round"];
 
 export function hostActionFor(code, { debugOpen, shiftKey = false }) {
   if (debugOpen && DEBUG_PANEL_KEYS.includes(code)) return null;

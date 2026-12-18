@@ -18,7 +18,9 @@ const LABEL_FOR_STEP = {
   title: () => "Title",
   story: ({ beat, beatIndex }) => `Story ${beatIndex + 1}: ${beat.title}`,
   duel: ({ beat, beatIndex }) => `Game ${beatIndex + 1}: ${beat.game.name}`,
+  bonus: ({ beat }) => `Bonus: ${beat.bonus.name}`,
   quiz: ({ question, number }) => `Quiz ${number}: ${question.statement}`,
+  scoreboard: () => "Scoreboard",
   finale: () => "Closing",
 };
 

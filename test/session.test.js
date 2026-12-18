@@ -323,3 +323,118 @@ test("restarting goes back to the title and clears every star", () => {
   session.restart();
   assert.deepEqual([session.snapshot().stepIndex, session.snapshot().starOwners], [0, []]);
 });
+
+const showSteps = [
+  { kind: "title" },
+  { kind: "duel", beat: { game: { type: "fake" } } },
+  { kind: "bonus", beat: { bonus: { id: "statues" } } },
+  { kind: "duel", beat: { game: { type: "fake" } } },
+  { kind: "duel", beat: { game: { type: "fake" } } },
+  { kind: "scoreboard" },
+  { kind: "finale" },
+];
+
+function roundThatEndsAfter(seconds) {
+  let elapsed = 0;
+  return {
+    update: (inputs, dt) => (elapsed += dt),
+    winner: () => (elapsed >= seconds ? NONE : null),
+    longestSeconds: seconds,
+  };
+}
+
+function showSession(extras = {}) {
+  const cues = [];
+  const session = createSession({
+    steps: showSteps,
+    createGame: () => ({ update: () => {}, winner: () => null }),
+    createBonus: () => roundThatEndsAfter(5),
+    notify: (cue) => cues.push(cue),
+    ...extras,
+  });
+  return { session, cues };
+}
+
+test("the snapshot lists each game's result in story order, unplayed ones undefined", () => {
+  const { session } = showSession();
+  assert.deepEqual(session.snapshot().beatResults, [undefined, undefined, undefined]);
+  session.jumpTo(1);
+  session.awardByHand(0);
+  session.jumpTo(4);
+  session.awardByHand(BOTH);
+  assert.deepEqual(session.snapshot().beatResults, [0, undefined, BOTH]);
+});
+
+test("a bonus round explains itself, plays with no countdown, and ends without a star", () => {
+  const { session } = showSession();
+  session.jumpTo(2);
+  assert.equal(session.snapshot().phase, "howTo");
+  session.advance();
+  assert.equal(session.snapshot().phase, "round");
+  session.tick(3, []);
+  assert.equal(session.snapshot().phase, "round");
+  session.tick(3, []);
+  assert.equal(session.snapshot().phase, "roundOver");
+  assert.deepEqual(session.snapshot().starOwners, []);
+  assert.deepEqual(session.snapshot().beatResults, [undefined, undefined, undefined]);
+  session.advance();
+  assert.equal(session.snapshot().stepIndex, 3);
+});
+
+test("the host can end a bonus round at any time with Space or skip it with 0", () => {
+  const { session } = showSession();
+  session.jumpTo(2);
+  session.advance();
+  session.advance();
+  assert.equal(session.snapshot().stepIndex, 3);
+  session.jumpTo(2);
+  session.skip();
+  assert.equal(session.snapshot().stepIndex, 3);
+});
+
+test("a bonus round cannot be awarded or replayed", () => {
+  const { session } = showSession();
+  session.jumpTo(2);
+  session.advance();
+  session.awardByHand(0);
+  session.replay();
+  assert.equal(session.snapshot().phase, "round");
+  assert.deepEqual(session.snapshot().starOwners, []);
+});
+
+test("a bonus round that breaks is reported and the session moves past it", () => {
+  const reported = [];
+  const { session } = showSession({
+    createBonus: () => ({
+      update: () => {
+        throw new Error("broken round");
+      },
+      winner: () => null,
+    }),
+    reportGameError: (error) => reported.push(error.message),
+  });
+  session.jumpTo(2);
+  session.advance();
+  session.tick(0.016, []);
+  assert.equal(session.snapshot().phase, "roundOver");
+  assert.deepEqual(reported, ["broken round"]);
+});
+
+test("a bonus round that cannot be made is passed over", () => {
+  const { session } = showSession({
+    createBonus: () => {
+      throw new Error("no round");
+    },
+  });
+  session.jumpTo(2);
+  session.advance();
+  assert.equal(session.snapshot().stepIndex, 3);
+});
+
+test("the scoreboard is a card the host moves on from to the closing", () => {
+  const { session } = showSession();
+  session.jumpTo(5);
+  assert.equal(session.snapshot().phase, null);
+  session.advance();
+  assert.equal(session.snapshot().step.kind, "finale");
+});

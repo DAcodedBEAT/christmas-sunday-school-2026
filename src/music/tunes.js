@@ -122,6 +122,7 @@ export const MOMENT_TUNES = {
   magi: { tune: "we-three-kings", fits: "the Magi follow the star" },
   egypt: { tune: "god-rest-ye-merry-gentlemen", fits: "kept safe on the night escape" },
   quiz: { tune: "hark-the-herald-angels-sing", fits: "the angels' news retold" },
+  scoreboard: { tune: "joy-to-the-world", fits: "the whole room celebrates together" },
   finale: { tune: "joy-to-the-world", fits: "joy that the Saviour has come" },
 };
 

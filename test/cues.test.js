@@ -36,6 +36,13 @@ test("the finale plays once on arrival", () => {
   assert.equal(soundForMoment("changed", finale, finale), null);
 });
 
+test("the scoreboard plays the win cue once on arrival", () => {
+  const quiz = { kind: "quiz", phase: "reveal", litCount: 8 };
+  const scoreboard = { kind: "scoreboard", phase: null, litCount: 8 };
+  assert.equal(soundForMoment("changed", quiz, scoreboard), "win");
+  assert.equal(soundForMoment("changed", scoreboard, scoreboard), null);
+});
+
 test("a moment is the card kind, phase and lit stops", () => {
   const snapshot = { step: { kind: "duel" }, phase: "howTo" };
   assert.deepEqual(momentOf(snapshot, 3), { kind: "duel", phase: "howTo", litCount: 3 });

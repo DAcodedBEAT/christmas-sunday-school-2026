@@ -16,6 +16,14 @@ test("the explainer card and the duel use the whole wall, with no window", () =>
   );
 });
 
+test("the bonus round and the scoreboard use the whole wall, with no window", () => {
+  const shepherds = beats.find((beat) => beat.id === "shepherds");
+  ["howTo", "round", "roundOver"].forEach((phase) =>
+    assert.equal(sceneShown({ step: { kind: "bonus", beat: shepherds }, phase }), null),
+  );
+  assert.equal(sceneShown({ step: { kind: "scoreboard" }, phase: null }), null);
+});
+
 test("a new window wipes in row by row and then stays whole", () => {
   assert.equal(rowsRevealed(0), 0);
   assert.ok(rowsRevealed(0.1) > 0);

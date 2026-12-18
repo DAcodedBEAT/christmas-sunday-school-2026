@@ -38,6 +38,10 @@ export const TROUBLES = [
     fix: "Press 0 to skip it, 9 to play it again, or 1, 2, 3 to award it by hand.",
   },
   { trouble: "“Everyone say” does not register", fix: "Press Space to move on." },
+  {
+    trouble: "No time for the bonus round",
+    fix: "Press 0 to skip it. It drops out by itself when running late.",
+  },
   { trouble: "A controller drops", fix: "Play on the keyboard: Gold A W D, Blue J I L." },
   { trouble: "The screen looks odd", fix: "Press Cmd+Shift+R to reload fully." },
   {

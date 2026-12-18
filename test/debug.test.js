@@ -26,7 +26,9 @@ test("the picker lists every step in order with plain labels", () => {
   assert.equal(entries[0].label, "Title");
   assert.equal(entries[1].label, `Story 1: ${beats[0].title}`);
   assert.equal(entries[2].label, `Game 1: ${beats[0].game.name}`);
-  assert.match(entries.at(-2).label, /^Quiz \d+: /);
+  assert.match(entries.at(-3).label, /^Quiz \d+: /);
+  assert.equal(entries.at(-2).label, "Scoreboard");
+  assert.ok(entries.some(({ label }) => label === "Bonus: Statues at night"));
   assert.equal(entries.at(-1).label, "Closing");
   assert.deepEqual(
     entries.map(({ index }) => index),

@@ -102,6 +102,7 @@ export const beats = [
       howTo: "Bring straying sheep back to the fold. When the light shines, be still.",
       settings: {},
     },
+    bonus: { id: "statues", name: "Statues at night" },
   },
   {
     id: "temple",

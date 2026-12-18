@@ -107,6 +107,15 @@ body {
   left: calc(var(--px) * 40);
 }
 
+[data-mode="play"][data-card="bonus"] #earned-stars {
+  display: none;
+}
+
+[data-mode="play"][data-card="bonus"] #clock {
+  padding: var(--px) calc(var(--px) * 2);
+  background: var(--lead);
+}
+
 .earned-star + .earned-star {
   margin-left: calc(var(--px) * -3);
 }
@@ -388,7 +397,9 @@ body {
   color: var(--sand);
 }
 
-[data-card="duel"] #card {
+[data-card="duel"] #card,
+[data-card="bonus"] #card,
+[data-card="scoreboard"] #card {
   left: calc(var(--px) * 6);
   gap: 1.8cqh;
 }
@@ -772,6 +783,59 @@ body {
   border: calc(var(--px) * 3) solid transparent;
   border-bottom-width: 0;
   border-top-color: var(--gold);
+}
+
+.headline.gold,
+.scoreboard-totals .gold {
+  color: var(--gold);
+}
+
+.headline.blue,
+.scoreboard-totals .blue {
+  color: var(--blue);
+}
+
+.scoreboard-games {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: calc(var(--px) * 3);
+  padding: 0;
+  list-style: none;
+}
+
+.scoreboard-game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--px) * 2);
+  text-align: center;
+  animation: stop-lights 0.6s steps(1) both;
+  animation-delay: calc(0.4s + var(--order) * 0.15s);
+}
+
+.scoreboard-medallion {
+  width: calc(var(--px) * 26);
+  background: var(--lead);
+}
+
+.scoreboard-game-name {
+  font-family: var(--display);
+  font-size: var(--label);
+  line-height: 0.9;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.scoreboard-game.none .scoreboard-game-name {
+  color: var(--stone);
+}
+
+.scoreboard-totals {
+  font-family: var(--display);
+  font-size: calc(var(--title) * 0.8);
+  line-height: 1;
+  color: var(--ink);
 }
 
 #readout {

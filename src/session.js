@@ -4,7 +4,7 @@ import { createShoutMeter } from "./shout.js";
 const COUNTDOWN_SECONDS = 3;
 const SECONDS_TO_ENJOY_A_GOOD_SHOUT = 1.2;
 const QUIET_ROOM = { level: 0, saidTheLine: false };
-const FIRST_PHASE = { story: "telling", duel: "howTo", quiz: "ask" };
+const FIRST_PHASE = { story: "telling", duel: "howTo", bonus: "howTo", quiz: "ask" };
 const SPARE_PLAY_SECONDS_BEFORE_GIVING_UP = 8;
 const SECONDS_BEFORE_SHOUT_WAIT_IS_LONG = 20;
 export const OVERRAN = "overran";
@@ -13,6 +13,7 @@ export const CRASHED = "crashed";
 export function createSession({
   steps,
   createGame,
+  createBonus = () => null,
   notify,
   chooseNextStep = (stepIndex) => stepIndex,
   adjustInputs = (inputs) => inputs,
@@ -30,12 +31,23 @@ export function createSession({
   let secondsWaitingForShout = 0;
   let roomLoudness = 0;
   const shout = createShoutMeter();
+  const duelStepIndexes = steps.flatMap((each, index) => (each.kind === "duel" ? [index] : []));
 
   const step = () => steps[stepIndex];
   const duelUndecided = () => step().kind === "duel" && phase !== "result";
   const gameUnderWay = () => phase === "countdown" || phase === "playing";
 
+  function bonusForStep() {
+    try {
+      return createBonus(step().beat.bonus);
+    } catch (error) {
+      reportGameError(error);
+      return null;
+    }
+  }
+
   function gameForStep() {
+    if (step().kind === "bonus") return bonusForStep();
     if (step().kind !== "duel") return null;
     try {
       return createGame(step().beat.game);
@@ -67,12 +79,24 @@ export function createSession({
     notify("go");
   }
 
+  function startRound() {
+    if (!game) return goToNextStep();
+    phase = "round";
+    notify("changed");
+  }
+
+  function finishRound() {
+    phase = "roundOver";
+    notify("changed");
+  }
+
   function revealAnswer() {
     phase = "reveal";
     notify("changed");
   }
 
   function failGame(problem) {
+    if (phase === "round") return finishRound();
     if (!gameUnderWay()) return;
     problems.set(stepIndex, problem);
     finishDuel(NONE);
@@ -96,9 +120,11 @@ export function createSession({
     goTo(chooseNextStep(stepIndex + 1));
   }
 
+  const START_FROM_HOW_TO = { duel: startCountdown, bonus: startRound };
+
   const ADVANCE_FROM_PHASE = {
     telling: cueTheRoom,
-    howTo: startCountdown,
+    howTo: () => START_FROM_HOW_TO[step().kind](),
     countdown: startPlaying,
     playing: () => {},
     ask: revealAnswer,
@@ -152,6 +178,16 @@ export function createSession({
     }
   }
 
+  function tickRound(dt, inputs) {
+    try {
+      game.update(inputs, dt);
+      if (game.winner() !== null) finishRound();
+    } catch (error) {
+      reportGameError(error);
+      finishRound();
+    }
+  }
+
   function tickShout(dt, inputs, room) {
     secondsWaitingForShout += dt;
     shout.hear(room.level, dt);
@@ -173,6 +209,7 @@ export function createSession({
     shouted: tickAfterShout,
     countdown: tickCountdown,
     playing: tickGame,
+    round: tickRound,
   };
 
   function tick(dt, inputs, room = QUIET_ROOM) {
@@ -193,6 +230,7 @@ export function createSession({
         phase === "shout" && secondsWaitingForShout >= SECONDS_BEFORE_SHOUT_WAIT_IS_LONG,
       shout: { filled: shout.filled(), loudness: roomLoudness },
       starOwners: [...results.values()].flatMap(winnersOf),
+      beatResults: duelStepIndexes.map((index) => results.get(index)),
     };
   }
 

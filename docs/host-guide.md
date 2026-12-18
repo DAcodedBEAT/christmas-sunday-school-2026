@@ -21,7 +21,7 @@ Run sheet for one 45-minute session. Keep this page open or printed.
 
 ### Pre-flight check
 
-Press P to open a one-screen check of every input: keyboard, Joy-Cons, other controllers, microphone, speech listening, sound and full screen. Each line shows OK, CHECK or MISSING and says in plain words what to do. Open it ten minutes before the children arrive. The game keeps running underneath, and the host keys (minus, `[`, `]`, `=`) still work, so connect and calibrate while you watch it. Inside it, press M to ask Chrome for the microphone and T to play a test chime. The last line says READY or NOT READY. Press P again to close it.
+Press P to open a one-screen check of every input: keyboard, Joy-Cons, other controllers, microphone, speech listening, sound and full screen. Each line shows OK, CHECK or MISSING and says in plain words what to do. Open it ten minutes before the children arrive. The game keeps running underneath, and the host keys (minus, `[`, `]`, `=`) still work, so connect and calibrate while you watch it. Inside it, press M to ask Chrome for the microphone, T to play a test chime and B to buzz each connected controller. The last line says READY or NOT READY. Press P again to close it.
 
 ### Rehearsal
 
@@ -34,27 +34,28 @@ Press P to open a one-screen check of every input: keyboard, Joy-Cons, other con
 
 Host keys (for you):
 
-| Key                  | What it does                                                                                                    |
-| -------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Space or Right arrow | Next step. Story card: cue the room, then move on. Game card: start the countdown. Quiz card: show the answer.  |
-| PageDown or Enter    | Next step, like Space. Most presenter remotes send PageDown.                                                    |
-| Click                | Next step, like Space, on story, game, result and quiz cards. Clicks do nothing during the countdown or a game. |
-| Space in countdown   | Start the game at once, without waiting for 3-2-1.                                                              |
-| Left arrow or PageUp | Back one card.                                                                                                  |
-| 1                    | Gold wins this game (you decide).                                                                               |
-| 2                    | Blue wins this game (you decide).                                                                               |
-| 3                    | Both players win this game (you decide).                                                                        |
-| 9                    | Replay this game from the start.                                                                                |
-| 0                    | Skip to the next card. Works on any card, including story cards.                                                |
-| =                    | Full screen on or off.                                                                                          |
-| - (minus)            | Connect one Joy-Con. Press once per controller.                                                                 |
-| [ then ]             | Calibrate Joy-Cons: `[` while held level, `]` while tilted right.                                               |
-| P                    | Pre-flight check on or off. Inside it: M asks for the microphone, T plays a test chime.                         |
-| ` (backtick)         | Show or hide the live readout: controllers, and the room level, microphone and speech. For testing.             |
-| \\ (backslash)       | Music on or off.                                                                                                |
-| H                    | Help screen on or off: every key, and what to do if something goes wrong.                                       |
-| Shift+V              | 3D windows on or off. Switch them off if the story windows look wrong or the screen is slow.                    |
-| Shift+D              | Debug panel on or off (needs Shift, because D is a player key). Inside it, see "If you get stuck".              |
+| Key                  | What it does                                                                                                                     |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Space or Right arrow | Next step. Story card: cue the room, then move on. Game card: start the countdown. Quiz card: show the answer.                   |
+| PageDown or Enter    | Next step, like Space. Most presenter remotes send PageDown.                                                                     |
+| Click                | Next step, like Space, on story, game, result and quiz cards. Clicks do nothing during the countdown, a game or the bonus round. |
+| Space in countdown   | Start the game at once, without waiting for 3-2-1.                                                                               |
+| Left arrow or PageUp | Back one card.                                                                                                                   |
+| 1                    | Gold wins this game (you decide).                                                                                                |
+| 2                    | Blue wins this game (you decide).                                                                                                |
+| 3                    | Both players win this game (you decide).                                                                                         |
+| 9                    | Replay this game from the start.                                                                                                 |
+| 0                    | Skip to the next card. Works on any card, including story cards.                                                                 |
+| =                    | Full screen on or off.                                                                                                           |
+| - (minus)            | Connect one Joy-Con. Press once per controller.                                                                                  |
+| [ then ]             | Calibrate Joy-Cons: `[` while held level, `]` while tilted right.                                                                |
+| P                    | Pre-flight check on or off. Inside it: M asks for the microphone, T plays a test chime.                                          |
+| B in pre-flight      | Buzz every connected controller once, to check rumble. Each controller should buzz.                                              |
+| ` (backtick)         | Show or hide the live readout: controllers, and the room level, microphone and speech. For testing.                              |
+| \\ (backslash)       | Music on or off.                                                                                                                 |
+| H                    | Help screen on or off: every key, and what to do if something goes wrong.                                                        |
+| Shift+V              | 3D windows on or off. Switch them off if the story windows look wrong or the screen is slow.                                     |
+| Shift+D              | Debug panel on or off (needs Shift, because D is a player key). Inside it, see "If you get stuck".                               |
 
 Player keys (for the two players):
 
@@ -149,6 +150,26 @@ Notes:
 - The infant does not play. The infant can shake jingle bells during the room lines.
 - When picking players, check who has not played yet and choose them next.
 
+## Bonus round: Statues at night
+
+After Night watch, before the temple story, there is one bonus round for the whole room. Nobody uses a controller or a key, so it works in any setup. Its card shows "Whole room, no controllers" instead of a difficulty. It ties in with Luke 2:8-9 and 2:15-16: the shepherds kept watch at night, were terrified when the glory of the Lord shone around them, and then hurried off to find Mary, Joseph and the baby.
+
+How to run it:
+
+1. Read the card aloud. Stand at the far side of the room: you are Bethlehem. Everyone else lines up at the other side.
+2. Press Space to start. The round lasts 55 seconds. There is no countdown.
+3. When the screen is dark and says "Creep...", everyone creeps towards you.
+4. The sky brightens in steps for a moment, then the light floods the screen with "FREEZE!" and a soft chime. Everyone freezes like a statue.
+5. Anyone you see moving in the light goes back to the start. The dark gets shorter as the round goes on.
+6. The first person to reach you wins. Say who. The game keeps no score for this round: there is no star and it is not on the scoreboard.
+7. The screen ends with "Well done, shepherds!". Press Space to go on.
+
+To skip it, press 0 or Space at any time. When the session is running late, the game drops the bonus round by itself (before any quiz statement). The path stays on the shepherds' stop during the round.
+
+## Scoreboard
+
+After the last quiz statement comes the scoreboard, before the closing card. It shows a medallion for each game in story order, coloured by its result: gold, blue, half and half for a shared star, or plain for no star or a skipped game. Below are the stars per colour ("Gold 4 stars, Blue 3 stars"), a line for the leading colour ("Gold takes the night!", or a shared line on a tie), and the line for everyone: "Together you lit 7 stars and finished the whole story." Gold and Blue are seats, not people, so cheer for the colours and for the room. Press Space to go on to the closing card.
+
 ## Music
 
 Each part of the story has its own carol, played as a quiet chiptune. It stays soft while people read and comes up during the countdown and the game. Press backslash (\\) to turn it off or on.
@@ -165,6 +186,7 @@ Each part of the story has its own carol, played as a quiet chiptune. It stays s
 | The Magi follow the star | We Three Kings               | the Magi follow the star        |
 | Escape to Egypt          | God Rest Ye Merry, Gentlemen | kept safe on the night escape   |
 | Quiz                     | Hark! The Herald Angels Sing | the angels' news retold         |
+| Scoreboard               | Joy to the World             | the whole room celebrates       |
 | Closing                  | Joy to the World             | joy that the Saviour has come   |
 
 All ten melodies are public domain and are played by the game itself; there are no recordings. Open the page with `?sound=off` to silence everything.
@@ -178,22 +200,24 @@ All ten melodies are public domain and are played by the game itself; there are 
 
 ## Timing
 
-The measured estimate is about 39 minutes. It uses generous allowances for rules, reading, picking players and cheering. It has not been tried with a real group.
+The measured estimate was about 39 minutes before the bonus round and the scoreboard were added; with them it is about 40 minutes (worked out, not measured). It uses generous allowances for rules, reading, picking players and cheering. It has not been tried with a real group.
 
-The planned schedule on the pace clock is about 44 minutes:
+The planned schedule on the pace clock is about 44.8 minutes:
 
-| Part                             | Planned              |
-| -------------------------------- | -------------------- |
-| Title and rules                  | 3 min                |
-| Eight story cards (1.5 min each) | 12 min               |
-| Eight games (2.25 min each)      | 18 min               |
-| Quiz (50 seconds a statement)    | 6.7 min              |
-| Closing                          | 4.5 min              |
-| Total                            | 44 min (1 min spare) |
+| Part                             | Planned  |
+| -------------------------------- | -------- |
+| Title and rules                  | 3 min    |
+| Eight story cards (1.5 min each) | 12 min   |
+| Eight games (2.25 min each)      | 18 min   |
+| Bonus round, with its card       | 1.2 min  |
+| Quiz (50 seconds a statement)    | 6.7 min  |
+| Scoreboard                       | 0.5 min  |
+| Closing                          | 3.5 min  |
+| Total                            | 44.8 min |
 
 - The clock is in the top-right corner. It starts when you leave the title screen.
 - Next to it is "be here by": the time you should have reached by the end of the current card. The clock turns amber when you are behind.
-- If you reach the quiz late, the game drops quiz statements by itself so the closing card still arrives inside 45 minutes. You can also skip any statement with 0.
+- When you are late, the game drops the bonus round first, then quiz statements, so the closing card still arrives inside 45 minutes. The scoreboard is never dropped. You can also skip the bonus round or any statement with 0.
 - Do not skip story cards. Read them all.
 
 ## Adaptive difficulty

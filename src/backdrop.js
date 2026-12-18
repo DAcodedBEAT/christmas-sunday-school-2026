@@ -22,8 +22,10 @@ const SILL = { overhang: 4, height: 3, color: "stone" };
 const WIPE = { bandHeight: 10, secondsPerRow: 0.035 };
 const GLINT = { seconds: 0.6, count: 1, color: PALETTE.light };
 
+const CARDS_WITHOUT_A_WINDOW = ["duel", "bonus", "scoreboard"];
+
 export function sceneShown({ step }) {
-  return step.kind === "duel" ? null : sceneFor(step);
+  return CARDS_WITHOUT_A_WINDOW.includes(step.kind) ? null : sceneFor(step);
 }
 
 const WIPE_SECONDS = WIPE.bandHeight * WIPE.secondsPerRow;

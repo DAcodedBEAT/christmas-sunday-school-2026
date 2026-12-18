@@ -3,7 +3,9 @@ import { playerControlModes } from "./controls.js";
 import { PALETTE } from "./art/palette.js";
 import { momentOf, soundForMoment } from "./cues.js";
 import { createGame } from "./games/index.js";
+import { createStatues } from "./games/statues.js";
 import { combineInputs } from "./input/combine.js";
+import { createFeel } from "./feel.js";
 import { createGamepadInput } from "./input/gamepad.js";
 import { createJoyConInput } from "./input/joycon.js";
 import { createKeyboardInput } from "./input/keyboard.js";
@@ -28,7 +30,7 @@ import { createSoundtrack } from "./soundtrack.js";
 import { createStoryBackdrop } from "./stage3d/index.js";
 import { SOUNDS } from "./sound.js";
 import { PLAYER_COLORS, STAGE, drawLanes, drawPlayerLabels } from "./stage.js";
-import { buildSteps, litBeats, skippingQuizToFinishOnTime } from "./steps.js";
+import { buildSteps, litBeats, skippingOptionalStepsToFinishOnTime } from "./steps.js";
 import { NIV_NOTICE, beats, finale, intro } from "./story.js";
 import { createViews } from "./views.js";
 
@@ -77,16 +79,24 @@ const preflight = createPreflightCheck({
 const help = createHelpScreen({ target: window, doc: document });
 const errorLog = createErrorLog({ where: () => session.snapshot() });
 const attempt = createOptionalStepGuard(errorLog.note);
+const feel = createFeel({
+  frame: document.querySelector("#frame"),
+  playSound: (cue) => SOUNDS[cue]?.(),
+  rumblers: [joyCons, gamepads],
+  calmMotion,
+  onError: errorLog.note,
+});
 const session = createSession({
   steps,
   createGame: (game) => createGame(pacedGame(game, levelInUse())),
+  createBonus: () => createStatues({ onLight: () => attempt(() => SOUNDS.chime()) }),
   reportGameError: errorLog.note,
   adjustInputs: (inputs, { step, secondsPlaying }) =>
     helpedInputs(step.beat.game.type, inputs, secondsPlaying),
   notify: onSessionCue,
   roomIsListening: room.listening,
   chooseNextStep: (stepIndex) =>
-    skippingQuizToFinishOnTime(steps, stepIndex, paceClock.secondsSinceSessionBegan()),
+    skippingOptionalStepsToFinishOnTime(steps, stepIndex, paceClock.secondsSinceSessionBegan()),
 });
 const paceClock = createPaceClock({ steps, stepIndex: () => session.snapshot().stepIndex });
 function restartSession() {
@@ -130,12 +140,18 @@ function settleInputsAtGo(cue) {
   gamepads.settle();
 }
 
+const showerTheRoom = () =>
+  FINALE_SHOWER_XS.forEach((x) => sparkles.burst({ ...FINALE_SHOWER, x }));
+
+function burstForWinners() {
+  winnersOf(session.snapshot().result).forEach((player) => {
+    sparkles.burst({ ...WIN_BURST, colors: [PLAYER_COLORS[player], STARLIGHT] });
+  });
+}
+
 const CELEBRATIONS = {
-  win: () =>
-    winnersOf(session.snapshot().result).forEach((player) => {
-      sparkles.burst({ ...WIN_BURST, colors: [PLAYER_COLORS[player], STARLIGHT] });
-    }),
-  finale: () => FINALE_SHOWER_XS.forEach((x) => sparkles.burst({ ...FINALE_SHOWER, x })),
+  win: () => (session.snapshot().step.kind === "scoreboard" ? showerTheRoom() : burstForWinners()),
+  finale: showerTheRoom,
 };
 
 function celebrate(sound) {
@@ -149,6 +165,7 @@ function onSessionCue(cue) {
   lastMoment = moment;
   render();
   attempt(() => SOUNDS[sound]?.());
+  attempt(() => feel.feelCountdown(cue));
   attempt(() => celebrate(sound));
 }
 
@@ -168,6 +185,7 @@ function showCardOrPlayField(now) {
     finale,
     notice: NIV_NOTICE,
     starCount: now.starOwners.length,
+    beatResults: now.beatResults,
     controlModes: controlModes(),
     roomListening: room.listening(),
   });
@@ -249,12 +267,20 @@ function drawGame(game, decided) {
   }
 }
 
-function drawDuel({ game, phase, problem }) {
-  ctx.clearRect(0, 0, STAGE.width, STAGE.height);
-  if (!game || phase === "howTo" || problem === CRASHED) return;
+const nothingToDraw = ({ game, phase, problem }) =>
+  !game || phase === "howTo" || problem === CRASHED;
+
+function drawTwoLaneGame(game, phase) {
   drawLanes(ctx);
   drawGame(game, phase === "result");
   drawPlayerLabels(ctx);
+}
+
+function drawDuel(now) {
+  ctx.clearRect(0, 0, STAGE.width, STAGE.height);
+  if (nothingToDraw(now)) return;
+  if (now.step.kind === "bonus") drawGame(now.game, now.phase === "roundOver");
+  else drawTwoLaneGame(now.game, now.phase);
 }
 
 function drawEffects(dt) {
@@ -278,6 +304,7 @@ function runFrame(now) {
   const inputs = combineInputs(keyboard.read(dt), joyCons.read(), gamepads.read(dt));
   const heard = room.heard({ withLevel: roomLevelWanted() });
   session.tick(dt, inputs, heard);
+  attempt(() => feel.feelGame(session.snapshot().game));
   drawDuel(session.snapshot());
   drawEffects(dt);
   attempt(holdSpeechWhileAway);

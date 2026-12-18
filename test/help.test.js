@@ -44,7 +44,10 @@ test("a click moves on from cards but never interrupts a game or an open overlay
   ["telling", "shout", "howTo", "result", "ask", "reveal", null].forEach((phase) =>
     assert.equal(clickAdvances(phase, closed), true, phase),
   );
-  ["countdown", "playing"].forEach((phase) => assert.equal(clickAdvances(phase, closed), false));
+  ["countdown", "playing", "round"].forEach((phase) =>
+    assert.equal(clickAdvances(phase, closed), false),
+  );
+  assert.equal(clickAdvances("roundOver", closed), true);
   assert.equal(clickAdvances("telling", { overlayOpen: true }), false);
 });
 

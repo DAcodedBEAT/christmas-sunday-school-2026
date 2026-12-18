@@ -6,6 +6,7 @@ export function momentOf({ step, phase }, litCount) {
 
 function soundForCardChange(before, now) {
   if (now.kind === "finale") return before.kind === "finale" ? null : "finale";
+  if (now.kind === "scoreboard") return before.kind === "scoreboard" ? null : "win";
   if (now.phase === "reveal") return "reveal";
   return now.litCount > before.litCount ? "chime" : null;
 }

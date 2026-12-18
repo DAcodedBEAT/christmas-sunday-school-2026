@@ -43,6 +43,8 @@ const VARIANTS = {
   magusBlue: { of: "magus", swaps: { R: "3", V: "W" } },
   goldStar: { of: "spark", swaps: { L: "O" } },
   blueStar: { of: "spark", swaps: { L: "U" } },
+  medallionGold: { of: "medallion", swaps: { L: "O" } },
+  medallionBlue: { of: "medallion", swaps: { L: "U" } },
   sheepFacingLeft: { of: "sheep", faces: "left" },
   sheepOut: { of: "sheep", tone: "unlit" },
   sheepOutFacingLeft: { of: "sheep", faces: "left", tone: "unlit" },

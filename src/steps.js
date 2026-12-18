@@ -1,11 +1,11 @@
 const PLANNED_SECONDS = {
-  title: 140,
+  title: 120,
   story: 70,
-  duel: 135,
-  bonus: 70,
+  duel: 130,
+  bonus: 130,
   quiz: 40,
   scoreboard: 30,
-  finale: 210,
+  finale: 120,
 };
 const STORY_ONLY_SECONDS = 50;
 const EXTRA_GAME_SECONDS = 100;
@@ -31,9 +31,18 @@ export function plannedSecondsAfterTitle(steps, stepIndex) {
 
 const SESSION_LIMIT_SECONDS = 45 * 60;
 
-function plannedSecondsWithoutLaterExtraGames(steps, stepIndex) {
+const KEPT_LONGEST_WHEN_LATE = ["extra", "bonus", "quiz", "storyOnly"];
+
+function dropRank(step) {
+  if (!isOptional(step)) return Infinity;
+  if (isExtraGame(step)) return KEPT_LONGEST_WHEN_LATE.indexOf("extra");
+  if (step.kind === "story") return KEPT_LONGEST_WHEN_LATE.indexOf("storyOnly");
+  return KEPT_LONGEST_WHEN_LATE.indexOf(step.kind);
+}
+
+function plannedSecondsOfStepAndLaterStepsThatOutrankIt(steps, stepIndex) {
   const [current, ...later] = steps.slice(stepIndex);
-  const kept = later.filter((step) => !isExtraGame(step));
+  const kept = later.filter((step) => dropRank(step) > dropRank(current));
   return [current, ...kept].reduce((total, step) => total + plannedSeconds(step), 0);
 }
 
@@ -44,7 +53,7 @@ export function skippingOptionalStepsToFinishOnTime(
   limitSeconds = SESSION_LIMIT_SECONDS,
 ) {
   const fitsInSession = (index) =>
-    elapsedSeconds + plannedSecondsWithoutLaterExtraGames(steps, index) <= limitSeconds;
+    elapsedSeconds + plannedSecondsOfStepAndLaterStepsThatOutrankIt(steps, index) <= limitSeconds;
   let target = stepIndex;
   while (isOptional(steps[target]) && !fitsInSession(target)) target += 1;
   return target;

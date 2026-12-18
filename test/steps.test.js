@@ -66,13 +66,27 @@ test("on time, the bonus round and every quiz statement are kept", () => {
 });
 
 test("running late drops the bonus round before any quiz statement", () => {
-  assert.equal(skippingOptionalStepsToFinishOnTime(steps, bonusIndex, 39 * MINUTE), firstQuiz);
-  assert.equal(skippingOptionalStepsToFinishOnTime(steps, firstQuiz, 39 * MINUTE), firstQuiz);
+  assert.equal(skippingOptionalStepsToFinishOnTime(steps, bonusIndex, 40 * MINUTE), firstQuiz);
+  assert.equal(skippingOptionalStepsToFinishOnTime(steps, firstQuiz, 40 * MINUTE), firstQuiz);
 });
 
-test("running late drops just enough quiz statements to finish inside 45 minutes", () => {
-  assert.equal(skippingOptionalStepsToFinishOnTime(steps, firstQuiz, 39.8 * MINUTE), firstQuiz + 1);
-  assert.equal(skippingOptionalStepsToFinishOnTime(steps, firstQuiz, 44 * MINUTE), scoreboardIndex);
+test("running late keeps the quiz statement on screen and drops the later ones that no longer fit", () => {
+  assert.equal(skippingOptionalStepsToFinishOnTime(steps, firstQuiz, 41.5 * MINUTE), firstQuiz);
+  assert.equal(
+    skippingOptionalStepsToFinishOnTime(steps, firstQuiz + 1, 42.5 * MINUTE),
+    scoreboardIndex,
+  );
+});
+
+test("running late keeps a story-only card longer than the bonus round and the quiz", () => {
+  const storyOnlyIndex = 3;
+  const roomForStoryOnlyCardAndRequiredSteps = 400;
+  const elapsed = 45 * MINUTE - roomForStoryOnlyCardAndRequiredSteps;
+  assert.equal(skippingOptionalStepsToFinishOnTime(steps, storyOnlyIndex, elapsed), storyOnlyIndex);
+  assert.equal(
+    skippingOptionalStepsToFinishOnTime(steps, bonusIndex, elapsed + 250),
+    scoreboardIndex,
+  );
 });
 
 test("very late, the bonus round and the whole quiz go and the scoreboard comes next", () => {

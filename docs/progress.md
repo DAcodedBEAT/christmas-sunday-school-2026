@@ -373,3 +373,12 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - `?endby` now keeps a 3-minute safety margin (a 9:15 start with `endby=9:50` plans to finish by 9:47). The Opus review found it previously planned to end at exactly 9:50.
 - Stay calm no longer rumbles the Joy-Cons at the start of a round; the Remember the message reset hint reads "Back to the middle" (so keyboard players are not told to tilt); Leap for joy only thuds on a missed glow once the meter is full.
 - Known, not changed: in Go and tell a keyboard player tapping W can light every door, and hard Joy-Con shaking may fire flicks (tie risk; both extra games are dropped at a 9:15 start); the 0 key skips without the time check; the face test covers a fixed list of figures.
+
+## Session timing model
+
+- Modeled the whole session as a host would run it: read-aloud at 2 words a second over the real card text, about 8 seconds for each room line, about 20 seconds to pick and seat two players, the 3-2-1, each game's play time from runs with test players, about 12 seconds for the star, about 40 seconds for the room to line up for Statues and sit down again. A throwaway script; not committed.
+- Plan changes in `src/steps.js`: title 140 to 120, duel 135 to 130 (modeled 106 to 127), bonus 70 to 130 (it was under-planned by a minute), closing 210 to 120. The closing now assumes about 90 seconds of closing words instead of 3 minutes: the one cut to the required plan, and no game or story beat was dropped. Required steps: 33.7 to 31.2 minutes, so with the 3-minute margin they fit a 9:15 start.
+- Drop order when late is now extra games, bonus round, quiz statements, story-only cards (`KEPT_LONGEST_WHEN_LATE`). A card stays if it fits with the later cards that are kept longer than it.
+- The 0 key now goes through the same time check as Space (`skip` in `src/session.js`); `skipOneCardByHand` in `src/main.js` records only the hand-skipped card on the pace clock, so the skew is not counted twice.
+- Modeled ends with `?endby=9:50`: 9:15 start ends about 9:46 smooth, 9:48 with a fifth slip, 9:53 with two fifths slip (every optional card gone, the required steps alone overrun). 9:00 start: 9:38, 9:45, 9:47.
+- Not changed: the shout wait, the 1.2-second pause after a good shout and the result banner (it waits for Space); none of them wastes time.

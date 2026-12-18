@@ -1,6 +1,6 @@
 # Follow the Story: Host Guide
 
-Run sheet for one 45-minute session. Keep this page open or printed.
+Run sheet for one session of 35 to 45 minutes. Keep this page open or printed.
 
 ## Before the session
 
@@ -169,7 +169,7 @@ How to run it:
 6. The first person to reach you wins. Say who. The game keeps no score for this round: there is no star and it is not on the scoreboard.
 7. The screen ends with "Well done, shepherds!". Press Space to go on.
 
-To skip it, press 0 or Space at any time. When the session is running late, the game drops the bonus round by itself (before any quiz statement). The path stays on the shepherds' stop during the round.
+To skip it, press 0 or Space at any time. It is planned at 130 seconds: the card, about 20 seconds to line up, the 55-second round and about 20 seconds back to seats. When the session is running late, the game drops the bonus round by itself (after the extra games, before any quiz statement or story-only card). The path stays on the shepherds' stop during the round.
 
 ## Two extra games (optional)
 
@@ -182,7 +182,7 @@ Two short games for two players sit beside the eight main games. Each is planned
 
 - Leap for joy: the glow comes every three seconds and lasts a little over one second. A leap outside the glow does not count and costs nothing. The player behind fills a little faster.
 - Go and tell: a window stays lit once it is lit. A door that is passed cannot be tried again. The player behind runs a little faster and can reach a door from a little farther away.
-- They are optional. The game drops them by itself when the remaining plan will not fit, and it gives them up before it drops a story-only card, the bonus round or a quiz statement. With a 9:15 start and `?endby=9:50` both are dropped; with a 9:00 start on plan both are played.
+- They are optional. The game drops them by itself when the remaining plan will not fit, and it gives them up before it drops the bonus round, a quiz statement or a story-only card. With a 9:15 start and `?endby=9:50` both are dropped; with a 9:00 start on plan both are played.
 - A dropped or skipped extra game does not appear on the scoreboard and counts for nothing. In the debug picker they are listed as "Extra game".
 - The path stays on the same stop during an extra game, and the carol of that story card keeps playing.
 
@@ -222,26 +222,33 @@ All ten melodies are public domain and are played by the game itself; there are 
 
 ## Timing
 
-The measured estimate was about 39 minutes before the bonus round and the scoreboard were added; with them it is about 40 minutes (worked out, not measured). It uses generous allowances for rules, reading, picking players and cheering. It has not been tried with a real group.
+The timings below have not been tried with a real group.
 
-The planned schedule on the pace clock is about 44 minutes with everything in it. The steps that are never dropped (title, eight story cards, eight games, scoreboard, closing) add up to 33.7 minutes:
+The planned schedule on the pace clock is about 42.5 minutes with everything in it. The steps that are never dropped (title, eight story cards, eight games, scoreboard, closing) add up to 31.2 minutes:
 
-| Part                          | Planned |
-| ----------------------------- | ------- |
-| Title and rules               | 2.3 min |
-| Eight story cards (70 s each) | 9.3 min |
-| Three story-only cards (50 s) | 2.5 min |
-| Eight games (2.25 min each)   | 18 min  |
-| Bonus round, with its card    | 1.2 min |
-| Two extra games (100 s each)  | 3.3 min |
-| Quiz (40 seconds a statement) | 3.3 min |
-| Scoreboard                    | 0.5 min |
-| Closing                       | 3.5 min |
-| Total                         | 44 min  |
+| Part                          | Planned  | Realistic (modeled)                                               |
+| ----------------------------- | -------- | ----------------------------------------------------------------- |
+| Title and rules               | 2 min    | about 2 min of welcome and rules                                  |
+| Eight story cards (70 s each) | 9.3 min  | 52 to 65 s: reading at 2 words a second, then the room line       |
+| Three story-only cards (50 s) | 2.5 min  | 45 to 51 s, with the move line                                    |
+| Eight games (130 s each)      | 17.3 min | 106 to 127 s: picking players, the card, 3-2-1, play, the star    |
+| Bonus round (130 s)           | 2.2 min  | about 130 s: the card, lining up, 55 s round, back to seats       |
+| Two extra games (100 s each)  | 3.3 min  | about 90 s each                                                   |
+| Quiz (40 seconds a statement) | 3.3 min  | about 30 s: read, hands up, answer                                |
+| Scoreboard                    | 0.5 min  | about 26 s                                                        |
+| Closing (120 s)               | 2 min    | about 20 s of reading, then keep your closing words to 90 seconds |
+| Total                         | 42.5 min | about 37.5 min on a smooth day                                    |
+
+The realistic column is a model, not a measurement: reading time is the card's words at 2 a second, and game time is from running each game with test players. A real room usually runs slower. Allow a fifth more on an ordinary day and two fifths more on a bad day (late arrivals, a replay, a dispute, a stuck controller).
+
+To save time on the day:
+
+- Choose the pairs for all games before class, so each game starts with "Gold is ..., Blue is ...". Picking on the spot costs about 10 seconds a game.
+- Keep the welcome to about 2 minutes and the closing words (thanks, prayer, goodbye) to about 90 seconds. The closing card is planned for that, not for a longer talk.
 
 - The clock is in the top-right corner. It starts when you leave the title screen.
 - Next to it is "be here by": the time you should have reached by the end of the current card. The clock turns amber when you are behind.
-- When you are late, the game drops the extra games first, then the bonus round, then quiz statements, so the closing card still arrives inside 45 minutes. The scoreboard is never dropped. You can also skip the bonus round or any statement with 0.
+- When you are late, the game drops the extra games first, then the bonus round, then quiz statements, then story-only cards, so the closing card still arrives inside 45 minutes. The scoreboard is never dropped. You can also skip the bonus round or any statement with 0. Skipping with 0 also drops any optional card after it that no longer fits.
 - Read the story cards. If you are very late, you may skip a story-only card with the skip key.
 
 ## Adaptive difficulty
@@ -296,8 +303,19 @@ The game compares the clock with the plan and adjusts the next games. You do not
 
 ## Finishing by a set time
 
-Sunday school may start at 9:00 or 9:15 and must end by 9:50. Open the game with the end time in the address, for example `http://localhost:8000/?endby=9:50`. The game then checks the wall clock whenever it moves to the next card. If the remaining plan will not fit before that time, it drops optional cards, in story order: the story-only cards (Zechariah, Mary's visit, the wise men in Jerusalem), the two extra games (Leap for joy, Go and tell), the bonus round and the quiz statements. An extra game is given up before any other optional card: the game keeps a story-only card, the bonus round or a quiz statement whenever leaving out the extra games still to come makes it fit. The eight main games, the scoreboard and the closing card are never dropped. A 9:15 start leaves 35 minutes: the steps that are never dropped take 33.7 minutes on plan, so both extra games and nearly every other optional card are dropped. A 9:00 start leaves 45 minutes, and the whole 44-minute plan fits while the room keeps to the clock. Without `endby` the limit is 45 minutes from the first card.
+Sunday school may start at 9:00 or 9:15 and must end by 9:50. Open the game with the end time in the address, for example `http://localhost:8000/?endby=9:50`. The game then checks the wall clock whenever it moves to the next card, by Space or by 0. It aims to finish 3 minutes before the end time. If the remaining plan will not fit, it drops optional cards in this order: the two extra games (Leap for joy, Go and tell), the bonus round, the quiz statements, then the story-only cards (Zechariah, Mary's visit, the wise men in Jerusalem). A card is kept when it fits together with every later card that is kept longer than it, so dropping is greedy: the card in front of you stays if it fits. The eight main games, the scoreboard and the closing card are never dropped.
 
-At a 9:15 start the 35 minutes left drops the story-only cards and some of the quiz; at 9:00 everything fits. The three story-only cards are still told in the "Also in the story" lines of the cards around them.
+What to expect (modeled, with `?endby=9:50`, 90-second closing words):
+
+| Start | Day                       | Ends about | Dropped                                                      |
+| ----- | ------------------------- | ---------- | ------------------------------------------------------------ |
+| 9:15  | smooth                    | 9:46       | Mary's visit, both extra games, the bonus round, 1 statement |
+| 9:15  | ordinary (a fifth slower) | 9:48       | every optional card                                          |
+| 9:15  | bad (two fifths slower)   | 9:53       | every optional card, and still 3 minutes over                |
+| 9:00  | smooth                    | 9:38       | nothing                                                      |
+| 9:00  | ordinary                  | 9:45       | nothing                                                      |
+| 9:00  | bad                       | 9:47       | Go and tell and the quiz                                     |
+
+On a bad day after a 9:15 start, the cards that are never dropped take more than 35 minutes by themselves. The game cannot fix that. If the clock shows you 3 minutes or more behind by the shepherds, skip one main game with 0 (Lamp and donkey or Two doves save the most, about 2 minutes each). Without `endby` the limit is 45 minutes from the first card.
 
 - Joy-Con flicks are now detected as a sharp spike that stands out from steady shaking (`SWING_G_PER_SECOND` and `SWING_TIMES_THE_SHAKE_PEAK` in `src/input/motion.js`). Hard shaking used to fire flicks all the time. The values are modeled, not measured: check at rehearsal that shaking does not jump and a clear flick does. A controller button always counts as a flick.

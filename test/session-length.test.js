@@ -22,10 +22,11 @@ const PICK_PLAYERS_AND_EXPLAIN_SECONDS = 45;
 const COUNTDOWN_SECONDS = 3;
 const CELEBRATE_SECONDS = 15;
 const HANDS_UP_SECONDS = 20;
-const LARGEST_REQUIRED_MINUTES = 38;
+const ENDBY_SAFETY_MARGIN_SECONDS = 180;
+const LINE_UP_AND_BACK_TO_SEATS_SECONDS = 40;
 const QUARTER_PAST_TO_TEN_TO_SECONDS = 35 * 60;
 const SCOREBOARD_CHEER_SECONDS = 10;
-const WRAP_UP_SECONDS = 180;
+const WRAP_UP_SECONDS = 90;
 
 const steps = buildSteps({ beats, questions });
 const stepsOfKind = (kind) => steps.filter((step) => step.kind === kind);
@@ -41,9 +42,8 @@ test("the whole planned session, optional steps included, fits in 45 minutes", (
   assert.ok(total <= SESSION_LIMIT_SECONDS, `planned ${total / 60} minutes`);
 });
 
-test("the required steps fit in 38 minutes, and in a 9:15 start that ends by 9:50", () => {
-  const required = plannedTotal(requiredSteps);
-  assert.ok(required / 60 <= LARGEST_REQUIRED_MINUTES, `required ${required / 60} minutes`);
+test("the required steps and the endby safety margin fit between 9:15 and 9:50", () => {
+  const required = plannedTotal(requiredSteps) + ENDBY_SAFETY_MARGIN_SECONDS;
   assert.ok(required <= QUARTER_PAST_TO_TEN_TO_SECONDS, `required ${required / 60} minutes`);
 });
 
@@ -114,10 +114,13 @@ test("every quiz statement fits its planned time", () => {
   }
 });
 
-test("the bonus round fits its planned time with its steps read aloud", () => {
+test("the bonus round fits its planned time with its steps read aloud and the room lining up", () => {
   for (const step of stepsOfKind("bonus")) {
     const howTo = stepsFor(explainers[step.beat.bonus.id], ["keys", "keys"]);
-    const needed = readAloudSeconds(...howTo) + createStatues().longestSeconds;
+    const needed =
+      readAloudSeconds(...howTo) +
+      LINE_UP_AND_BACK_TO_SEATS_SECONDS +
+      createStatues().longestSeconds;
     assert.ok(needed <= plannedSeconds(step), `${step.beat.bonus.id} needs ${needed}s`);
   }
 });

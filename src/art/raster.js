@@ -5,7 +5,7 @@ const OPAQUE = 255;
 const canvases = new Map();
 const bytesByColor = new Map();
 
-function channels(hex) {
+export function channels(hex) {
   return [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
 }
 

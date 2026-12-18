@@ -1,6 +1,5 @@
 import { playerControlModes } from "./controls.js";
 import { PALETTE } from "./art/palette.js";
-import { createBackdrop } from "./backdrop.js";
 import { momentOf, soundForMoment } from "./cues.js";
 import { createGame } from "./games/index.js";
 import { combineInputs } from "./input/combine.js";
@@ -20,6 +19,7 @@ import { BOTH, winnersOf } from "./scoring.js";
 import { createErrorLog, guardedLoop, listenForPageErrors } from "./safety-net.js";
 import { CRASHED, createSession } from "./session.js";
 import { createSoundtrack } from "./soundtrack.js";
+import { createStoryBackdrop } from "./stage3d/index.js";
 import { SOUNDS } from "./sound.js";
 import { PLAYER_COLORS, STAGE, drawLanes, drawPlayerLabels } from "./stage.js";
 import { buildSteps, litBeats, skippingQuizToFinishOnTime } from "./steps.js";
@@ -52,7 +52,12 @@ const ctx = canvasContext("#stage");
 const effectsCtx = canvasContext("#effects");
 const sparkles = createParticles();
 const calmMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const backdrop = createBackdrop({ canvas: document.querySelector("#sky"), calmMotion });
+const backdrop = createStoryBackdrop({
+  doc: document,
+  search: window.location.search,
+  calmMotion,
+  palette: PALETTE,
+});
 const room = createRoom(roomPartsFor(window));
 const preflight = createPreflightCheck({
   target: window,
@@ -199,6 +204,7 @@ listenToHost({
     calibrateTiltedRight: joyCons.captureTiltedRight,
     toggleReadout: views.toggleInputReadout,
     toggleMusic,
+    toggleWindowDepth: backdrop.toggle,
   },
   debugOpen: debugPanel.isOpen,
   overlayOpen: () => preflight.isOpen() || help.isOpen() || debugPanel.isOpen(),
@@ -249,7 +255,7 @@ function runFrame(now) {
   views.showShoutWait(session.snapshot().shoutWaitedLong);
   views.showInputReadout(inputs, { joyCons: joyCons.status(), gamepads: gamepads.status() }, heard);
   preflight.update(inputs, heard, session.snapshot().shout);
-  backdrop.draw(dt);
+  backdrop.draw(dt, now);
   drawDuel(session.snapshot());
   drawEffects(dt);
   showPace();

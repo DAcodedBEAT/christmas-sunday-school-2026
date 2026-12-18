@@ -6,8 +6,12 @@ const NEARBY_CELLS = [-1, 0, 1];
 const SEED_MARGIN = 0.15;
 
 export function createGlass(width, height) {
-  const panes = createGrid(width, height, 0);
+  const sheets = [createGrid(width, height, 0)];
   const colors = [null];
+
+  function nearer() {
+    sheets.push(createGrid(width, height, 0));
+  }
 
   function newPane(color) {
     colors.push(color);
@@ -15,8 +19,9 @@ export function createGlass(width, height) {
   }
 
   function fill(covers, paneAt) {
-    forEachCell(panes, (x, y) => {
-      if (covers(x, y)) setCell(panes, x, y, paneAt(x, y));
+    const sheet = sheets.at(-1);
+    forEachCell(sheet, (x, y) => {
+      if (covers(x, y)) setCell(sheet, x, y, paneAt(x, y));
     });
   }
 
@@ -68,24 +73,49 @@ export function createGlass(width, height) {
     fill(covers, paneAt);
   }
 
-  function paneId(x, y) {
-    return isInside(panes, x, y) ? panes.cells[y * width + x] : 0;
+  function idIn(sheet, x, y) {
+    return isInside(sheet, x, y) ? sheet.cells[y * width + x] : 0;
   }
 
-  function isLead(x, y) {
-    const id = paneId(x, y);
-    const right = paneId(x + 1, y);
-    const under = paneId(x, y + 1);
+  function paneId(depth, x, y) {
+    for (let sheet = depth; sheet >= 0; sheet -= 1) {
+      const id = idIn(sheets[sheet], x, y);
+      if (id !== 0) return id;
+    }
+    return 0;
+  }
+
+  function isLead(depth, x, y) {
+    const id = paneId(depth, x, y);
+    const right = paneId(depth, x + 1, y);
+    const under = paneId(depth, x, y + 1);
     return (right !== 0 && right !== id) || (under !== 0 && under !== id);
   }
 
-  function leaded() {
+  function leadedTo(depth, belongs) {
     const grid = createGrid(width, height);
-    forEachCell(panes, (x, y, id) => {
-      if (id !== 0) setCell(grid, x, y, isLead(x, y) ? LEAD : colors[id]);
+    forEachCell(grid, (x, y) => {
+      const id = paneId(depth, x, y);
+      if (id === 0 || !belongs(x, y)) return;
+      setCell(grid, x, y, isLead(depth, x, y) ? LEAD : colors[id]);
     });
     return grid;
   }
 
-  return { pane, shatter, rays, leaded };
+  function leaded() {
+    return leadedTo(sheets.length - 1, () => true);
+  }
+
+  function outlines(sheet, depth, x, y) {
+    const touches = idIn(sheet, x + 1, y) !== 0 || idIn(sheet, x, y + 1) !== 0;
+    return touches && isLead(depth, x, y);
+  }
+
+  function layers() {
+    return sheets.map((sheet, depth) =>
+      leadedTo(depth, (x, y) => idIn(sheet, x, y) !== 0 || outlines(sheet, depth, x, y)),
+    );
+  }
+
+  return { pane, shatter, rays, nearer, leaded, layers };
 }

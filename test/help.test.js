@@ -4,6 +4,7 @@ import { documentedCodes } from "../src/help.js";
 import {
   DEBUG_PANEL_KEYS,
   HOST_KEYS,
+  SHIFTED_HOST_KEYS,
   clickAdvances,
   hostActionFor,
   listenToHost,
@@ -13,7 +14,8 @@ const PLAYER_CODES = ["KeyA", "KeyW", "KeyD", "KeyJ", "KeyI", "KeyL"];
 
 test("every host key is on the help screen", () => {
   const documented = documentedCodes();
-  const missing = Object.keys(HOST_KEYS).filter((code) => !documented.has(code));
+  const codes = [...Object.keys(HOST_KEYS), ...Object.keys(SHIFTED_HOST_KEYS)];
+  const missing = codes.filter((code) => !documented.has(code));
   assert.deepEqual(missing, []);
 });
 

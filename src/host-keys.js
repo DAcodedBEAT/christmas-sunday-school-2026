@@ -18,12 +18,15 @@ export const HOST_KEYS = {
   Backslash: "toggleMusic",
 };
 
+export const SHIFTED_HOST_KEYS = { KeyV: "toggleWindowDepth" };
+
 export const DEBUG_PANEL_KEYS = ["ArrowUp", "ArrowDown", "Enter"];
 const PHASES_A_CLICK_LEAVES_ALONE = ["countdown", "playing"];
 
-export function hostActionFor(code, { debugOpen }) {
+export function hostActionFor(code, { debugOpen, shiftKey = false }) {
   if (debugOpen && DEBUG_PANEL_KEYS.includes(code)) return null;
-  return HOST_KEYS[code] ?? null;
+  const shifted = shiftKey ? SHIFTED_HOST_KEYS[code] : null;
+  return shifted ?? HOST_KEYS[code] ?? null;
 }
 
 export function clickAdvances(phase, { overlayOpen }) {
@@ -36,7 +39,8 @@ export function listenToHost({ target, frame, actions, debugOpen, overlayOpen, p
     after();
   }
   target.addEventListener("keydown", (event) => {
-    const action = actions[hostActionFor(event.code, { debugOpen: debugOpen() })];
+    const { code, shiftKey } = event;
+    const action = actions[hostActionFor(code, { debugOpen: debugOpen(), shiftKey })];
     if (!action || event.repeat || event.defaultPrevented) return;
     event.preventDefault();
     run(action);

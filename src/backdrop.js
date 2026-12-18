@@ -2,10 +2,17 @@ import { cellAt, createGrid, forEachCell, setCell } from "./art/grid.js";
 import { PALETTE } from "./art/palette.js";
 import { seededRandom } from "./art/random.js";
 import { canvasOf, remembered } from "./art/raster.js";
-import { WINDOW, isInsideWindow, sceneFor, windowPixels, windowPoses } from "./art/windows.js";
+import {
+  WINDOW,
+  framePart,
+  isInsideWindow,
+  sceneFor,
+  windowPixels,
+  windowPoses,
+} from "./art/windows.js";
 
-const WORLD = { width: 320, height: 180 };
-const WINDOW_AT = { left: 6, top: 3 };
+export const WORLD = { width: 320, height: 180 };
+export const WINDOW_AT = { left: 6, top: 3 };
 
 const SURROUND = [
   { reach: 2, color: "stone" },
@@ -55,6 +62,17 @@ export function wallPixels({ niche }) {
   forEachCell(wall, (x, y) => {
     const framing = niche ? nicheColor(x - WINDOW_AT.left, y - WINDOW_AT.top) : null;
     setCell(wall, x, y, framing ?? "wall");
+  });
+  return wall;
+}
+
+const RECESSED_AS = { outside: (wallColor) => wallColor, frame: () => "lead", glass: () => null };
+
+export function recessedWallPixels() {
+  const wall = wallPixels({ niche: true });
+  forEachCell(wall, (x, y, wallColor) => {
+    const part = framePart(x - WINDOW_AT.left, y - WINDOW_AT.top);
+    setCell(wall, x, y, RECESSED_AS[part](wallColor));
   });
   return wall;
 }

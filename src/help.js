@@ -14,6 +14,7 @@ export const HOST_KEY_GROUPS = [
   { name: "Replay a game", keys: "9", codes: ["Digit9"] },
   { name: "Full screen", keys: "=", codes: ["Equal"] },
   { name: "Music", keys: "\\", codes: ["Backslash"] },
+  { name: "3D windows", keys: "Shift+V on or off", codes: ["KeyV"] },
   {
     name: "Joy-Con",
     keys: "- connect, [ ] calibrate",
@@ -39,6 +40,10 @@ export const TROUBLES = [
   { trouble: "“Everyone say” does not register", fix: "Press Space to move on." },
   { trouble: "A controller drops", fix: "Play on the keyboard: Gold A W D, Blue J I L." },
   { trouble: "The screen looks odd", fix: "Press Cmd+Shift+R to reload fully." },
+  {
+    trouble: "The windows look wrong or the screen is slow",
+    fix: "Press Shift+V to switch the 3D windows off.",
+  },
   { trouble: "No sound", fix: "Press P, then T for a test chime. Check the Mac's volume." },
   {
     trouble: "The microphone is blocked",

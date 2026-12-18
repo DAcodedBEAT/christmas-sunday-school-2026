@@ -1,9 +1,10 @@
 import { poseAt } from "./actor.js";
-import { SHADOW_ROWS_BEHIND_FEET, posedPixels, shadowPixels } from "./actor-pixels.js";
+import { SHADOW_ROWS_BEHIND_FEET, poseKey, posedPixels, shadowPixels } from "./actor-pixels.js";
 import { sceneActors } from "./animation.js";
 import { createGlass } from "./glass.js";
 import { stamp } from "./grid.js";
 import { seededRandom } from "./random.js";
+import { remembered } from "./raster.js";
 import { below, both, ellipse, pointedArch, polygon, rect, ridge } from "./shapes.js";
 
 export const WINDOW = { width: 100, height: 150, radius: 70 };
@@ -23,6 +24,8 @@ const SHADED_SHARE = 0.35;
 const DEFAULT_STAR = [50, 26];
 const STAR_FOOT_BELOW_CENTER = 8;
 const FACING_LEFT = -1;
+
+const SHEET_OF_RAMP = { farHills: 1, grass: 2, sand: 2 };
 
 const RAMPS = {
   farHills: ["violet", "violet", "night1", "violet", "night1"],
@@ -65,7 +68,14 @@ function createScene(seed, star = DEFAULT_STAR) {
 
   glass.pane(STAR_DISC.color, ellipse(star[0], star[1], STAR_DISC.radius, STAR_DISC.radius));
 
+  let sheet = 0;
+
+  function bringNearer(ramp) {
+    for (const wanted = SHEET_OF_RAMP[ramp] ?? sheet; sheet < wanted; sheet += 1) glass.nearer();
+  }
+
   function panes(covers, ramp, cell = 13) {
+    bringNearer(ramp);
     glass.shatter(covers, { cell, colorAt: litBy(star, RAMPS[ramp], random), random });
   }
 
@@ -90,7 +100,7 @@ function createScene(seed, star = DEFAULT_STAR) {
     glass.pane(wall, rect(left, top, width, height));
   }
 
-  const staged = () => ({ glazing: glass.leaded(), cast });
+  const staged = () => ({ glazing: glass.leaded(), layers: glass.layers(), cast });
 
   return { glass, panes, land, place, stand, building, staged };
 }
@@ -104,7 +114,7 @@ function nearEdge(x, y) {
   return false;
 }
 
-function framePart(x, y) {
+export function framePart(x, y) {
   if (!isInsideWindow(x, y)) return "outside";
   return nearEdge(x, y) ? "frame" : "glass";
 }
@@ -363,34 +373,63 @@ function stagedScene(sceneId) {
     const { paint, seed, star } = SCENES[sceneId];
     const scene = createScene(seed, star);
     paint(scene);
-    const { glazing, cast } = scene.staged();
-    stagedScenes.set(sceneId, { glazing, actors: sceneActors(sceneId, cast) });
+    const { glazing, layers, cast } = scene.staged();
+    const actors = sceneActors(sceneId, cast);
+    stagedScenes.set(sceneId, { glazing, layers, actors, star: star ?? DEFAULT_STAR });
   }
   return stagedScenes.get(sceneId);
 }
 
-function castShadow(grid, { shadow }) {
-  if (shadow === null) return;
-  const top = shadow.y + 1 - SHADOW_ROWS_BEHIND_FEET;
-  stamp(grid, shadowPixels(shadow), shadow.x - shadow.halfWidth, top);
+function shadowCard({ shadow }) {
+  return {
+    key: `shadow:${shadow.halfWidth}:${shadow.dots}`,
+    grid: remembered(`shadowPixels:${shadow.halfWidth}:${shadow.dots}`, () => shadowPixels(shadow)),
+    left: shadow.x - shadow.halfWidth,
+    top: shadow.y + 1 - SHADOW_ROWS_BEHIND_FEET,
+  };
 }
 
-function standOn(grid, pose) {
-  const posed = posedPixels(pose);
-  stamp(grid, posed, pose.x - Math.floor(posed.width / 2), pose.y - posed.height + 1);
+function figureCard(pose) {
+  const key = `figure:${poseKey(pose)}`;
+  const grid = remembered(`posedPixels:${poseKey(pose)}`, () => posedPixels(pose));
+  return { key, grid, left: pose.x - Math.floor(grid.width / 2), top: pose.y - grid.height + 1 };
 }
 
-export function windowPoses(sceneId, seconds = Infinity, { calmMotion = false } = {}) {
+function stampCard(onto, { grid, left, top }) {
+  stamp(onto, grid, left, top);
+}
+
+function posedCast(sceneId, seconds, { calmMotion = false } = {}) {
   const still = calmMotion || seconds === Infinity;
   return stagedScene(sceneId)
-    .actors.map((actor) => poseAt(actor, Math.max(seconds, 0), { calmMotion: still }))
-    .filter((pose) => !pose.hidden);
+    .actors.map((actor) => ({
+      role: actor.sprite,
+      pose: poseAt(actor, Math.max(seconds, 0), { calmMotion: still }),
+    }))
+    .filter(({ pose }) => !pose.hidden);
+}
+
+export function windowPoses(sceneId, seconds = Infinity, options = {}) {
+  return posedCast(sceneId, seconds, options).map(({ pose }) => pose);
 }
 
 export function windowPixels(sceneId, poses = windowPoses(sceneId)) {
   const { glazing } = stagedScene(sceneId);
   const grid = { ...glazing, cells: [...glazing.cells] };
-  poses.forEach((pose) => castShadow(grid, pose));
-  poses.forEach((pose) => standOn(grid, pose));
+  poses
+    .filter(({ shadow }) => shadow !== null)
+    .forEach((pose) => stampCard(grid, shadowCard(pose)));
+  poses.forEach((pose) => stampCard(grid, figureCard(pose)));
   return framed(grid);
+}
+
+export function windowStage(sceneId, seconds = Infinity, options = {}) {
+  const { layers, star } = stagedScene(sceneId);
+  const cast = posedCast(sceneId, seconds, options);
+  return {
+    layers,
+    star,
+    shadows: cast.filter(({ pose }) => pose.shadow !== null).map(({ pose }) => shadowCard(pose)),
+    figures: cast.map(({ role, pose }) => ({ ...figureCard(pose), role })),
+  };
 }

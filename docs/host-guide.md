@@ -52,6 +52,7 @@ Host keys (for you):
 | ` (backtick)         | Show or hide the live readout: controllers, and the room level, microphone and speech. For testing.             |
 | \\ (backslash)       | Music on or off.                                                                                                |
 | H                    | Help screen on or off: every key, and what to do if something goes wrong.                                       |
+| Shift+V              | 3D windows on or off. Switch them off if the story windows look wrong or the screen is slow.                    |
 | Shift+D              | Debug panel on or off (needs Shift, because D is a player key). Inside it, see "If you get stuck".              |
 
 Player keys (for the two players):
@@ -212,6 +213,7 @@ The game compares the clock with the plan and adjusts the next games. You do not
 - You skipped a game on purpose (time, or a stuck game): press 0. The beat gets no star, but the path still lights.
 - You went past a story card by mistake: press Left arrow to return to it.
 - The screen looks wrong: press Cmd+Shift+R in Chrome to reload fully.
+- The windows look wrong or the screen is slow: press Shift+V to switch the 3D windows off.
 
 ### If you get stuck
 

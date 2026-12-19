@@ -209,8 +209,7 @@ export function createTell({ seconds = 35, doorCount = 8 } = {}) {
     update,
     draw,
     winner: () => result,
-    progress: () =>
-      runners.reduce((total, runner) => total + runner.distance + litCount(runner), 0),
+    progress: () => runners.map((runner) => runner.distance + litCount(runner)),
     distances: () => runners.map((runner) => runner.distance),
     litCounts: () => runners.map(litCount),
     doorGaps: () => runners.map(gapToDoor),

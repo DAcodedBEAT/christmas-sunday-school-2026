@@ -126,3 +126,14 @@ test("update does nothing after a result", () => {
   play(game, [still, runAndTell(game, 1, 1)], 10);
   assert.deepEqual([game.winner(), game.litCounts()], [0, lit]);
 });
+
+test("progress is one finite number per player and rises only for the player who advances", () => {
+  const game = createTell();
+  const before = game.progress();
+  play(game, [run(), still], 3);
+  const after = game.progress();
+  assert.equal(after.length, 2);
+  assert.ok(after.every(Number.isFinite));
+  assert.ok(after[0] > before[0]);
+  assert.equal(after[1], before[1]);
+});

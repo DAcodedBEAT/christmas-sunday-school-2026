@@ -480,7 +480,7 @@ export function createRoad({
     update,
     draw,
     winner: () => result,
-    progress: () => travelers.reduce((total, traveler) => total + traveler.distance, 0),
+    progress: () => travelers.map((traveler) => traveler.distance),
     distances: () => travelers.map((traveler) => traveler.distance),
     obstacleGaps: () => travelers.map(distanceToObstacle),
     boosts: () => travelers.map((traveler) => traveler.boostLeft),

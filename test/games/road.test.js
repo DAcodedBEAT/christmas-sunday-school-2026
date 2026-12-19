@@ -252,3 +252,14 @@ test("two players who cross the line in the same frame are separated by who step
   play(game, [walk(WEAK), walk(0.12)]);
   assert.equal(game.winner(), 1);
 });
+
+test("progress is one finite number per player and rises only for the player who advances", () => {
+  const game = road();
+  const before = game.progress();
+  play(game, [walk(), still], 3);
+  const after = game.progress();
+  assert.equal(after.length, 2);
+  assert.ok(after.every(Number.isFinite));
+  assert.ok(after[0] > before[0]);
+  assert.equal(after[1], before[1]);
+});

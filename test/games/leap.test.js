@@ -134,3 +134,14 @@ test("update does nothing after a result", () => {
   play(game, [still, shake(FULL_SHAKE)], 5);
   assert.deepEqual([game.winner(), game.joys()], [0, joys]);
 });
+
+test("progress is one finite number per player and rises only for the player who advances", () => {
+  const game = createLeap();
+  const before = game.progress();
+  play(game, [shake(), still], 3);
+  const after = game.progress();
+  assert.equal(after.length, 2);
+  assert.ok(after.every(Number.isFinite));
+  assert.ok(after[0] > before[0]);
+  assert.equal(after[1], before[1]);
+});

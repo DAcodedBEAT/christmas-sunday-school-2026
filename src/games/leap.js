@@ -193,7 +193,7 @@ export function createLeap({ seconds = 35 } = {}) {
     update,
     draw,
     winner: () => result,
-    progress: () => players.reduce((total, player) => total + score(player), 0),
+    progress: () => players.map(score),
     joys: () => players.map((player) => player.joy),
     leaps: () => players.map((player) => player.leaps),
     glowing,

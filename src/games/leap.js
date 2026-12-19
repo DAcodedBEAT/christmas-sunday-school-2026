@@ -1,4 +1,4 @@
-import { higherScoreIfAnyoneScored } from "../scoring.js";
+import { higherScoreIfAnyoneScored, lowerScore } from "../scoring.js";
 import { PALETTE } from "../art/palette.js";
 import {
   LANE_SCENE,
@@ -22,11 +22,11 @@ import {
 } from "../stage.js";
 import { BAD, BIG, GOOD, createEventLog } from "./events.js";
 import { bothPlayers } from "./inputs.js";
-import { catchUpShare, shakeEffort } from "./blend.js";
+import { easedEffort, rubberBand } from "./blend.js";
 
-const SECONDS_TO_FILL_AT_FULL_SHAKE = 20;
+const SECONDS_TO_FILL_AT_FULL_SHAKE = 30;
 const FULL_JOY = 1;
-const CATCH_UP = { limit: 0.15, deadBand: 0.1 };
+const CATCH_UP = { limit: 0.3, brake: 0.05, slope: 3 };
 const BEAT_SECONDS = 3;
 const GLOW_SECONDS = 1.2;
 const LEAPS_TO_WIN = 3;
@@ -54,7 +54,14 @@ const SHAKE_WORDS = "Shake!";
 const WAIT_WORDS = "Wait for the glow...";
 
 function newPlayer() {
-  return { joy: 0, leaps: 0, sinceLeap: Infinity, leapHeight: 0, leapedOnBeat: null };
+  return {
+    joy: 0,
+    leaps: 0,
+    sinceLeap: Infinity,
+    leapHeight: 0,
+    leapedOnBeat: null,
+    thirdLeapAt: Infinity,
+  };
 }
 
 function leapLift({ sinceLeap, leapHeight }) {
@@ -77,10 +84,10 @@ export function createLeap({ seconds = 35 } = {}) {
   const canLeapNow = (player) =>
     glowing() && player.leapedOnBeat !== beat() && player.leaps < LEAPS_TO_WIN;
 
-  function fill(player, energy, behind, dt, seat) {
+  function fill(player, energy, margin, dt, seat) {
     if (player.joy >= FULL_JOY) return;
-    const catchUp = 1 + catchUpShare(behind, FULL_JOY, CATCH_UP);
-    const gained = (shakeEffort(energy) * catchUp * dt) / SECONDS_TO_FILL_AT_FULL_SHAKE;
+    const catchUp = rubberBand(margin, FULL_JOY, CATCH_UP);
+    const gained = (easedEffort(energy) * catchUp * dt) / SECONDS_TO_FILL_AT_FULL_SHAKE;
     player.joy = Math.min(player.joy + gained, FULL_JOY);
     if (player.joy >= FULL_JOY) events.push(BIG, seat, HEART.x);
   }
@@ -88,6 +95,7 @@ export function createLeap({ seconds = 35 } = {}) {
   function leapInTheGlow(player, seat) {
     player.leaps += 1;
     player.leapedOnBeat = beat();
+    if (player.leaps === LEAPS_TO_WIN) player.thirdLeapAt = elapsed;
     player.leapHeight = LEAP_HEIGHT.inTheGlow;
     events.push(player.leaps === LEAPS_TO_WIN ? BIG : GOOD, seat, HEART.x);
   }
@@ -109,6 +117,7 @@ export function createLeap({ seconds = 35 } = {}) {
   }
 
   function decide() {
+    if (players.every(finished)) return lowerScore(players.map((player) => player.thirdLeapAt));
     if (players.some(finished)) return higherScoreIfAnyoneScored(players.map(finished).map(Number));
     if (elapsed < seconds) return null;
     return higherScoreIfAnyoneScored(players.map(score), TIE_MARGIN);
@@ -117,9 +126,10 @@ export function createLeap({ seconds = 35 } = {}) {
   function update(givenInputs, dt) {
     if (result !== null) return;
     const inputs = bothPlayers(givenInputs);
-    const mostJoy = Math.max(...players.map((player) => player.joy));
+    const [first, second] = players.map((player) => player.joy);
     players.forEach((player, seat) => {
-      fill(player, inputs[seat].energy, mostJoy - player.joy, dt, seat);
+      const margin = seat === 0 ? first - second : second - first;
+      fill(player, inputs[seat].energy, margin, dt, seat);
       leapOnSwing(player, inputs[seat].swing, seat);
       player.sinceLeap += dt;
     });

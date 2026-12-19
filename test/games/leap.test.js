@@ -8,6 +8,9 @@ const STEADY = 0.3;
 const FULL_SHAKE = 1;
 const LEAPS_TO_WIN = 3;
 const LATE_START_SECONDS = 6;
+const WEAK = 0.08;
+const GENTLE = 0.1;
+const LIMP = 0.07;
 
 const idle = { pressed: false, action: false, swing: false, x: 0, energy: 0 };
 
@@ -23,6 +26,12 @@ const leapInTheGlow =
     energy,
     swing: game.glowing(),
   });
+const leapInTheGlowAfter = (game, seconds) => (frame) => ({
+  ...idle,
+  pressed: true,
+  energy: STEADY,
+  swing: frame * FRAME >= seconds && game.glowing(),
+});
 const leapOutsideTheGlow = (game) => () => ({ ...idle, pressed: true, swing: !game.glowing() });
 const holdAction =
   (energy = STEADY) =>
@@ -46,7 +55,7 @@ test("a player who fills the meter and leaps three times in the glow wins", () =
   const game = createLeap();
   const finishedAt = play(game, [leapInTheGlow(game, FULL_SHAKE), shake()]);
   assert.equal(game.winner(), 0);
-  assert.ok(finishedAt >= 18 && finishedAt <= 24, String(finishedAt));
+  assert.ok(finishedAt >= 28 && finishedAt <= 32, String(finishedAt));
   assert.equal(game.leaps()[0], LEAPS_TO_WIN);
 });
 
@@ -59,7 +68,7 @@ test("a steady first grader finishes in about half a minute, inside the time lim
 
 test("a full meter without three leaps does not finish, and leaps outside the glow do not count", () => {
   const game = createLeap();
-  play(game, [shake(FULL_SHAKE), leapOutsideTheGlow(game)], 30);
+  play(game, [shake(FULL_SHAKE), leapOutsideTheGlow(game)], 33);
   assert.equal(game.winner(), null);
   assert.deepEqual(game.joys(), [1, 0]);
   assert.deepEqual(game.leaps(), [0, 0]);
@@ -73,10 +82,10 @@ test("each glow counts one leap, and a held button is not a leap", () => {
 
 test("when time runs out the player with more joy and leaps wins", () => {
   const game = createLeap();
-  play(game, [shake(0.2), leapInTheGlow(game, 0.2)]);
+  play(game, [shake(WEAK), leapInTheGlow(game, WEAK)]);
   assert.equal(game.winner(), 1);
   const shakers = createLeap();
-  play(shakers, [shake(0.25), shake(0.15)]);
+  play(shakers, [shake(GENTLE), shake(LIMP)]);
   assert.equal(shakers.winner(), 0);
 });
 
@@ -89,6 +98,15 @@ test("matching players share the game and idle players get no star", () => {
   assert.equal(nobody.winner(), NONE);
 });
 
+test("players who finish in the same frame are separated by who leaped three times first", () => {
+  const game = createLeap();
+  play(game, [leapInTheGlow(game), leapInTheGlowAfter(game, 4)]);
+  assert.equal(game.winner(), 0);
+  const swapped = createLeap();
+  play(swapped, [leapInTheGlowAfter(swapped, 4), leapInTheGlow(swapped)]);
+  assert.equal(swapped.winner(), 1);
+});
+
 test("the player behind fills a little faster, but never wins by doing less", () => {
   const game = createLeap();
   play(game, [shake(), startingAfter(LATE_START_SECONDS, shake())], 20);
@@ -97,7 +115,7 @@ test("the player behind fills a little faster, but never wins by doing less", ()
   assert.ok(trailer < leader);
   assert.ok(leader - trailer < gapWithoutCatchUp, `${leader} vs ${trailer}`);
   const lazy = createLeap();
-  play(lazy, [shake(), shake(0.2)]);
+  play(lazy, [shake(), shake(WEAK)]);
   assert.equal(lazy.winner(), 0);
 });
 

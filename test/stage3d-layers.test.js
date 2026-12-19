@@ -18,6 +18,7 @@ import {
   SHAFTS,
   SHAFT_ENDS_BELOW_STAR,
   SHAFT_STARTS_BELOW_STAR,
+  moteCountFor,
   motesAt,
   shaftPixels,
   shaftShiftAt,
@@ -190,4 +191,13 @@ test("reduced motion shows the new window at rest at once", () => {
     itemsKey(stageItems({ ...calm, seconds: 30 })),
   );
   assert.deepEqual(wallsIn(stageItems({ ...calm, seconds: 0 })), [0]);
+});
+
+test("each earned star adds dust motes to the glass, up to a cap, and keeps the first ones in place", () => {
+  assert.equal(moteCountFor(0), motesAt(0, MOTE_FIELD).length);
+  assert.equal(moteCountFor(3), moteCountFor(0) + 6);
+  assert.equal(moteCountFor(500), 30);
+  assert.equal(moteCountFor(undefined), moteCountFor(0));
+  const more = motesAt(5, MOTE_FIELD, { count: moteCountFor(4) });
+  assert.deepEqual(more.slice(0, 6), motesAt(5, MOTE_FIELD));
 });

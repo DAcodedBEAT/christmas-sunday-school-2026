@@ -13,6 +13,8 @@ const SHAFT_COLOR = "light";
 const SHAFT_SHIFTS = [0, 1, 0, -1];
 const SHAFT_STEP_SECONDS = 1.4;
 const MOTE_COUNT = 6;
+const MOTES_PER_STAR = 2;
+const MOST_MOTES = 30;
 const MOTE_SEED = 7;
 const MOTE_RISE_SECONDS_PER_PIXEL = 0.7;
 const MOTE_DRIFT_STEP_SECONDS = 1.05;
@@ -38,9 +40,9 @@ export function shaftShiftAt(seconds, { calmMotion = false } = {}) {
   return SHAFT_SHIFTS[Math.floor(seconds / SHAFT_STEP_SECONDS) % SHAFT_SHIFTS.length];
 }
 
-function moteHomes({ left, top, width, height }) {
+function moteHomes({ left, top, width, height }, count) {
   const random = seededRandom(MOTE_SEED);
-  return Array.from({ length: MOTE_COUNT }, (_, turn) => ({
+  return Array.from({ length: count }, (_, turn) => ({
     x: left + Math.floor(random() * width),
     y: top + Math.floor(random() * height),
     turn,
@@ -56,7 +58,11 @@ function driftedMote({ x, y, turn }, seconds, { top, height }) {
   };
 }
 
-export function motesAt(seconds, bounds, { calmMotion = false } = {}) {
+export function moteCountFor(starsEarned) {
+  return Math.min(MOTE_COUNT + MOTES_PER_STAR * Math.max(0, starsEarned || 0), MOST_MOTES);
+}
+
+export function motesAt(seconds, bounds, { calmMotion = false, count = MOTE_COUNT } = {}) {
   const elapsed = calmMotion || !Number.isFinite(seconds) ? 0 : Math.max(seconds, 0);
-  return moteHomes(bounds).map((home) => driftedMote(home, elapsed, bounds));
+  return moteHomes(bounds, count).map((home) => driftedMote(home, elapsed, bounds));
 }

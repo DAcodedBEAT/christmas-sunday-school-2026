@@ -63,9 +63,9 @@ function shaftCards(sceneId, star, seconds, calmMotion) {
   });
 }
 
-function moteCards(seconds, calmMotion) {
+function moteCards(seconds, calmMotion, count) {
   const grid = kept("mote", () => createGrid(1, 1, MOTE_COLOR));
-  return motesAt(seconds, MOTE_FIELD, { calmMotion }).map(({ x, y }) => ({
+  return motesAt(seconds, MOTE_FIELD, { calmMotion, count }).map(({ x, y }) => ({
     key: "mote",
     grid,
     left: x,
@@ -96,7 +96,9 @@ function glassAndCards(view, depth, index) {
 
 function foreground(view) {
   if (!view.light) return [];
-  return moteCards(view.lightSeconds, view.calmMotion).map(placer("foreground", view));
+  return moteCards(view.lightSeconds, view.calmMotion, view.moteCount).map(
+    placer("foreground", view),
+  );
 }
 
 export function windowItems(view) {

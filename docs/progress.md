@@ -382,3 +382,11 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - The 0 key now goes through the same time check as Space (`skip` in `src/session.js`); `skipOneCardByHand` in `src/main.js` records only the hand-skipped card on the pace clock, so the skew is not counted twice.
 - Modeled ends with `?endby=9:50`: 9:15 start ends about 9:46 smooth, 9:48 with a fifth slip, 9:53 with two fifths slip (every optional card gone, the required steps alone overrun). 9:00 start: 9:38, 9:45, 9:47.
 - Not changed: the shout wait, the 1.2-second pause after a good shout and the result banner (it waits for Space); none of them wastes time.
+
+## Session fuzzing and end-by safety
+
+- New `test/session-fuzz.test.js`: 1,200 seeded runs (mulberry32) drive the real step plan, real games, the Statues bonus and the real pace clock with random host keys (advance, skip, back, jump, restart, replay, award, fail), random inputs for both players, random room levels, tiny, zero, negative, NaN and very large frame times, and 45-minute or random end-by limits. After every action it checks the phase, step index, numbers, results, stars, renders the snapshot through `src/views.js` with a small fake DOM and draws the game on a recording canvas stub; at the end of each run, advancing must reach the closing card. About 1.5 seconds.
+- Fixed: a negative or NaN frame time reached the games (Cradle crashed on a negative one), and a NaN room level stuck the shout and cheer meters at NaN. `tick` in `src/session.js` now treats both as 0.
+- Fixed: restarting kept the cheer count from the run before.
+- Fixed: an `?endby` time already past, or under 10 minutes away when the page loads (for example `endby=9:50` meant as 9:50 in the evening), made every remaining game a last-resort skip. It is now ignored and the plan is 45 minutes. The title card says what the end-by time does: "Finishing by 9:50: about 32 minutes", or "Ignoring endby=...".
+- Known, not changed: the deadline is checked once, at page load; a host who waits on the title card until the deadline is close gets the late-running skips. Going back to a finished duel makes a fresh game for its result screen.

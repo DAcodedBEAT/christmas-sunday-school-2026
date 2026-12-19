@@ -31,7 +31,7 @@ import { createSoundtrack } from "./soundtrack.js";
 import { createStoryBackdrop } from "./stage3d/index.js";
 import { SOUNDS } from "./sound.js";
 import { PLAYER_COLORS, STAGE, drawLanes, drawPlayerLabels } from "./stage.js";
-import { deadlineFrom, secondsUntil } from "./deadline.js";
+import { deadlineFrom, endByNote, sessionLimitSeconds, usableDeadline } from "./deadline.js";
 import { buildSteps, litBeats, skippingOptionalStepsToFinishOnTime } from "./steps.js";
 import { NIV_NOTICE, beats, finale, intro } from "./story.js";
 import { createViews } from "./views.js";
@@ -54,17 +54,7 @@ const PHASES_THAT_HEAR_THE_ROOM = ["telling", "shout", "playing"];
 const canvasContext = (selector) => document.querySelector(selector).getContext("2d");
 
 const steps = buildSteps({ beats, questions });
-const endBy = deadlineFrom(window.location.search);
-const DEFAULT_SESSION_LIMIT_SECONDS = 45 * 60;
-const SAFETY_MARGIN_SECONDS = 180;
-
-function sessionLimitSeconds(elapsedSeconds) {
-  if (!endBy) return DEFAULT_SESSION_LIMIT_SECONDS;
-  return Math.min(
-    DEFAULT_SESSION_LIMIT_SECONDS,
-    elapsedSeconds + secondsUntil(endBy) - SAFETY_MARGIN_SECONDS,
-  );
-}
+const endBy = usableDeadline(deadlineFrom(window.location.search));
 const views = createViews(document);
 const keyboard = createKeyboardInput(window);
 const joyCons = createJoyConInput();
@@ -116,7 +106,7 @@ const session = createSession({
       steps,
       stepIndex,
       elapsed,
-      sessionLimitSeconds(elapsed),
+      sessionLimitSeconds(endBy, elapsed),
     );
     paceClock.movedOffPlan(stepIndex, target);
     return target;
@@ -224,6 +214,7 @@ function showCardOrPlayField(now) {
     beatResults: now.beatResults,
     controlModes: controlModes(),
     roomListening: room.listening(),
+    endByNote: endByNote(window.location.search, endBy),
   });
 }
 

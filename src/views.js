@@ -121,12 +121,13 @@ function roomLine(words) {
   return line;
 }
 
-function titleCard({ intro, notice, roomListening }) {
+function titleCard({ intro, notice, roomListening, endByNote }) {
   return [
     element("p", "place", TITLE_KICKER),
     element("h1", "headline", intro.title),
     element("p", "narration", intro.narration),
     element("p", "prompt call-to-action", "Press Space to begin"),
+    ...(endByNote ? [element("p", "host-hint", endByNote)] : []),
     ...(roomListening ? [] : [element("p", "microphone-notice", MICROPHONE_ASK_NOTICE)]),
     element("p", "notice", notice),
   ];

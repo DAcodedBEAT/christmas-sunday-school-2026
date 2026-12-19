@@ -173,6 +173,7 @@ export function createSession({
   function restart() {
     results.clear();
     problems.clear();
+    cheers = 0;
     goTo(0);
   }
 
@@ -264,10 +265,14 @@ export function createSession({
     round: tickRound,
   };
 
-  function tick(dt, inputs, room = QUIET_ROOM) {
+  const finiteOrZero = (value) => (Number.isFinite(value) ? value : 0);
+
+  function tick(dt, inputs, heard = QUIET_ROOM) {
+    const seconds = Math.max(0, finiteOrZero(dt));
+    const room = { ...heard, level: finiteOrZero(heard.level) };
     roomLoudness = shout.loudnessShare(room.level);
     cheerLoudness = cheer.loudnessShare(room.level);
-    TICK_IN_PHASE[phase]?.(dt, inputs, room);
+    TICK_IN_PHASE[phase]?.(seconds, inputs, room);
   }
 
   function snapshot() {

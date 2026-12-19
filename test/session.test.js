@@ -530,6 +530,33 @@ test("the room cheering during a duel fills the cheer bar and counts a cheer", (
   assert.ok(cues.includes("cheer"));
 });
 
+test("restarting the session clears the cheer count", () => {
+  const createGame = () => ({ update: () => {}, winner: () => null, progress: () => 0 });
+  const session = createSession({ steps, createGame, notify: () => {} });
+  reachDuel(session);
+  session.advance();
+  session.tick(3.1, []);
+  const busy = { pressed: true };
+  for (let second = 0; second < 5; second += 0.1) session.tick(0.1, [busy, busy], { level: 1 });
+  session.restart();
+  assert.equal(session.snapshot().cheer.count, 0);
+});
+
+test("a frame time or room level that is not a usable number changes nothing", () => {
+  const seen = [];
+  const createGame = () => ({ update: (inputs, dt) => seen.push(dt), winner: () => null });
+  const session = createSession({ steps, createGame, notify: () => {} });
+  reachDuel(session);
+  session.advance();
+  session.tick(-1, [], { level: Number.NaN });
+  session.tick(Number.NaN, []);
+  assert.equal(session.snapshot().countdownShown, 3);
+  session.tick(3.1, []);
+  session.tick(-0.5, [], { level: Number.NaN });
+  assert.deepEqual(seen, [0]);
+  assert.equal(session.snapshot().shout.loudness, 0);
+});
+
 const extraGame = { type: "extra" };
 const stepsWithAnExtraGame = [
   { kind: "title" },

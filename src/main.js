@@ -13,6 +13,8 @@ import { sparkleFor } from "./event-sparkles.js";
 import { createDebugPanel } from "./debug-panel.js";
 import { createHelpScreen } from "./help-view.js";
 import { listenToHost } from "./host-keys.js";
+import { HOST_CHANNEL, serveHostView } from "./host-link.js";
+import { hostStatus } from "./host-status.js";
 import { createPaceClock } from "./pace-clock.js";
 import { pacedGame } from "./pacing.js";
 import { createParticles } from "./particles.js";
@@ -247,29 +249,56 @@ function toggleFullScreen() {
   else document.documentElement.requestFullscreen().catch(browserRefused);
 }
 
+function jumpToCardByHand(index) {
+  if (Number.isInteger(index) && index >= 0 && index < steps.length)
+    movedByHand(session.jumpTo)(index);
+}
+
+const hostCommands = {
+  advance: session.advance,
+  back: movedByHand(session.back),
+  awardGold: () => session.awardByHand(0),
+  awardBlue: () => session.awardByHand(1),
+  awardBoth: () => session.awardByHand(BOTH),
+  replay: session.replay,
+  skip: skipOneCardByHand,
+  toggleMusic,
+  jumpTo: jumpToCardByHand,
+  restart: restartSession,
+};
+
 listenToHost({
   target: window,
   frame: document.querySelector("#frame"),
   actions: {
-    advance: session.advance,
-    back: movedByHand(session.back),
-    awardGold: () => session.awardByHand(0),
-    awardBlue: () => session.awardByHand(1),
-    awardBoth: () => session.awardByHand(BOTH),
-    replay: session.replay,
-    skip: skipOneCardByHand,
+    ...hostCommands,
     toggleFullScreen,
     connectJoyCon: joyCons.connect,
     calibrateLevel: joyCons.captureLevel,
     calibrateTiltedRight: joyCons.captureTiltedRight,
     toggleReadout: views.toggleInputReadout,
-    toggleMusic,
     toggleWindowDepth: backdrop.toggle,
   },
   debugOpen: debugPanel.isOpen,
   overlayOpen,
   phase: () => session.snapshot().phase,
   after: () => session.snapshot().stepIndex > 0 && room.start(),
+});
+
+serveHostView({
+  channel: new BroadcastChannel(HOST_CHANNEL),
+  commands: hostCommands,
+  status: () =>
+    hostStatus({
+      steps,
+      now: session.snapshot(),
+      pace: paceClock.pace(),
+      level: levelInUse(),
+      endByNote: endByNote(window.location.search, endBy),
+      controllers: { joyCons: joyCons.status(), gamepads: gamepads.status() },
+      microphone: room.listening(),
+      error: errorLog.last(),
+    }),
 });
 
 function overlayOpen() {

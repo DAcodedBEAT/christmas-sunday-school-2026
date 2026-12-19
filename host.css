@@ -1,0 +1,138 @@
+:root {
+  --wall: #231930;
+  --card: #30243f;
+  --ink: #f6efdc;
+  --gold: #ffb703;
+  --blue: #8ecae6;
+  --ruby: #cf3a3f;
+  --green: #7ab648;
+  --dim: #b5aac8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--wall);
+  color: var(--ink);
+  font:
+    18px/1.4 "Atkinson Hyperlegible",
+    system-ui,
+    sans-serif;
+}
+
+#host {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 16px;
+  display: grid;
+  gap: 16px;
+}
+
+section,
+#offline {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 0;
+}
+
+#offline {
+  background: var(--ruby);
+}
+
+#offline[hidden],
+section:empty {
+  display: none;
+}
+
+h1,
+h2,
+p {
+  margin: 0 0 8px;
+}
+
+h1 {
+  font-size: 28px;
+}
+
+h2 {
+  font-size: 16px;
+  color: var(--dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  color: var(--dim);
+}
+
+.late {
+  color: var(--gold);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--wall);
+  border: 2px solid var(--dim);
+  border-radius: 8px;
+  padding: 12px 16px;
+  min-height: 48px;
+  cursor: pointer;
+}
+
+button.main {
+  flex: 1 1 200px;
+  background: var(--green);
+  color: var(--wall);
+  font-weight: 700;
+  border-color: var(--green);
+}
+
+button.gold {
+  border-color: var(--gold);
+}
+
+button.blue {
+  border-color: var(--blue);
+}
+
+button.danger {
+  border-color: var(--ruby);
+}
+
+button.armed {
+  background: var(--ruby);
+}
+
+.jump button {
+  text-align: left;
+  min-height: 0;
+  padding: 6px 10px;
+}
+
+#jump .row {
+  flex-direction: column;
+}
+
+#jump button.here {
+  background: var(--green);
+  color: var(--wall);
+}
+
+#notes p {
+  color: var(--ink);
+}

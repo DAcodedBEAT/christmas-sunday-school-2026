@@ -34,6 +34,10 @@ Press P to open a one-screen check of every input: keyboard, Joy-Cons, other con
 - The 3D windows switch themselves off if the computer is too slow, and Shift+V turns them on or off at any time.
 - In rehearsal, press the backtick key (`) to see the room level, and shout the room line to check the meter fills.
 
+## Host window on the laptop (optional)
+
+With the game on the projector, open `http://localhost:8000/host.html` in a second Chrome window on the laptop screen. It shows the current and next card, the time against the plan, stars, controller and microphone status, and for story and quiz cards what to read or the answer. Buttons: Back, Next, Skip card, Gold wins, Blue wins, Both win, Replay round, Music on/off, Restart (asks twice), and a list to jump to any card. It talks to the game window through the browser, so both windows must be in the same Chrome profile on the same address (`localhost:8000`). The keys below still work in the game window. Closing the host window changes nothing in the game.
+
 ## Keys
 
 Host keys (for you):

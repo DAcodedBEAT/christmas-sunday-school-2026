@@ -38,6 +38,14 @@ Press P to open a one-screen check of every input: keyboard, Joy-Cons, other con
 
 With the game on the projector, open `http://localhost:8000/host.html` in a second Chrome window on the laptop screen. It shows the current and next card, the time against the plan, stars, controller and microphone status, and for story and quiz cards what to read or the answer. Buttons: Back, Next, Skip card, Gold wins, Blue wins, Both win, Replay round, Music on/off, Restart (asks twice), and a list to jump to any card. It talks to the game window through the browser, so both windows must be in the same Chrome profile on the same address (`localhost:8000`). The keys below still work in the game window. Closing the host window changes nothing in the game.
 
+## New touches
+
+- Story map: at the start of each story stop a small map of the Holy Land peeks over the window for about 7 seconds. Gold dots show the road travelled, a star marks where we are and a ring marks the next stop.
+- Winner's star: after a win, a star flies from the winner's lane up to the earned-stars row.
+- Room boost: while Road, Leap for joy or Go and tell is running, each time the room's cheer bar fills, the player who is behind gets a 3-second speed-up and "Room boost!" shows. The leader never gets one.
+- Comeback: a player two or more stars behind before Gifts on the road sees "Double stars for ..." on its card, and earns two stars if they win it. It adds no time.
+- More light motes drift in the story window as stars are earned.
+
 ## Keys
 
 Host keys (for you):

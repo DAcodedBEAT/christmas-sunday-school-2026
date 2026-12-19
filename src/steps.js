@@ -11,6 +11,10 @@ const STORY_ONLY_SECONDS = 50;
 const EXTRA_GAME_SECONDS = 100;
 const OPTIONAL_KINDS = ["bonus", "quiz"];
 
+const isRequiredGame = (step) => step?.kind === "duel" && !step.optional;
+
+const isRequiredContest = (step) => isRequiredGame(step) && !step.game.cooperative;
+
 const isExtraGame = (step) => step.kind === "duel" && Boolean(step.optional);
 
 export function isOptional(step) {
@@ -45,8 +49,6 @@ function plannedSecondsOfStepAndLaterStepsThatOutrankIt(steps, stepIndex) {
   const kept = later.filter((step) => dropRank(step) > dropRank(current));
   return [current, ...kept].reduce((total, step) => total + plannedSeconds(step), 0);
 }
-
-const isRequiredGame = (step) => step?.kind === "duel" && !step.optional;
 
 function plannedSecondsOfRequiredStepsFrom(steps, stepIndex) {
   return steps
@@ -85,9 +87,12 @@ function stepsOfBeat(beat, beatIndex) {
 export function buildSteps({ beats, questions }) {
   const beatSteps = beats.flatMap(stepsOfBeat);
   const duels = beatSteps.filter((step) => step.kind === "duel");
+  const lastRequiredDuel = duels.findLast(isRequiredContest);
+  const withComebackMark = (step) =>
+    step === lastRequiredDuel ? { ...step, earlierDuels: duels.indexOf(step) } : step;
   return [
     { kind: "title" },
-    ...beatSteps,
+    ...beatSteps.map(withComebackMark),
     ...questions.map((question, index) => ({
       kind: "quiz",
       question,

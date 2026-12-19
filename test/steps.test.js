@@ -7,6 +7,8 @@ import {
   plannedSeconds,
   skippingOptionalStepsToFinishOnTime,
 } from "../src/steps.js";
+import { beats as storyBeats } from "../src/story.js";
+import { questions as quizQuestions } from "../src/quiz.js";
 
 const beats = [
   { game: { type: "echo" } },
@@ -236,4 +238,12 @@ test("as a last resort, when even the required plan cannot fit, the next game is
     skippingOptionalStepsToFinishOnTime(plan, scoreboard, 90 * MINUTE, tightLimit),
     scoreboard,
   );
+});
+
+test("the comeback double goes on the last required contest, never the shared Lamp and donkey", () => {
+  const marked = buildSteps({ beats: storyBeats, questions: quizQuestions }).filter(
+    (step) => step.earlierDuels !== undefined,
+  );
+  assert.equal(marked.length, 1);
+  assert.equal(marked[0].game.name, "Gifts on the road");
 });

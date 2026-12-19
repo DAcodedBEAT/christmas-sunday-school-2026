@@ -248,6 +248,7 @@ export const beats = [
     game: {
       type: "lamp",
       name: "Lamp and donkey",
+      cooperative: true,
       howTo: "One of you keeps the lamp lit. One of you guides the donkey.",
       settings: {},
     },

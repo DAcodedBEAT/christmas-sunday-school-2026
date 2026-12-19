@@ -1,4 +1,5 @@
 import { NONE, clamp, winnersOf } from "./scoring.js";
+import { countedResult, trailingSeat } from "./comeback.js";
 import { anyoneActed } from "./games/inputs.js";
 import { createShoutMeter } from "./shout.js";
 import { createBoost, totalProgress } from "./boost.js";
@@ -281,7 +282,16 @@ export function createSession({
     TICK_IN_PHASE[phase]?.(seconds, inputs, room);
   }
 
+  function countedResultOfDuel(index) {
+    const { earlierDuels } = steps[index];
+    const result = results.get(index);
+    if (earlierDuels === undefined) return result;
+    const earlierResults = duelStepIndexes.slice(0, earlierDuels).map((each) => results.get(each));
+    return countedResult(result, trailingSeat(earlierResults));
+  }
+
   function snapshot() {
+    const countedResults = duelStepIndexes.map(countedResultOfDuel);
     return {
       step: step(),
       stepIndex,
@@ -295,8 +305,8 @@ export function createSession({
       shout: { filled: shout.filled(), loudness: roomLoudness },
       cheer: { filled: cheer.filled(), loudness: cheerLoudness, count: cheers },
       boost: boost.state(),
-      starOwners: [...results.values()].flatMap(winnersOf),
-      beatResults: duelStepIndexes.map((index) => results.get(index)),
+      starOwners: countedResults.flatMap(winnersOf),
+      beatResults: countedResults,
     };
   }
 

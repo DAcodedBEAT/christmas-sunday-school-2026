@@ -1301,3 +1301,22 @@ body {
 #story-map[hidden] {
   display: none;
 }
+
+.cheer-boost {
+  font-size: var(--label);
+  color: var(--gold);
+  animation: cheer-boost-flashes 0.8s steps(2) infinite;
+}
+
+.cheer-boost:empty {
+  display: none;
+}
+
+@keyframes cheer-boost-flashes {
+  0% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 1;
+  }
+}

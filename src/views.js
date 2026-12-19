@@ -1,6 +1,7 @@
 import { stepsFor } from "./controls.js";
 import { spriteElement } from "./art/raster.js";
 import { DIFFICULTY_NAMES, WHOLE_ROOM_WORDS, explainers } from "./explainers.js";
+import { trailingSeat } from "./comeback.js";
 import { gamesToShow, scoreboardSummary } from "./scoreboard.js";
 import { BOTH, NONE } from "./scoring.js";
 import { CRASHED, OVERRAN } from "./session.js";
@@ -215,11 +216,20 @@ function explainerSection(explainer, steps) {
 const REMINDER_WORDS = "Let's try again! Here is how to play.";
 const RESUME_WORDS = "Press Space to carry on";
 
-function howToCard({ game, explainerId, controlModes }, phase) {
+const doubleStarWords = (player) => `Double stars for ${PLAYER_NAMES[player]}!`;
+
+function comebackNote({ earlierDuels, beatResults = [] }) {
+  if (earlierDuels === undefined) return [];
+  const trailing = trailingSeat(beatResults.slice(0, earlierDuels));
+  return trailing === NONE ? [] : [element("p", "narration", doubleStarWords(trailing))];
+}
+
+function howToCard({ game, explainerId, controlModes, ...rest }, phase) {
   const explainer = explainers[explainerId];
   const stuck = phase === "stuck";
   return [
     section("game-title", [element("h2", "headline", game.name), difficultyRating(explainer)]),
+    ...comebackNote(rest),
     ...(stuck ? [element("p", "narration", REMINDER_WORDS)] : []),
     explainerSection(explainer, stepsFor(explainer, controlModes)),
     section("ready", [

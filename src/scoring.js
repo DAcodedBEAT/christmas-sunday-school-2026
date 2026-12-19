@@ -1,7 +1,18 @@
 export const BOTH = "both";
 export const NONE = "none";
 
-const WINNERS_FOR_RESULT = { 0: [0], 1: [1], [BOTH]: [0, 1], [NONE]: [] };
+export const DOUBLE_GOLD = "double0";
+export const DOUBLE_BLUE = "double1";
+export const DOUBLE_RESULT_FOR_SEAT = [DOUBLE_GOLD, DOUBLE_BLUE];
+
+const WINNERS_FOR_RESULT = {
+  0: [0],
+  1: [1],
+  [BOTH]: [0, 1],
+  [NONE]: [],
+  [DOUBLE_GOLD]: [0, 0],
+  [DOUBLE_BLUE]: [1, 1],
+};
 
 export function winnersOf(result) {
   return WINNERS_FOR_RESULT[result] ?? [];

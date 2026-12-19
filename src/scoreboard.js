@@ -1,7 +1,13 @@
-import { BOTH, NONE, winnersOf } from "./scoring.js";
+import { BOTH, DOUBLE_BLUE, DOUBLE_GOLD, NONE, winnersOf } from "./scoring.js";
 
 const SEAT_NAMES = ["Gold", "Blue"];
-const TONE_FOR_RESULT = { 0: "gold", 1: "blue", [BOTH]: "both" };
+const TONE_FOR_RESULT = {
+  0: "gold",
+  1: "blue",
+  [BOTH]: "both",
+  [DOUBLE_GOLD]: "gold",
+  [DOUBLE_BLUE]: "blue",
+};
 
 const starsWord = (count) => `${count} ${count === 1 ? "star" : "stars"}`;
 

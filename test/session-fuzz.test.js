@@ -298,7 +298,15 @@ function checkInvariants(fuzzed, shown) {
   const { session, steps } = fuzzed;
   const now = session.snapshot();
   const duelCount = steps.filter((step) => step.kind === "duel").length;
-  const validResults = [undefined, 0, 1, modules.BOTH, modules.NONE];
+  const validResults = [
+    undefined,
+    0,
+    1,
+    modules.BOTH,
+    modules.NONE,
+    modules.DOUBLE_GOLD,
+    modules.DOUBLE_BLUE,
+  ];
   assert.ok(PHASES.includes(now.phase), `unknown phase ${now.phase}`);
   assert.ok(Number.isInteger(now.stepIndex), `step index ${now.stepIndex}`);
   assert.ok(now.stepIndex >= 0 && now.stepIndex < steps.length, `step ${now.stepIndex}`);

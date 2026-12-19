@@ -53,6 +53,14 @@ export function snap(value) {
   return Math.round(value / PIXEL) * PIXEL;
 }
 
+export function drawCross(ctx, { x, y }, color, arm) {
+  const left = snap(x);
+  const top = snap(y);
+  ctx.fillStyle = color;
+  ctx.fillRect(left - arm, top, 2 * arm + PIXEL, PIXEL);
+  ctx.fillRect(left, top - arm, PIXEL, 2 * arm + PIXEL);
+}
+
 export function laneY(player) {
   return LANE_CENTERS[player];
 }

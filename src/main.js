@@ -18,6 +18,7 @@ import { hostStatus } from "./host-status.js";
 import { createPaceClock } from "./pace-clock.js";
 import { pacedGame } from "./pacing.js";
 import { createParticles } from "./particles.js";
+import { createStarFlights } from "./star-flights.js";
 import { createPreflightCheck } from "./preflight-check.js";
 import { questions } from "./quiz.js";
 import { createRoom, roomPartsFor } from "./room.js";
@@ -65,6 +66,10 @@ const soundtrack = createSoundtrack();
 const ctx = canvasContext("#stage");
 const effectsCtx = canvasContext("#effects");
 const sparkles = createParticles();
+const starFlights = createStarFlights({
+  canvas: effectsCtx.canvas,
+  row: document.querySelector("#earned-stars"),
+});
 const calmMotion = calmMotionWanted();
 const backdrop = createStoryBackdrop({
   doc: document,
@@ -166,6 +171,7 @@ const showerTheRoom = () =>
 
 function burstForWinners() {
   winnersOf(session.snapshot().result).forEach((player) => {
+    starFlights.launch(player);
     sparkles.burst({ ...WIN_BURST, colors: [PLAYER_COLORS[player], STARLIGHT] });
   });
 }
@@ -340,10 +346,12 @@ function drawDuel(now) {
 }
 
 function drawEffects(dt) {
-  if (sparkles.count() === 0) return;
+  if (sparkles.count() + starFlights.count() === 0) return;
   sparkles.update(dt);
+  starFlights.update(dt);
   effectsCtx.clearRect(0, 0, STAGE.width, STAGE.height);
   sparkles.draw(effectsCtx);
+  starFlights.draw(effectsCtx);
 }
 
 function showPace() {

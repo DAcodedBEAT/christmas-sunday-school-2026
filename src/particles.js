@@ -1,4 +1,4 @@
-import { PIXEL, snap } from "./stage.js";
+import { PIXEL, drawCross } from "./stage.js";
 
 const GRAVITY = 420;
 const DRAG_PER_SECOND = 0.35;
@@ -51,11 +51,7 @@ export function createParticles({ random = Math.random } = {}) {
   function drawSparkle(ctx, { x, y, size, color, age, lifetime }) {
     const fading = 1 - age / lifetime;
     const arm = Math.ceil((size / SIZE_PER_ARM_PIXEL) * fading) * PIXEL;
-    const left = snap(x);
-    const top = snap(y);
-    ctx.fillStyle = color;
-    ctx.fillRect(left - arm, top, 2 * arm + PIXEL, PIXEL);
-    ctx.fillRect(left, top - arm, PIXEL, 2 * arm + PIXEL);
+    drawCross(ctx, { x, y }, color, arm);
   }
 
   function draw(ctx) {

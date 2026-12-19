@@ -82,6 +82,8 @@ const SCRIPTS = {
     magusGreen: followingTheStar,
     magusBlue: followingTheStar,
   },
+  visit: { mary: walkingEast },
+  jerusalem: { magus: walkingEast, magusBlue: walkingEast },
   egypt: { mary: walkingWest, donkey: walkingWest, joseph: walkingWest },
 };
 

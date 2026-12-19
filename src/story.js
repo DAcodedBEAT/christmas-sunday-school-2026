@@ -50,7 +50,7 @@ export const beats = [
     id: "visit",
     place: "Judea",
     title: "Mary visits Elizabeth",
-    scene: "road",
+    scene: "visit",
     narration:
       "Mary hurried to see her relative Elizabeth. When Mary said hello, Elizabeth's baby leaped for joy! Then Mary sang a song of praise to God.",
     scripture: { reference: "Luke 1:46-49" },
@@ -195,7 +195,7 @@ export const beats = [
     id: "jerusalem",
     place: "City",
     title: "Wise men ask for the king",
-    scene: "title",
+    scene: "jerusalem",
     narration:
       "Wise men came from the east to Jerusalem. They had seen a star rise. They asked where the new king was born. The priests said the prophet wrote about Bethlehem.",
     scripture: { reference: "Matthew 2:1-2" },

@@ -346,6 +346,72 @@ function egypt(scene) {
   scene.stand("joseph", 26, 144);
 }
 
+function visit(scene) {
+  scene.land(
+    [
+      [0, 98],
+      [30, 88],
+      [60, 96],
+      [100, 86],
+    ],
+    "farHills",
+    15,
+  );
+  scene.land(
+    [
+      [0, 112],
+      [45, 104],
+      [100, 108],
+    ],
+    "grass",
+  );
+  scene.building({ left: 64, top: 96, width: 22, height: 16 });
+  scene.glass.pane("amber2", rect(72, 101, 6, 11));
+  scene.glass.pane("light", rect(73, 103, 4, 9));
+  scene.glass.pane("amber1", rect(80, 99, 4, 4));
+  scene.glass.pane(
+    "sand",
+    polygon([
+      [10, 150],
+      [64, 150],
+      [60, 130],
+      [66, 112],
+      [72, 112],
+      [74, 112],
+      [58, 130],
+    ]),
+  );
+  scene.place("cypress", 12, 122);
+  scene.place("cypress", 92, 120);
+  scene.stand("mary", 44, 143);
+}
+
+function jerusalem(scene) {
+  scene.land(
+    [
+      [0, 100],
+      [50, 96],
+      [100, 102],
+    ],
+    "farHills",
+    15,
+  );
+  scene.building({ left: 6, top: 92, width: 88, height: 40, wall: "stone" });
+  scene.glass.pane("stone", rect(14, 74, 14, 20));
+  scene.glass.pane("amber1", rect(12, 71, 18, 4));
+  scene.glass.pane("stone", rect(70, 66, 14, 28));
+  scene.glass.pane("amber1", rect(68, 63, 18, 4));
+  scene.glass.pane("amber2", rect(18, 79, 6, 7));
+  scene.glass.pane("amber2", rect(74, 73, 6, 7));
+  scene.glass.pane("night1", rect(38, 104, 24, 28));
+  scene.glass.pane("amber2", rect(42, 108, 16, 24));
+  scene.glass.pane("light", rect(46, 114, 8, 18));
+  [14, 30, 66, 80].forEach((left) => scene.glass.pane("night3", rect(left, 106, 6, 8)));
+  meadow(scene, "sand");
+  scene.stand("magus", 28, 144);
+  scene.stand("magusBlue", 44, 146);
+}
+
 const SCENES = {
   title: { paint: titleWindow, seed: 11 },
   annunciation: { paint: annunciation, seed: 21 },
@@ -356,6 +422,8 @@ const SCENES = {
   temple: { paint: temple, seed: 71 },
   magi: { paint: magi, seed: 81, star: [76, 30] },
   egypt: { paint: egypt, seed: 91, star: [60, 28] },
+  visit: { paint: visit, seed: 101, star: [50, 24] },
+  jerusalem: { paint: jerusalem, seed: 111, star: [50, 24] },
 };
 
 const SCENE_FOR_CARD = { title: "title", quiz: "title", finale: "nativity" };

@@ -27,21 +27,21 @@ import {
 } from "../stage.js";
 import { BAD, BIG, GOOD, createEventLog } from "./events.js";
 import { bothPlayers } from "./inputs.js";
-import { catchUpShare, shakeEffort } from "./blend.js";
+import { easedEffort, rubberBand } from "./blend.js";
 
-const TOP_SPEED = 250;
-const CATCH_UP = { limit: 0.12, deadBand: 250 };
-const JUMP_SECONDS = 0.6;
+const TOP_SPEED = 150;
+const CATCH_UP = { limit: 0.3, brake: 0.05, deadBand: 0, slope: 25 };
+const JUMP_SECONDS = 0.8;
 const JUMP_RECOVERY_SECONDS = 0.4;
-const STUMBLE_SECONDS = 1;
-const TRAILING_STUMBLE_SECONDS = 0.6;
-const STUMBLE_SETBACK = 110;
+const STUMBLE = { seconds: 0.6, setback: 50 };
+const TRAILING_STUMBLE = { seconds: 0.2, setback: 0 };
 const TIE_SHARE_OF_ROAD = 0.01;
 const SPACING_JITTER = 0.4;
 const CLEAR_ROAD_BEFORE_TOWN = 400;
 const CLEARS_FOR_BOOST = 3;
+const TRAILING_CLEARS_FOR_BOOST = 2;
 const BOOST_SECONDS = 3;
-const BOOST_SPEED = 1.3;
+const BOOST_SPEED = 1.15;
 
 const ROCK = "rock";
 const STREAM = "stream";
@@ -96,7 +96,7 @@ const JUMP_SQUASH = { kind: "hop", clock: "sinceJump", seconds: JUMP_SECONDS, he
 const STUMBLE_SHAKE = {
   kind: "shiver",
   clock: "sinceStumble",
-  seconds: STUMBLE_SECONDS,
+  seconds: STUMBLE.seconds,
   every: 0.1,
 };
 
@@ -146,6 +146,8 @@ function newTraveler() {
   return {
     distance: 0,
     behind: 0,
+    stepped: 0,
+    setback: 0,
     sinceJump: Infinity,
     stumbleLeft: 0,
     sinceClear: Infinity,
@@ -195,7 +197,7 @@ function travelerClocks(traveler) {
   return {
     strides: traveler.distance,
     sinceJump: traveler.sinceJump,
-    sinceStumble: STUMBLE_SECONDS - traveler.stumbleLeft,
+    sinceStumble: STUMBLE.seconds - traveler.stumbleLeft,
   };
 }
 
@@ -298,19 +300,18 @@ export function createRoad({
     if (swing && readyToJump(traveler)) traveler.sinceJump = 0;
   }
 
-  function stride(traveler, energy, gap, dt) {
+  function stride(traveler, energy, margin, dt) {
     if (traveler.stumbleLeft > 0) return 0;
     const boost = boosting(traveler) ? BOOST_SPEED : 1;
-    return (
-      TOP_SPEED * shakeEffort(energy) * (1 + catchUpShare(gap, roadLength, CATCH_UP)) * boost * dt
-    );
+    return TOP_SPEED * easedEffort(energy) * rubberBand(margin, roadLength, CATCH_UP) * boost * dt;
   }
 
   function clearObstacle(traveler, player) {
     traveler.clears += 1;
     traveler.sinceClear = 0;
     events.push(GOOD, player, GROUP_X);
-    if (traveler.clears < CLEARS_FOR_BOOST) return;
+    const needed = traveler.behind > 0 ? TRAILING_CLEARS_FOR_BOOST : CLEARS_FOR_BOOST;
+    if (traveler.clears < needed) return;
     traveler.clears = 0;
     traveler.boostLeft = BOOST_SECONDS;
     events.push(BIG, player, GROUP_X);
@@ -319,8 +320,9 @@ export function createRoad({
   function stumble(traveler, player) {
     traveler.clears = 0;
     traveler.boostLeft = 0;
-    const trailing = traveler.behind > CATCH_UP.deadBand;
-    traveler.stumbleLeft = trailing ? TRAILING_STUMBLE_SECONDS : STUMBLE_SECONDS;
+    const cost = traveler.behind > 0 ? TRAILING_STUMBLE : STUMBLE;
+    traveler.stumbleLeft = cost.seconds;
+    traveler.setback = cost.setback;
     events.push(BAD, player, GROUP_X);
   }
 
@@ -335,7 +337,7 @@ export function createRoad({
       return to;
     }
     stumble(traveler, player);
-    return Math.max(Math.min(to, obstacle.at) - STUMBLE_SETBACK, 0);
+    return Math.max(Math.min(to, obstacle.at) - traveler.setback, 0);
   }
 
   function noteStretch(traveler, dt, player) {
@@ -345,11 +347,12 @@ export function createRoad({
     traveler.stretch = stretch;
   }
 
-  function move(traveler, input, gap, dt, player) {
-    traveler.behind = gap;
+  function move(traveler, input, margin, dt, player) {
+    traveler.behind = -margin;
     startJumpOnSwing(traveler, input.swing);
     const from = traveler.distance;
-    const to = Math.min(from + stride(traveler, input.energy, gap, dt), roadLength);
+    traveler.stepped = from + stride(traveler, input.energy, margin, dt);
+    const to = Math.min(traveler.stepped, roadLength);
     traveler.distance = meetObstacle(traveler, from, to, player);
     traveler.sinceJump += dt;
     traveler.sinceClear += dt;
@@ -361,7 +364,11 @@ export function createRoad({
   function decide() {
     const distances = travelers.map((traveler) => traveler.distance);
     if (distances.some((distance) => distance >= roadLength)) {
-      return higherScoreIfAnyoneScored(distances);
+      return higherScoreIfAnyoneScored(
+        travelers.map((traveler) =>
+          traveler.distance >= roadLength ? traveler.stepped : traveler.distance,
+        ),
+      );
     }
     if (secondsLeft > 0) return null;
     return higherScoreIfAnyoneScored(distances, roadLength * TIE_SHARE_OF_ROAD);
@@ -370,9 +377,10 @@ export function createRoad({
   function update(givenInputs, dt) {
     const inputs = bothPlayers(givenInputs);
     if (result !== null) return;
-    const lead = Math.max(...travelers.map((traveler) => traveler.distance));
+    const [first, second] = travelers.map((traveler) => traveler.distance);
     travelers.forEach((traveler, player) => {
-      move(traveler, inputs[player], lead - traveler.distance, dt, player);
+      const margin = player === 0 ? first - second : second - first;
+      move(traveler, inputs[player], margin, dt, player);
     });
     secondsLeft -= dt;
     result = decide();

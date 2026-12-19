@@ -9,10 +9,11 @@ const STUMBLE_SECONDS = 1;
 const STEADY = 0.3;
 const NO_OBSTACLES = { obstacleSpacing: 1e9 };
 const SPREAD = [0.2, 0.7, 0.5, 0.9, 0.1, 0.4];
-const STEADY_SPEED = 156.25;
+const STEADY_SPEED = 150;
 const LATE_START_SECONDS = 6;
-const MOST_CATCH_UP = 0.12;
+const MOST_CATCH_UP = 0.3;
 const JUMP_LEAD = 60;
+const WEAK = 0.08;
 
 const idle = { pressed: false, action: false, swing: false, x: 0, energy: 0 };
 
@@ -129,19 +130,23 @@ test("the catch-up bonus closes a large gap for the player behind", () => {
   assert.ok(leader - trailer < LATE_START_SECONDS * STEADY_SPEED, `${leader} vs ${trailer}`);
 });
 
-test("the catch-up bonus is modest and ignores a small gap", () => {
+test("the catch-up bonus is modest and closes a small gap", () => {
   const small = road({ ...NO_OBSTACLES, seconds: 20 });
   play(small, [walk(), startingAfter(0.5, walk())]);
-  assert.equal(small.winner(), 0);
+  const [ahead, behind] = small.distances();
+  assert.ok(ahead - behind < (0.5 * STEADY_SPEED) / 4, `${ahead} vs ${behind}`);
   const large = road({ ...NO_OBSTACLES, seconds: 20 });
   play(large, [walk(), startingAfter(10, walk())]);
   const [leader, trailer] = large.distances();
-  assert.ok(trailer <= (leader / 2) * (1 + MOST_CATCH_UP), `${leader} vs ${trailer}`);
+  assert.ok(
+    trailer <= (20 - 10) * STEADY_SPEED * (1 + MOST_CATCH_UP) + 1,
+    `${leader} vs ${trailer}`,
+  );
 });
 
 test("the catch-up bonus never lets a player win by doing less", () => {
   const slower = road(NO_OBSTACLES);
-  play(slower, [walk(), walk(0.25)]);
+  play(slower, [walk(), walk(WEAK)]);
   assert.equal(slower.winner(), 0);
   const idler = road({ seconds: 30 });
   play(idler, [stoppingAfter(2, walk()), still]);
@@ -150,7 +155,7 @@ test("the catch-up bonus never lets a player win by doing less", () => {
 
 test("when time runs out the player further along wins", () => {
   const game = road({ seconds: 10 });
-  play(game, [walk(0.2), walk()]);
+  play(game, [walk(WEAK), walk()]);
   assert.equal(game.winner(), 1);
 });
 
@@ -225,11 +230,25 @@ test("a stumble loses the boost", () => {
 test("a player far behind gets back up from a stumble sooner than the leader", () => {
   const game = road();
   const longestStumbles = [0, 0];
-  play(game, [walk(), startingAfter(LATE_START_SECONDS, walk())], 30, () => {
+  play(game, [walk(), walk(WEAK)], 30, () => {
     game.stumbles().forEach((left, player) => {
       longestStumbles[player] = Math.max(longestStumbles[player], left);
     });
   });
-  assert.ok(longestStumbles[0] > 0.9, `leader ${longestStumbles[0]}`);
-  assert.ok(longestStumbles[1] > 0.5 && longestStumbles[1] < 0.7, `behind ${longestStumbles[1]}`);
+  assert.ok(longestStumbles[0] > 0.5, `leader ${longestStumbles[0]}`);
+  assert.ok(longestStumbles[1] > 0.1 && longestStumbles[1] < 0.3, `behind ${longestStumbles[1]}`);
+});
+
+test("a gentle shake runs as fast as a hard one, so only a weak shake is slower", () => {
+  const gentle = play(road(NO_OBSTACLES), [walk(0.2), still]);
+  const hard = play(road(NO_OBSTACLES), [walk(1), still]);
+  const weak = play(road(NO_OBSTACLES), [walk(WEAK), still]);
+  assert.equal(gentle, hard);
+  assert.ok(weak > hard);
+});
+
+test("two players who cross the line in the same frame are separated by who stepped further", () => {
+  const game = road({ ...NO_OBSTACLES, roadLength: 1 });
+  play(game, [walk(WEAK), walk(0.12)]);
+  assert.equal(game.winner(), 1);
 });

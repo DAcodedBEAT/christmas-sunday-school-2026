@@ -554,7 +554,7 @@ export function createLamp({
     drawMeter(ctx, { ...TEAM_METER, fraction: boostLeft > 0 ? 1 : team });
     const words = boostLeft > 0 ? TEAM_WORDS.boosted : TEAM_WORDS.building;
     const x = TEAM_METER.x + TEAM_METER.width / 2;
-    drawText(ctx, words, x, TEAM_METER.y + 2 * TEAM_METER.height, TEAM_METER.color);
+    drawText(ctx, words, x, TEAM_METER.y + 3 * TEAM_METER.height, TEAM_METER.color);
   }
 
   function headingWords() {

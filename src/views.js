@@ -5,6 +5,8 @@ import { gamesToShow, scoreboardSummary } from "./scoreboard.js";
 import { BOTH, NONE } from "./scoring.js";
 import { CRASHED, OVERRAN } from "./session.js";
 import { PLAYER_COLORS, PLAYER_NAMES } from "./stage.js";
+import { calmMotionWanted } from "./motion.js";
+import { createStoryMapView } from "./story-map-view.js";
 
 const PLAYER_KEYS = ["A · W · D", "J · I · L"];
 const HELD_CONTROLS = {
@@ -21,6 +23,7 @@ const MICROPHONE_ASK_NOTICE =
 const METER_SEGMENTS = 20;
 const MOVE_CUE = "Everyone do";
 const CHEER_LABEL = "Cheer!";
+const BOOST_CAPTION = "Room boost!";
 const CHEER_PROMPT = "Everyone else: cheer for your color!";
 
 const TITLE_KICKER = "The Christmas story, to play together";
@@ -387,6 +390,9 @@ export function createViews(root) {
   const banner = root.querySelector("#banner");
   const cheerBar = root.querySelector("#cheer");
   const path = root.querySelector("#path");
+  const showMap = createStoryMapView(root.querySelector("#story-map"), {
+    calmMotion: calmMotionWanted(),
+  });
   const earnedStars = root.querySelector("#earned-stars");
   const clock = root.querySelector("#clock");
   const readout = root.querySelector("#readout");
@@ -432,22 +438,24 @@ export function createViews(root) {
         element("span", "cheer-label", CHEER_LABEL),
         shoutMeter(),
         element("span", "cheer-count"),
+        element("span", "cheer-boost"),
       );
     }
     return cheerBar.children;
   }
 
-  function showCheer({ phase, step, cheer }) {
+  function showCheer({ phase, step, cheer, boost }) {
     const wanted = phase === "playing" && step.kind === "duel";
     cheerBar.hidden = !wanted;
     if (!wanted) return;
-    const [, meter, count] = cheerParts();
+    const [, meter, count, boostCaption] = cheerParts();
     const segments = [cheer.filled, cheer.loudness].map((share) =>
       Math.floor(share * METER_SEGMENTS),
     );
     meter.style.setProperty("--filled", segments[0] / METER_SEGMENTS);
     meter.style.setProperty("--loudness", segments[1] / METER_SEGMENTS);
     count.textContent = cheer.count > 0 ? `x${cheer.count}` : "";
+    boostCaption.textContent = boost ? BOOST_CAPTION : "";
   }
 
   function showShoutWait(waitedLong) {
@@ -474,6 +482,7 @@ export function createViews(root) {
       stop.classList.toggle("lit", lit[beatIndex]);
       stop.classList.toggle("current", beatIndex === currentBeatIndex);
     });
+    showMap(beats, currentBeatIndex);
   }
 
   function showEarnedStars(owners) {

@@ -1,6 +1,7 @@
 import { NONE, clamp, winnersOf } from "./scoring.js";
 import { anyoneActed } from "./games/inputs.js";
 import { createShoutMeter } from "./shout.js";
+import { createBoost, totalProgress } from "./boost.js";
 
 const COUNTDOWN_SECONDS = 3;
 const SECONDS_OF_CHEERING_PER_CHEER = 4;
@@ -37,6 +38,7 @@ export function createSession({
   let roomLoudness = 0;
   const shout = createShoutMeter();
   const cheer = createShoutMeter({ secondsOfShoutingNeeded: SECONDS_OF_CHEERING_PER_CHEER });
+  const boost = createBoost();
   let cheers = 0;
   let cheerLoudness = 0;
   const duelStepIndexes = steps.flatMap((each, index) => (each.kind === "duel" ? [index] : []));
@@ -70,6 +72,7 @@ export function createSession({
   function goTo(targetIndex) {
     stepIndex = clamp(targetIndex, 0, steps.length - 1);
     game = gameForStep();
+    boost.reset();
     phase = results.has(stepIndex) ? "result" : (FIRST_PHASE[step().kind] ?? null);
     notify("changed");
   }
@@ -88,6 +91,7 @@ export function createSession({
     secondsWithoutProgress = 0;
     bestProgress = 0;
     cheer.startOver();
+    boost.reset();
     notify("go");
   }
 
@@ -188,13 +192,14 @@ export function createSession({
     secondsPlaying > (game.longestSeconds ?? Infinity) + SPARE_PLAY_SECONDS_BEFORE_GIVING_UP;
 
   function updateGame(dt, inputs) {
-    game.update(inputs, dt);
+    boost.tick(dt);
+    game.update(boost.scale(inputs), dt);
     if (game.winner() !== null) finishDuel(game.winner());
     else if (overran()) failGame(OVERRAN);
   }
 
   function trackProgress(dt) {
-    const progress = game.progress?.();
+    const progress = totalProgress(game.progress?.());
     if (progress === undefined) return;
     secondsWithoutProgress = progress > bestProgress ? 0 : secondsWithoutProgress + dt;
     bestProgress = Math.max(bestProgress, progress);
@@ -215,6 +220,7 @@ export function createSession({
     cheer.hear(room.level, dt);
     if (!cheer.reached()) return;
     cheers += 1;
+    boost.onCheer(game.progress?.());
     cheer.startOver();
     notify("cheer");
   }
@@ -288,6 +294,7 @@ export function createSession({
         phase === "shout" && secondsWaitingForShout >= SECONDS_BEFORE_SHOUT_WAIT_IS_LONG,
       shout: { filled: shout.filled(), loudness: roomLoudness },
       cheer: { filled: cheer.filled(), loudness: cheerLoudness, count: cheers },
+      boost: boost.state(),
       starOwners: [...results.values()].flatMap(winnersOf),
       beatResults: duelStepIndexes.map((index) => results.get(index)),
     };

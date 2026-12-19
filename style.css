@@ -143,10 +143,17 @@ body {
   }
 }
 
-#clock {
+#corner {
   position: absolute;
   top: calc(var(--px) * 2);
   right: calc(var(--px) * 6);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 5);
+  pointer-events: none;
+}
+
+#clock {
   font-family: var(--display);
   font-size: var(--label);
   line-height: 1;
@@ -158,7 +165,7 @@ body {
 }
 
 #earned-stars,
-#clock,
+#corner,
 #path {
   z-index: 1;
 }
@@ -275,7 +282,7 @@ body {
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 1.4cqh;
+  gap: 0.9cqh;
   padding: calc(var(--px) * 3) calc(var(--px) * 7);
   background: var(--lead);
   box-shadow:
@@ -370,22 +377,26 @@ body {
   text-shadow: calc(var(--px) * 2) calc(var(--px) * 2) 0 var(--amber);
 }
 
+[data-kind="quiz"] .headline {
+  font-size: calc(var(--title) * 1.2);
+}
+
 .narration {
   font-size: 3.5cqh;
-  line-height: 1.26;
+  line-height: 1.18;
   text-wrap: pretty;
 }
 
 .also-in-the-story {
   font-size: 3cqh;
-  line-height: 1.25;
+  line-height: 1.18;
   text-wrap: pretty;
 }
 
 .also-in-the-story .cue {
-  display: block;
-  width: fit-content;
-  margin-bottom: calc(var(--px) * 2);
+  display: inline-block;
+  margin-right: calc(var(--px) * 4);
+  vertical-align: middle;
 }
 
 .also-in-the-story .reference {
@@ -399,19 +410,19 @@ body {
   border-left: calc(var(--px) * 2) solid var(--amber);
   background: var(--wall);
   font-size: 3.3cqh;
-  line-height: 1.25;
+  line-height: 1.18;
 }
 
 .scripture .reference {
-  display: block;
-  margin-top: var(--px);
+  float: right;
+  margin-left: calc(var(--px) * 6);
   color: var(--sand);
-  text-align: right;
   font-style: normal;
 }
 
 .reference {
   color: var(--sand);
+  white-space: nowrap;
 }
 
 [data-card="duel"] #card,
@@ -493,8 +504,16 @@ body {
   align-self: stretch;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: calc(var(--px) * 5);
+}
+
+.ready .host-hint {
+  position: static;
+  order: -1;
+  flex-basis: 100%;
+  color: var(--sand);
 }
 
 .ready .controls {
@@ -706,14 +725,11 @@ body {
 }
 
 #cheer {
-  position: absolute;
-  inset: calc(var(--px) * 5) 12% auto auto;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: calc(var(--px) * 2);
+  gap: calc(var(--px) * 3);
   font-family: var(--display);
-  pointer-events: none;
+  line-height: 1;
 }
 
 #cheer[hidden] {

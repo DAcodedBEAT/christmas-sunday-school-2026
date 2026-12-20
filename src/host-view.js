@@ -13,6 +13,7 @@ import { HOST_CHANNEL, connectHostView } from "./host-link.js";
 import { keysLine, setupItems } from "./host-setup.js";
 
 const RESTART_CONFIRM_MILLISECONDS = 5000;
+const DOUBLE_CLICK_MILLISECONDS = 700;
 const OFFLINE_AFTER_MILLISECONDS = 2500;
 const SECONDS_PER_MINUTE = 60;
 const CLOCK_TICK_MILLISECONDS = 1000;
@@ -218,11 +219,13 @@ function whereCard(status) {
 }
 
 function restartButton() {
-  const armed = performance.now() - restartArmedAt < RESTART_CONFIRM_MILLISECONDS;
+  const sinceArmed = performance.now() - restartArmedAt;
+  const armed = sinceArmed < RESTART_CONFIRM_MILLISECONDS;
   const made = node("button", armed ? "Really restart? Press again" : "Restart from the title");
   made.type = "button";
   made.className = armed ? "danger armed" : "danger";
   made.addEventListener("click", () => {
+    if (performance.now() - restartArmedAt < DOUBLE_CLICK_MILLISECONDS) return;
     if (armed) remote.send("restart");
     restartArmedAt = armed ? -Infinity : performance.now();
     showControls();

@@ -139,3 +139,16 @@ test("number-row host keys are ignored mid-game unless Shift is held", () => {
   keys.forEach((code) => assert.ok(hostActionFor(code, { debugOpen: false, phase: "result" })));
   assert.equal(hostActionFor("Space", { debugOpen: false, phase: "playing" }), "advance");
 });
+
+test("the number row cannot award or skip while kids read the how-to card", async () => {
+  const { hostActionFor } = await import("../src/host-keys.js");
+  for (const phase of ["howTo", "stuck", "playing"]) {
+    assert.equal(hostActionFor("Digit2", { debugOpen: false, phase }), null, phase);
+    assert.equal(hostActionFor("Digit0", { debugOpen: false, phase }), null, phase);
+  }
+  assert.equal(hostActionFor("Digit2", { debugOpen: false, phase: "result" }), "awardBlue");
+  assert.equal(
+    hostActionFor("Digit2", { debugOpen: false, phase: "howTo", shiftKey: true }),
+    "awardBlue",
+  );
+});

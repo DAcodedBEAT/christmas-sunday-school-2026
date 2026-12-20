@@ -8,6 +8,17 @@
 
 Tip: bookmark `https://dacodedbeat.github.io/christmas-sunday-school-2026/?endby=9:50` so the end time is already set.
 
+**Common slips, and the fix:**
+
+- Sound comes from the wrong speaker: plugging in the projector often switches the Mac's sound to HDMI. Open Control Center, choose Sound, and pick the speakers you want.
+- Only one host presses Next. Two presses in a row skip the room's shout. Press Back to undo.
+- Never minimize or cover the game window. If the game looks frozen, it is probably hidden: bring it back to the front.
+- Clicking the game window can move the story on. Use Cmd+` to give it the keys instead.
+- If the pre-flight (P) or help (H) screen is open during play, press the same key again to close it.
+- Full screen: press `=` in the game window. Esc leaves full screen.
+- In System Settings > Desktop & Dock, "Displays have separate Spaces" should be on, so full screen on the projector does not blank the laptop.
+- If the Restart button asks "Really restart?", ignore it unless you mean it.
+
 This guide is for the two hosts. Section 1 is the page to print. The rest is there when you need it.
 
 You do not need to remember all of it. The game moves on with one key, the host window shows what to say, and almost every mistake can be undone. Be calm, smile, and enjoy the story with the children.

@@ -8,16 +8,20 @@
   </head>
   <body>
     <main id="host">
-      <p id="offline">
+      <p id="offline" role="status">
         Waiting for the game window. Open the game in another window on the same Chrome.
       </p>
-      <section id="clock"></section>
-      <section id="endby"></section>
-      <section id="where"></section>
-      <section id="controls"></section>
-      <section id="tally"></section>
-      <section id="notes"></section>
-      <section id="jump"></section>
+      <aside id="side" aria-label="Clock and controls">
+        <section id="clock" aria-label="Clock"></section>
+        <section id="endby" aria-label="End time"></section>
+        <section id="where" aria-label="Where we are"></section>
+        <section id="controls" aria-label="Controls"></section>
+        <section id="tally" aria-label="Optional trivia points"></section>
+      </aside>
+      <div id="story">
+        <section id="notes" aria-label="What to read and say"></section>
+        <section id="jump" aria-label="Jump to a card"></section>
+      </div>
     </main>
     <script type="module" src="src/host-view.js"></script>
   </body>

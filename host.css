@@ -4,9 +4,10 @@
   --ink: #f6efdc;
   --gold: #ffb703;
   --blue: #8ecae6;
-  --ruby: #cf3a3f;
+  --ruby: #a02a30;
+  --alert: #ff9b8f;
   --green: #7ab648;
-  --dim: #b5aac8;
+  --dim: #c4bad6;
 }
 
 * {
@@ -23,12 +24,37 @@ body {
     sans-serif;
 }
 
-#host {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 16px;
+#host,
+#side,
+#story {
   display: grid;
   gap: 16px;
+  align-content: start;
+}
+
+#host {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+@media (min-width: 1100px) {
+  #host {
+    max-width: 1500px;
+    grid-template-columns: minmax(380px, 1fr) minmax(0, 1.5fr);
+    align-items: start;
+  }
+
+  #offline {
+    grid-column: 1 / -1;
+  }
+
+  #side {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+  }
 }
 
 section,
@@ -65,15 +91,28 @@ h2 {
   letter-spacing: 0.08em;
 }
 
+.teams {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.team .row {
+  margin-bottom: 0;
+}
+
 .facts {
+  font-size: 16px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px 24px;
-  color: var(--dim);
+  color: #d6cde6;
 }
 
 .late {
-  color: var(--gold);
+  color: var(--alert);
+  font-weight: 700;
 }
 
 .row {
@@ -116,6 +155,7 @@ button.danger {
 
 button.armed {
   background: var(--ruby);
+  border-color: var(--ink);
 }
 
 .jump button {
@@ -141,7 +181,8 @@ button.armed {
   margin: 0 0 12px;
   padding: 8px 12px;
   border-left: 4px solid var(--gold);
-  font-size: 22px;
+  font-size: 24px;
+  line-height: 1.5;
 }
 
 .reading.optional {
@@ -181,13 +222,13 @@ button.armed {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
-  font-size: 40px;
+  font-size: 32px;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.15;
 }
 
 #clock .late {
-  color: var(--ruby);
+  color: var(--alert);
 }
 
 .keys {
@@ -198,7 +239,34 @@ button.armed {
 
 #endby input[type="time"] {
   font: inherit;
-  padding: 6px 10px;
+  color: var(--ink);
+  background: var(--wall);
+  color-scheme: dark;
+  padding: 10px 12px;
+  min-height: 48px;
   border-radius: 8px;
-  border: 0;
+  border: 2px solid var(--dim);
+}
+
+#endby label {
+  align-self: center;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+button:hover {
+  border-color: var(--ink);
+}
+
+.trivia summary {
+  min-height: 32px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button {
+    transition: border-color 0.1s;
+  }
 }

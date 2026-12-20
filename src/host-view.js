@@ -20,8 +20,8 @@ const remote = connectHostView({
   onStatus: show,
 });
 let heardAt = 0;
-let restartArmedAt = 0;
-let resetArmedAt = 0;
+let restartArmedAt = -Infinity;
+let resetArmedAt = -Infinity;
 
 function node(tag, text = "", className = "") {
   const made = document.createElement(tag);
@@ -51,16 +51,23 @@ function clockCard() {
   byId("clock").replaceChildren(node("div", time), node("div", text, low ? "late" : ""));
 }
 
+function endByLabel() {
+  const label = node("label", "End by ");
+  label.htmlFor = "end-by-time";
+  return label;
+}
+
 function endByCard({ endBy, dropping }) {
   const row = node("div", "", "row");
   const input = document.createElement("input");
   input.type = "time";
+  input.id = "end-by-time";
   input.value = endBy ? endBy.padStart(5, "0") : "";
   input.addEventListener("change", () => {
     if (input.value) remote.send("setEndBy", input.value);
     input.blur();
   });
-  row.append(node("label", "End by "), input);
+  row.append(endByLabel(), input);
   if (endBy) {
     [-END_NUDGE_MINUTES, END_NUDGE_MINUTES].forEach((minutes) =>
       row.append(
@@ -135,7 +142,7 @@ function restartButton() {
   made.className = armed ? "danger armed" : "danger";
   made.addEventListener("click", () => {
     if (armed) remote.send("restart");
-    restartArmedAt = armed ? 0 : performance.now();
+    restartArmedAt = armed ? -Infinity : performance.now();
     showControls();
   });
   return made;
@@ -239,25 +246,29 @@ function resetButton() {
       tally.fill(0);
       saveTally();
     }
-    resetArmedAt = armed ? 0 : performance.now();
+    resetArmedAt = armed ? -Infinity : performance.now();
     tallyCard();
-    if (resetArmedAt) setTimeout(tallyCard, RESTART_CONFIRM_MILLISECONDS);
+    if (Number.isFinite(resetArmedAt)) setTimeout(tallyCard, RESTART_CONFIRM_MILLISECONDS);
   });
   return made;
 }
 
 function tallyCard() {
-  const row = node("div", "", "row");
+  const teams = node("div", "", "teams");
   PLAYER_NAMES.forEach((name, team) => {
+    const group = node("div", "", "team");
     const minus = node("button", "\u22121");
     minus.type = "button";
     minus.addEventListener("click", () => changeTally(team, -1));
     const plus = node("button", `${name} +1`, name === "Gold" ? "gold" : "blue");
     plus.type = "button";
     plus.addEventListener("click", () => changeTally(team, 1));
-    row.append(node("strong", `${name}: ${tally[team]}`, "points"), minus, plus);
+    const buttons = node("div", "", "row");
+    buttons.append(minus, plus);
+    group.append(node("strong", `${name}: ${tally[team]}`, "points"), buttons);
+    teams.append(group);
   });
-  byId("tally").replaceChildren(node("h2", "Optional trivia points"), row, resetButton());
+  byId("tally").replaceChildren(node("h2", "Optional trivia points"), teams, resetButton());
 }
 
 let latest = null;
@@ -266,7 +277,7 @@ let endByShown = "";
 
 function showControls() {
   controlsCard();
-  if (restartArmedAt) setTimeout(controlsCard, RESTART_CONFIRM_MILLISECONDS);
+  if (Number.isFinite(restartArmedAt)) setTimeout(controlsCard, RESTART_CONFIRM_MILLISECONDS);
 }
 
 function showEndBy(status) {

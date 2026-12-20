@@ -51,6 +51,8 @@ export const beats = [
       type: "still",
       name: "Stay calm",
       howTo: "Stay still for three rounds. The room will try to make you laugh, but no touching!",
+      hostTip:
+        "On keyboards, watch the two players: if both are still at the end, hold Shift and press 1 (Gold) or 2 (Blue) for the steadiest.",
       settings: {},
     },
   },

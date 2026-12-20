@@ -148,8 +148,8 @@ export const beats = [
       reference: "Luke 2:6-7",
     },
     alsoInTheStory: {
-      text: "A manger is a feeding box for animals. Mary wrapped the baby snugly in cloths.",
-      reference: "Luke 2:7",
+      text: "An angel had told Joseph to name the baby Jesus, which means God saves.",
+      reference: "Matthew 1:21",
     },
     moveLine: "Rock a baby in your arms.",
     roomLine: "Jesus is born!",
@@ -204,8 +204,7 @@ export const beats = [
     icon: "templeDove",
     title: "Simeon and Anna at the temple",
     scene: "temple",
-    narration:
-      "Mary and Joseph brought baby Jesus to the temple. Simeon, who was righteous and devout, held him and praised God. Anna, a prophet, thanked God and told people about the child.",
+    narration: "Mary and Joseph brought baby Jesus to the temple. Simeon held him and praised God.",
     scripture: {
       text: "For my eyes have seen your salvation, which you have prepared in the sight of all nations: a light for revelation to the Gentiles, and the glory of your people Israel.",
       reference: "Luke 2:30-32",

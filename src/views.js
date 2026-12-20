@@ -27,7 +27,7 @@ const MOVE_CUE = "Everyone do";
 const CHEER_LABEL = "Cheer!";
 const BOOST_CAPTION = "Room boost!";
 const CHEER_PROMPT = "Everyone else: cheer them on!";
-const QUIET_GAMES = ["still", "cradle", "watch"];
+const QUIET_GAMES = ["cradle", "watch"];
 
 const TITLE_KICKER = "The Christmas story, to play together";
 const EARNED_STAR_SPRITES = ["goldStar", "blueStar"];

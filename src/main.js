@@ -266,7 +266,6 @@ function showCardOrPlayField(now) {
     beatResults: now.beatResults,
     page: now.page,
     controlModes: controlModes(),
-    roomListening: room.listening(),
   });
 }
 

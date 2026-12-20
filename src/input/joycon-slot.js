@@ -111,7 +111,11 @@ export function createJoyConSlot(joyCon) {
 
   function read(nowMs = performance.now()) {
     const stale = nowMs - lastReportMs > STALE_REPORT_MS;
-    const pressedNow = pressed || pressedSinceLastRead;
+    if (stale) {
+      pressed = false;
+      buttonWasDown = false;
+    }
+    const pressedNow = !stale && (pressed || pressedSinceLastRead);
     pressedSinceLastRead = false;
     const swing = swungSinceLastRead;
     swungSinceLastRead = false;

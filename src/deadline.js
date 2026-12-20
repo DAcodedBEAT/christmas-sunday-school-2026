@@ -89,7 +89,8 @@ function remember(storage, text) {
 export function createEndBy(search, now = () => new Date(), storage = sessionStore()) {
   const saved = remembered(storage);
   let asked = saved === null ? new URLSearchParams(search).get(END_BY_PARAM) : saved || null;
-  let deadline = usableDeadline(deadlineAt(asked, now()), now());
+  const first = deadlineAt(asked, now());
+  let deadline = saved === null ? usableDeadline(first, now()) : settableDeadline(asked, now());
   return {
     deadline: () => deadline,
     shownTime: () => (deadline ? asked : null),

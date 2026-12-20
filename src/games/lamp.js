@@ -126,7 +126,7 @@ const TEAM_WORDS = { building: "Team spirit", boosted: "Together!" };
 const FLARE_BURST = { fromRadius: 60, toRadius: 380, sharePerRing: 0.5 };
 const LAMP_PASS = { arcHeight: 70, arcSideways: 160, haloRadius: 70 };
 const SWAP_HEADING = "Halfway! Swap jobs";
-const LOW_OIL_WORDS = "Lamp is low: shake or tap!";
+const LOW_OIL_WORDS = "Lamp is low: light it up!";
 const SCORE = { y: 175, size: 25, spacing: 40, most: 30, color: PALETTE.gold };
 
 function stretchIndex(distance, pathLength) {

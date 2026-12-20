@@ -22,6 +22,7 @@ test("the clock starts only after the title and can be reset", () => {
   assert.deepEqual(pace.pace(), {
     elapsedSeconds: 30,
     plannedSeconds: plannedSecondsAfterTitle(steps, 0),
+    plannedThroughSeconds: plannedSecondsAfterTitle(steps, 1),
   });
   assert.equal(pace.secondsSinceSessionBegan(), plannedSeconds(steps[0]) + 30);
   pace.reset();

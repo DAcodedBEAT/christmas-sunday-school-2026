@@ -102,7 +102,7 @@ test("status names the current card, the next card and what to say", () => {
   const status = hostStatus({
     steps,
     now,
-    pace: { elapsedSeconds: 0, plannedSeconds: 0 },
+    pace: { elapsedSeconds: 0, plannedSeconds: 0, plannedThroughSeconds: 0 },
     level: 0,
     endByNote: "",
     secondsLeft: 1500,

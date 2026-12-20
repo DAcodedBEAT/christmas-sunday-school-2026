@@ -112,7 +112,7 @@ const liveState = {
   stepIndex: 4,
   kind: "duel",
   phase: "playing",
-  pace: { elapsedSeconds: 125, plannedSeconds: 315 },
+  pace: { elapsedSeconds: 125, plannedSeconds: 315, plannedThroughSeconds: 385 },
   fps: 59.6,
   inputs: [
     { pressed: true, action: false, x: 1, energy: 0.25 },

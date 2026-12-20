@@ -70,14 +70,15 @@ function cardsShownWhenOnPlan(limitSeconds) {
   return { shown, elapsed };
 }
 
-test("a 9:15 start that ends by 9:50 plays every required step and drops both extra games", () => {
-  const { shown, elapsed } = cardsShownWhenOnPlan(QUARTER_PAST_TO_TEN_TO_SECONDS);
-  assert.ok(elapsed <= QUARTER_PAST_TO_TEN_TO_SECONDS, `ends after ${elapsed / 60} minutes`);
+test("a 9:15 start that ends by 9:50 with the safety margin plays every required step, the Statues bonus, and no droppable or extra game", () => {
+  const limit = QUARTER_PAST_TO_TEN_TO_SECONDS - ENDBY_SAFETY_MARGIN_SECONDS;
+  const { shown, elapsed } = cardsShownWhenOnPlan(limit);
+  assert.ok(elapsed <= limit, `ends after ${elapsed / 60} minutes`);
   requiredSteps.forEach((step) => assert.ok(shown.includes(step), step.kind));
-  assert.deepEqual(
-    shown.filter((step) => step.optional),
-    [],
-  );
+  assert.ok(shown.some((step) => step.kind === "bonus" && step.beat.bonus.id === "statues"));
+  const dropped = steps.filter((step) => step.optional || step.game?.droppable);
+  assert.ok(dropped.length > 0);
+  dropped.forEach((step) => assert.ok(!shown.includes(step), step.game?.name));
 });
 
 test("a 9:00 start on plan plays everything, extra games included", () => {

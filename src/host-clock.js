@@ -1,6 +1,18 @@
 const SECONDS_PER_MINUTE = 60;
 const LOW_TIME_SECONDS = 5 * SECONDS_PER_MINUTE;
 
+const PACE_TOLERANCE_SECONDS = 60;
+
+export function paceVerdict({ elapsedSeconds, plannedSeconds, plannedThroughSeconds }) {
+  if (elapsedSeconds > plannedThroughSeconds + PACE_TOLERANCE_SECONDS) {
+    return { state: "behind", seconds: elapsedSeconds - plannedThroughSeconds };
+  }
+  if (elapsedSeconds < plannedSeconds - PACE_TOLERANCE_SECONDS) {
+    return { state: "ahead", seconds: plannedSeconds - elapsedSeconds };
+  }
+  return { state: "on pace", seconds: 0 };
+}
+
 const KEY_COMMANDS = { Space: "advance", ArrowRight: "advance", ArrowLeft: "back" };
 const KEY_TEAMS = { KeyG: 0, KeyB: 1 };
 

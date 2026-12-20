@@ -46,6 +46,7 @@ export const beats = [
       reference: "Luke 1:36-38",
     },
     roomLine: "I am the Lord's servant!",
+    moveLine: "Bow your head and say yes, like Mary!",
     game: {
       type: "still",
       name: "Stay calm",
@@ -289,7 +290,7 @@ export const beats = [
       reference: "Matthew 2:19-23; Luke 2:40",
     },
     roomLine: "Get up and go!",
-    moveLine: "Tiptoe on the spot, very quietly, like the family at night!",
+    moveLine: "Tiptoe on the spot, very quietly!",
     game: {
       type: "lamp",
       name: "Lamp and donkey",

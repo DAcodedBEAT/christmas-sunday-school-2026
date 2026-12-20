@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   endByOutlook,
   keyAction,
+  paceVerdict,
   savedTally,
   shiftedClockTime,
   timeLeft,
@@ -55,4 +56,16 @@ test("the end-time box says what will happen with and without an end time", () =
     endByOutlook("9:50", ["Quiz 2", "Quiz 3"]),
     "If you move on now, the game will drop: Quiz 2, Quiz 3.",
   );
+});
+
+test("pace is judged against the plan through the end of the current card", () => {
+  const pace = (elapsedSeconds) => ({
+    elapsedSeconds,
+    plannedSeconds: 100,
+    plannedThroughSeconds: 230,
+  });
+  assert.deepEqual(paceVerdict(pace(161)), { state: "on pace", seconds: 0 });
+  assert.deepEqual(paceVerdict(pace(290)), { state: "on pace", seconds: 0 });
+  assert.deepEqual(paceVerdict(pace(291)), { state: "behind", seconds: 61 });
+  assert.deepEqual(paceVerdict(pace(30)), { state: "ahead", seconds: 70 });
 });

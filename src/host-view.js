@@ -1,4 +1,11 @@
-import { endByOutlook, keyAction, savedTally, shiftedClockTime, timeLeft } from "./host-clock.js";
+import {
+  endByOutlook,
+  keyAction,
+  paceVerdict,
+  savedTally,
+  shiftedClockTime,
+  timeLeft,
+} from "./host-clock.js";
 import { endByVerdict } from "./deadline.js";
 import { splitScript } from "./host-notes.js";
 import { HOST_CHANNEL, connectHostView } from "./host-link.js";
@@ -7,7 +14,6 @@ import { keysLine, setupItems } from "./host-setup.js";
 const RESTART_CONFIRM_MILLISECONDS = 5000;
 const OFFLINE_AFTER_MILLISECONDS = 2500;
 const SECONDS_PER_MINUTE = 60;
-const LATE_BY_SECONDS = 60;
 const OVER_PLAN_GRACE_SECONDS = 20;
 const CLOCK_TICK_MILLISECONDS = 1000;
 const MILLISECONDS_PER_SECOND = 1000;
@@ -16,7 +22,7 @@ const KEYS_LEGEND =
   "Keys: Space or \u2192 next, \u2190 back, G Gold +1, B Blue +1 (Shift removes one)";
 const END_NUDGE_MINUTES = 5;
 const PLAYER_NAMES = ["Gold", "Blue"];
-const PAST_TIME_WARNING = "Ignored: that time has passed";
+const PAST_TIME_WARNING = "Ignored: pick a time at least 2 minutes from now";
 const NOT_ALLOWED = "Not allowed: use Cmd+` then - in the game window";
 const NINTENDO = 0x057e;
 const JOY_CON_FILTERS = [0x2006, 0x2007].map((productId) => ({ vendorId: NINTENDO, productId }));
@@ -124,18 +130,15 @@ function readingLine({ reading, pace }) {
   if (reading.core > reading.plannedSeconds + OVER_PLAN_GRACE_SECONDS) {
     line.append(node("span", "Over the plan: skip the grey parts. ", "late"));
   }
-  if (pace.elapsedSeconds - pace.plannedSeconds >= LATE_BY_SECONDS) {
+  if (paceVerdict(pace).state === "behind") {
     line.append(node("span", "Behind: skip the trivia and the grey parts.", "late"));
   }
   return line;
 }
 
 function paceFacts({ pace, level, endByNote }) {
-  const behind = pace.elapsedSeconds - pace.plannedSeconds;
-  const words =
-    Math.abs(behind) < LATE_BY_SECONDS
-      ? "on pace"
-      : `${clock(Math.abs(behind))} ${behind > 0 ? "behind" : "ahead"}`;
+  const { state, seconds } = paceVerdict(pace);
+  const words = state === "on pace" ? state : `${clock(seconds)} ${state}`;
   const facts = [`Time ${clock(pace.elapsedSeconds)}`, words, `Difficulty level ${level}`];
   return endByNote ? [...facts, endByNote] : facts;
 }

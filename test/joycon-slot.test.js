@@ -115,3 +115,16 @@ test("tilting right before holding level is ignored", () => {
   slot.captureTiltedRight();
   assert.equal(slot.calibrated(), false);
 });
+
+test("a stale report reads as nothing pressed and forgets the held button", () => {
+  const joyCon = fakeJoyCon();
+  const slot = createJoyConSlot(joyCon);
+  joyCon.report(rollAboutY(0), { a: true });
+  assert.equal(slot.read(joyCon.now()).pressed, true);
+  const stale = slot.read(joyCon.now() + 1000);
+  assert.deepEqual([stale.pressed, stale.action, stale.x, stale.energy], [false, false, 0, 0]);
+  joyCon.report(rollAboutY(0), {});
+  assert.equal(slot.read(joyCon.now()).pressed, false);
+  joyCon.report(rollAboutY(0), { a: true });
+  assert.equal(slot.read(joyCon.now()).swing, true);
+});

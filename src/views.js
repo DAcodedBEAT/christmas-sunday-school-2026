@@ -22,11 +22,6 @@ const HELD_CONTROLS = {
 };
 const ROOM_LINE_CUE = "Everyone say";
 const SHOUT_PROMPTS = { shout: "All together!", shouted: "We heard you!" };
-const HOST_HINTS = { telling: "Space: cue the room", shout: "Space: move on" };
-const MICROPHONE_OFF_NOTICE =
-  "Microphone is off. Press P then M and click Allow, or press Space to move on.";
-const MICROPHONE_ASK_NOTICE =
-  "Chrome will ask to use the microphone for the Everyone say moments. Click Allow.";
 const METER_SEGMENTS = 20;
 const MOVE_CUE = "Everyone do";
 const CHEER_LABEL = "Cheer!";
@@ -165,13 +160,12 @@ function lettersOf(title) {
   return headline;
 }
 
-function titleCard({ intro, notice, roomListening }) {
+function titleCard({ intro, notice }) {
   return [
     element("p", "place", TITLE_KICKER),
     lettersOf(intro.title),
     element("p", "narration", intro.narration),
     element("p", "prompt call-to-action", "Press Space to begin"),
-    ...(roomListening ? [] : [element("p", "microphone-notice", MICROPHONE_ASK_NOTICE)]),
     element("p", "notice", notice),
   ];
 }
@@ -194,23 +188,14 @@ function shoutWaves() {
   return waves;
 }
 
-function microphoneNotice(roomListening) {
-  return roomListening ? [] : [element("p", "microphone-notice", MICROPHONE_OFF_NOTICE)];
-}
-
-function shoutPanel({ roomLine: words, moveLine: movement }, phase, roomListening) {
+function shoutPanel({ roomLine: words, moveLine: movement }, phase) {
   return section(`shout ${phase}`, [
     ...moveLine(movement),
     element("span", "cue", ROOM_LINE_CUE),
     section("shout-row", [element("p", "shout-line", `“${words}”`), shoutWaves()]),
     shoutMeter(),
     element("p", "shout-prompt", SHOUT_PROMPTS[phase]),
-    ...microphoneNotice(roomListening),
   ]);
-}
-
-function hostHint(phase) {
-  return phase in HOST_HINTS ? [element("p", "host-hint", HOST_HINTS[phase])] : [];
 }
 
 function storyPages(beat) {
@@ -226,11 +211,10 @@ function storyPages(beat) {
   return [narration, reading, ...also];
 }
 
-function storyCard({ beat, roomListening, page = 0 }, phase) {
-  if (phase in SHOUT_PROMPTS) return [shoutPanel(beat, phase, roomListening), ...hostHint(phase)];
+function storyCard({ beat, page = 0 }, phase) {
+  if (phase in SHOUT_PROMPTS) return [shoutPanel(beat, phase)];
   const pages = storyPages(beat);
-  const last = page >= pages.length - 1;
-  return [...pages[Math.min(page, pages.length - 1)], ...(last ? hostHint(phase) : [])];
+  return pages[Math.min(page, pages.length - 1)];
 }
 
 function storyTieIn({ fromTheStory, reference, whyThisGame }) {
@@ -456,12 +440,10 @@ function difficultyWords(level) {
   return level < 0 ? ` · ${EASIER_WORDS}` : ` · ${HARDER_WORDS}`;
 }
 
-function resultMessage(result, cooperative) {
+export function resultMessage(result, cooperative) {
   if (result === BOTH) return "You both win a star!";
   if (result === NONE) {
-    return cooperative
-      ? "God kept them safe! Want another go? Press 9."
-      : "So close! Press 9 to try again.";
+    return cooperative ? "God kept them safe!" : "So close!";
   }
   return `${PLAYER_NAMES[result]} wins a star!`;
 }

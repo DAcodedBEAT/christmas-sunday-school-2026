@@ -145,3 +145,12 @@ test("the host box tells a good time from an empty box and one that has passed",
   assert.equal(endByVerdict("9:16", nineFifteen), "refused");
   assert.equal(endByVerdict("9:50", nineFifteen), "set");
 });
+
+test("a saved end time uses the 2 minute minimum, not the 10 minute one", () => {
+  const storage = fakeStorage();
+  storage.setItem("follow-the-story-end-by", "9:20");
+  assert.equal(createEndBy("", () => nineFifteen, storage).shownTime(), "9:20");
+  storage.setItem("follow-the-story-end-by", "9:16");
+  assert.equal(createEndBy("", () => nineFifteen, storage).shownTime(), null);
+  assert.equal(createEndBy("?endby=9:20", () => nineFifteen, fakeStorage()).shownTime(), null);
+});

@@ -24,6 +24,7 @@ export function createPaceClock({ steps, stepIndex, clock = () => performance.no
     return {
       elapsedSeconds: secondsRunning(),
       plannedSeconds: plannedSecondsAfterTitle(steps, stepIndex() - 1) - skewSeconds,
+      plannedThroughSeconds: plannedSecondsAfterTitle(steps, stepIndex()) - skewSeconds,
     };
   }
 

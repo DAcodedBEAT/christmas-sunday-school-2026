@@ -215,7 +215,7 @@ export const hostScript = {
   steps: {
     title: [
       "Welcome, everyone, and Merry Christmas! Today we play our way through the very first Christmas story.",
-      "Two players at a time. Everyone else cheers. Little ones, you can shout the room line! Everyone gets a turn.",
+      "Two players at a time. Everyone else cheers. Little ones, you can shout the room line! Lots of you get a turn, and everyone plays Statues!",
       "The room wins together: every stop on the path lights up, one by one, all the way to the end.",
       "Teachers: read the Bible lines aloud (NIV). A teen or a parent can read a part too.",
     ],
@@ -325,18 +325,25 @@ export function scriptFor(step) {
 }
 
 const WORDS_PER_SECOND = 2;
+const OVER_PLAN_GRACE_SECONDS = 20;
 
 const wordsIn = (texts) => texts.join(" ").split(/\s+/).filter(Boolean).length;
 
 export function readingSeconds(step, plannedSeconds) {
   if (step.kind !== "story" || !step.beat) return null;
   const { setUp, readAloud } = hostScript.beats[step.beat.id];
-  const spoken = [setUp, step.beat.roomLine];
-  const core = [...spoken, ...readAloud.filter((part) => !part.optional).map((part) => part.text)];
-  const all = [...spoken, ...readAloud.map((part) => part.text)];
+  const { narration, scripture, alsoInTheStory, moveLine, roomLine } = step.beat;
+  const spoken = [setUp, narration, scripture?.text, alsoInTheStory, moveLine, roomLine].filter(
+    Boolean,
+  );
+  const core = spoken;
+  const all = [...spoken, ...readAloud.filter((part) => part.optional).map((part) => part.text)];
   return {
     core: Math.round(wordsIn(core) / WORDS_PER_SECOND),
     all: Math.round(wordsIn(all) / WORDS_PER_SECOND),
     plannedSeconds,
+    skipGrey:
+      readAloud.some((part) => part.optional) &&
+      wordsIn(core) / WORDS_PER_SECOND > plannedSeconds + OVER_PLAN_GRACE_SECONDS,
   };
 }

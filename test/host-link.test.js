@@ -128,7 +128,7 @@ test("status names the current card, the next card and what to say", () => {
   assert.deepEqual(status.dropping, []);
   assert.equal(status.gameHasKeys, true);
   assert.equal(status.musicOn, true);
-  assert.deepEqual(Object.keys(status.reading), ["core", "all", "plannedSeconds"]);
+  assert.deepEqual(Object.keys(status.reading), ["core", "all", "plannedSeconds", "skipGrey"]);
 });
 
 test("setup commands reach the game", () => {

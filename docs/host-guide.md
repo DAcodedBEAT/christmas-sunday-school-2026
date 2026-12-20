@@ -143,7 +143,7 @@ The lines below are only examples. Use your own words.
 Host B welcomes everyone, explains the game and prays. Keep it to about 3 minutes.
 
 - "Merry Christmas! Today we follow the very first Christmas story, stop by stop."
-- "Two players at a time play a short game. Everyone else cheers. Everyone gets a turn."
+- "Two players at a time play a short game. Everyone else cheers. Lots of you get a turn, and everyone plays Statues."
 - "When you see 'Everyone say', we all shout the line together. Little ones too!"
 
 The host window has an optional opening song, collect and prayer for this card. Then Host A presses Space.

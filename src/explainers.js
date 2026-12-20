@@ -141,13 +141,13 @@ export const explainers = {
     whyThisGame: "The family traveled together by night. You travel together too.",
     steps: [
       {
-        motion: "Lamp: shake your Joy-Con to keep it lit. Flick it for a flare.",
+        motion: "Gold has the lamp: shake to keep it lit. Flick to flare.",
         buttons: "Lamp: tap fast to keep it lit. A front button gives a flare.",
         keys: "Lamp: tap fast to keep it lit. Your middle key gives a flare.",
         mixed: "Shake or tap to stay lit. Flick or press W or I to flare.",
       },
       {
-        motion: "Guide: tilt to keep the donkey on the lit path.",
+        motion: "Blue guides: tilt to keep the donkey on the lit path.",
         buttons: "Guide: steer to keep the donkey on the lit path.",
         keys: "Guide: use left and right to stay on the lit path.",
         mixed: "Guide: steer to keep the donkey on the lit path.",

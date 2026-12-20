@@ -2,6 +2,7 @@ import { endByOutlook, keyAction, savedTally, shiftedClockTime, timeLeft } from 
 import { endByVerdict } from "./deadline.js";
 import { splitScript } from "./host-notes.js";
 import { HOST_CHANNEL, connectHostView } from "./host-link.js";
+import { keysLine, setupItems } from "./host-setup.js";
 
 const RESTART_CONFIRM_MILLISECONDS = 5000;
 const OFFLINE_AFTER_MILLISECONDS = 2500;
@@ -16,7 +17,9 @@ const KEYS_LEGEND =
 const END_NUDGE_MINUTES = 5;
 const PLAYER_NAMES = ["Gold", "Blue"];
 const PAST_TIME_WARNING = "Ignored: that time has passed";
-const ROOM_WORDS = { true: "Microphone on", false: "Microphone off" };
+const NOT_ALLOWED = "Not allowed: use Cmd+` then - in the game window";
+const NINTENDO = 0x057e;
+const JOY_CON_FILTERS = [0x2006, 0x2007].map((productId) => ({ vendorId: NINTENDO, productId }));
 
 const byId = (id) => document.getElementById(id);
 const remote = connectHostView({
@@ -137,14 +140,38 @@ function paceFacts({ pace, level, endByNote }) {
   return endByNote ? [...facts, endByNote] : facts;
 }
 
-function inputFacts({ controllers, microphone }) {
+function inputFacts({ controllers }) {
   const pad = (state, index) => `${PLAYER_NAMES[index]} ${state}`;
-  return [
-    `Joy-Con: ${controllers.joyCons.map(pad).join(", ")}`,
-    `Buttons: ${controllers.gamepads.map(pad).join(", ")}`,
-    ROOM_WORDS[microphone],
-  ];
+  return [`Buttons: ${controllers.gamepads.map(pad).join(", ")}`];
 }
+
+function setupCard(status) {
+  const warning = byId("keys-warning");
+  const { text, late } = keysLine(status.gameHasKeys);
+  warning.textContent = text;
+  warning.className = late ? "late" : "";
+  byId("setup-status").textContent = setupItems(status).join(". ");
+  document.querySelectorAll(".music-toggle").forEach((made) => {
+    made.textContent = `Music: ${status.musicOn ? "on" : "off"}`;
+  });
+}
+
+async function connectJoyCon() {
+  const note = byId("joycon-note");
+  note.textContent = "";
+  try {
+    await navigator.hid.requestDevice({ filters: JOY_CON_FILTERS });
+    remote.send("adoptJoyCons");
+  } catch {
+    note.textContent = NOT_ALLOWED;
+  }
+}
+
+byId("setup").addEventListener("click", (event) => {
+  const command = event.target.closest?.("button")?.dataset.command;
+  if (command) remote.send(command);
+});
+byId("connect-joycon").addEventListener("click", connectJoyCon);
 
 function whereCard(status) {
   const card = byId("where");
@@ -189,7 +216,7 @@ function controlsCard() {
     button("Replay round", "", "replay"),
   );
   const other = node("div", "", "row");
-  other.append(button("Music on/off", "", "toggleMusic"), restartButton());
+  other.append(button("Music", "music-toggle", "toggleMusic"), restartButton());
   controls.replaceChildren(move, award, other, node("p", KEYS_LEGEND, "keys"));
 }
 
@@ -333,6 +360,7 @@ function showEndBy(status) {
 
 function renderLast() {
   if (!latest) return;
+  setupCard(latest);
   whereCard(latest);
   showEndBy(latest);
   if (latest.stepIndex === cardShown) return;

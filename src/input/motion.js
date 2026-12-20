@@ -28,7 +28,7 @@ function dot(first, second) {
   return first.x * second.x + first.y * second.y + first.z * second.z;
 }
 
-function sidewaysPart(vector, level) {
+export function sidewaysPart(vector, level) {
   const alongLevel = dot(vector, level) / dot(level, level);
   return difference(vector, scaled(level, alongLevel));
 }

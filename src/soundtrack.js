@@ -28,5 +28,5 @@ export function createSoundtrack({
     player.setLevel(PHASES_WITH_FULL_MUSIC.includes(phase) ? "playing" : "reading");
   }
 
-  return { follow, toggleMuted: player.toggleMuted };
+  return { follow, toggleMuted: player.toggleMuted, muted: player.muted };
 }

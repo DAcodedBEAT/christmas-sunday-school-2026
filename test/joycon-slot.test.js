@@ -10,6 +10,7 @@ function fakeJoyCon() {
   const joyCon = new EventTarget();
   joyCon.device = { productId: JOY_CON_RIGHT_PRODUCT_ID };
   let milliseconds = 0;
+  joyCon.now = () => milliseconds;
   joyCon.report = (gravity, buttonStatus = {}) => {
     milliseconds += REPORT_MILLISECONDS;
     const reading = { x: { acc: gravity.x }, y: { acc: gravity.y }, z: { acc: gravity.z } };
@@ -40,37 +41,37 @@ test("a button press shorter than one frame is still seen once", () => {
   const slot = createJoyConSlot(joyCon);
   joyCon.report(rollAboutY(0), { sr: true });
   joyCon.report(rollAboutY(0), { sr: false });
-  assert.equal(slot.read().pressed, true);
-  assert.equal(slot.read().pressed, false);
+  assert.equal(slot.read(joyCon.now()).pressed, true);
+  assert.equal(slot.read(joyCon.now()).pressed, false);
 });
 
 test("the other half's undefined buttons never count as a press", () => {
   const joyCon = fakeJoyCon();
   const slot = createJoyConSlot(joyCon);
   joyCon.report(rollAboutY(0), { a: undefined, zl: undefined });
-  assert.equal(slot.read().pressed, false);
+  assert.equal(slot.read(joyCon.now()).pressed, false);
 });
 
 test("calibration makes steering follow the player's own tilt, whatever the axis or units", () => {
   const joyCon = fakeJoyCon();
   const slot = calibratedSlot(joyCon);
   joyCon.report(rollAboutY(40));
-  assert.equal(slot.read().x, 1);
+  assert.equal(slot.read(joyCon.now()).x, 1);
   joyCon.report(rollAboutY(-40));
-  assert.equal(slot.read().x, -1);
+  assert.equal(slot.read(joyCon.now()).x, -1);
   joyCon.report(rollAboutY(0));
-  assert.equal(slot.read().x, 0);
+  assert.equal(slot.read(joyCon.now()).x, 0);
   joyCon.report(rollAboutY(20));
-  assert.ok(slot.read().x > 0.2 && slot.read().x < 0.8);
+  assert.ok(slot.read(joyCon.now()).x > 0.2 && slot.read(joyCon.now()).x < 0.8);
 });
 
 test("calibration fixes the units, so stillness is calm and shaking is energetic", () => {
   const joyCon = fakeJoyCon();
   const slot = calibratedSlot(joyCon);
   for (let report = 0; report < 100; report += 1) joyCon.report(rollAboutY(0));
-  assert.equal(slot.read().energy, 0);
+  assert.equal(slot.read(joyCon.now()).energy, 0);
   for (let report = 0; report < 100; report += 1) joyCon.report(rollAboutY(report % 2 ? 60 : -60));
-  assert.ok(slot.read().energy > 0.9);
+  assert.ok(slot.read(joyCon.now()).energy > 0.9);
 });
 
 test("a slot reports calibrated only after both captures", () => {
@@ -79,6 +80,38 @@ test("a slot reports calibrated only after both captures", () => {
   joyCon.report(rollAboutY(0));
   slot.captureLevel();
   assert.equal(slot.calibrated(), false);
+  joyCon.report(rollAboutY(40));
   slot.captureTiltedRight();
   assert.equal(slot.calibrated(), true);
+});
+
+test("a stalled connection reads as still instead of freezing the last tilt", () => {
+  const joyCon = fakeJoyCon();
+  const slot = calibratedSlot(joyCon);
+  joyCon.report(rollAboutY(40));
+  assert.equal(slot.read(joyCon.now()).x, 1);
+  const stalled = slot.read(joyCon.now() + 301);
+  assert.equal(stalled.x, 0);
+  assert.equal(stalled.energy, 0);
+});
+
+test("a tilt that is not really sideways is refused", () => {
+  const joyCon = fakeJoyCon();
+  const slot = createJoyConSlot(joyCon);
+  joyCon.report(rollAboutY(0));
+  slot.captureLevel();
+  joyCon.report(rollAboutY(3));
+  slot.captureTiltedRight();
+  assert.equal(slot.calibrated(), false);
+  joyCon.report(rollAboutY(40));
+  slot.captureTiltedRight();
+  assert.equal(slot.calibrated(), true);
+});
+
+test("tilting right before holding level is ignored", () => {
+  const joyCon = fakeJoyCon();
+  const slot = createJoyConSlot(joyCon);
+  joyCon.report(rollAboutY(40));
+  slot.captureTiltedRight();
+  assert.equal(slot.calibrated(), false);
 });

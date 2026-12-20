@@ -47,7 +47,8 @@ body {
 
   #offline,
   #other-game,
-  #keys-warning {
+  #keys-warning,
+  #setup {
     grid-column: 1 / -1;
   }
 
@@ -74,10 +75,48 @@ section,
 
 #keys-warning {
   background: var(--card);
-  border-left: 4px solid var(--gold);
+  font-size: 20px;
+  border-left: 4px solid var(--green);
   border-radius: 12px;
   padding: 12px 16px;
   margin: 0;
+}
+
+#keys-warning.late {
+  border-left-color: var(--alert);
+  background: var(--ruby);
+  color: var(--ink);
+}
+
+.setup {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 16px;
+  font-size: 18px;
+}
+
+.setup summary {
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 48px;
+}
+
+.setup h3 {
+  margin: 16px 0 8px;
+  font-size: 20px;
+  color: var(--gold);
+}
+
+.setup button {
+  min-height: 48px;
+}
+
+.setup kbd,
+.setup code {
+  background: var(--wall);
+  border-radius: 4px;
+  padding: 0 6px;
 }
 
 #other-game {

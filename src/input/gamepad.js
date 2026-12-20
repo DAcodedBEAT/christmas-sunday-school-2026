@@ -30,6 +30,7 @@ function steeringOf(pad) {
 export function createGamepadInput(
   listGamepads = () => navigator.getGamepads?.() ?? [],
   rumbleTiming = {},
+  skipPad = () => false,
 ) {
   const seats = Array.from({ length: PLAYER_COUNT }, () => ({
     padIndex: null,
@@ -72,7 +73,7 @@ export function createGamepadInput(
   }
 
   function read(dt) {
-    const pads = [...listGamepads()].filter(Boolean);
+    const pads = [...listGamepads()].filter((pad) => pad && !skipPad(pad));
     releaseSeatsOfMissingPads(pads);
     seatPadsThatPressAButton(pads);
     return seats.map((seat) => readSeat(seat, pads, dt));

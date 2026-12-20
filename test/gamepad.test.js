@@ -91,3 +91,16 @@ test("a swing is a fresh press of an action button, not a held one", () => {
     [true, false, false],
   );
 });
+
+test("pads the skip rule names never take a seat", () => {
+  const joyConPad = { ...pad(1, { down: [0] }), id: "Joy-Con (L)" };
+  const gamepads = createGamepadInput(
+    () => [joyConPad, pad(2, { down: [0] })],
+    {},
+    (candidate) => candidate.id === "Joy-Con (L)",
+  );
+  const [gold, blue] = gamepads.read(FRAME);
+  assert.equal(gold.pressed, true);
+  assert.equal(blue.pressed, false);
+  assert.deepEqual(gamepads.status(), ["connected", "none"]);
+});

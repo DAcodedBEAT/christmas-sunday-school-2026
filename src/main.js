@@ -34,6 +34,7 @@ import { CRASHED, createSession } from "./session.js";
 import { createSoundtrack } from "./soundtrack.js";
 import { createStoryBackdrop } from "./stage3d/index.js";
 import { SOUNDS } from "./sound.js";
+import { soundIsOff } from "./silent.js";
 import {
   PLAYER_COLORS,
   STAGE,
@@ -81,7 +82,11 @@ const endBy = createEndBy(window.location.search);
 const views = createViews(document);
 const keyboard = createKeyboardInput(window);
 const joyCons = createJoyConInput();
-const gamepads = createGamepadInput();
+const gamepads = createGamepadInput(
+  undefined,
+  {},
+  (pad) => joyCons.status().some((seat) => seat !== "none") && /057e|Joy-Con/i.test(pad.id),
+);
 const soundtrack = createSoundtrack();
 const ctx = canvasContext("#stage");
 const effectsCtx = canvasContext("#effects");
@@ -311,6 +316,11 @@ const hostCommands = {
   jumpTo: jumpToCardByHand,
   restart: restartSession,
   setEndBy: (text) => (text ? endBy.set(text) : endBy.clear()),
+  calibrateLevel: joyCons.captureLevel,
+  calibrateTiltedRight: joyCons.captureTiltedRight,
+  adoptJoyCons: () => joyCons.reconnectGranted?.()?.catch(errorLog.note),
+  startMicrophone: room.start,
+  testChime: () => attempt(() => SOUNDS.chime()),
 };
 
 listenToHost({
@@ -320,8 +330,6 @@ listenToHost({
     ...hostCommands,
     toggleFullScreen,
     connectJoyCon: joyCons.connect,
-    calibrateLevel: joyCons.captureLevel,
-    calibrateTiltedRight: joyCons.captureTiltedRight,
     toggleReadout: views.toggleInputReadout,
     toggleWindowDepth: backdrop.toggle,
   },
@@ -348,6 +356,11 @@ serveHostView({
       controllers: { joyCons: joyCons.status(), gamepads: gamepads.status() },
       microphone: room.listening(),
       error: errorLog.last(),
+      gameHasKeys: document.hasFocus(),
+      fullScreen: Boolean(document.fullscreenElement),
+      musicOn: !soundtrack.muted(),
+      soundOff: soundIsOff(),
+      webHid: Boolean(navigator.hid),
     }),
 });
 

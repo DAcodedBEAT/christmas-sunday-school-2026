@@ -112,6 +112,11 @@ test("status names the current card, the next card and what to say", () => {
     controllers: { joyCons: [], gamepads: [] },
     microphone: false,
     error: null,
+    gameHasKeys: true,
+    fullScreen: false,
+    musicOn: true,
+    soundOff: false,
+    webHid: true,
   });
   assert.equal(status.labels.length, steps.length);
   assert.equal(status.nextLabel, status.labels[2]);
@@ -121,5 +126,28 @@ test("status names the current card, the next card and what to say", () => {
   assert.equal(status.secondsLeft, 1500);
   assert.equal(status.endBy, "9:50");
   assert.deepEqual(status.dropping, []);
+  assert.equal(status.gameHasKeys, true);
+  assert.equal(status.musicOn, true);
   assert.deepEqual(Object.keys(status.reading), ["core", "all", "plannedSeconds"]);
+});
+
+test("setup commands reach the game", () => {
+  const { game, remote } = pairedChannels();
+  const names = [
+    "calibrateLevel",
+    "calibrateTiltedRight",
+    "adoptJoyCons",
+    "startMicrophone",
+    "testChime",
+  ];
+  const ran = [];
+  serveHostView({
+    channel: game,
+    commands: Object.fromEntries(names.map((name) => [name, () => ran.push(name)])),
+    status: () => ({}),
+    every: () => {},
+  });
+  const link = connectHostView({ channel: remote, onStatus: () => {} });
+  names.forEach((name) => link.send(name));
+  assert.deepEqual(ran, names);
 });

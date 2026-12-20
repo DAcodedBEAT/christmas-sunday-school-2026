@@ -14,10 +14,79 @@
       <p id="other-game" role="alert" hidden>
         Another game window is open. Close every other Follow the Story tab.
       </p>
-      <p id="keys-warning">
-        Players' keys only work in the game window. Click the host window's buttons, not the game
-        window.
-      </p>
+      <p id="keys-warning" role="status"></p>
+      <details id="setup" class="setup">
+        <summary>Setup and troubleshooting</summary>
+        <p id="setup-status" role="status"></p>
+        <h3>1. Screens</h3>
+        <p>
+          Open System Settings &gt; Displays and choose Extended, not Mirror. Drag the game window
+          to the projector.
+        </p>
+        <p>
+          For full screen, press Cmd+` to bring the game window to the front, then press
+          <kbd>=</kbd>. Or use Chrome's View &gt; Enter Full Screen. A button here cannot do it,
+          because Chrome allows full screen only from a key press in the game window.
+        </p>
+        <h3>2. Which window gets the keys</h3>
+        <p>
+          Keys go to the window you clicked last. After you click any button here, press Cmd+` (the
+          key under Esc) to give the keys back to the game window. The line at the top of this
+          window turns red when the keys are here.
+        </p>
+        <h3>3. Sound and music</h3>
+        <p>
+          Turn up the Mac volume. Then try the chime. If the status says sound is off in the
+          address, remove <code>sound=off</code> from the game window's address and reload.
+        </p>
+        <div class="row">
+          <button type="button" data-command="testChime">Test chime</button>
+          <button type="button" class="music-toggle" data-command="toggleMusic">Music</button>
+        </div>
+        <h3>4. Microphone</h3>
+        <p>
+          Press the button, then choose Allow in the game window. If it is still off, use the icon
+          at the left of the address bar, then System Settings &gt; Privacy &amp; Security &gt;
+          Microphone &gt; Chrome. Space still moves the story on without it. Speech recognition
+          needs the internet.
+        </p>
+        <div class="row">
+          <button type="button" data-command="startMicrophone">Ask for the microphone</button>
+        </div>
+        <h3>5. Joy-Cons (only if the rehearsal passed)</h3>
+        <p>
+          Pair each Joy-Con on its own: hold the small round sync button on the rail until the
+          lights run, then choose it in System Settings &gt; Bluetooth. Then click Connect a Joy-Con
+          and pick it in Chrome's list. The first connected is Gold, the second is Blue. If the
+          button does nothing, press Cmd+` and then <kbd>-</kbd> in the game window.
+        </p>
+        <p>
+          Then calibrate. "Hold your Joy-Con sideways, flat and still": press Hold level. "Now tilt
+          it to the right like a steering wheel and hold": press Tilted right. Both seats should say
+          Joy-Con ready. The keyboard keys always work if a Joy-Con fails. Finish the game with the
+          award buttons.
+        </p>
+        <div class="row">
+          <button type="button" id="connect-joycon">Connect a Joy-Con</button>
+          <button type="button" data-command="calibrateLevel">Hold level</button>
+          <button type="button" data-command="calibrateTiltedRight">Tilted right</button>
+        </div>
+        <p id="joycon-note" class="late"></p>
+        <h3>6. Check everything</h3>
+        <p>
+          Press Cmd+` and then <kbd>P</kbd> in the game window for the pre-flight check. Inside it,
+          <kbd>M</kbd> asks for the microphone, <kbd>T</kbd> plays the chime, <kbd>B</kbd> buzzes
+          the controllers, <kbd>P</kbd> closes it, and <kbd>H</kbd> shows help.
+        </p>
+        <h3>Game window keys</h3>
+        <p>
+          Space or Right: next. Left: back. <kbd>=</kbd> full screen. <kbd>\</kbd> music.
+          <kbd>-</kbd> connect Joy-Con. <kbd>[</kbd> hold level. <kbd>]</kbd> tilted right.
+          <kbd>P</kbd> pre-flight. <kbd>H</kbd> help. <kbd>`</kbd> readout. Shift+V 3D windows. 1
+          Gold, 2 Blue, 3 both, 9 replay, 0 skip (hold Shift during a game). Players: Gold A W D,
+          Blue J I L.
+        </p>
+      </details>
       <aside id="side" aria-label="Clock and controls">
         <section id="clock" aria-label="Clock"></section>
         <section id="endby" aria-label="End time"></section>

@@ -29,6 +29,11 @@ export function hostStatus({
   controllers,
   microphone,
   error,
+  gameHasKeys,
+  fullScreen,
+  musicOn,
+  soundOff,
+  webHid,
 }) {
   const labels = pickerEntries(steps).map((entry) => entry.label);
   return {
@@ -53,5 +58,10 @@ export function hostStatus({
     controllers,
     microphone,
     error: error ? error.message : "",
+    gameHasKeys,
+    fullScreen,
+    musicOn,
+    soundOff,
+    webHid,
   };
 }

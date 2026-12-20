@@ -2,8 +2,8 @@
 
 Nothing about the motion thresholds has been tested on real hardware. The constants in `src/input/motion.js` are modeled from physics (a hard shake at 4-6 Hz has a jerk of 50-100 g/s). Run this once with the real Joy-Cons, using `?sound=off`. The backtick key opens the input readout.
 
-1. Press `-` for each Joy-Con, then `[` (hold level) and `]` (tilt right). Both should say "calibrated".
-2. Rest the Joy-Con flat. Gravity should read about 1.0 g.
+1. Press `-` for each Joy-Con, then `[` (hold level) and `]` (tilt right). Both should say "calibrated". `]` is ignored until the Joy-Con is really tilted, so tilt it well past level first.
+2. Reload the game. The Joy-Cons already granted should take their seats again on their own, in the order they connect (first is Gold). If a seat stays on the keyboard, press `-` again and redo `[` and `]` for that Joy-Con only. Calibration is always lost on a reload, so redo `[` and `]` for every Joy-Con. Permissions granted on localhost do not carry to the GitHub Pages https address: press `-` once there.
 3. Hold it still for 20 seconds. Shake energy should read 0. If it does not, raise `STILLNESS_NOISE_G_PER_SECOND` (now 2).
 4. Do a gentle wave, a hard shake and a flick, 10 times each. A hard shake should reach energy 1 and a gentle wave should not. If a hard shake does not reach 1, lower `FULL_SHAKE_G_PER_SECOND` (now 40).
 5. Shake for 3 seconds, then flick once from calm. The flick should count as a swing and the shake should fire nothing. Tune `SWING_G_PER_SECOND` (now 60, between a hard-shake peak and a flick peak) and `SWING_TIMES_THE_SHAKE_PEAK` (now 1.8).

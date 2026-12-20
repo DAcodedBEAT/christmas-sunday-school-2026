@@ -386,7 +386,7 @@ The keyboard always works. Joy-Cons add shaking and tilting.
 2. In the game window, press `-`. Chrome shows a list. Choose the Joy-Con and click Connect. The first is Gold, the second is Blue.
 3. Calibrate: both players hold their Joy-Con flat and still, press `[`. Both tilt right, press `]`.
 4. Press backtick to check the readout says "calibrated" for each player.
-5. If motion will not connect, players can still press the Joy-Con's buttons. Any other game controller works too: first to press is Gold.
+5. If motion will not connect, players can still press the Joy-Con's buttons. Seats go to Joy-Cons in the order they are connected: the first connected is Gold. First to press is Gold only for gamepads, and only when no Joy-Con is connected.
 6. In pre-flight, press B: each controller should buzz.
 
 After the session, attach the Joy-Cons to the Switch to pair them with it again.

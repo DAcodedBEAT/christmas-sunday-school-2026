@@ -2,6 +2,7 @@ import {
   calibratedSteering,
   isSwing,
   length,
+  sidewaysPart,
   nextShake,
   scaled,
   shakeEnergy,
@@ -30,6 +31,8 @@ const UNCALIBRATED_STEERING_AXIS = "x";
 const UNCALIBRATED_STEERING_SIGN = { left: 1, right: -1 };
 const UNCALIBRATED_GRAVITY_UNIT = 1;
 const MILLISECONDS_PER_SECOND = 1000;
+const STALE_REPORT_MS = 300;
+const MIN_TILT_SHARE = 0.25;
 
 export const IDLE_INPUT = { pressed: false, action: false, swing: false, x: 0, energy: 0 };
 
@@ -58,6 +61,7 @@ export function createJoyConSlot(joyCon) {
   let level = null;
   let tiltedRight = null;
   let gravityUnit = UNCALIBRATED_GRAVITY_UNIT;
+  let lastReportMs = -Infinity;
 
   function updateButtons(buttonStatus) {
     pressed = anyButtonDown(buttonStatus);
@@ -81,6 +85,7 @@ export function createJoyConSlot(joyCon) {
   }
 
   joyCon.addEventListener("hidinput", ({ detail, timeStamp }) => {
+    lastReportMs = timeStamp;
     updateButtons(detail.buttonStatus);
     updateMotion(detail.accelerometers, timeStamp);
   });
@@ -99,10 +104,13 @@ export function createJoyConSlot(joyCon) {
   }
 
   function captureTiltedRight() {
-    if (latestSample) tiltedRight = latestSample;
+    if (!latestSample || !level) return;
+    if (length(sidewaysPart(latestSample, level)) < MIN_TILT_SHARE * length(level)) return;
+    tiltedRight = latestSample;
   }
 
-  function read() {
+  function read(nowMs = performance.now()) {
+    const stale = nowMs - lastReportMs > STALE_REPORT_MS;
     const pressedNow = pressed || pressedSinceLastRead;
     pressedSinceLastRead = false;
     const swing = swungSinceLastRead;
@@ -111,8 +119,8 @@ export function createJoyConSlot(joyCon) {
       pressed: pressedNow,
       action: pressedNow,
       swing,
-      x: steering(),
-      energy: shakeEnergy(shake),
+      x: stale ? 0 : steering(),
+      energy: stale ? 0 : shakeEnergy(shake),
     };
   }
 

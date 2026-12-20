@@ -11,6 +11,11 @@ const HOST_COMMANDS = [
   "jumpTo",
   "restart",
   "setEndBy",
+  "calibrateLevel",
+  "calibrateTiltedRight",
+  "adoptJoyCons",
+  "startMicrophone",
+  "testChime",
 ];
 const STATUS_EVERY_MILLISECONDS = 500;
 

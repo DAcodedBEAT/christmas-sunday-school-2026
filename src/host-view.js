@@ -63,11 +63,19 @@ function endByCard({ endBy, dropping }) {
   input.type = "time";
   input.id = "end-by-time";
   input.value = endBy ? endBy.padStart(5, "0") : "";
-  input.addEventListener("change", () => {
+  const send = () => {
     if (input.value) remote.send("setEndBy", input.value);
     input.blur();
+  };
+  input.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    event.stopPropagation();
+    send();
   });
-  row.append(endByLabel(), input);
+  const set = node("button", "Set");
+  set.type = "button";
+  set.addEventListener("click", send);
+  row.append(endByLabel(), input, set);
   if (endBy) {
     [-END_NUDGE_MINUTES, END_NUDGE_MINUTES].forEach((minutes) =>
       row.append(

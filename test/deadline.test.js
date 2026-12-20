@@ -88,10 +88,12 @@ test("a time the host types that is not a time is ignored, and clearing removes 
   assert.equal(endBy.note(), "");
 });
 
-test("a host can set an end time only minutes away or already past without it being ignored", () => {
+test("a host can set an end time only minutes away, but not one already past or about to pass", () => {
   const endBy = createEndBy("", () => nineFifteen);
   endBy.set("9:20");
   assert.equal(sessionLimitSeconds(endBy.deadline(), 0, nineFifteen), 120);
   endBy.set("9:10");
-  assert.ok(sessionLimitSeconds(endBy.deadline(), 0, nineFifteen) < 0);
+  assert.equal(endBy.shownTime(), "9:20");
+  endBy.set("9:16");
+  assert.equal(endBy.shownTime(), "9:20");
 });

@@ -30,6 +30,7 @@ export function createSession({
   let stepIndex = 0;
   let phase = null;
   let page = 0;
+  const trail = [];
   let game = null;
   let countdown = 0;
   let secondsPlaying = 0;
@@ -72,8 +73,10 @@ export function createSession({
     }
   }
 
-  function goTo(targetIndex) {
-    stepIndex = clamp(targetIndex, 0, steps.length - 1);
+  function goTo(targetIndex, { remember = true } = {}) {
+    const target = clamp(targetIndex, 0, steps.length - 1);
+    if (remember && target !== stepIndex) trail.push(stepIndex);
+    stepIndex = target;
     game = gameForStep();
     boost.reset();
     phase = results.has(stepIndex) ? "result" : (FIRST_PHASE[step().kind] ?? null);
@@ -151,6 +154,8 @@ export function createSession({
     goTo(chooseNextStep(stepIndex + 1));
   }
 
+  const PHASE_BEFORE = { shout: "telling", shouted: "telling", reveal: "ask" };
+
   const START_FROM_HOW_TO = { duel: startCountdown, bonus: startRound };
 
   const ADVANCE_FROM_PHASE = {
@@ -175,9 +180,23 @@ export function createSession({
     next();
   }
 
+  function showLastPageOf(earlierPhase) {
+    phase = earlierPhase;
+    page = pageCount() - 1;
+    notify("changed");
+  }
+
   function back() {
     if (page > 0 && pageCount() > 1) return turnPage(-1);
-    goTo(stepIndex - 1);
+    const earlierPhase = PHASE_BEFORE[phase];
+    if (earlierPhase) return showLastPageOf(earlierPhase);
+    if (gameUnderWay() || phase === "round" || phase === "roundOver") {
+      goTo(stepIndex, { remember: false });
+      return showLastPageOf("howTo");
+    }
+    if (trail.length === 0) return;
+    goTo(trail.pop(), { remember: false });
+    page = pageCount() - 1;
   }
 
   function awardByHand(player) {
@@ -188,14 +207,15 @@ export function createSession({
     if (step().kind !== "duel") return;
     results.delete(stepIndex);
     problems.delete(stepIndex);
-    goTo(stepIndex);
+    goTo(stepIndex, { remember: false });
   }
 
   function restart() {
     results.clear();
     problems.clear();
     cheers = 0;
-    goTo(0);
+    trail.length = 0;
+    goTo(0, { remember: false });
   }
 
   function tickCountdown(dt) {

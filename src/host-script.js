@@ -120,7 +120,7 @@ export const hostScript = {
     },
     temple: {
       setUp:
-        "Mary and Joseph bring the baby to the temple in Jerusalem. An old man named Simeon has waited his whole life for this day.",
+        "Mary and Joseph bring the baby to the temple in Jerusalem. A man named Simeon has been waiting for this day.",
       askTheBigKids:
         "Simeon waited a very long time and trusted God. What are you waiting for that takes patience?",
       forTheLittleOnes: "Hold out your arms like Simeon holding the baby. Say: thank you, God!",
@@ -155,7 +155,7 @@ export const hostScript = {
     },
     magi: {
       setUp:
-        "The star goes ahead of the wise men and stops. Notice the Bible says they found the child in a house, not the stable.",
+        "The star goes ahead of the wise men and stops. Notice the Bible says they found the child in a house, not at the manger.",
       askTheBigKids:
         "They gave gold, frankincense and myrrh. What is the best gift you have given someone?",
       forTheLittleOnes: "Bow down low like the wise men, then hold out your gift hands.",
@@ -207,7 +207,6 @@ export const hostScript = {
       "Two players at a time. Everyone else cheers and reads along. Everyone gets a turn.",
       "The room wins together: every stop on the path lights up. The star in the sky has watched the whole story, so let's follow it.",
       "Teachers: read the Bible lines aloud (NIV). A teen or a parent can read a part too.",
-      "Show the little ones the controllers. Check microphones and sound before we start.",
     ],
     duel: [
       "Pick two players now. Keep it fair: little ones against little ones, teens against teens, a teacher against a teen.",

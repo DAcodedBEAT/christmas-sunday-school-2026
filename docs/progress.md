@@ -414,3 +414,11 @@ The host window data now carries "By the way" notes and "Say it like" pronunciat
 - Done: a story card is now 3 or 4 screens (the telling, the Bible reading, "also in the story" when there is one, then the room line). A game's how-to card is 2 screens (its story and why, then how to play). Space turns the screen, and the left arrow turns back one screen before leaving the card. The game map no longer covers game cards. The host window says "screen 2 of 4". `src/pages.js` holds the screen counts; the session holds the current screen.
 - Verified: 704 tests, lint, format and fallow clean; looked at each screen of one story card and one game card in Chrome.
 - Not checked: the extra presses per card (about 3 per story card and 1 per game) against real pacing; the bonus round and the other 12 cards by eye.
+
+## 2026-12-19: review fixes (time fit, back key, accuracy)
+
+- Plan: title and closing are planned at 180 s each (song and prayers need the room). Three lesser games (Remember the message, Two doves, Lamp and donkey) are now droppable, after the extra games, bonus round, quiz and story-only cards, so a late 9:15 start loses them instead of the next game in line. Modeled at 9:15: 7 of 10 games on plan, 5 with a fifth slip.
+- Screens: the "everyone say" screen is gone (its line is on the shout screen), so a story card is 2-3 screens. Back now returns from the shout to the telling, from a game in play to its how-to screen, and from a card to the card the host came from, opened on its last screen.
+- End-time box: set with Set or Enter, not while typing; past times and times under 2 minutes away are ignored.
+- Accuracy: no "stable" or "two doves" stated as scripture, Zechariah speaks when the baby is named, Mary "praised God", no age for Simeon. The title card no longer plays the drum-beat carol.
+- Not checked: the host guide still has older numbers in the pacing prose in places; real reading times.

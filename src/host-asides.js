@@ -95,7 +95,7 @@ export const openingMoments = [
   {
     heading: "Open prayer",
     lines: [
-      "Invite anyone to say a thank-you or a request out loud, or to pray silently. Then say Amen together.",
+      "Invite two or three people to pray out loud, or pray silently. Then say Amen together.",
     ],
   },
 ];

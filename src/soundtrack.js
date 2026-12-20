@@ -3,7 +3,7 @@ import { MOMENT_TUNES } from "./music/tunes.js";
 
 const PHASES_WITH_FULL_MUSIC = ["countdown", "playing"];
 const PHASES_WITH_A_BEAT = [...PHASES_WITH_FULL_MUSIC, "stuck", "round", "roundOver"];
-const KINDS_WITH_A_BEAT = ["title", "quiz", "scoreboard"];
+const KINDS_WITH_A_BEAT = ["quiz", "scoreboard"];
 
 function momentOf(step) {
   return step.beat?.id ?? step.kind;

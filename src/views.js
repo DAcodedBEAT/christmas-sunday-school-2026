@@ -120,12 +120,6 @@ function moveLine(words) {
   return [line];
 }
 
-function roomLine(words) {
-  const line = element("p", "room-line", `“${words}”`);
-  line.prepend(element("span", "cue", ROOM_LINE_CUE));
-  return line;
-}
-
 function titleCard({ intro, notice, roomListening, endByNote }) {
   return [
     element("p", "place", TITLE_KICKER),
@@ -154,8 +148,9 @@ function microphoneNotice(roomListening) {
   return roomListening ? [] : [element("p", "microphone-notice", MICROPHONE_OFF_NOTICE)];
 }
 
-function shoutPanel(words, phase, roomListening) {
+function shoutPanel({ roomLine: words, moveLine: movement }, phase, roomListening) {
   return section(`shout ${phase}`, [
+    ...moveLine(movement),
     element("span", "cue", ROOM_LINE_CUE),
     element("p", "shout-line", `“${words}”`),
     shoutMeter(),
@@ -178,17 +173,11 @@ function storyPages(beat) {
   const also = beat.alsoInTheStory
     ? [[element("p", "place", beat.title), alsoInTheStory(beat.alsoInTheStory)]]
     : [];
-  const say = [
-    element("p", "place", beat.title),
-    ...moveLine(beat.moveLine),
-    roomLine(beat.roomLine),
-  ];
-  return [narration, reading, ...also, say];
+  return [narration, reading, ...also];
 }
 
 function storyCard({ beat, roomListening, page = 0 }, phase) {
-  if (phase in SHOUT_PROMPTS)
-    return [shoutPanel(beat.roomLine, phase, roomListening), ...hostHint(phase)];
+  if (phase in SHOUT_PROMPTS) return [shoutPanel(beat, phase, roomListening), ...hostHint(phase)];
   const pages = storyPages(beat);
   const last = page >= pages.length - 1;
   return [...pages[Math.min(page, pages.length - 1)], ...(last ? hostHint(phase) : [])];

@@ -152,16 +152,16 @@ export const explainers = {
     difficulty: 2,
     bestFor: "sharp eyes",
     fromTheStory:
-      "Mary and Joseph brought the child to the temple with two doves. Simeon took the child in his arms and praised God.",
+      "Mary and Joseph brought the child to the temple to give an offering. Simeon took the child in his arms and praised God.",
     reference: "Luke 2:22-28",
     whyThisGame: "Simeon watched and waited, and he knew the one he was waiting for.",
     steps: [
       "Watch the families at the temple gate.",
       {
-        motion: "Flick your Joy-Con only for the family with a baby and two doves.",
-        buttons: "Press any button only for the family with a baby and two doves.",
-        keys: "Press your key only for the family with a baby and two doves.",
-        mixed: "Flick or press only for the family with a baby and two doves.",
+        motion: "Flick your Joy-Con only for the family with a pair of doves.",
+        buttons: "Press any button only for the family with a pair of doves.",
+        keys: "Press your key only for the family with a pair of doves.",
+        mixed: "Flick or press only for the family with a pair of doves.",
       },
       "Right ones in a row earn extra. A wrong press ends it.",
     ],

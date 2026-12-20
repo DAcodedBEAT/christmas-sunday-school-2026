@@ -1,4 +1,4 @@
-const STORY_PAGES = 3;
+const STORY_PAGES = 2;
 const HOW_TO_PAGES = 2;
 const GAME_KINDS = ["duel", "bonus"];
 

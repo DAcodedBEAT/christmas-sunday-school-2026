@@ -65,13 +65,13 @@ test("story cards, how-to cards, results and the finale get the gentle arrangeme
   assert.equal(arrangementFor({ step: { kind: "finale" }, phase: null }), "story");
 });
 
-test("games, the bonus round, the quiz, the scoreboard and the title get the beat", () => {
+test("games, the bonus round, the quiz and the scoreboard get the beat", () => {
   const duel = { kind: "duel", beat: { id: "journey" } };
   ["countdown", "playing", "stuck"].forEach((phase) =>
     assert.equal(arrangementFor({ step: duel, phase }), "game", phase),
   );
   assert.equal(arrangementFor({ step: { kind: "bonus" }, phase: "round" }), "game");
-  ["title", "quiz", "scoreboard"].forEach((kind) =>
+  ["quiz", "scoreboard"].forEach((kind) =>
     assert.equal(arrangementFor({ step: { kind }, phase: null }), "game", kind),
   );
 });

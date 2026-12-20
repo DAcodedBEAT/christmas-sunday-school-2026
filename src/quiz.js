@@ -31,7 +31,7 @@ export const questions = [
   {
     statement: "Mary visited her relative Elizabeth before Jesus was born.",
     inTheBible: true,
-    explanation: "Yes! Elizabeth was glad, and Mary sang a song of praise to God.",
+    explanation: "Yes! Elizabeth was glad, and Mary praised God.",
     reference: "Luke 1:39-56",
   },
 ];

@@ -47,15 +47,15 @@ test("the required steps and the endby safety margin fit between 9:15 and 9:50",
   assert.ok(required <= QUARTER_PAST_TO_TEN_TO_SECONDS, `required ${required / 60} minutes`);
 });
 
-test("every game, bonus round, scoreboard and closing card is in the plan, and only the extra games, bonus, quiz and story-only cards are optional", () => {
+test("every game, bonus round, scoreboard and closing card is in the plan, and only the extra games, three lesser games, bonus, quiz and story-only cards are optional", () => {
   const optionalKinds = new Set(steps.filter(isOptional).map((step) => step.kind));
   assert.deepEqual([...optionalKinds].toSorted(), ["bonus", "duel", "quiz", "story"]);
   const optionalDuels = steps.filter((step) => step.kind === "duel" && isOptional(step));
   assert.deepEqual(
     optionalDuels.map((step) => step.game.name),
-    ["Leap for joy", "Go and tell"],
+    ["Leap for joy", "Remember the message", "Go and tell", "Two doves", "Lamp and donkey"],
   );
-  assert.equal(requiredSteps.filter((step) => step.kind === "duel").length, 8);
+  assert.equal(requiredSteps.filter((step) => step.kind === "duel").length, 5);
 });
 
 function cardsShownWhenOnPlan(limitSeconds) {

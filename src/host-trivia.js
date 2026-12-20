@@ -117,8 +117,8 @@ export const trivia = {
     questions: [
       q(
         ANYONE,
-        "Where did the wise men find Jesus: a stable or a house?",
-        "A house.",
+        "Where did the wise men find Jesus: at the manger or in a house?",
+        "In a house.",
         "Matthew 2:11",
       ),
       q(LITTLE, "Name one of the three gifts.", "Gold, frankincense or myrrh.", "Matthew 2:11"),

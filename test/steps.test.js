@@ -83,7 +83,7 @@ test("running late keeps the quiz statement on screen and drops the later ones t
 
 test("running late keeps a story-only card longer than the bonus round and the quiz", () => {
   const storyOnlyIndex = 3;
-  const roomForStoryOnlyCardAndRequiredSteps = 440;
+  const roomForStoryOnlyCardAndRequiredSteps = 480;
   const elapsed = 45 * MINUTE - roomForStoryOnlyCardAndRequiredSteps;
   assert.equal(skippingOptionalStepsToFinishOnTime(steps, storyOnlyIndex, elapsed), storyOnlyIndex);
   assert.equal(
@@ -215,12 +215,12 @@ test("when late, a later extra game is given up before the bonus round or a stor
     skippingOptionalStepsToFinishOnTime(extras, tellIndex, lateAtTell, limit),
     tellIndex + 1,
   );
-  assert.equal(skippingOptionalStepsToFinishOnTime(extras, 1, 140 + 150, limit), 1);
+  assert.equal(skippingOptionalStepsToFinishOnTime(extras, 1, 180 + 150, limit), 1);
 });
 
 test("a dropped story-only card takes its extra game with it", () => {
   const limit = fullPlanSeconds;
-  assert.equal(skippingOptionalStepsToFinishOnTime(extras, 1, 140 + 440, limit), leapIndex + 1);
+  assert.equal(skippingOptionalStepsToFinishOnTime(extras, 1, 180 + 480, limit), leapIndex + 1);
 });
 
 test("as a last resort, when even the required plan cannot fit, the next game is skipped", () => {

@@ -50,29 +50,29 @@ With the game on the projector, open `http://localhost:8000/host.html` in a seco
 
 Host keys (for you):
 
-| Key                    | What it does                                                                                                                              |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Space or Right arrow   | Next step. Story card: cue the room, then move on. Game card: start the countdown. Quiz card: show the answer.                            |
-| PageDown or Enter      | Next step, like Space. Most presenter remotes send PageDown.                                                                              |
-| Click                  | Next step, like Space, on story, game, result and quiz cards. Clicks do nothing during the countdown, a game or the bonus round.          |
-| Space in countdown     | Start the game at once, without waiting for 3-2-1.                                                                                        |
-| Space on a paused game | If neither player does anything for 10 seconds, or nothing moves forward for 15, the game pauses and shows how to play. Space carries on. |
-| Left arrow or PageUp   | Back one card.                                                                                                                            |
-| 1                      | Gold wins this game (you decide).                                                                                                         |
-| 2                      | Blue wins this game (you decide).                                                                                                         |
-| 3                      | Both players win this game (you decide).                                                                                                  |
-| 9                      | Replay this game from the start.                                                                                                          |
-| 0                      | Skip to the next card. Works on any card, including story cards.                                                                          |
-| =                      | Full screen on or off.                                                                                                                    |
-| - (minus)              | Connect one Joy-Con. Press once per controller.                                                                                           |
-| [ then ]               | Calibrate Joy-Cons: `[` while held level, `]` while tilted right.                                                                         |
-| P                      | Pre-flight check on or off. Inside it: M asks for the microphone, T plays a test chime.                                                   |
-| B in pre-flight        | Buzz every connected controller once, to check rumble. Each controller should buzz.                                                       |
-| ` (backtick)           | Show or hide the live readout: controllers, and the room level, microphone and speech. For testing.                                       |
-| \\ (backslash)         | Music on or off.                                                                                                                          |
-| H                      | Help screen on or off: every key, and what to do if something goes wrong.                                                                 |
-| Shift+V                | 3D windows on or off. Switch them off if the story windows look wrong or the screen is slow.                                              |
-| Shift+D                | Debug panel on or off (needs Shift, because D is a player key). Inside it, see "If you get stuck".                                        |
+| Key                    | What it does                                                                                                                                                                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Space or Right arrow   | Next screen. A story card has 2 or 3 screens (telling, Bible reading, sometimes a side note), then Space cues the room. A game card has 2 screens, then Space starts the countdown. Quiz card: show the answer. |
+| PageDown or Enter      | Next step, like Space. Most presenter remotes send PageDown.                                                                                                                                                    |
+| Click                  | Next step, like Space, on story, game, result and quiz cards. Clicks do nothing during the countdown, a game or the bonus round.                                                                                |
+| Space in countdown     | Start the game at once, without waiting for 3-2-1.                                                                                                                                                              |
+| Space on a paused game | If neither player does anything for 10 seconds, or nothing moves forward for 15, the game pauses and shows how to play. Space carries on.                                                                       |
+| Left arrow or PageUp   | Back one card.                                                                                                                                                                                                  |
+| 1                      | Gold wins this game (you decide).                                                                                                                                                                               |
+| 2                      | Blue wins this game (you decide).                                                                                                                                                                               |
+| 3                      | Both players win this game (you decide).                                                                                                                                                                        |
+| 9                      | Replay this game from the start.                                                                                                                                                                                |
+| 0                      | Skip to the next card. Works on any card, including story cards.                                                                                                                                                |
+| =                      | Full screen on or off.                                                                                                                                                                                          |
+| - (minus)              | Connect one Joy-Con. Press once per controller.                                                                                                                                                                 |
+| [ then ]               | Calibrate Joy-Cons: `[` while held level, `]` while tilted right.                                                                                                                                               |
+| P                      | Pre-flight check on or off. Inside it: M asks for the microphone, T plays a test chime.                                                                                                                         |
+| B in pre-flight        | Buzz every connected controller once, to check rumble. Each controller should buzz.                                                                                                                             |
+| ` (backtick)           | Show or hide the live readout: controllers, and the room level, microphone and speech. For testing.                                                                                                             |
+| \\ (backslash)         | Music on or off.                                                                                                                                                                                                |
+| H                      | Help screen on or off: every key, and what to do if something goes wrong.                                                                                                                                       |
+| Shift+V                | 3D windows on or off. Switch them off if the story windows look wrong or the screen is slow.                                                                                                                    |
+| Shift+D                | Debug panel on or off (needs Shift, because D is a player key). Inside it, see "If you get stuck".                                                                                                              |
 
 Player keys (for the two players):
 
@@ -236,20 +236,20 @@ All ten melodies are public domain and are played by the game itself; there are 
 
 The timings below have not been tried with a real group.
 
-The planned schedule on the pace clock is about 43.2 minutes with everything in it. The steps that are never dropped (title, eight story cards, eight games, scoreboard, closing) add up to 31.8 minutes:
+The planned schedule on the pace clock is about 45 minutes with everything in it. The steps that are never dropped (title, eight story cards, five main games, scoreboard, closing) add up to about 27 minutes. Three lesser games (Remember the message, Two doves, Lamp and donkey) are dropped, after the extra games, the bonus round, the quiz statements and the story-only cards, when time is short:
 
-| Part                          | Planned  | Realistic (modeled)                                               |
-| ----------------------------- | -------- | ----------------------------------------------------------------- |
-| Title and rules (140 s)       | 2.3 min  | about 2.3 min of welcome, rules and an optional song and prayer   |
-| Eight story cards (70 s each) | 9.3 min  | 52 to 65 s: reading at 2 words a second, then the room line       |
-| Three story-only cards (50 s) | 2.5 min  | 45 to 51 s, with the move line                                    |
-| Eight games (130 s each)      | 17.3 min | 106 to 127 s: picking players, the card, 3-2-1, play, the star    |
-| Bonus round (130 s)           | 2.2 min  | about 130 s: the card, lining up, 55 s round, back to seats       |
-| Two extra games (100 s each)  | 3.3 min  | about 90 s each                                                   |
-| Quiz (40 seconds a statement) | 3.3 min  | about 30 s: read, hands up, answer                                |
-| Scoreboard                    | 0.5 min  | about 26 s                                                        |
-| Closing (140 s)               | 2.3 min  | about 20 s of reading, then closing words and prayer in 2 minutes |
-| Total                         | 43.2 min | about 38.2 min on a smooth day                                    |
+| Part                          | Planned  | Realistic (modeled)                                            |
+| ----------------------------- | -------- | -------------------------------------------------------------- |
+| Title and rules (180 s)       | 3 min    | about 3 min of welcome, rules, a short song and prayer         |
+| Eight story cards (70 s each) | 9.3 min  | 52 to 65 s: reading at 2 words a second, then the room line    |
+| Three story-only cards (50 s) | 2.5 min  | 45 to 51 s, with the move line                                 |
+| Eight games (130 s each)      | 17.3 min | 106 to 127 s: picking players, the card, 3-2-1, play, the star |
+| Bonus round (130 s)           | 2.2 min  | about 130 s: the card, lining up, 55 s round, back to seats    |
+| Two extra games (100 s each)  | 3.3 min  | about 90 s each                                                |
+| Quiz (40 seconds a statement) | 3.3 min  | about 30 s: read, hands up, answer                             |
+| Scoreboard                    | 0.5 min  | about 26 s                                                     |
+| Closing (180 s)               | 3 min    | about 20 s of reading, then closing words, prayer and a song   |
+| Total                         | 45 min   | about 40 min on a smooth day                                   |
 
 The realistic column is a model, not a measurement: reading time is the card's words at 2 a second, and game time is from running each game with test players. A real room usually runs slower. Allow a fifth more on an ordinary day and two fifths more on a bad day (late arrivals, a replay, a dispute, a stuck controller).
 
@@ -314,22 +314,20 @@ The game compares the clock with the plan and adjusts the next games. You do not
 
 ## Finishing by a set time
 
-Sunday school may start at 9:00 or 9:15 and must end by 9:50. Open the game with the end time in the address, for example `http://localhost:8000/?endby=9:50`. The game then checks the wall clock whenever it moves to the next card, by Space or by 0. It aims to finish 3 minutes before the end time. If the remaining plan will not fit, it drops optional cards in this order: the two extra games (Leap for joy, Go and tell), the bonus round, the quiz statements, then the story-only cards (Zechariah, Mary's visit, the wise men in Jerusalem). A card is kept when it fits together with every later card that is kept longer than it, so dropping is greedy: the card in front of you stays if it fits. The eight main games, the scoreboard and the closing card are never dropped.
+Sunday school may start at 9:00 or 9:15 and must end by 9:50. Open the game with the end time in the address, for example `http://localhost:8000/?endby=9:50`. The game then checks the wall clock whenever it moves to the next card, by Space or by 0. It aims to finish 3 minutes before the end time. If the remaining plan will not fit, it drops optional cards in this order: the two extra games (Leap for joy, Go and tell), the bonus round, the quiz statements, the story-only cards (Zechariah, Mary's visit, the wise men in Jerusalem), then the three lesser games (Remember the message, Two doves, Lamp and donkey). A card is kept when it fits together with every later card that is kept longer than it, so dropping is greedy: the card in front of you stays if it fits. The five main games (Stay calm, Road to Bethlehem, Rock the baby, Night watch, Gifts on the road), the scoreboard and the closing card are never dropped.
 
-What to expect (modeled, with `?endby=9:50`, 90-second closing words):
+What to expect (modeled at the planned times, with `?endby=9:50`):
 
-| Start | Day                       | Ends about | Dropped                                                      |
-| ----- | ------------------------- | ---------- | ------------------------------------------------------------ |
-| 9:15  | smooth                    | 9:46       | Mary's visit, both extra games, the bonus round, 1 statement |
-| 9:15  | ordinary (a fifth slower) | 9:48       | every optional card                                          |
-| 9:15  | bad (two fifths slower)   | 9:53       | every optional card, and still 3 minutes over                |
-| 9:00  | smooth                    | 9:38       | nothing                                                      |
-| 9:00  | ordinary                  | 9:45       | nothing                                                      |
-| 9:00  | bad                       | 9:47       | Go and tell and the quiz                                     |
+| Start | Day            | Games played | Also played                               |
+| ----- | -------------- | ------------ | ----------------------------------------- |
+| 9:15  | on plan        | 7 of 10      | 1 quiz statement, no bonus round          |
+| 9:15  | a fifth slower | 5 of 10      | 1 quiz statement, no bonus round          |
+| 9:00  | on plan        | 10 of 10     | the bonus round and all 5 quiz statements |
+| 9:00  | a fifth slower | 10 of 10     | 1 quiz statement, no bonus round          |
 
-With a 9:15 start and a 9:50 end, only about 32 minutes remain after the 3-minute safety margin, and the cards that are never dropped need 31.8 minutes. Keep the opening song and prayers short on a 9:15 start, or the extra games and the quiz are dropped automatically. On a bad day the cards that are never dropped take more than 35 minutes by themselves. The game cannot fix that. If the clock shows you 3 minutes or more behind by the shepherds, skip one main game with 0 (Lamp and donkey or Two doves save the most, about 2 minutes each). Without `endby` the limit is 45 minutes from the first card.
+At 9:15 only about 32 minutes remain after the 3-minute safety margin. The game spends them on the story and the five main games first, so keep the opening song to one verse and the prayers short. If you want a particular lesser game at 9:15, skip a story-only card or the quiz instead. Reading the whole host script aloud on every card runs well past the plan: read the Bible reading on the screen and use the rest only when you are ahead. Without `endby` the limit is 45 minutes from the first card.
 
-Changing the end time during the session: the host window has a "When must we finish?" box at the top. Pick a time in the box, or press −5 min or +5 min to nudge it, or "No end time" to go back to the 45-minute limit. The change takes effect at the next card, and the line under the box lists the cards the game will drop if you move on now. Use this when the class starts at 9:00 and you decide to go until 9:50, or when the start slips and the end must move.
+Changing the end time during the session: the host window has a "When must we finish?" box at the top. Type a time in the box and press Set (or Enter). Press −5 min or +5 min to nudge it, or "No end time" to go back to the 45-minute limit. A time already past, or less than 2 minutes away, is ignored. The change takes effect at the next card, and the line under the box lists the cards the game will drop if you move on now. Use this when the class starts at 9:00 and you decide to go until 9:50, or when the start slips and the end must move.
 
 - Joy-Con flicks are now detected as a sharp spike that stands out from steady shaking (`SWING_G_PER_SECOND` and `SWING_TIMES_THE_SHAKE_PEAK` in `src/input/motion.js`). Hard shaking used to fire flicks all the time. The values are modeled, not measured: check at rehearsal that shaking does not jump and a clear flick does. A controller button always counts as a flick.
 

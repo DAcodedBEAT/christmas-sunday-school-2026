@@ -4,6 +4,7 @@ const MILLISECONDS_PER_SECOND = 1000;
 const SECONDS_PER_MINUTE = 60;
 const DEFAULT_SESSION_LIMIT_SECONDS = 45 * SECONDS_PER_MINUTE;
 const SAFETY_MARGIN_SECONDS = 180;
+const SHORTEST_SETTABLE_SECONDS = 2 * SECONDS_PER_MINUTE;
 const SHORTEST_USABLE_SECONDS = 10 * SECONDS_PER_MINUTE;
 
 export function deadlineAt(text, now = new Date()) {
@@ -58,7 +59,7 @@ export function createEndBy(search, now = () => new Date()) {
     note: () => endByNote(asked, deadline, now()),
     set(text) {
       const next = deadlineAt(text, now());
-      if (!next) return;
+      if (!next || secondsUntil(next, now()) < SHORTEST_SETTABLE_SECONDS) return;
       asked = text;
       deadline = next;
     },

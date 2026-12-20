@@ -17,7 +17,7 @@ export const beats = [
       "Zechariah was serving in the temple. An angel told him his wife Elizabeth would have a baby boy named John. John would help people get ready for the Lord.",
     scripture: { reference: "Luke 1:13-17" },
     alsoInTheStory: {
-      text: "Zechariah could not talk until the baby was born. Then he wrote, “His name is John,” and he praised God.",
+      text: "Zechariah could not talk until the baby was named. Then he wrote, “His name is John,” and he praised God.",
       reference: "Luke 1:18-20, 57-64",
     },
     moveLine: "Zip your lips and sit very still for 5 seconds!",
@@ -52,7 +52,7 @@ export const beats = [
     title: "Mary visits Elizabeth",
     scene: "visit",
     narration:
-      "Mary hurried to see her relative Elizabeth. When Mary said hello, Elizabeth's baby leaped for joy! Then Mary sang a song of praise to God.",
+      "Mary hurried to see her relative Elizabeth. When Mary said hello, Elizabeth's baby leaped for joy! Then Mary praised God.",
     scripture: { reference: "Luke 1:46-49" },
     alsoInTheStory: {
       text: "Mary stayed with Elizabeth for about three months, and then went home.",
@@ -87,6 +87,7 @@ export const beats = [
     game: {
       type: "echo",
       name: "Remember the message",
+      droppable: true,
       howTo: "Watch the angel's message. Then do it again, in the same order.",
       settings: { firstLength: 2, showSeconds: 0.8 },
     },
@@ -187,7 +188,8 @@ export const beats = [
     game: {
       type: "doves",
       name: "Two doves",
-      howTo: "Press only for the family with a baby and two doves.",
+      droppable: true,
+      howTo: "Press only for the family bringing the offering of a pair of doves.",
       settings: {},
     },
   },
@@ -248,6 +250,7 @@ export const beats = [
     game: {
       type: "lamp",
       name: "Lamp and donkey",
+      droppable: true,
       cooperative: true,
       howTo: "One of you keeps the lamp lit. One of you guides the donkey.",
       settings: {},

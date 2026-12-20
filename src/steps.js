@@ -1,17 +1,19 @@
 const PLANNED_SECONDS = {
-  title: 140,
+  title: 180,
   story: 70,
   duel: 130,
   bonus: 130,
   quiz: 40,
   scoreboard: 30,
-  finale: 140,
+  finale: 180,
 };
 const STORY_ONLY_SECONDS = 50;
 const EXTRA_GAME_SECONDS = 100;
 const OPTIONAL_KINDS = ["bonus", "quiz"];
 
-const isRequiredGame = (step) => step?.kind === "duel" && !step.optional;
+const isDroppableGame = (step) => step.kind === "duel" && Boolean(step.game?.droppable);
+
+const isRequiredGame = (step) => step?.kind === "duel" && !step.optional && !step.game?.droppable;
 
 const isRequiredContest = (step) => isRequiredGame(step) && !step.game.cooperative;
 
@@ -19,7 +21,7 @@ const isExtraGame = (step) => step.kind === "duel" && Boolean(step.optional);
 
 export function isOptional(step) {
   if (!step) return false;
-  if (step.optional || OPTIONAL_KINDS.includes(step.kind)) return true;
+  if (step.optional || OPTIONAL_KINDS.includes(step.kind) || isDroppableGame(step)) return true;
   return step.kind === "story" && Boolean(step.beat) && !step.beat.game;
 }
 
@@ -35,11 +37,12 @@ export function plannedSecondsAfterTitle(steps, stepIndex) {
 
 const SESSION_LIMIT_SECONDS = 45 * 60;
 
-const KEPT_LONGEST_WHEN_LATE = ["extra", "bonus", "quiz", "storyOnly"];
+const KEPT_LONGEST_WHEN_LATE = ["extra", "bonus", "quiz", "storyOnly", "droppableGame"];
 
 function dropRank(step) {
   if (!isOptional(step)) return Infinity;
   if (isExtraGame(step)) return KEPT_LONGEST_WHEN_LATE.indexOf("extra");
+  if (isDroppableGame(step)) return KEPT_LONGEST_WHEN_LATE.indexOf("droppableGame");
   if (step.kind === "story") return KEPT_LONGEST_WHEN_LATE.indexOf("storyOnly");
   return KEPT_LONGEST_WHEN_LATE.indexOf(step.kind);
 }

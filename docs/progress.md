@@ -422,3 +422,9 @@ The host window data now carries "By the way" notes and "Say it like" pronunciat
 - End-time box: set with Set or Enter, not while typing; past times and times under 2 minutes away are ignored.
 - Accuracy: no "stable" or "two doves" stated as scripture, Zechariah speaks when the baby is named, Mary "praised God", no age for Simeon. The title card no longer plays the drum-beat carol.
 - Not checked: the host guide still has older numbers in the pacing prose in places; real reading times.
+
+## 2026-12-19: visual pass
+
+- Done: full NIV text on every story screen; each scene has its own color mood on the card frame, kicker, quote rule and path stop; stained-glass card frame with corner jewels; band-wipe between cards; how-to screens with a hero sprite, roundel step numbers and keycaps; path stops show a beat icon; boxed countdown replaced by large outlined digits, a green Go with a burst; winner ribbon with the losing lane dimmed; animated title with shooting stars; scoreboard crown delayed until the medallions land, with a gold/blue tug bar; quiz verdict stamp; shout meter gradient and sound arcs; finale snow over the window only. `?motion=calm` now reaches the CSS. Sparkles no longer cover card text; the shout hint no longer overlaps.
+- Verified: 714 tests, lint, format and fallow clean; looked at the title, story, Bible reading, how-to and result screens in Chrome, and every card for text overflow.
+- Not watched running: the Go flash, tie and no-winner ribbons, scoreboard reveal, finale snow and star flights.

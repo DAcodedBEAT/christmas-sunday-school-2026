@@ -50,3 +50,12 @@ export function shiftedClockTime(text, minutes) {
   const pad = (value) => String(value).padStart(2, "0");
   return `${pad(Math.floor(total / MINUTES_PER_HOUR))}:${pad(total % MINUTES_PER_HOUR)}`;
 }
+
+const NO_END_TIME_WARNING =
+  "No end time set: the game plans 47 minutes from the first card. Press Class ends 9:50.";
+
+export function endByOutlook(endBy, dropping) {
+  if (!endBy) return NO_END_TIME_WARNING;
+  if (dropping.length === 0) return "Everything left in the plan fits.";
+  return `If you move on now, the game will drop: ${dropping.join(", ")}.`;
+}

@@ -1,4 +1,4 @@
-import { keyAction, savedTally, shiftedClockTime, timeLeft } from "./host-clock.js";
+import { endByOutlook, keyAction, savedTally, shiftedClockTime, timeLeft } from "./host-clock.js";
 import { endByVerdict } from "./deadline.js";
 import { splitScript } from "./host-notes.js";
 import { HOST_CHANNEL, connectHostView } from "./host-link.js";
@@ -103,14 +103,12 @@ function endByCard({ endBy, dropping }) {
   set.addEventListener("click", send);
   row.append(endByLabel(), input, set);
   row.append(...endByNudges(endBy));
-  const outlook = dropping.length
-    ? `If you move on now, the game will drop: ${dropping.join(", ")}.`
-    : "Everything left in the plan fits.";
+  if (!endBy) row.append(button("Class ends 9:50", "main", "setEndBy", "09:50"));
   byId("endby").replaceChildren(
     node("h2", "When must we finish?"),
     row,
     node("p", endByRefused ? PAST_TIME_WARNING : "", "late"),
-    node("p", outlook),
+    node("p", endByOutlook(endBy, dropping)),
   );
 }
 

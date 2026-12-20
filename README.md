@@ -1,17 +1,21 @@
 # Follow the Story
 
-A two-player Christmas party game for a Sunday school, played in the browser. The room follows the Nativity story from Luke 1-2 and Matthew 1-2 across eleven story cards. Each card is followed by a short minigame for two players (Gold and Blue), then a quiz asks "In the Bible, or not?" and a scoreboard closes the session. It runs from plain ES modules with no build step. The session is made to fit inside 45 minutes.
+A two-player Christmas party game for a Sunday school, played in the browser. The room follows the Nativity story from Luke 1-2 and Matthew 1-2 across eleven story cards. Most cards are followed by a short minigame for two players (Gold and Blue), then a quiz asks "In the Bible, or not?" and a scoreboard closes the session. A second window, `host.html`, gives the hosts the script, the clock and the controls. It runs from plain ES modules with no build step. The full plan is about 46 minutes, and the game drops optional parts by itself to finish by a set end time.
 
 ## Requirements
 
 - Chrome, for the game itself (WebHID Joy-Cons, speech and microphone need Chrome).
 - Node and npm, for the dev tools only (server, tests, lint, format, dead-code check).
 
+## Play it
+
+The game is published to GitHub Pages. Open the site address in Chrome for the projector, and the same address plus `host.html` in a second Chrome window for the hosts. See `docs/host-guide.md`.
+
 ## Run locally
 
-1. `npm install` (once).
-2. `npm run serve`.
-3. Open http://localhost:8000. Add `?sound=off` to rehearse in silence.
+1. `npm install` (once, for the dev tools).
+2. `npm run serve`, or double-click `start.command` on a Mac.
+3. Open http://localhost:8000 and http://localhost:8000/host.html. Add `?sound=off` to rehearse in silence.
 
 ## Checks
 
@@ -54,12 +58,16 @@ A two-player Christmas party game for a Sunday school, played in the browser. Th
 - `?webgl=off`: pretend WebGL is missing, so the flat windows are used.
 - `?motion=calm`: no sway, glide or shake, as with the Mac's Reduce motion setting.
 - `?room=fake`: a pretend room, so the shout meter fills without a microphone.
+- `?endby=9:50`: finish by that time (the host window can set it too).
+- `?clock=on`: show the pace clock on the projector.
 
 Flags combine, for example `?sound=off&stage=2d`.
 
 ## Deploy to GitHub Pages
 
-The game is static files with no build step, and `.nojekyll` is already in place. In the repository, open Settings > Pages and deploy from the branch root. Pages serves HTTPS, which the microphone, WebHID and speech need.
+`.github/workflows/pages.yml` deploys on every push to `main` (or by hand from the Actions tab). It runs the tests, lint and the format check, then publishes the static files. Once, in the repository: Settings > Pages > Source: GitHub Actions. Pages serves HTTPS, which the microphone, WebHID and speech need.
+
+The game shows NIV text, and a Pages site is public. Check Biblica's NIV permission terms before publishing, or keep the site private. See the end of `docs/host-guide.md`.
 
 ## Licenses
 

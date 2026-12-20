@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { keyAction, savedTally, shiftedClockTime, timeLeft } from "../src/host-clock.js";
+import {
+  endByOutlook,
+  keyAction,
+  savedTally,
+  shiftedClockTime,
+  timeLeft,
+} from "../src/host-clock.js";
 
 const plainKey = (code, extra = {}) => ({ code, target: {}, ...extra });
 
@@ -40,4 +46,13 @@ test("the end time moves in minutes and wraps around midnight", () => {
   assert.equal(shiftedClockTime("09:58", 5), "10:03");
   assert.equal(shiftedClockTime("23:58", 5), "00:03");
   assert.equal(shiftedClockTime("00:02", -5), "23:57");
+});
+
+test("the end-time box says what will happen with and without an end time", () => {
+  assert.match(endByOutlook(null, []), /No end time set/);
+  assert.equal(endByOutlook("9:50", []), "Everything left in the plan fits.");
+  assert.equal(
+    endByOutlook("9:50", ["Quiz 2", "Quiz 3"]),
+    "If you move on now, the game will drop: Quiz 2, Quiz 3.",
+  );
 });

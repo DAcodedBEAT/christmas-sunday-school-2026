@@ -1,4 +1,8 @@
+import { MORE_BIBLE_HEADING, OWN_WORDS_HEADING } from "./host-script.js";
+
 const MORE_TO_READ_HEADINGS = [
+  OWN_WORDS_HEADING,
+  MORE_BIBLE_HEADING,
   "Also in the story, if there is time",
   "Optional: just for fun, no points",
 ];

@@ -1,4 +1,5 @@
 import { asides, closingMoments, openingMoments } from "./host-asides.js";
+import { moreStory } from "./host-more.js";
 import { trivia } from "./host-trivia.js";
 
 export const hostScript = {
@@ -288,6 +289,19 @@ function asideSections(id) {
   ];
 }
 
+export const OWN_WORDS_HEADING = "Optional: tell more in your own words";
+export const MORE_BIBLE_HEADING = "Optional: more Bible to read, if there is time";
+
+function moreSections(id) {
+  const { moreReadings = [], tellInYourOwnWords = [] } = moreStory[id] ?? {};
+  return [
+    ...(tellInYourOwnWords.length
+      ? [{ heading: OWN_WORDS_HEADING, lines: tellInYourOwnWords }]
+      : []),
+    ...(moreReadings.length ? [{ heading: MORE_BIBLE_HEADING, readings: moreReadings }] : []),
+  ];
+}
+
 function triviaSections(id) {
   const { questions, fun } = trivia[id];
   return [
@@ -305,12 +319,14 @@ export function scriptFor(step) {
     return [
       ...beatSections(beats[step.beat.id]),
       ...asideSections(step.beat.id),
+      ...moreSections(step.beat.id),
       ...triviaSections(step.beat.id),
       ...roomSections(step.beat),
     ];
   if (step.kind === "finale") {
     return [
       ...beatSections(beats.finale),
+      ...moreSections("finale"),
       ...triviaSections("finale"),
       { heading: "Say", lines: steps.finale },
       ...closingMoments,

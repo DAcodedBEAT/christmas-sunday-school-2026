@@ -284,7 +284,7 @@ export const beats = [
       "God warned Joseph in a dream that the family was in danger. They traveled by night to Egypt. Later they came home and lived in Nazareth.",
     scripture: {
       text: "So he got up, took the child and his mother during the night and left for Egypt, where he stayed until the death of Herod.",
-      reference: "Matthew 2:14-15",
+      reference: "Matthew 2:14",
     },
     alsoInTheStory: {
       text: "When it was safe, God told Joseph in a dream to go home. The family settled in Nazareth, and Jesus grew strong and wise, with God's favor on him.",

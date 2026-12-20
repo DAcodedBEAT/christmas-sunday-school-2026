@@ -105,7 +105,7 @@ export const trivia = {
       q(LITTLE, "What did Simeon do when he held the baby?", "He praised God.", "Luke 2:28"),
       q(
         OLDER,
-        "Which prophet spoke about the child to everyone at the temple?",
+        "Which very old prophet thanked God and told people about the child?",
         "Anna.",
         "Luke 2:36-38",
       ),

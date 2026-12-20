@@ -166,7 +166,7 @@ export const hostScript = {
     },
     magi: {
       setUp:
-        "The star goes ahead of the wise men and stops. Notice the Bible says they found the child in a house, not at the manger.",
+        "Some time later, wise men from the east saw a special star. In Jerusalem, King Herod sent them to Bethlehem. The star went ahead of them and stopped. Notice the Bible says they found the child in a house, not at the manger.",
       askTheBigKids:
         "They gave gold, frankincense and myrrh. What is the best gift you have given someone?",
       forTheLittleOnes: "Bow down low like the wise men, then hold out your gift hands.",
@@ -197,7 +197,8 @@ export const hostScript = {
       ],
     },
     finale: {
-      setUp: "We made it to the end! This is why every stop mattered.",
+      setUp:
+        "We made it to the end! Every stop showed God keeping his promise: a Savior is born for all the people.",
       askTheBigKids:
         "The angel said good news for all the people. Who do you want to share that good news with this week?",
       forTheLittleOnes: "Say it with me, big and loud: Merry Christmas! Jesus is born!",

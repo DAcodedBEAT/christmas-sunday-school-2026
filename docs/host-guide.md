@@ -4,6 +4,10 @@
 >
 > Open this once the site is live to confirm it loads (see "One-time setup" at the end if it does not). Everywhere else this guide says "the game address". The host window is the game address with `host.html` added at the end.
 
+**If you read nothing else:** Space moves the story on. Cmd+` gives the keys back to the game window. Keep the opening and closing short (one song verse, a brief prayer) so the story and games get their time. In the host window, press "Class ends 9:50" before you start. If the title card does not appear within 10 seconds of opening the game address, press Cmd+Shift+R.
+
+Tip: bookmark `https://dacodedbeat.github.io/christmas-sunday-school-2026/?endby=9:50` so the end time is already set.
+
 This guide is for the two hosts. Section 1 is the page to print. The rest is there when you need it.
 
 You do not need to remember all of it. The game moves on with one key, the host window shows what to say, and almost every mistake can be undone. Be calm, smile, and enjoy the story with the children.
@@ -20,10 +24,10 @@ You do not need to remember all of it. The game moves on with one key, the host 
 **20 minutes before class**
 
 1. Plug in the laptop. Connect the projector. Displays: Extended, not mirrored.
-2. In Chrome, open the game address. Drag that window to the projector. Press `=` for full screen.
-3. Press Cmd+N for a new Chrome window on the laptop. Open the game address plus `host.html` in it.
+2. Close every other Chrome window first, so Cmd+`only switches between the two Follow the Story windows. In Chrome, open the game address. Drag that window to the projector. Press`=` for full screen.
+3. Press Cmd+N for a new Chrome window on the laptop. Open `https://dacodedbeat.github.io/christmas-sunday-school-2026/host.html` in it (type it in full; do not add it after `?sound=off`).
 4. In the host window, press the "Class ends 9:50" button under "When must we finish?" (or type the time and press Set). Until an end time is set, a red line there warns you.
-5. In the host window, open the collapsed "Setup and troubleshooting" panel (the line near the top, above the clock). Its status row should say the microphone is on. Click Test chime and listen. Then press Cmd+` and P on the game window for the full pre-flight, and P again to close it.
+5. In the host window, open the collapsed "Setup and troubleshooting" panel (it is the last thing in the window: scroll to the very bottom). Its status row should say the microphone is on. Click Test chime and listen. Then press Cmd+` and P on the game window for the full pre-flight, and P again to close it.
 6. Leave the title card up while people arrive. The session clock starts only when you move past the title.
 
 **Run sheet: class starts at 9:15** (end time 9:50 set; the game finishes about 9:46)
@@ -51,7 +55,7 @@ You do not need to remember all of it. The game moves on with one key, the host 
 | 9:43 | Scoreboard                        | Cheer for everyone                                          | 30 s  |
 | 9:43 | Closing                           | B: Bible line, closing prayer, song, goodbye                | 3 min |
 
-At 9:15 the game drops these by itself: Extra game 3 (Leap for joy), Game 4 (Remember the message), Extra game 7 (Go and tell), Game 8 (Two doves), Story 9 (Wise men ask for the king), Game 11 (Lamp and donkey) and Quiz 2 to 6. You will play five games plus the Statues bonus.
+At 9:15 the game drops these by itself: Extra game 3 (Leap for joy), Game 4 (Remember the message), Extra game 7 (Go and tell), Game 8 (Two doves), Story 9 (Wise men ask for the king), Game 11 (Lamp and donkey) and Quiz 2 to 6. Plan on about three games plus the Statues bonus: a real room runs slower than the plan, and the game drops the optional games by itself.
 
 **Run sheet: class starts at 9:00** (end time 9:50 set; everything is played; the game finishes about 9:46)
 
@@ -93,11 +97,11 @@ Do this once, the night before, on the Mac you will use. It takes about 30 minut
 - [ ] **D. Reduce motion off:** System Settings > Accessibility > Display > Reduce motion is OFF. When it is on, the game shows still pictures on purpose and can look broken.
 - [ ] **E. Open the game:** in Chrome, go to the game address. Drag that window onto the projector screen.
 - [ ] **F. Full screen:** with the game window in front, press `=`. If nothing happens, use Chrome's View > Enter Full Screen.
-- [ ] **G. Host window:** press Cmd+N for a new window (a window, not a tab). Open the game address plus `host.html`. Keep it on the laptop screen. Near the top is a collapsed panel called **Setup and troubleshooting**: click it to open it. It has the screen, sound, microphone and Joy-Con steps, with buttons, and a status row. The line above it says "Keys go to the game window. Good." or turns red when the keys are in the host window.
+- [ ] **G. Host window:** press Cmd+N for a new window (a window, not a tab). Open the host address in full: the game address followed by `host.html` (check there is no `?sound=off` in the middle). Keep it on the laptop screen. At the very bottom is a collapsed panel called **Setup and troubleshooting**: scroll down and click it to open it. It has the screen, sound, microphone and Joy-Con steps, with buttons, and a status row. The red line at the top appears only when the keys are in the host window, not the game window.
 - [ ] **H. One game only:** close every other tab or window with the game in it. The host window warns "Another game window is open" if it hears two.
 - [ ] **I. Reset points:** in the host window, click "Reset points" twice to clear old trivia points.
 - [ ] **J. Microphone:** in the Setup and troubleshooting panel click "Ask for the microphone", then click Allow in the game window when Chrome asks. Chrome remembers this for the game address.
-- [ ] **K. Pre-flight:** press Cmd+` to put the keys in the game window, then press P. Each line says OK, CHECK, MISSING or NOT USED, with what to do. Press M to ask for the microphone, T for a test chime. Press P to close. The status row in the Setup and troubleshooting panel shows the same facts in one line (full screen, music, microphone, each Joy-Con).
+- [ ] **K. Pre-flight:** press Cmd+` to put the keys in the game window, then press P. Each line says OK, CHECK, MISSING or NOT USED, with what to do. Press M to ask for the microphone, T for a test chime. Press A, W, D, J, I and L once each, or it says the keyboard needs attention. Press P to close. The status row in the Setup and troubleshooting panel shows the same facts in one line (full screen, music, microphone, each Joy-Con).
 - [ ] **L. Sound:** turn up the Mac's volume. Click "Test chime" in the Setup and troubleshooting panel, and check "Music: on" on the Music button. The chime and the music should be clear at the back of the room. If the status row says sound is off in the address, remove `sound=off` from the game window's address and reload.
 - [ ] **M. Shout test:** press Space on a story card until "Everyone say" shows. Say the line out loud. The meter should fill.
 - [ ] **N. Keyboard or Joy-Con:** decide now. **We recommend the keyboard.** Use Joy-Cons only if the Joy-Con rehearsal in `docs/rehearsal-joycon.md` passed on real controllers.
@@ -234,7 +238,7 @@ The number keys need Shift during the countdown, a game or the Statues round. Th
 | Jump to a card                 | Click any card to go straight there.                                                                                          |
 | Gold +1, Blue +1, −1           | Optional trivia points. G and B keys add, Shift+G and Shift+B remove.                                                         |
 | Reset points                   | Clear the trivia points. Click twice.                                                                                         |
-| Setup and troubleshooting      | Collapsed panel near the top. Click its title to open it. See below.                                                          |
+| Setup and troubleshooting      | Collapsed panel at the very bottom of the window (scroll down). Click its title to open it. See below.                        |
 
 **Setup and troubleshooting panel** (host window, collapsed until you click it). It starts with a status row, for example "Full screen off. Music on. Microphone on. Gold: keyboard (no Joy-Con). Blue: keyboard (no Joy-Con)". Then six steps with buttons:
 
@@ -247,7 +251,7 @@ The number keys need Shift during the countdown, a game or the Statues round. Th
 | Hold level             | Same as `[`: the Joy-Con is held sideways, flat and still.                                         |
 | Tilted right           | Same as `]`: the Joy-Con is tilted right like a steering wheel. Ignored until it is really tilted. |
 
-Full screen has no button, because Chrome allows it only from a key press in the game window: press Cmd+`and then`=`. The panel also lists the game window keys.
+Full screen has no button, because Chrome allows it only from a key press in the game window: press Cmd+` and then =. The panel also lists the game window keys.
 
 The trivia points are your own count. They never change the game's stars.
 
@@ -290,7 +294,7 @@ Stay calm and smile. The children will not notice most problems.
 | Microphone blocked or denied                      | Setup and troubleshooting in the host window: click Ask for the microphone, then Allow in the game window. Or click the icon at the left of the address bar, then System Settings > Privacy & Security > Microphone > Chrome. Space works without it. |
 | No internet                                       | Loudness still fills the meter. Only "hearing the words" needs internet. Do not reload the game without internet.                                                                                                                                     |
 | A Joy-Con disconnects mid-game                    | Use the award buttons to finish this game. A Joy-Con that comes back on its own takes its seat again, but redo Hold level and Tilted right. A frozen Joy-Con counts as still. Otherwise play on the keyboard for the rest.                            |
-| A Joy-Con will not connect or is "NOT calibrated" | Open Setup and troubleshooting in the host window. Click Connect a Joy-Con (or press Cmd+`then`-`). Then Hold level and Tilted right. The status row should say "Joy-Con ready" for each seat.                                                        |
+| A Joy-Con will not connect or is "NOT calibrated" | Open Setup and troubleshooting in the host window. Click Connect a Joy-Con (or press Cmd+` and then -). Then Hold level and Tilted right. The status row should say "Joy-Con ready" for each seat.                                                    |
 | Players' keys do nothing                          | The red line at the top of the host window says the host window has the keys. Press Cmd+` to bring the game window to the front. Or click the game window during the 3-2-1 countdown: clicks do nothing then.                                         |
 | Someone pressed a wrong key                       | Back undoes a step. If a game ended early, click Replay round.                                                                                                                                                                                        |
 | A game is stuck, or "That game hit a problem"     | Click Replay round, an award button, or Skip card.                                                                                                                                                                                                    |
@@ -327,7 +331,7 @@ Stay calm and smile. The children will not notice most problems.
 
 - The parts that are never dropped (title, eight story cards, five main games, scoreboard, closing) add up to about 27 minutes.
 - Without an end time, the game plans for 47 minutes from the title.
-- With an end time, it aims to finish 3 minutes early. A time already past, or less than 2 minutes away, shows "Ignored: that time has passed".
+- With an end time, it aims to finish 3 minutes early. A time already past, or less than 2 minutes away, shows "Ignored: pick a time at least 2 minutes from now".
 - The session clock starts when you leave the title card. The title counts as its planned 3 minutes.
 - Instead of the box, you can add `?endby=9:50` to the game address.
 

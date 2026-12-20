@@ -50,7 +50,7 @@ export const asides = {
   magi: {
     btw: [
       "The wise men are the Magi in the NIV. They found the child in a house.",
-      "The Bible does not mention camels or kings, and it does not say three wise men. It says three kinds of gifts.",
+      "The Bible never calls the wise men kings, never mentions camels, and never says there were three. It names three gifts.",
     ],
     say: [
       ["Herod", "HAIR-ud"],
@@ -72,7 +72,7 @@ export const asides = {
     ],
   },
   zechariah: {
-    btw: ["Verse 15 mentions wine. Skip verses 14-17 with little ones."],
+    btw: ["Verses 14-17 are long. Skip them if time is short."],
     say: [
       ["Zechariah", "zek-uh-RYE-uh"],
       ["Elizabeth", "ih-LIZ-uh-beth"],
@@ -81,7 +81,7 @@ export const asides = {
   },
   gabriel: {
     btw: [
-      'Virgin here means Mary was not yet married. Little ones just hear "a young woman named Mary".',
+      "Virgin means Mary had never been with a man: Jesus had no human father, he came from God (Luke 1:34-35). With little ones, read it as written. If they ask, say a young woman who was not married yet.",
       "While they play, the room may make silly faces and wiggle. No touching the players and no loud shouting.",
     ],
     say: [
@@ -100,7 +100,7 @@ export const asides = {
 };
 
 export const COLLECT =
-  "Loving God, you sent your Son to be born in Bethlehem for all the people. Open our ears like Mary, our hearts like Joseph, and our feet like the shepherds, so we may hear your good news and share it. We ask this in the name of Jesus. Amen.";
+  "Loving God, you sent your Son to be born in Bethlehem for all the people. Open our ears like Mary, open our hearts like Joseph, and send us out like the shepherds, so we may hear your good news and share it. We ask this in the name of Jesus. Amen.";
 
 export const openingMoments = [
   {

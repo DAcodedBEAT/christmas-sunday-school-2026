@@ -51,7 +51,7 @@ export const TROUBLES = [
   },
   {
     trouble: "The screen looks odd",
-    fix: "Press Cmd+Shift+R to reload fully.",
+    fix: "Press Shift+V first (3D windows off). A full reload with Cmd+Shift+R sends the game back to the title and loses the stars.",
   },
   {
     trouble: "The windows look wrong or the screen is slow",
@@ -71,7 +71,7 @@ export const TROUBLES = [
   },
   {
     trouble: "Lost your place",
-    fix: "Press Shift+D and pick a card with Up, Down and Enter.",
+    fix: "Use Jump to a card in the host window. Last resort: Shift+D, then Up, Down and Enter.",
   },
 ];
 

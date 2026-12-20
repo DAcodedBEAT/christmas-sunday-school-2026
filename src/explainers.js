@@ -229,7 +229,7 @@ export const explainers = {
     reference: "Luke 2:8-9, 15-16",
     whyThisGame: "The shepherds hurried to the baby. Can you get to Bethlehem?",
     steps: [
-      "A teacher is Bethlehem at the far wall. Everyone else starts opposite.",
+      "A teacher is Bethlehem at the screen wall. Everyone else starts opposite.",
       "Tiptoe forward in the dark. Freeze in the light!",
       "Caught moving? Back to the start. First to Bethlehem wins.",
     ],

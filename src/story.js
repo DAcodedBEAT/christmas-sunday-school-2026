@@ -150,7 +150,7 @@ export const beats = [
       reference: "Luke 2:6-7",
     },
     alsoInTheStory: {
-      text: "An angel had told Joseph to name the baby Jesus, which means God saves.",
+      text: "An angel had told Joseph to name the baby Jesus, because he would save his people from their sins.",
       reference: "Matthew 1:21",
     },
     moveLine: "Rock a baby in your arms.",

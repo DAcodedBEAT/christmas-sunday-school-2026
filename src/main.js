@@ -357,6 +357,7 @@ if (globalThis.BroadcastChannel)
         microphone: room.listening(),
         error: errorLog.last(),
         gameHasKeys: document.hasFocus(),
+        visible: document.visibilityState === "visible",
         fullScreen: Boolean(document.fullscreenElement),
         musicOn: !soundtrack.muted(),
         soundOff: soundIsOff(),

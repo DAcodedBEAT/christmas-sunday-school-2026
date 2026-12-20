@@ -31,8 +31,11 @@ const byId = (id) => document.getElementById(id);
 const remote = connectHostView({
   channel: new BroadcastChannel(HOST_CHANNEL),
   onStatus: show,
-  onOtherGame: () => {
+  onOtherGame: ({ hiddenOnly }) => {
     otherGameAt = performance.now();
+    byId("other-game-text").textContent = hiddenOnly
+      ? "Another game window is open but hidden. This host is following the visible one."
+      : "Two game windows are showing. Close one, or choose which one this host follows.";
     byId("other-game").hidden = false;
   },
 });
@@ -189,6 +192,7 @@ byId("setup").addEventListener("click", (event) => {
   if (command) remote.send(command);
 });
 byId("connect-joycon").addEventListener("click", connectJoyCon);
+byId("follow-other").addEventListener("click", () => remote.followOther());
 
 function whereLines(status) {
   const phase = [PHASE_WORDS[status.phase] ?? "Starting", status.screen].filter(Boolean).join(", ");

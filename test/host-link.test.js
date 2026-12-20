@@ -151,3 +151,59 @@ test("setup commands reach the game", () => {
   names.forEach((name) => link.send(name));
   assert.deepEqual(ran, names);
 });
+
+function hostWithClock() {
+  let now = 0;
+  const channel = { postMessage: (data) => channel.sent.push(data), sent: [] };
+  const heard = [];
+  const warned = [];
+  const link = connectHostView({
+    channel,
+    onStatus: (status) => heard.push(status.name),
+    onOtherGame: (info) => warned.push(info),
+    clock: () => now,
+  });
+  const hear = (id, visible) =>
+    channel.onmessage({ data: { type: "status", id, status: { name: id, visible } } });
+  return { link, channel, heard, warned, hear, tick: (ms) => (now += ms) };
+}
+
+test("a hidden game window never steals the host from the visible one", () => {
+  const { heard, warned, hear } = hostWithClock();
+  hear("mine", true);
+  hear("old", false);
+  hear("mine", true);
+  assert.deepEqual(heard, ["mine", "mine"]);
+  assert.ok(warned.length > 0 && warned.every((info) => info.hiddenOnly));
+});
+
+test("the host moves to the visible window when the one it followed is hidden", () => {
+  const { heard, hear } = hostWithClock();
+  hear("old", true);
+  hear("mine", true);
+  hear("old", false);
+  hear("mine", true);
+  assert.deepEqual(heard, ["old", "mine"]);
+});
+
+test("the host follows the other window when it is told to, and keeps to that choice", () => {
+  const { link, channel, heard, warned, hear } = hostWithClock();
+  hear("a", true);
+  hear("b", true);
+  assert.deepEqual(warned, [{ hiddenOnly: false }]);
+  link.followOther();
+  hear("b", true);
+  hear("a", true);
+  assert.deepEqual(heard, ["a", "b"]);
+  link.send("advance");
+  assert.equal(channel.sent.at(-1).id, "b");
+});
+
+test("a game window that goes quiet is dropped and the host moves to the one still talking", () => {
+  const { heard, hear, tick } = hostWithClock();
+  hear("gone", true);
+  hear("here", true);
+  tick(3000);
+  hear("here", true);
+  assert.deepEqual(heard, ["gone", "here"]);
+});

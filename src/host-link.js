@@ -40,18 +40,48 @@ export function serveHostView({
   return { sendStatus };
 }
 
-export function connectHostView({ channel, onStatus, onOtherGame = () => {} }) {
+const GAME_FRESH_MILLISECONDS = 2500;
+
+export function connectHostView({
+  channel,
+  onStatus,
+  onOtherGame = () => {},
+  clock = () => Date.now(),
+}) {
+  const games = new Map();
   let lockedId = null;
+  let chosenByHost = false;
+  const freshIds = () =>
+    [...games].filter(([, { at }]) => clock() - at <= GAME_FRESH_MILLISECONDS).map(([id]) => id);
+  const isVisible = (id) => games.get(id)?.status?.visible !== false;
+  const bestOf = (ids) => ids.find(isVisible) ?? ids[0] ?? null;
+  const follow = () => {
+    const fresh = freshIds();
+    const lost = !fresh.includes(lockedId);
+    const hiddenWhileAnotherShows = !chosenByHost && !isVisible(lockedId) && fresh.some(isVisible);
+    if (lost || hiddenWhileAnotherShows) {
+      lockedId = bestOf(fresh);
+      chosenByHost = false;
+    }
+    return fresh.filter((id) => id !== lockedId);
+  };
   channel.onmessage = ({ data }) => {
     if (data?.type !== "status") return;
-    lockedId ??= data.id;
+    games.set(data.id, { status: data.status, at: clock() });
+    const others = follow();
     if (data.id === lockedId) onStatus(data.status);
-    else onOtherGame();
+    if (others.length) onOtherGame({ hiddenOnly: !others.some(isVisible) });
   };
   channel.postMessage({ type: "hello" });
   return {
     unlock() {
       lockedId = null;
+      chosenByHost = false;
+    },
+    followOther() {
+      const fresh = freshIds();
+      lockedId = fresh[(fresh.indexOf(lockedId) + 1) % fresh.length] ?? lockedId;
+      chosenByHost = true;
     },
     send(command, argument) {
       if (lockedId !== null)

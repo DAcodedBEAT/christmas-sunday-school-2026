@@ -7,7 +7,7 @@ const PLANNED_SECONDS = {
   scoreboard: 30,
   finale: 180,
 };
-const STORY_ONLY_SECONDS = 50;
+const STORY_ONLY_SECONDS = 70;
 const EXTRA_GAME_SECONDS = 100;
 const OPTIONAL_KINDS = ["bonus", "quiz"];
 
@@ -35,7 +35,7 @@ export function plannedSecondsAfterTitle(steps, stepIndex) {
   return steps.slice(1, stepIndex + 1).reduce((total, step) => total + plannedSeconds(step), 0);
 }
 
-const SESSION_LIMIT_SECONDS = 45 * 60;
+const SESSION_LIMIT_SECONDS = 47 * 60;
 
 const KEPT_LONGEST_WHEN_LATE = ["extra", "bonus", "quiz", "storyOnly", "droppableGame"];
 

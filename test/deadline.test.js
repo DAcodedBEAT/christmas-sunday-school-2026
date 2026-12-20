@@ -34,9 +34,9 @@ test("a deadline already past or under 10 minutes away is ignored", () => {
   assert.equal(usableDeadline(later, nineFifteen), later);
 });
 
-test("the session plans 45 minutes, or up to the deadline less a safety margin", () => {
+test("the session plans 47 minutes, or up to the deadline less a safety margin", () => {
   const deadline = deadlineFrom("?endby=9:50", nineFifteen);
-  assert.equal(sessionLimitSeconds(null, 600, nineFifteen), 45 * 60);
+  assert.equal(sessionLimitSeconds(null, 600, nineFifteen), 47 * 60);
   assert.equal(sessionLimitSeconds(deadline, 0, nineFifteen), 32 * 60);
   assert.equal(sessionLimitSeconds(deadline, 120, nineFifteen), 34 * 60);
 });
@@ -45,7 +45,7 @@ test("the title card tells the host what the end-by time does", () => {
   const deadline = usableDeadline(deadlineFrom("?endby=9:50", nineFifteen), nineFifteen);
   assert.equal(endByNote(null, null, nineFifteen), "");
   assert.equal(endByNote("9:50", deadline, nineFifteen), "Finishing by 9:50: about 32 minutes");
-  assert.match(endByNote("9:00", null, nineFifteen), /^Ignoring endby=9:00.*45 minutes/);
+  assert.match(endByNote("9:00", null, nineFifteen), /^Ignoring endby=9:00.*47 minutes/);
   assert.match(endByNote("soon", null, nineFifteen), /^Ignoring endby=soon/);
 });
 
@@ -58,8 +58,8 @@ test("with no deadline, the time left is unknown until the session starts", () =
   assert.equal(sessionSecondsLeft(null, 0, nineFifteen), null);
 });
 
-test("with no deadline, the time left counts down from 45 minutes", () => {
-  assert.equal(sessionSecondsLeft(null, 600, nineFifteen), 45 * 60 - 600);
+test("with no deadline, the time left counts down from 47 minutes", () => {
+  assert.equal(sessionSecondsLeft(null, 600, nineFifteen), 47 * 60 - 600);
 });
 
 test("a clock time can be read from plain text", () => {

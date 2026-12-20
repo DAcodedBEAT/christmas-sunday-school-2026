@@ -236,7 +236,7 @@ All ten melodies are public domain and are played by the game itself; there are 
 
 The timings below have not been tried with a real group.
 
-The planned schedule on the pace clock is about 45 minutes with everything in it. The steps that are never dropped (title, eight story cards, five main games, scoreboard, closing) add up to about 27 minutes. Three lesser games (Remember the message, Two doves, Lamp and donkey) are dropped, after the extra games, the bonus round, the quiz statements and the story-only cards, when time is short:
+The planned schedule on the pace clock is about 46 minutes with everything in it. The steps that are never dropped (title, eight story cards, five main games, scoreboard, closing) add up to about 27 minutes. Three lesser games (Remember the message, Two doves, Lamp and donkey) are dropped, after the extra games, the bonus round, the quiz statements and the story-only cards, when time is short:
 
 | Part                          | Planned  | Realistic (modeled)                                            |
 | ----------------------------- | -------- | -------------------------------------------------------------- |
@@ -325,9 +325,9 @@ What to expect (modeled at the planned times, with `?endby=9:50`):
 | 9:00  | on plan        | 10 of 10     | the bonus round and all 5 quiz statements |
 | 9:00  | a fifth slower | 10 of 10     | 1 quiz statement, no bonus round          |
 
-At 9:15 only about 32 minutes remain after the 3-minute safety margin. The game spends them on the story and the five main games first, so keep the opening song to one verse and the prayers short. If you want a particular lesser game at 9:15, skip a story-only card or the quiz instead. Reading the whole host script aloud on every card runs well past the plan: read the Bible reading on the screen and use the rest only when you are ahead. Without `endby` the limit is 45 minutes from the first card.
+At 9:15 only about 32 minutes remain after the 3-minute safety margin. The game spends them on the story and the five main games first, so keep the opening song to one verse and the prayers short. If you want a particular lesser game at 9:15, skip a story-only card or the quiz instead. Reading the whole host script aloud on every card runs well past the plan: read the Bible reading on the screen and use the rest only when you are ahead. Without `endby` the limit is 47 minutes from the first card.
 
-Changing the end time during the session: the host window has a "When must we finish?" box at the top. Type a time in the box and press Set (or Enter). Press −5 min or +5 min to nudge it, or "No end time" to go back to the 45-minute limit. A time already past, or less than 2 minutes away, is ignored. The change takes effect at the next card, and the line under the box lists the cards the game will drop if you move on now. Use this when the class starts at 9:00 and you decide to go until 9:50, or when the start slips and the end must move.
+Changing the end time during the session: the host window has a "When must we finish?" box at the top. Type a time in the box and press Set (or Enter). Press −5 min or +5 min to nudge it, or "No end time" to go back to the 47-minute limit. A time already past, or less than 2 minutes away, is ignored. The change takes effect at the next card, and the line under the box lists the cards the game will drop if you move on now. Use this when the class starts at 9:00 and you decide to go until 9:50, or when the start slips and the end must move.
 
 - Joy-Con flicks are now detected as a sharp spike that stands out from steady shaking (`SWING_G_PER_SECOND` and `SWING_TIMES_THE_SHAKE_PEAK` in `src/input/motion.js`). Hard shaking used to fire flicks all the time. The values are modeled, not measured: check at rehearsal that shaking does not jump and a clear flick does. A controller button always counts as a flick.
 

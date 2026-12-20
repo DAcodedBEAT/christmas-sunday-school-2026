@@ -168,19 +168,30 @@ function hostHint(phase) {
   return phase in HOST_HINTS ? [element("p", "host-hint", HOST_HINTS[phase])] : [];
 }
 
-function storyCard({ beat, roomListening }, phase) {
-  if (phase in SHOUT_PROMPTS)
-    return [shoutPanel(beat.roomLine, phase, roomListening), ...hostHint(phase)];
-  return [
+function storyPages(beat) {
+  const narration = [
     element("p", "place", beat.place),
     element("h2", "headline", beat.title),
     element("p", "narration", beat.narration),
-    scriptureQuote(beat.scripture),
-    alsoInTheStory(beat.alsoInTheStory),
+  ];
+  const reading = [element("p", "place", beat.title), scriptureQuote(beat.scripture)];
+  const also = beat.alsoInTheStory
+    ? [[element("p", "place", beat.title), alsoInTheStory(beat.alsoInTheStory)]]
+    : [];
+  const say = [
+    element("p", "place", beat.title),
     ...moveLine(beat.moveLine),
     roomLine(beat.roomLine),
-    ...hostHint(phase),
   ];
+  return [narration, reading, ...also, say];
+}
+
+function storyCard({ beat, roomListening, page = 0 }, phase) {
+  if (phase in SHOUT_PROMPTS)
+    return [shoutPanel(beat.roomLine, phase, roomListening), ...hostHint(phase)];
+  const pages = storyPages(beat);
+  const last = page >= pages.length - 1;
+  return [...pages[Math.min(page, pages.length - 1)], ...(last ? hostHint(phase) : [])];
 }
 
 function storyTieIn({ fromTheStory, reference, whyThisGame }) {
@@ -210,10 +221,6 @@ function difficultyRating({ difficulty, bestFor }) {
   return rating;
 }
 
-function explainerSection(explainer, steps) {
-  return section("explainer", [storyTieIn(explainer), numberedSteps(steps)]);
-}
-
 const REMINDER_WORDS = "Let's try again! Here is how to play.";
 const RESUME_WORDS = "Press Space to carry on";
 
@@ -225,14 +232,17 @@ function comebackNote({ earlierDuels, beatResults = [] }) {
   return trailing === NONE ? [] : [element("p", "narration", doubleStarWords(trailing))];
 }
 
-function howToCard({ game, explainerId, controlModes, ...rest }, phase) {
+function howToPages({ game, explainerId, controlModes, ...rest }, phase) {
   const explainer = explainers[explainerId];
   const stuck = phase === "stuck";
-  return [
-    section("game-title", [element("h2", "headline", game.name), difficultyRating(explainer)]),
-    ...comebackNote(rest),
+  const title = section("game-title", [
+    element("h2", "headline", game.name),
+    difficultyRating(explainer),
+  ]);
+  const intro = [title, ...comebackNote(rest), storyTieIn(explainer)];
+  const play = [
     ...(stuck ? [element("p", "narration", REMINDER_WORDS)] : []),
-    explainerSection(explainer, stepsFor(explainer, controlModes)),
+    numberedSteps(stepsFor(explainer, controlModes)),
     section("ready", [
       controlsHint(controlModes),
       ...(stuck ? [] : [element("p", "host-hint", CHEER_PROMPT)]),
@@ -243,6 +253,12 @@ function howToCard({ game, explainerId, controlModes, ...rest }, phase) {
       ),
     ]),
   ];
+  return stuck ? [play] : [intro, play];
+}
+
+function howToCard(step, phase) {
+  const pages = howToPages(step, phase);
+  return pages[Math.min(step.page ?? 0, pages.length - 1)];
 }
 
 function wholeRoomNote() {
@@ -251,13 +267,17 @@ function wholeRoomNote() {
   return note;
 }
 
-function bonusCard({ beat }) {
+function bonusCard({ beat, page = 0 }) {
   const explainer = explainers[beat.bonus.id];
-  return [
+  const intro = [
     section("game-title", [element("h2", "headline", beat.bonus.name), wholeRoomNote()]),
-    explainerSection(explainer, explainer.steps),
+    storyTieIn(explainer),
+  ];
+  const play = [
+    numberedSteps(explainer.steps),
     section("ready", [element("p", "prompt call-to-action", START_ROUND_WORDS)]),
   ];
+  return page > 0 ? play : intro;
 }
 
 function verdictKind({ inTheBible, differs }) {

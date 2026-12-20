@@ -22,12 +22,14 @@ export function createSession({
   createBonus = () => null,
   notify,
   chooseNextStep = (stepIndex) => stepIndex,
+  pagesIn = () => 1,
   reportGameError = () => {},
 }) {
   const results = new Map();
   const problems = new Map();
   let stepIndex = 0;
   let phase = null;
+  let page = 0;
   let game = null;
   let countdown = 0;
   let secondsPlaying = 0;
@@ -75,6 +77,7 @@ export function createSession({
     game = gameForStep();
     boost.reset();
     phase = results.has(stepIndex) ? "result" : (FIRST_PHASE[step().kind] ?? null);
+    page = 0;
     notify("changed");
   }
 
@@ -159,9 +162,22 @@ export function createSession({
     ask: revealAnswer,
   };
 
+  const pageCount = () => pagesIn(step(), phase);
+
+  function turnPage(by) {
+    page += by;
+    notify("changed");
+  }
+
   function advance() {
+    if (page < pageCount() - 1) return turnPage(1);
     const next = ADVANCE_FROM_PHASE[phase] ?? goToNextStep;
     next();
+  }
+
+  function back() {
+    if (page > 0 && pageCount() > 1) return turnPage(-1);
+    goTo(stepIndex - 1);
   }
 
   function awardByHand(player) {
@@ -296,6 +312,8 @@ export function createSession({
       step: step(),
       stepIndex,
       phase,
+      page,
+      pages: pageCount(),
       game,
       countdownShown: Math.ceil(countdown),
       result: results.get(stepIndex),
@@ -312,7 +330,7 @@ export function createSession({
 
   return {
     advance,
-    back: () => goTo(stepIndex - 1),
+    back,
     skip: goToNextStep,
     jumpTo: goTo,
     restart,

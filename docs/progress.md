@@ -408,3 +408,9 @@ The host window data now carries "By the way" notes and "Say it like" pronunciat
 - Done: the host window has an end-by box (time field, plus or minus 5 minutes, no end time) that changes the game's deadline live. It also lists the cards that will be dropped if the host moves on now (`stepsDroppedFrom`). `createEndBy` in `src/deadline.js` holds the changeable end time; a time set by the host is never ignored for being close, only a URL time is.
 - Verified: 698 tests, lint, format and fallow clean. In Chrome, setting a time 40 minutes ahead listed the extra games and the bonus round as dropped; the nudge and the clear button worked.
 - Not checked: a real 9:50 countdown against the wall clock.
+
+## 2026-12-19: story and how-to cards split into screens
+
+- Done: a story card is now 3 or 4 screens (the telling, the Bible reading, "also in the story" when there is one, then the room line). A game's how-to card is 2 screens (its story and why, then how to play). Space turns the screen, and the left arrow turns back one screen before leaving the card. The game map no longer covers game cards. The host window says "screen 2 of 4". `src/pages.js` holds the screen counts; the session holds the current screen.
+- Verified: 704 tests, lint, format and fallow clean; looked at each screen of one story card and one game card in Chrome.
+- Not checked: the extra presses per card (about 3 per story card and 1 per game) against real pacing; the bonus round and the other 12 cards by eye.

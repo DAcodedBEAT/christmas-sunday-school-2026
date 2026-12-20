@@ -1322,3 +1322,56 @@ body {
     opacity: 1;
   }
 }
+
+[data-card="duel"] #story-map,
+[data-card="bonus"] #story-map {
+  display: none;
+}
+
+[data-kind="story"] #card {
+  gap: 3cqh;
+}
+
+[data-kind="story"] .narration {
+  font-size: 5.2cqh;
+  line-height: 1.3;
+}
+
+[data-kind="story"] .scripture {
+  padding: calc(var(--px) * 4) calc(var(--px) * 6);
+  font-size: 4.6cqh;
+  line-height: 1.3;
+}
+
+[data-kind="story"] .also-in-the-story {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2.5cqh;
+  font-size: 4.4cqh;
+  line-height: 1.3;
+}
+
+[data-kind="story"] .room-line {
+  font-size: 6cqh;
+}
+
+[data-card="duel"] #card,
+[data-card="bonus"] #card {
+  gap: 3cqh;
+  padding: calc(var(--px) * 4) calc(var(--px) * 12);
+}
+
+[data-card="duel"] .tie-in-story,
+[data-card="bonus"] .tie-in-story {
+  font-size: 4.6cqh;
+}
+
+[data-card="duel"] .bridge,
+[data-card="bonus"] .bridge {
+  font-size: 5cqh;
+}
+
+[data-card="duel"] .step,
+[data-card="bonus"] .step {
+  font-size: 4.8cqh;
+}

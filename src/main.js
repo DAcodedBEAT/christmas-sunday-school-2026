@@ -34,6 +34,7 @@ import { createSoundtrack } from "./soundtrack.js";
 import { createStoryBackdrop } from "./stage3d/index.js";
 import { SOUNDS } from "./sound.js";
 import { PLAYER_COLORS, STAGE, drawLanes, drawPlayerLabels } from "./stage.js";
+import { pagesIn } from "./pages.js";
 import { createEndBy, sessionLimitSeconds, sessionSecondsLeft } from "./deadline.js";
 import { buildSteps, litBeats, skippingOptionalStepsToFinishOnTime } from "./steps.js";
 import { NIV_NOTICE, beats, finale, intro } from "./story.js";
@@ -107,6 +108,7 @@ const session = createSession({
   createBonus: () => createStatues({ onLight: () => attempt(() => SOUNDS.chime()) }),
   reportGameError: errorLog.note,
   notify: onSessionCue,
+  pagesIn,
   chooseNextStep: (stepIndex) => {
     const elapsed = paceClock.secondsSinceSessionBegan();
     const target = skippingOptionalStepsToFinishOnTime(
@@ -221,6 +223,7 @@ function showCardOrPlayField(now) {
     notice: NIV_NOTICE,
     starCount: now.starOwners.length,
     beatResults: now.beatResults,
+    page: now.page,
     controlModes: controlModes(),
     roomListening: room.listening(),
     endByNote: endBy.note(),

@@ -28,6 +28,7 @@ export function hostStatus({
     stepIndex: now.stepIndex,
     labels,
     phase: now.phase,
+    screen: now.pages > 1 ? `screen ${now.page + 1} of ${now.pages}` : "",
     nextLabel: labels[now.stepIndex + 1] ?? "",
     notes: notesFor(now.step),
     script: scriptFor(now.step),

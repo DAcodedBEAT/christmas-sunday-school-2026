@@ -126,7 +126,7 @@ function whereCard(status) {
   const heading = node("h1", status.labels[status.stepIndex]);
   const phase = node(
     "p",
-    `Now: ${status.phase ?? "starting"}. Next: ${status.nextLabel || "the end"}`,
+    `Now: ${[status.phase ?? "starting", status.screen].filter(Boolean).join(", ")}. Next: ${status.nextLabel || "the end"}`,
   );
   const stars = node("p", `Stars: Gold ${status.stars[0]}, Blue ${status.stars[1]}`);
   const facts = node("div", "", "facts");

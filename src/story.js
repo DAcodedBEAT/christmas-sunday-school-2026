@@ -15,7 +15,7 @@ export const beats = [
     scene: "temple",
     narration:
       "Zechariah was serving in the temple. An angel told him his wife Elizabeth would have a baby boy named John. John would help people get ready for the Lord.",
-    scripture: { reference: "Luke 1:13-17" },
+    scripture: { reference: "Luke 1:11-13" },
     alsoInTheStory: {
       text: "Zechariah could not talk until the baby was named. Then he wrote, “His name is John,” and he praised God.",
       reference: "Luke 1:18-20, 57-64",

@@ -5,6 +5,7 @@ const RESTART_CONFIRM_MILLISECONDS = 5000;
 const OFFLINE_AFTER_MILLISECONDS = 2500;
 const SECONDS_PER_MINUTE = 60;
 const LATE_BY_SECONDS = 60;
+const OVER_PLAN_GRACE_SECONDS = 20;
 const CLOCK_TICK_MILLISECONDS = 1000;
 const MILLISECONDS_PER_SECOND = 1000;
 const TALLY_KEY = "follow-the-story-trivia-tally";
@@ -101,7 +102,7 @@ function readingLine({ reading, pace }) {
     "p",
     `Reading: about ${clock(reading.core)} (${clock(reading.all)} with the grey parts). Card plan: ${clock(reading.plannedSeconds)}. `,
   );
-  if (reading.core > reading.plannedSeconds) {
+  if (reading.core > reading.plannedSeconds + OVER_PLAN_GRACE_SECONDS) {
     line.append(node("span", "Over the plan: skip the grey parts. ", "late"));
   }
   if (pace.elapsedSeconds - pace.plannedSeconds >= LATE_BY_SECONDS) {

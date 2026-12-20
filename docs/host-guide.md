@@ -309,7 +309,7 @@ The game compares the clock with the plan and adjusts the next games. You do not
 - Open the page in Chrome. The microphone and Joy-Con features need it.
 - The NIV quotations are within Biblica's stated limit of 500 verses. The copyright notice is shown on the title and closing cards.
 
-- The three story-only cards show only the Bible reference. Read that passage aloud from an NIV Bible (Luke 1:13-17, Luke 1:46-49, Matthew 2:1-2). If it comes up, say "salvation means God rescues us".
+- The three story-only cards show only the Bible reference. Read that passage aloud from an NIV Bible (Luke 1:11-13, Luke 1:46-49, Matthew 2:1-2). If it comes up, say "salvation means God rescues us".
 - Joy-Con flicks need a real flick. If a player keeps jumping or waving by accident, raise `SWING_G_PER_SECOND` in `src/input/motion.js` after a rehearsal.
 
 ## Finishing by a set time

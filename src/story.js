@@ -14,8 +14,11 @@ export const beats = [
     title: "Zechariah and Elizabeth",
     scene: "temple",
     narration:
-      "Zechariah was serving in the temple. An angel told him his wife Elizabeth would have a baby boy named John. John would help people get ready for the Lord.",
-    scripture: { reference: "Luke 1:11-13" },
+      "Zechariah was serving in the temple. An angel told him his wife Elizabeth would have a baby boy named John.",
+    scripture: {
+      reference: "Luke 1:11-13",
+      text: "Then an angel of the Lord appeared to him, standing at the right side of the altar of incense. When Zechariah saw him, he was startled and was gripped with fear. But the angel said to him: “Do not be afraid, Zechariah; your prayer has been heard. Your wife Elizabeth will bear you a son, and you are to call him John.",
+    },
     alsoInTheStory: {
       text: "Zechariah could not talk until the baby was named. Then he wrote, “His name is John,” and he praised God.",
       reference: "Luke 1:18-20, 57-64",
@@ -53,7 +56,10 @@ export const beats = [
     scene: "visit",
     narration:
       "Mary hurried to see her relative Elizabeth. When Mary said hello, Elizabeth's baby leaped for joy! Then Mary praised God.",
-    scripture: { reference: "Luke 1:46-49" },
+    scripture: {
+      reference: "Luke 1:46-49",
+      text: "And Mary said: “My soul glorifies the Lord and my spirit rejoices in God my Savior, for he has been mindful of the humble state of his servant. From now on all generations will call me blessed, for the Mighty One has done great things for me— holy is his name.",
+    },
     alsoInTheStory: {
       text: "Mary stayed with Elizabeth for about three months, and then went home.",
       reference: "Luke 1:39-45, 56",
@@ -200,7 +206,10 @@ export const beats = [
     scene: "jerusalem",
     narration:
       "Wise men came from the east to Jerusalem. They had seen a star rise. They asked where the new king was born. The priests said the prophet wrote about Bethlehem.",
-    scripture: { reference: "Matthew 2:1-2" },
+    scripture: {
+      reference: "Matthew 2:1-2",
+      text: "After Jesus was born in Bethlehem in Judea, during the time of King Herod, Magi from the east came to Jerusalem and asked, “Where is the one who has been born king of the Jews? We saw his star when it rose and have come to worship him.”",
+    },
     alsoInTheStory: {
       text: "King Herod asked the wise men to tell him when they found the child.",
       reference: "Matthew 2:7-8",

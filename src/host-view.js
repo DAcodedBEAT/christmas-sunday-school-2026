@@ -7,6 +7,7 @@ import {
   timeLeft,
 } from "./host-clock.js";
 import { endByVerdict } from "./deadline.js";
+import { isOpenFor } from "./host-accordion.js";
 import { splitScript } from "./host-notes.js";
 import { HOST_CHANNEL, connectHostView } from "./host-link.js";
 import { keysLine, setupItems } from "./host-setup.js";
@@ -135,23 +136,37 @@ function readingLine({ reading, pace }) {
   return line;
 }
 
-function paceFacts({ pace, level, endByNote }) {
+function paceChip({ pace }) {
   const { state, seconds } = paceVerdict(pace);
   const words = state === "on pace" ? state : `${clock(seconds)} ${state}`;
-  const facts = [`Time ${clock(pace.elapsedSeconds)}`, words, `Difficulty level ${level}`];
-  return endByNote ? [...facts, endByNote] : facts;
+  return node(
+    "p",
+    `${words} \u00b7 ${clock(pace.elapsedSeconds)} elapsed`,
+    `pace ${state.replace(" ", "-")}`,
+  );
 }
 
-function inputFacts({ controllers }) {
-  const pad = (state, index) => `${PLAYER_NAMES[index]} ${state}`;
-  return [`Buttons: ${controllers.gamepads.map(pad).join(", ")}`];
-}
+const PHASE_WORDS = {
+  telling: "Tell the story",
+  shout: "Room shouts the line",
+  shouted: "Room shouted",
+  howTo: "How to play",
+  countdown: "Countdown",
+  playing: "Playing",
+  stuck: "Stuck: help them",
+  result: "Result",
+  round: "Round",
+  roundOver: "Round over",
+  ask: "Ask the question",
+  reveal: "Answer shown",
+};
 
 function setupCard(status) {
   const warning = byId("keys-warning");
   const { text, late } = keysLine(status.gameHasKeys);
   warning.textContent = text;
   warning.className = late ? "late" : "";
+  warning.hidden = !late;
   byId("setup-status").textContent = setupItems(status).join(". ");
   document.querySelectorAll(".music-toggle").forEach((made) => {
     made.textContent = `Music: ${status.musicOn ? "on" : "off"}`;
@@ -175,17 +190,26 @@ byId("setup").addEventListener("click", (event) => {
 });
 byId("connect-joycon").addEventListener("click", connectJoyCon);
 
+function whereLines(status) {
+  const phase = [PHASE_WORDS[status.phase] ?? "Starting", status.screen].filter(Boolean).join(", ");
+  return [
+    node("p", phase, "phase"),
+    node("p", `Next: ${status.nextLabel || "the end"}`, "next-card"),
+    ...[readingLine(status)].filter(Boolean),
+    node("p", `Stars: Gold ${status.stars[0]}, Blue ${status.stars[1]}`),
+  ];
+}
+
 function whereCard(status) {
-  const card = byId("where");
-  const heading = node("h1", status.labels[status.stepIndex]);
-  const phase = node(
-    "p",
-    `Now: ${[status.phase ?? "starting", status.screen].filter(Boolean).join(", ")}. Next: ${status.nextLabel || "the end"}`,
-  );
-  const stars = node("p", `Stars: Gold ${status.stars[0]}, Blue ${status.stars[1]}`);
   const facts = node("div", "", "facts");
-  [...paceFacts(status), ...inputFacts(status)].forEach((fact) => facts.append(node("span", fact)));
-  card.replaceChildren(heading, phase, ...[readingLine(status)].filter(Boolean), stars, facts);
+  if (status.endByNote) facts.append(node("span", status.endByNote));
+  const card = byId("where");
+  card.replaceChildren(
+    paceChip(status),
+    node("h1", status.labels[status.stepIndex]),
+    ...whereLines(status),
+    facts,
+  );
   if (status.error) card.append(node("p", `Last error: ${status.error}`, "late"));
 }
 
@@ -239,12 +263,24 @@ function questionNode({ forWho, question, answer, reference }) {
 }
 
 function sectionNodes({ heading, lines = [], readings = [], questions = [] }) {
-  return [
-    node("h2", heading),
+  const made = document.createElement("details");
+  made.className = "section";
+  made.dataset.heading = heading;
+  made.append(
+    node("summary", heading),
     ...lines.map((line) => node("p", line)),
     ...readings.map(readingNode),
     ...questions.map(questionNode),
-  ];
+  );
+  return [made];
+}
+
+function openSections(phase) {
+  const sections = [...byId("notes").querySelectorAll(":scope > details.section")];
+  const headings = sections.map((each) => each.dataset.heading);
+  sections.forEach((each) => {
+    each.open = isOpenFor(each.dataset.heading, phase, headings);
+  });
 }
 
 function moreToRead(sections) {
@@ -278,7 +314,12 @@ function jumpCard({ labels, stepIndex }) {
   labels.forEach((label, index) => {
     rows.append(button(label, index === stepIndex ? "here" : "", "jumpTo", index));
   });
-  byId("jump").replaceChildren(node("h2", "Jump to a card"), rows);
+  const made = document.createElement("details");
+  made.append(node("summary", `Jump to a card (now: ${labels[stepIndex]})`), rows);
+  made.addEventListener("click", (event) => {
+    if (event.target.closest?.("button")) made.open = false;
+  });
+  byId("jump").replaceChildren(made);
   byId("jump").classList.add("jump");
 }
 
@@ -346,6 +387,7 @@ function tallyCard() {
 
 let latest = null;
 let cardShown = -1;
+let phaseShown;
 let endByShown = "";
 
 function showControls() {
@@ -365,10 +407,16 @@ function renderLast() {
   setupCard(latest);
   whereCard(latest);
   showEndBy(latest);
-  if (latest.stepIndex === cardShown) return;
-  cardShown = latest.stepIndex;
-  notesCard(latest);
-  jumpCard(latest);
+  if (latest.stepIndex !== cardShown) {
+    cardShown = latest.stepIndex;
+    notesCard(latest);
+    jumpCard(latest);
+    phaseShown = undefined;
+    window.scrollTo(0, 0);
+  }
+  if (latest.phase === phaseShown) return;
+  phaseShown = latest.phase;
+  openSections(latest.phase);
 }
 
 function show(status) {

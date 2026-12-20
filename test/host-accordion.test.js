@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { isOpenFor } from "../src/host-accordion.js";
+
+const story = ["Say", "Read aloud (NIV)", "The room says", "By the way"];
+
+test("telling opens Say and the reading", () => {
+  const open = story.filter((heading) => isOpenFor(heading, "telling", story));
+  assert.deepEqual(open, ["Say", "Read aloud (NIV)"]);
+});
+
+test("the shout phase opens only the room line", () => {
+  const open = story.filter((heading) => isOpenFor(heading, "shout", story));
+  assert.deepEqual(open, ["The room says"]);
+});
+
+test("a game opens its tip while playing, falling back to the first section", () => {
+  const game = ["Say", "Tip"];
+  assert.deepEqual(
+    game.filter((heading) => isOpenFor(heading, "playing", game)),
+    ["Tip"],
+  );
+  const plain = ["Say"];
+  assert.deepEqual(
+    plain.filter((heading) => isOpenFor(heading, "playing", plain)),
+    ["Say"],
+  );
+});
+
+test("an unknown phase opens the first section", () => {
+  const open = story.filter((heading) => isOpenFor(heading, null, story));
+  assert.deepEqual(open, ["Say"]);
+});

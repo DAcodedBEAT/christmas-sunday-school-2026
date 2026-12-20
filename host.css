@@ -349,3 +349,70 @@ button:hover {
     transition: border-color 0.1s;
   }
 }
+
+details.section {
+  margin: 0 0 10px;
+  border: 1px solid var(--dim);
+  border-radius: 8px;
+  padding: 0 12px;
+}
+
+details.section > summary {
+  cursor: pointer;
+  padding: 10px 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+details.section[open] {
+  border-color: var(--gold);
+  padding-bottom: 6px;
+}
+
+.pace {
+  margin: 0 0 8px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 24px;
+  font-weight: 700;
+  background: var(--wall);
+}
+
+.pace.on-pace,
+.pace.ahead {
+  color: var(--green);
+}
+
+.pace.behind {
+  background: var(--ruby);
+  color: var(--ink);
+}
+
+.phase {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.next-card {
+  color: var(--dim);
+}
+
+#controls button.main {
+  min-height: 72px;
+  font-size: 28px;
+  flex: 1 1 100%;
+}
+
+#controls button.danger {
+  margin-top: 16px;
+}
+
+#jump summary {
+  cursor: pointer;
+  min-height: 48px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--gold);
+}

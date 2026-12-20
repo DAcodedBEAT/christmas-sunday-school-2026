@@ -15,6 +15,17 @@
         Another game window is open. Close every other Follow the Story tab.
       </p>
       <p id="keys-warning" role="status"></p>
+      <aside id="side" aria-label="Clock and controls">
+        <section id="clock" aria-label="Clock"></section>
+        <section id="where" aria-label="Where we are"></section>
+        <section id="controls" aria-label="Controls"></section>
+        <section id="endby" aria-label="End time"></section>
+        <section id="tally" aria-label="Optional trivia points"></section>
+      </aside>
+      <div id="story">
+        <section id="notes" aria-label="What to read and say"></section>
+        <section id="jump" aria-label="Jump to a card"></section>
+      </div>
       <details id="setup" class="setup">
         <summary>Setup and troubleshooting</summary>
         <p id="setup-status" role="status"></p>
@@ -87,17 +98,6 @@
           Blue J I L.
         </p>
       </details>
-      <aside id="side" aria-label="Clock and controls">
-        <section id="clock" aria-label="Clock"></section>
-        <section id="endby" aria-label="End time"></section>
-        <section id="where" aria-label="Where we are"></section>
-        <section id="controls" aria-label="Controls"></section>
-        <section id="tally" aria-label="Optional trivia points"></section>
-      </aside>
-      <div id="story">
-        <section id="notes" aria-label="What to read and say"></section>
-        <section id="jump" aria-label="Jump to a card"></section>
-      </div>
     </main>
     <script type="module" src="src/host-view.js"></script>
   </body>

@@ -20,7 +20,7 @@ export const beats = [
       text: "Then an angel of the Lord appeared to him, standing at the right side of the altar of incense. When Zechariah saw him, he was startled and was gripped with fear. But the angel said to him: “Do not be afraid, Zechariah; your prayer has been heard. Your wife Elizabeth will bear you a son, and you are to call him John.",
     },
     alsoInTheStory: {
-      text: "Zechariah could not talk until the baby was named. Then he wrote, “His name is John,” and he praised God.",
+      text: "Zechariah could not talk until the baby was named. Then he wrote, “His name is John.”",
       reference: "Luke 1:18-20, 57-64",
     },
     moveLine: "Zip your lips and sit very still for 5 seconds!",

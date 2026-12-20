@@ -106,9 +106,10 @@ function controlsHint(controlModes) {
 }
 
 function alsoInTheStory({ text, reference }) {
-  const note = element("p", "also-in-the-story", text);
-  note.prepend(element("span", "cue", ALSO_IN_THE_STORY_LABEL));
-  note.append(element("cite", "reference", reference));
+  const words = element("span", "also-text", text);
+  words.append(element("cite", "reference", reference));
+  const note = element("p", "also-in-the-story");
+  note.append(element("span", "cue", ALSO_IN_THE_STORY_LABEL), words);
   return note;
 }
 

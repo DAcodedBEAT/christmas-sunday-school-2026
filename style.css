@@ -25,6 +25,7 @@
   --wall: #231930;
   --wall-light: #30243f;
   --stone: #847a9c;
+  --muted: #b9afd0;
   --light: #fff3c4;
   --sand: #dcbc78;
   --amber: #e58a2a;
@@ -157,7 +158,7 @@ body {
   font-family: var(--display);
   font-size: var(--label);
   line-height: 1;
-  color: var(--stone);
+  color: var(--muted);
 }
 
 #clock.late {
@@ -388,15 +389,16 @@ body {
 }
 
 .also-in-the-story {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 4);
   font-size: 3cqh;
   line-height: 1.18;
   text-wrap: pretty;
 }
 
 .also-in-the-story .cue {
-  display: inline-block;
-  margin-right: calc(var(--px) * 4);
-  vertical-align: middle;
+  flex: none;
 }
 
 .also-in-the-story .reference {
@@ -686,7 +688,7 @@ body {
   font-family: var(--display);
   font-size: var(--label);
   line-height: 1;
-  color: var(--stone);
+  color: var(--muted);
 }
 
 .controls {
@@ -694,7 +696,7 @@ body {
   flex-wrap: wrap;
   align-items: center;
   gap: calc(var(--px) * 5);
-  color: var(--stone);
+  color: var(--muted);
 }
 
 .player-control {
@@ -705,7 +707,7 @@ body {
 }
 
 .prompt {
-  color: var(--stone);
+  color: var(--muted);
 }
 
 [data-kind="quiz"] .prompt {
@@ -721,7 +723,7 @@ body {
 .notice {
   font-size: 2.2cqh;
   line-height: 1.25;
-  color: var(--stone);
+  color: var(--muted);
 }
 
 #cheer {
@@ -887,7 +889,7 @@ body {
 }
 
 .scoreboard-game.none .scoreboard-game-name {
-  color: var(--stone);
+  color: var(--muted);
 }
 
 .scoreboard-totals {
@@ -1019,7 +1021,7 @@ body {
   padding: 0 0.6cqw;
   text-align: center;
   font: 3.4cqh/1.2 var(--display);
-  color: var(--stone);
+  color: var(--muted);
   box-shadow: 0 0 0 var(--px) var(--stone);
 }
 
@@ -1104,7 +1106,7 @@ body {
 
 .help-key-name {
   flex: 0 0 13cqw;
-  color: var(--stone);
+  color: var(--muted);
 }
 
 .help-keys {

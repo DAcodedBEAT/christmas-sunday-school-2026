@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { keyAction, savedTally, timeLeft } from "../src/host-clock.js";
+import { keyAction, savedTally, shiftedClockTime, timeLeft } from "../src/host-clock.js";
 
 const plainKey = (code, extra = {}) => ({ code, target: {}, ...extra });
 
@@ -33,4 +33,11 @@ test("held keys, shortcuts and typing are ignored", () => {
   assert.equal(keyAction(plainKey("Space", { repeat: true })), null);
   assert.equal(keyAction(plainKey("Space", { metaKey: true })), null);
   assert.equal(keyAction({ code: "Space", target: { matches: () => true } }), null);
+});
+
+test("the end time moves in minutes and wraps around midnight", () => {
+  assert.equal(shiftedClockTime("9:50", -5), "09:45");
+  assert.equal(shiftedClockTime("09:58", 5), "10:03");
+  assert.equal(shiftedClockTime("23:58", 5), "00:03");
+  assert.equal(shiftedClockTime("00:02", -5), "23:57");
 });

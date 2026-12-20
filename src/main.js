@@ -34,13 +34,7 @@ import { createSoundtrack } from "./soundtrack.js";
 import { createStoryBackdrop } from "./stage3d/index.js";
 import { SOUNDS } from "./sound.js";
 import { PLAYER_COLORS, STAGE, drawLanes, drawPlayerLabels } from "./stage.js";
-import {
-  deadlineFrom,
-  endByNote,
-  sessionLimitSeconds,
-  sessionSecondsLeft,
-  usableDeadline,
-} from "./deadline.js";
+import { createEndBy, sessionLimitSeconds, sessionSecondsLeft } from "./deadline.js";
 import { buildSteps, litBeats, skippingOptionalStepsToFinishOnTime } from "./steps.js";
 import { NIV_NOTICE, beats, finale, intro } from "./story.js";
 import { createViews } from "./views.js";
@@ -63,7 +57,7 @@ const PHASES_THAT_HEAR_THE_ROOM = ["telling", "shout", "playing"];
 const canvasContext = (selector) => document.querySelector(selector).getContext("2d");
 
 const steps = buildSteps({ beats, questions });
-const endBy = usableDeadline(deadlineFrom(window.location.search));
+const endBy = createEndBy(window.location.search);
 const views = createViews(document);
 const keyboard = createKeyboardInput(window);
 const joyCons = createJoyConInput();
@@ -119,12 +113,13 @@ const session = createSession({
       steps,
       stepIndex,
       elapsed,
-      sessionLimitSeconds(endBy, elapsed),
+      sessionLimitSeconds(endBy.deadline(), elapsed),
     );
     paceClock.movedOffPlan(stepIndex, target);
     return target;
   },
 });
+const sessionSeconds = () => paceClock.secondsSinceSessionBegan();
 const paceClock = createPaceClock({ steps, stepIndex: () => session.snapshot().stepIndex });
 function restartSession() {
   session.restart();
@@ -228,7 +223,7 @@ function showCardOrPlayField(now) {
     beatResults: now.beatResults,
     controlModes: controlModes(),
     roomListening: room.listening(),
-    endByNote: endByNote(window.location.search, endBy),
+    endByNote: endBy.note(),
   });
 }
 
@@ -277,6 +272,7 @@ const hostCommands = {
   toggleMusic,
   jumpTo: jumpToCardByHand,
   restart: restartSession,
+  setEndBy: (text) => (text ? endBy.set(text) : endBy.clear()),
 };
 
 listenToHost({
@@ -306,8 +302,11 @@ serveHostView({
       now: session.snapshot(),
       pace: paceClock.pace(),
       level: levelInUse(),
-      endByNote: endByNote(window.location.search, endBy),
-      secondsLeft: sessionSecondsLeft(endBy, paceClock.secondsSinceSessionBegan()),
+      endByNote: endBy.note(),
+      secondsLeft: sessionSecondsLeft(endBy.deadline(), sessionSeconds()),
+      endBy: endBy.shownTime(),
+      sessionSeconds: sessionSeconds(),
+      limitSeconds: sessionLimitSeconds(endBy.deadline(), sessionSeconds()),
       controllers: { joyCons: joyCons.status(), gamepads: gamepads.status() },
       microphone: room.listening(),
       error: errorLog.last(),

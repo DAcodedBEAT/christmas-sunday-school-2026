@@ -1,4 +1,4 @@
-import { keyAction, savedTally, timeLeft } from "./host-clock.js";
+import { keyAction, savedTally, shiftedClockTime, timeLeft } from "./host-clock.js";
 import { HOST_CHANNEL, connectHostView } from "./host-link.js";
 
 const RESTART_CONFIRM_MILLISECONDS = 5000;
@@ -10,6 +10,7 @@ const MILLISECONDS_PER_SECOND = 1000;
 const TALLY_KEY = "follow-the-story-trivia-tally";
 const KEYS_LEGEND =
   "Keys: Space or \u2192 next, \u2190 back, G Gold +1, B Blue +1 (Shift removes one)";
+const END_NUDGE_MINUTES = 5;
 const PLAYER_NAMES = ["Gold", "Blue"];
 const ROOM_WORDS = { true: "Microphone on", false: "Microphone off" };
 
@@ -48,6 +49,35 @@ function clockCard() {
   );
   const time = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   byId("clock").replaceChildren(node("div", time), node("div", text, low ? "late" : ""));
+}
+
+function endByCard({ endBy, dropping }) {
+  const row = node("div", "", "row");
+  const input = document.createElement("input");
+  input.type = "time";
+  input.value = endBy ? endBy.padStart(5, "0") : "";
+  input.addEventListener("change", () => {
+    if (input.value) remote.send("setEndBy", input.value);
+    input.blur();
+  });
+  row.append(node("label", "End by "), input);
+  if (endBy) {
+    [-END_NUDGE_MINUTES, END_NUDGE_MINUTES].forEach((minutes) =>
+      row.append(
+        button(
+          `${minutes > 0 ? "+" : "\u2212"}${END_NUDGE_MINUTES} min`,
+          "",
+          "setEndBy",
+          shiftedClockTime(endBy, minutes),
+        ),
+      ),
+    );
+    row.append(button("No end time", "", "setEndBy", ""));
+  }
+  const outlook = dropping.length
+    ? `If you move on now, the game will drop: ${dropping.join(", ")}.`
+    : "Everything left in the plan fits.";
+  byId("endby").replaceChildren(node("h2", "When must we finish?"), row, node("p", outlook));
 }
 
 function readingLine({ reading, pace }) {
@@ -232,15 +262,24 @@ function tallyCard() {
 
 let latest = null;
 let cardShown = -1;
+let endByShown = "";
 
 function showControls() {
   controlsCard();
   if (restartArmedAt) setTimeout(controlsCard, RESTART_CONFIRM_MILLISECONDS);
 }
 
+function showEndBy(status) {
+  const key = JSON.stringify([status.endBy, status.dropping]);
+  if (key === endByShown || byId("endby").contains(document.activeElement)) return;
+  endByShown = key;
+  endByCard(status);
+}
+
 function renderLast() {
   if (!latest) return;
   whereCard(latest);
+  showEndBy(latest);
   if (latest.stepIndex === cardShown) return;
   cardShown = latest.stepIndex;
   notesCard(latest);

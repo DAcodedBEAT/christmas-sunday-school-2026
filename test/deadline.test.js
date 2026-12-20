@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  createEndBy,
+  deadlineAt,
   deadlineFrom,
   endByNote,
   secondsUntil,
@@ -41,13 +43,10 @@ test("the session plans 45 minutes, or up to the deadline less a safety margin",
 
 test("the title card tells the host what the end-by time does", () => {
   const deadline = usableDeadline(deadlineFrom("?endby=9:50", nineFifteen), nineFifteen);
-  assert.equal(endByNote("", null, nineFifteen), "");
-  assert.equal(
-    endByNote("?endby=9:50", deadline, nineFifteen),
-    "Finishing by 9:50: about 32 minutes",
-  );
-  assert.match(endByNote("?endby=9:00", null, nineFifteen), /^Ignoring endby=9:00.*45 minutes/);
-  assert.match(endByNote("?endby=soon", null, nineFifteen), /^Ignoring endby=soon/);
+  assert.equal(endByNote(null, null, nineFifteen), "");
+  assert.equal(endByNote("9:50", deadline, nineFifteen), "Finishing by 9:50: about 32 minutes");
+  assert.match(endByNote("9:00", null, nineFifteen), /^Ignoring endby=9:00.*45 minutes/);
+  assert.match(endByNote("soon", null, nineFifteen), /^Ignoring endby=soon/);
 });
 
 test("with a deadline, the time left is the time until it", () => {
@@ -61,4 +60,38 @@ test("with no deadline, the time left is unknown until the session starts", () =
 
 test("with no deadline, the time left counts down from 45 minutes", () => {
   assert.equal(sessionSecondsLeft(null, 600, nineFifteen), 45 * 60 - 600);
+});
+
+test("a clock time can be read from plain text", () => {
+  assert.equal(deadlineAt("9:50", nineFifteen).getMinutes(), 50);
+  assert.equal(deadlineAt("09:50", nineFifteen).getHours(), 9);
+  assert.equal(deadlineAt("nine", nineFifteen), null);
+  assert.equal(deadlineAt(null, nineFifteen), null);
+});
+
+test("the end time can be changed during the session", () => {
+  const endBy = createEndBy("?endby=9:50", () => nineFifteen);
+  assert.equal(endBy.shownTime(), "9:50");
+  endBy.set("9:45");
+  assert.equal(endBy.shownTime(), "9:45");
+  assert.equal(endBy.deadline().getMinutes(), 45);
+  assert.equal(endBy.note(), "Finishing by 9:45: about 27 minutes");
+});
+
+test("a time the host types that is not a time is ignored, and clearing removes the end time", () => {
+  const endBy = createEndBy("?endby=9:50", () => nineFifteen);
+  endBy.set("soon");
+  assert.equal(endBy.shownTime(), "9:50");
+  endBy.clear();
+  assert.equal(endBy.deadline(), null);
+  assert.equal(endBy.shownTime(), null);
+  assert.equal(endBy.note(), "");
+});
+
+test("a host can set an end time only minutes away or already past without it being ignored", () => {
+  const endBy = createEndBy("", () => nineFifteen);
+  endBy.set("9:20");
+  assert.equal(sessionLimitSeconds(endBy.deadline(), 0, nineFifteen), 120);
+  endBy.set("9:10");
+  assert.ok(sessionLimitSeconds(endBy.deadline(), 0, nineFifteen) < 0);
 });

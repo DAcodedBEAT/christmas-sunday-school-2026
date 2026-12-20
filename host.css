@@ -195,3 +195,10 @@ button.armed {
   color: var(--dim);
   font-size: 16px;
 }
+
+#endby input[type="time"] {
+  font: inherit;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 0;
+}

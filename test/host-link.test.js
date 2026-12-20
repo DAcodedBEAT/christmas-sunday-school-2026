@@ -53,6 +53,9 @@ test("status names the current card, the next card and what to say", () => {
     level: 0,
     endByNote: "",
     secondsLeft: 1500,
+    endBy: "9:50",
+    sessionSeconds: 0,
+    limitSeconds: 60 * 60,
     controllers: { joyCons: [], gamepads: [] },
     microphone: false,
     error: null,
@@ -62,5 +65,7 @@ test("status names the current card, the next card and what to say", () => {
   assert.deepEqual(status.notes, [beats[0].narration]);
   assert.deepEqual(status.stars, [2, 1]);
   assert.equal(status.secondsLeft, 1500);
+  assert.equal(status.endBy, "9:50");
+  assert.deepEqual(status.dropping, []);
   assert.deepEqual(Object.keys(status.reading), ["core", "all", "plannedSeconds"]);
 });

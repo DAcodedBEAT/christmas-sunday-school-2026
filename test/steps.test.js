@@ -6,6 +6,7 @@ import {
   litBeats,
   plannedSeconds,
   skippingOptionalStepsToFinishOnTime,
+  stepsDroppedFrom,
 } from "../src/steps.js";
 import { beats as storyBeats } from "../src/story.js";
 import { questions as quizQuestions } from "../src/quiz.js";
@@ -246,4 +247,14 @@ test("the comeback double goes on the last required contest, never the shared La
   );
   assert.equal(marked.length, 1);
   assert.equal(marked[0].game.name, "Gifts on the road");
+});
+
+test("the outlook lists the cards that will be dropped if the host moves on now", () => {
+  const planAfterTitle = fullPlanSeconds - plannedSeconds(extras[0]);
+  assert.deepEqual(stepsDroppedFrom(extras, 1, 0, planAfterTitle), []);
+  const dropped = stepsDroppedFrom(extras, 1, 0, planAfterTitle - 1);
+  assert.deepEqual(dropped, [tellIndex]);
+  const veryLate = stepsDroppedFrom(extras, 1, 0, 5 * MINUTE);
+  assert.ok(veryLate.includes(leapIndex) && veryLate.includes(tellIndex));
+  assert.ok(!veryLate.includes(extras.length - 1));
 });

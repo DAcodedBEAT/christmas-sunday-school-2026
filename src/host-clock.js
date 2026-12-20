@@ -40,3 +40,13 @@ export function keyAction(event) {
   if (code in KEY_TEAMS) return { team: KEY_TEAMS[code], change: shiftKey ? -1 : 1 };
   return null;
 }
+
+const MINUTES_PER_HOUR = 60;
+const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
+
+export function shiftedClockTime(text, minutes) {
+  const [hours, mins] = text.split(":").map(Number);
+  const total = (hours * MINUTES_PER_HOUR + mins + minutes + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+  const pad = (value) => String(value).padStart(2, "0");
+  return `${pad(Math.floor(total / MINUTES_PER_HOUR))}:${pad(total % MINUTES_PER_HOUR)}`;
+}

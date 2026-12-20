@@ -10,6 +10,7 @@ const HOST_COMMANDS = [
   "toggleMusic",
   "jumpTo",
   "restart",
+  "setEndBy",
 ];
 const STATUS_EVERY_MILLISECONDS = 500;
 

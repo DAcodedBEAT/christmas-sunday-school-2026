@@ -74,6 +74,20 @@ export function skippingOptionalStepsToFinishOnTime(
   return target;
 }
 
+export function stepsDroppedFrom(steps, stepIndex, elapsedSeconds, limitSeconds) {
+  const dropped = [];
+  let index = stepIndex;
+  let elapsed = elapsedSeconds;
+  while (index < steps.length) {
+    const target = skippingOptionalStepsToFinishOnTime(steps, index, elapsed, limitSeconds);
+    for (let skipped = index; skipped < target; skipped += 1) dropped.push(skipped);
+    if (target >= steps.length) break;
+    elapsed += plannedSeconds(steps[target]);
+    index = target + 1;
+  }
+  return dropped;
+}
+
 function stepsOfBeat(beat, beatIndex) {
   const duel = (game, explainerId) => ({ kind: "duel", beat, beatIndex, game, explainerId });
   return [

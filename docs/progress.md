@@ -402,3 +402,9 @@ The host window now shows a read-aloud script per card: host patter, NIV passage
 ## 2026-12-19: host asides, clock and opening and closing moments
 
 The host window data now carries "By the way" notes and "Say it like" pronunciations for each card (`src/host-asides.js`), an optional opening song, collect and open prayer on the title card, and a closing collect, open prayer and song on the finale. Story steps report reading seconds (core and all) and the status carries the time left (`sessionSecondsLeft` in `src/deadline.js`). Title and closing are now planned at 140 s each, so the full plan is about 43.2 minutes and the never-dropped steps add up to 31.8 minutes. Verified: new tests for `sessionSecondsLeft`, asides coverage, the collect, reading seconds and the status fields; steps tests moved by the plan change; lint, format and fallow.
+
+## 2026-12-19: end time can be changed from the host window
+
+- Done: the host window has an end-by box (time field, plus or minus 5 minutes, no end time) that changes the game's deadline live. It also lists the cards that will be dropped if the host moves on now (`stepsDroppedFrom`). `createEndBy` in `src/deadline.js` holds the changeable end time; a time set by the host is never ignored for being close, only a URL time is.
+- Verified: 698 tests, lint, format and fallow clean. In Chrome, setting a time 40 minutes ahead listed the extra games and the bonus round as dropped; the nudge and the clear button worked.
+- Not checked: a real 9:50 countdown against the wall clock.

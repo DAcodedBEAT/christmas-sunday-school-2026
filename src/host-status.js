@@ -1,6 +1,6 @@
 import { pickerEntries } from "./debug.js";
 import { readingSeconds, scriptFor } from "./host-script.js";
-import { plannedSeconds } from "./steps.js";
+import { plannedSeconds, stepsDroppedFrom } from "./steps.js";
 
 function notesFor(step) {
   if (step.kind === "story") return [step.beat.narration];
@@ -16,6 +16,9 @@ export function hostStatus({
   level,
   endByNote,
   secondsLeft,
+  endBy,
+  sessionSeconds,
+  limitSeconds,
   controllers,
   microphone,
   error,
@@ -30,6 +33,10 @@ export function hostStatus({
     script: scriptFor(now.step),
     reading: readingSeconds(now.step, plannedSeconds(now.step)),
     secondsLeft,
+    endBy,
+    dropping: stepsDroppedFrom(steps, now.stepIndex + 1, sessionSeconds, limitSeconds).map(
+      (index) => labels[index],
+    ),
     stars: [0, 1].map((player) => now.starOwners.filter((owner) => owner === player).length),
     pace,
     level,

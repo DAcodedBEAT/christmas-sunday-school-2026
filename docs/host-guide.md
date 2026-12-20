@@ -1,8 +1,8 @@
 # Follow the Story: Host Guide
 
-> **The game address:** `https://<github-user>.github.io/<repo>/`
+> **The game address:** `https://dacodedbeat.github.io/christmas-sunday-school-2026/`
 >
-> The developer fills in the real address here once the site is live (see "One-time setup" at the end). Everywhere else this guide says "the game address". The host window is the game address with `host.html` added at the end.
+> Open this once the site is live to confirm it loads (see "One-time setup" at the end if it does not). Everywhere else this guide says "the game address". The host window is the game address with `host.html` added at the end.
 
 This guide is for the two hosts. Section 1 is the page to print. The rest is there when you need it.
 

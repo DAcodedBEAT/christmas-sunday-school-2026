@@ -61,7 +61,8 @@ function joyConRow(joyConState, player) {
   const advice = {
     [OK]: "Calibrated. Shake and tilt, and the bars should move.",
     [CHECK]: "Connected. Hold it level and press [, then tilt it right and press ].",
-    [NOT_USED]: "Press - to connect. The keyboard works instead.",
+    [NOT_USED]:
+      "Press - to connect, or use the host window setup panel. The keyboard works instead.",
   }[status];
   return row(
     `joycon-${PLAYER_NAMES[player].toLowerCase()}`,

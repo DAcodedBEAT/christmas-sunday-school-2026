@@ -1,12 +1,9 @@
 const MORE_TO_READ_HEADINGS = [
-  "Ask the older kids and adults",
-  "Do with the little ones",
   "Also in the story, if there is time",
   "Optional: just for fun, no points",
 ];
 
-const isMore = ({ heading, questions }) =>
-  MORE_TO_READ_HEADINGS.includes(heading) || Boolean(questions);
+const isMore = ({ heading }) => MORE_TO_READ_HEADINGS.includes(heading);
 
 export function splitScript(script, onScreenReading) {
   const trimmed = script.map((section) => ({

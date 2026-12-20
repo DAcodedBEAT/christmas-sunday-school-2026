@@ -83,6 +83,18 @@ export const ICONS = {
     ".kkkk....",
     "..kk.....",
   ],
+  raisedHand: [
+    "....FF.FF....",
+    "....FF.FF.FF.",
+    "FF..FF.FF.FF.",
+    "FFF.FFFFFFFF.",
+    ".FFFFFFFFFFF.",
+    "..FFFFFFFFFF.",
+    "...FFFFFFFF..",
+    "...FFFFFFF...",
+    "....FFFFFF...",
+    ".....FFFF....",
+  ],
   question: [
     ".aaaaa.",
     "aa...aa",

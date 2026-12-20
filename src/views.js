@@ -2,14 +2,20 @@ import { stepsFor } from "./controls.js";
 import { spriteElement } from "./art/raster.js";
 import { DIFFICULTY_NAMES, WHOLE_ROOM_WORDS, explainers } from "./explainers.js";
 import { trailingSeat } from "./comeback.js";
-import { gamesToShow, scoreboardSummary } from "./scoreboard.js";
+import { crowningDelaySeconds, gamesToShow, scoreboardSummary } from "./scoreboard.js";
 import { BOTH, NONE } from "./scoring.js";
 import { CRASHED, OVERRAN } from "./session.js";
 import { PLAYER_COLORS, PLAYER_NAMES } from "./stage.js";
 import { calmMotionWanted } from "./motion.js";
 import { createStoryMapView } from "./story-map-view.js";
 
-const PLAYER_KEYS = ["A · W · D", "J · I · L"];
+const PLAYER_KEYS = [
+  ["A", "W", "D"],
+  ["J", "I", "L"],
+];
+const RAISED_HAND = "raisedHand";
+const LOUDNESS_PROPERTY = "--loudness";
+const MOOD_PROPERTY = "--mood";
 const HELD_CONTROLS = {
   motion: { icons: ["joyConGold", "joyConBlue"], words: "Joy-Con" },
   buttons: { icons: ["controllerGold", "controllerBlue"], words: "Controller" },
@@ -41,6 +47,11 @@ const MEDALLION_FOR_TONE = {
   blue: "medallionBlue",
   both: "medallionShared",
   none: "medallionEmpty",
+};
+const RIBBON_STARS = {
+  gold: ["goldStar", "goldStar"],
+  blue: ["blueStar", "blueStar"],
+  both: ["goldStar", "blueStar"],
 };
 const SEAT_TONES = ["gold", "blue"];
 const TONE_FOR_LEADER = { 0: "gold", 1: "blue", [BOTH]: "both", [NONE]: "none" };
@@ -78,8 +89,14 @@ function scriptureQuote({ text, reference }) {
   return quote;
 }
 
+function keycaps(player) {
+  const caps = element("span", "keycaps");
+  caps.append(...PLAYER_KEYS[player].map((letter) => element("span", "keycap", letter)));
+  return caps;
+}
+
 function heldControl(mode, player) {
-  if (mode === "keys") return [element("span", "", PLAYER_KEYS[player])];
+  if (mode === "keys") return [keycaps(player)];
   const { icons, words } = HELD_CONTROLS[mode];
   return [spriteElement(icons[player], "control-icon"), element("span", "", words)];
 }
@@ -87,6 +104,7 @@ function heldControl(mode, player) {
 function playerControl(mode, player) {
   const chip = element("span", "player-control");
   chip.style.color = PLAYER_COLORS[player];
+  chip.style.setProperty("--player", PLAYER_COLORS[player]);
   chip.append(element("span", "", PLAYER_NAMES[player]), ...heldControl(mode, player));
   return chip;
 }
@@ -112,10 +130,30 @@ function moveLine(words) {
   return [line];
 }
 
+function lettersOf(title) {
+  let order = 0;
+  const words = title.split(" ").map((word) => {
+    const nowrap = element("span", "title-word");
+    nowrap.append(
+      ...[...word].map((letter) => {
+        const drop = element("span", "letter", letter);
+        drop.style.setProperty("--i", order);
+        order += 1;
+        return drop;
+      }),
+    );
+    return nowrap;
+  });
+  const headline = element("h1", "headline");
+  headline.ariaLabel = title;
+  words.forEach((word, index) => headline.append(...(index > 0 ? [" "] : []), word));
+  return headline;
+}
+
 function titleCard({ intro, notice, roomListening, endByNote }) {
   return [
     element("p", "place", TITLE_KICKER),
-    element("h1", "headline", intro.title),
+    lettersOf(intro.title),
     element("p", "narration", intro.narration),
     element("p", "prompt call-to-action", "Press Space to begin"),
     ...(endByNote ? [element("p", "host-hint", endByNote)] : []),
@@ -136,6 +174,12 @@ function shoutMeter() {
   return meter;
 }
 
+function shoutWaves() {
+  const waves = element("span", "shout-waves");
+  waves.append(element("span", "wave"), element("span", "wave"), element("span", "wave"));
+  return waves;
+}
+
 function microphoneNotice(roomListening) {
   return roomListening ? [] : [element("p", "microphone-notice", MICROPHONE_OFF_NOTICE)];
 }
@@ -144,7 +188,7 @@ function shoutPanel({ roomLine: words, moveLine: movement }, phase, roomListenin
   return section(`shout ${phase}`, [
     ...moveLine(movement),
     element("span", "cue", ROOM_LINE_CUE),
-    element("p", "shout-line", `“${words}”`),
+    section("shout-row", [element("p", "shout-line", `“${words}”`), shoutWaves()]),
     shoutMeter(),
     element("p", "shout-prompt", SHOUT_PROMPTS[phase]),
     ...microphoneNotice(roomListening),
@@ -184,6 +228,13 @@ function storyTieIn({ fromTheStory, reference, whyThisGame }) {
   ]);
 }
 
+function introWithHero({ sprite }, children) {
+  return section("how-to-intro", [
+    spriteElement(sprite, "hero-sprite"),
+    section("how-to-intro-text", children),
+  ]);
+}
+
 function numberedSteps(steps) {
   const list = element("ol", "steps");
   list.append(...steps.map((step) => element("li", "step", step)));
@@ -220,7 +271,7 @@ function howToPages({ game, explainerId, controlModes, ...rest }, phase) {
     element("h2", "headline", game.name),
     difficultyRating(explainer),
   ]);
-  const intro = [title, ...comebackNote(rest), storyTieIn(explainer)];
+  const intro = [introWithHero(explainer, [title, ...comebackNote(rest), storyTieIn(explainer)])];
   const play = [
     ...(stuck ? [element("p", "narration", REMINDER_WORDS)] : []),
     numberedSteps(stepsFor(explainer, controlModes)),
@@ -251,8 +302,10 @@ function wholeRoomNote() {
 function bonusCard({ beat, page = 0 }) {
   const explainer = explainers[beat.bonus.id];
   const intro = [
-    section("game-title", [element("h2", "headline", beat.bonus.name), wholeRoomNote()]),
-    storyTieIn(explainer),
+    introWithHero(explainer, [
+      section("game-title", [element("h2", "headline", beat.bonus.name), wholeRoomNote()]),
+      storyTieIn(explainer),
+    ]),
   ];
   const play = [
     numberedSteps(explainer.steps),
@@ -273,15 +326,16 @@ function verdict(question) {
   return badge;
 }
 
+function handsUpPrompt() {
+  const prompt = element("p", "prompt hands-up", "Hands up if it is in the Bible!");
+  prompt.prepend(spriteElement(RAISED_HAND, "hand-icon"));
+  return prompt;
+}
+
 function quizCard({ question, number, total }, phase) {
   const place = element("p", "place", `In the Bible, or not?  ${number} of ${total}`);
   const statement = (className) => element("h2", className, question.statement);
-  if (phase === "ask")
-    return [
-      place,
-      statement("headline"),
-      element("p", "prompt", "Hands up if it is in the Bible!"),
-    ];
+  if (phase === "ask") return [place, statement("headline"), handsUpPrompt()];
   return [
     place,
     statement("headline answered"),
@@ -302,40 +356,64 @@ function finaleCard({ finale, notice, starCount }) {
   ];
 }
 
+function scoreboardMedallion(tone) {
+  return tone === "none"
+    ? element("span", "scoreboard-ring")
+    : spriteElement(MEDALLION_FOR_TONE[tone], "scoreboard-medallion");
+}
+
 function scoreboardGame(game, tone, order) {
   const entry = element("li", `scoreboard-game ${tone}`);
   entry.style.setProperty("--order", order);
-  entry.append(
-    spriteElement(MEDALLION_FOR_TONE[tone], "scoreboard-medallion"),
-    element("span", "scoreboard-game-name", game.name),
-  );
+  entry.append(scoreboardMedallion(tone), element("span", "scoreboard-game-name", game.name));
   return entry;
 }
 
-function seatTotalsLine(seatTotals) {
-  const line = element("p", "scoreboard-totals");
-  seatTotals.forEach((words, seat) => {
-    if (seat > 0) line.append(", ");
-    line.append(element("span", SEAT_TONES[seat], words));
+function seatTotalsLine(stars) {
+  const line = element("p", "scoreboard-totals scoreboard-reveal");
+  stars.forEach((count, seat) => {
+    const total = element("span", `seat-total ${SEAT_TONES[seat]}`);
+    total.append(
+      element("span", "seat-name", PLAYER_NAMES[seat]),
+      spriteElement(EARNED_STAR_SPRITES[seat], "seat-star"),
+      element("span", "seat-count", String(count)),
+    );
+    line.append(total);
   });
   return line;
 }
 
+function tugBar(stars) {
+  if (stars[0] + stars[1] === 0) return [];
+  const bar = element("div", "scoreboard-tug scoreboard-reveal");
+  bar.append(
+    ...stars.map((count, seat) => {
+      const side = element("span", SEAT_TONES[seat]);
+      side.style.flexGrow = count;
+      return side;
+    }),
+  );
+  return [bar];
+}
+
 function scoreboardCard({ games, optionalGames, beatResults }) {
   const shown = gamesToShow(games, optionalGames, beatResults);
-  const { tones, seatTotals, leader, crowning, together } = scoreboardSummary(
+  const { tones, stars, leader, crowning, together } = scoreboardSummary(
     shown.map(({ result }) => result),
   );
   const medallions = element("ol", "scoreboard-games");
   medallions.style.setProperty("--games", shown.length);
   medallions.append(...shown.map(({ game }, order) => scoreboardGame(game, tones[order], order)));
-  return [
-    element("p", "place", SCOREBOARD_KICKER),
-    element("h1", `headline ${TONE_FOR_LEADER[leader]}`, crowning),
-    medallions,
-    seatTotalsLine(seatTotals),
-    element("p", "room-line", together),
+  const crown = element("h1", `headline scoreboard-reveal ${TONE_FOR_LEADER[leader]}`, crowning);
+  const afterTheLastMedallion = `${crowningDelaySeconds(shown.length)}s`;
+  const revealed = [
+    ...tugBar(stars),
+    seatTotalsLine(stars),
+    element("p", "room-line scoreboard-reveal", together),
   ];
+  crown.style.setProperty("--crown-delay", afterTheLastMedallion);
+  revealed.forEach((node) => node.style.setProperty("--crown-delay", afterTheLastMedallion));
+  return [element("p", "place", SCOREBOARD_KICKER), crown, medallions, ...revealed];
 }
 
 const CARDS = {
@@ -370,7 +448,11 @@ const NO_BANNER = () => null;
 const BANNER_FOR_PHASE = {
   round: NO_BANNER,
   roundOver: NO_BANNER,
-  countdown: ({ countdownShown }) => ({ kind: "countdown", text: String(countdownShown) }),
+  countdown: ({ countdownShown }) => ({
+    kind: "countdown",
+    text: String(countdownShown),
+    tone: countdownShown % 2 ? "gold" : "blue",
+  }),
   playing: () => ({ kind: "go", text: GO_WORDS }),
   result: ({ result, problem }) => ({
     kind: "result",
@@ -378,6 +460,15 @@ const BANNER_FOR_PHASE = {
     tone: TONE_FOR_RESULT[result],
   }),
 };
+
+function bannerText(text, tone) {
+  const stars = RIBBON_STARS[tone];
+  const ribbon = element("span", "banner-text", stars ? "" : text);
+  if (!stars) return ribbon;
+  const [left, right] = stars.map((id) => spriteElement(id, "ribbon-star"));
+  ribbon.append(left, element("span", "ribbon-words", text), right);
+  return ribbon;
+}
 
 function earnedStar(player, arrivalOrder) {
   const star = spriteElement(EARNED_STAR_SPRITES[player], "earned-star");
@@ -391,9 +482,12 @@ function earnedStar(player, arrivalOrder) {
 
 function pathStop(beat) {
   const stop = element("li", "stop");
+  const icon = spriteElement(beat.icon, "medallion beat-icon lit-art");
+  icon.style.setProperty("--h", icon.height);
+  stop.style.setProperty(MOOD_PROPERTY, beat.mood);
   stop.append(
     spriteElement("medallionEmpty", "medallion unlit-art"),
-    spriteElement("medallion", "medallion lit-art"),
+    icon,
     element("span", "stop-name", beat.place),
   );
   return stop;
@@ -416,6 +510,7 @@ export function createViews(root) {
   let shownStep = null;
   let shownPhase = null;
   let shoutMeterShown = null;
+  let shoutPanelShown = null;
 
   function clearBanner() {
     banner.dataset.kind = "";
@@ -433,6 +528,7 @@ export function createViews(root) {
     card.classList.toggle("settled", sameCardAsShown(step, phase));
     card.replaceChildren(...CARDS[step.kind]({ ...step, ...extras }, phase));
     shoutMeterShown = card.querySelector(".shout-meter");
+    shoutPanelShown = card.querySelector(".shout");
     shownStep = step;
     shownPhase = phase;
     clearBanner();
@@ -444,7 +540,8 @@ export function createViews(root) {
     if (shoutMeterShown.dataset.segments === segments.join()) return;
     shoutMeterShown.dataset.segments = segments.join();
     shoutMeterShown.style.setProperty("--filled", segments[0] / METER_SEGMENTS);
-    shoutMeterShown.style.setProperty("--loudness", segments[1] / METER_SEGMENTS);
+    shoutMeterShown.style.setProperty(LOUDNESS_PROPERTY, segments[1] / METER_SEGMENTS);
+    shoutPanelShown?.style.setProperty(LOUDNESS_PROPERTY, segments[1] / METER_SEGMENTS);
   }
 
   function cheerParts() {
@@ -486,7 +583,7 @@ export function createViews(root) {
     if (banner.dataset.kind === kind && banner.textContent === text) return;
     banner.dataset.kind = kind;
     banner.dataset.tone = tone;
-    banner.replaceChildren(element("span", "banner-text", text));
+    banner.replaceChildren(bannerText(text, kind === "result" ? tone : ""));
   }
 
   function showPath(beats, lit, currentBeatIndex) {
@@ -497,6 +594,9 @@ export function createViews(root) {
       stop.classList.toggle("lit", lit[beatIndex]);
       stop.classList.toggle("current", beatIndex === currentBeatIndex);
     });
+    const mood = beats[currentBeatIndex]?.mood;
+    if (mood) frame.style.setProperty(MOOD_PROPERTY, mood);
+    else frame.style.removeProperty(MOOD_PROPERTY);
     showMap(beats, currentBeatIndex);
   }
 

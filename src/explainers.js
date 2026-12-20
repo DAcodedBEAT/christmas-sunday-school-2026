@@ -4,6 +4,7 @@ export const WHOLE_ROOM_WORDS = "Whole room, no controllers";
 
 export const explainers = {
   gabriel: {
+    sprite: "angel",
     difficulty: 1,
     bestFor: "anyone, a good first game",
     fromTheStory:
@@ -22,6 +23,7 @@ export const explainers = {
     ],
   },
   joseph: {
+    sprite: "josephAsleep",
     difficulty: 2,
     bestFor: "a good memory",
     fromTheStory:
@@ -40,6 +42,7 @@ export const explainers = {
     ],
   },
   journey: {
+    sprite: "travelers",
     difficulty: 2,
     bestFor: "lots of energy",
     fromTheStory:
@@ -63,6 +66,7 @@ export const explainers = {
     ],
   },
   birth: {
+    sprite: "manger",
     difficulty: 3,
     bestFor: "a steady hand; younger players often win",
     fromTheStory: "Mary wrapped her baby in cloths and laid him in a manger.",
@@ -85,6 +89,7 @@ export const explainers = {
     ],
   },
   shepherds: {
+    sprite: "shepherd",
     difficulty: 2,
     bestFor: "quick feet and calm hands",
     fromTheStory:
@@ -103,6 +108,7 @@ export const explainers = {
     ],
   },
   magi: {
+    sprite: "camel",
     difficulty: 3,
     bestFor: "a steady hand and good balance",
     fromTheStory:
@@ -126,6 +132,7 @@ export const explainers = {
     ],
   },
   egypt: {
+    sprite: "donkey",
     difficulty: 2,
     bestFor: "two players who work well together",
     fromTheStory:
@@ -149,6 +156,7 @@ export const explainers = {
     ],
   },
   temple: {
+    sprite: "templeSimeon",
     difficulty: 2,
     bestFor: "sharp eyes",
     fromTheStory:
@@ -167,6 +175,7 @@ export const explainers = {
     ],
   },
   leap: {
+    sprite: "mary",
     difficulty: 1,
     bestFor: "anyone with joy to share",
     fromTheStory: "When Elizabeth heard Mary's greeting, the baby leaped inside her for joy.",
@@ -189,6 +198,7 @@ export const explainers = {
     ],
   },
   tell: {
+    sprite: "town",
     difficulty: 2,
     bestFor: "quick feet and good timing",
     fromTheStory:
@@ -212,6 +222,7 @@ export const explainers = {
     ],
   },
   statues: {
+    sprite: "sheep",
     wholeRoom: true,
     fromTheStory:
       "Shepherds watched their flocks at night. A bright light shone around them, and they were very afraid. Then they hurried off and found Mary, Joseph and the baby.",

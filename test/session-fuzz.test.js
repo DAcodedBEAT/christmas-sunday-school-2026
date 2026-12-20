@@ -73,6 +73,10 @@ class FakeStyle {
   setProperty(name, value) {
     this[name] = String(value);
   }
+
+  removeProperty(name) {
+    delete this[name];
+  }
 }
 
 class FakeElement {

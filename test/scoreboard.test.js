@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  crowningDelaySeconds,
   gamesToShow,
   leadingSeat,
   medallionTone,
@@ -96,4 +97,10 @@ test("the stars of a night with dropped extra games count only the games shown",
 
 test("a scoreboard with no optional games listed shows every game", () => {
   assert.equal(gamesToShow(night, undefined, []).length, night.length);
+});
+
+test("the crowning waits until the last medallion has landed", () => {
+  assert.equal(crowningDelaySeconds(1), 1);
+  assert.equal(crowningDelaySeconds(8), 2.05);
+  assert.equal(crowningDelaySeconds(0), 1);
 });

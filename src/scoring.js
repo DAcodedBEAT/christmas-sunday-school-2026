@@ -18,6 +18,11 @@ export function winnersOf(result) {
   return WINNERS_FOR_RESULT[result] ?? [];
 }
 
+export function losingSeats(result) {
+  const winners = [...new Set(winnersOf(result))];
+  return winners.length === 1 ? [1 - winners[0]] : [];
+}
+
 export function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }

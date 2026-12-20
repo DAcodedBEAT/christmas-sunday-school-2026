@@ -61,3 +61,12 @@ export function scoreboardSummary(beatResults) {
     together: togetherLine(stars[0] + stars[1]),
   };
 }
+
+const FIRST_MEDALLION_SECONDS = 0.4;
+const MEDALLION_GAP_SECONDS = 0.15;
+const MEDALLION_LAND_SECONDS = 0.6;
+
+export function crowningDelaySeconds(gameCount) {
+  const lastStart = FIRST_MEDALLION_SECONDS + Math.max(gameCount - 1, 0) * MEDALLION_GAP_SECONDS;
+  return Number((lastStart + MEDALLION_LAND_SECONDS).toFixed(2));
+}

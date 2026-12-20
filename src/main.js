@@ -22,7 +22,8 @@ import { createStarFlights } from "./star-flights.js";
 import { createPreflightCheck } from "./preflight-check.js";
 import { questions } from "./quiz.js";
 import { createRoom, roomPartsFor } from "./room.js";
-import { BOTH, winnersOf } from "./scoring.js";
+import { BOTH, losingSeats, winnersOf } from "./scoring.js";
+import { createShootingStars, createSnowfall } from "./sky-effects.js";
 import {
   createErrorLog,
   createOptionalStepGuard,
@@ -33,7 +34,15 @@ import { CRASHED, createSession } from "./session.js";
 import { createSoundtrack } from "./soundtrack.js";
 import { createStoryBackdrop } from "./stage3d/index.js";
 import { SOUNDS } from "./sound.js";
-import { PLAYER_COLORS, STAGE, drawLanes, drawPlayerLabels } from "./stage.js";
+import {
+  PLAYER_COLORS,
+  STAGE,
+  drawHalo,
+  drawLanes,
+  drawPlayerLabels,
+  drawSprite,
+  laneY,
+} from "./stage.js";
 import { pagesIn } from "./pages.js";
 import { createEndBy, sessionLimitSeconds, sessionSecondsLeft } from "./deadline.js";
 import { buildSteps, litBeats, skippingOptionalStepsToFinishOnTime } from "./steps.js";
@@ -53,6 +62,16 @@ const FINALE_SHOWER = {
   colors: [STARLIGHT, ...PLAYER_COLORS],
 };
 const FINALE_SHOWER_XS = [200, 500, 800, 1100, 1400];
+const GO_BURST = {
+  x: 1380,
+  count: 16,
+  speed: 700,
+  lifetime: 1,
+  colors: [PALETTE.green3, STARLIGHT],
+};
+const WINNER_MARK = { x: 260, offsetY: -95, sprites: ["goldStar", "blueStar"] };
+const DIM_LANE = { left: 30, halfHeight: 130, color: "rgba(23, 16, 31, 0.5)" };
+const HALO_PULSE = { base: 38, swing: 12, hertz: 2 };
 const PHASES_THAT_HEAR_THE_ROOM = ["telling", "shout", "playing"];
 
 const canvasContext = (selector) => document.querySelector(selector).getContext("2d");
@@ -72,6 +91,9 @@ const starFlights = createStarFlights({
   row: document.querySelector("#earned-stars"),
 });
 const calmMotion = calmMotionWanted();
+const snowfall = createSnowfall();
+const shootingStars = createShootingStars();
+if (calmMotion) document.querySelector("#frame").dataset.motion = "calm";
 const backdrop = createStoryBackdrop({
   doc: document,
   search: window.location.search,
@@ -172,6 +194,16 @@ function settleInputsAtGo(cue) {
 const showerTheRoom = () =>
   FINALE_SHOWER_XS.forEach((x) => sparkles.burst({ ...FINALE_SHOWER, x }));
 
+function lightTheWindowStars() {
+  session.snapshot().starOwners.forEach((player) => starFlights.launch(player));
+}
+
+function burstAtLaneStarts() {
+  PLAYER_COLORS.forEach((color, player) =>
+    sparkles.burst({ ...GO_BURST, y: laneY(player), colors: [...GO_BURST.colors, color] }),
+  );
+}
+
 function burstForWinners() {
   winnersOf(session.snapshot().result).forEach((player) => {
     starFlights.launch(player);
@@ -185,7 +217,10 @@ function cheerBurst() {
 
 const CELEBRATIONS = {
   win: () => (session.snapshot().step.kind === "scoreboard" ? showerTheRoom() : burstForWinners()),
-  finale: showerTheRoom,
+  finale: () => {
+    showerTheRoom();
+    lightTheWindowStars();
+  },
   reveal: cheerBurst,
 };
 
@@ -202,6 +237,7 @@ function onSessionCue(cue) {
   attempt(() => SOUNDS[sound]?.());
   attempt(() => feel.feelCountdown(cue));
   attempt(() => celebrate(sound));
+  if (cue === "go" && !calmMotion) attempt(burstAtLaneStarts);
 }
 
 const HOW_TO_PHASES = ["howTo", "stuck"];
@@ -341,9 +377,28 @@ function drawGame(game, decided) {
 const nothingToDraw = ({ game, phase, problem }) =>
   !game || HOW_TO_PHASES.includes(phase) || problem === CRASHED;
 
-function drawTwoLaneGame(game, phase) {
+function showWinnerLanes(result, now) {
+  losingSeats(result).forEach((seat) => {
+    ctx.fillStyle = DIM_LANE.color;
+    ctx.fillRect(
+      DIM_LANE.left,
+      laneY(seat) - DIM_LANE.halfHeight,
+      STAGE.width - 2 * DIM_LANE.left,
+      2 * DIM_LANE.halfHeight,
+    );
+  });
+  winnersOf(result).forEach((seat) => {
+    const y = laneY(seat) + WINNER_MARK.offsetY;
+    const pulse = calmMotion ? 0 : Math.sin((now / 1000) * HALO_PULSE.hertz * Math.PI * 2);
+    drawHalo(ctx, WINNER_MARK.x, y, HALO_PULSE.base + HALO_PULSE.swing * pulse);
+    drawSprite(ctx, WINNER_MARK.sprites[seat], WINNER_MARK.x, y);
+  });
+}
+
+function drawTwoLaneGame(game, phase, result) {
   drawLanes(ctx);
   drawGame(game, phase === "result");
+  if (phase === "result") showWinnerLanes(result, performance.now());
   drawPlayerLabels(ctx);
 }
 
@@ -351,16 +406,29 @@ function drawDuel(now) {
   ctx.clearRect(0, 0, STAGE.width, STAGE.height);
   if (nothingToDraw(now)) return;
   if (now.step.kind === "bonus") drawGame(now.game, now.phase === "roundOver");
-  else drawTwoLaneGame(now.game, now.phase);
+  else drawTwoLaneGame(now.game, now.phase, now.result);
+}
+
+let effectsDirty = false;
+
+function moveTheSky(dt) {
+  const kind = calmMotion ? null : session.snapshot().step.kind;
+  const star = shootingStars.update(dt, kind === "title");
+  if (star) sparkles.burst(star);
+  snowfall.update(dt, kind === "finale");
 }
 
 function drawEffects(dt) {
-  if (sparkles.count() + starFlights.count() === 0) return;
+  moveTheSky(dt);
+  const live = sparkles.count() + starFlights.count() + snowfall.count();
+  if (live === 0 && !effectsDirty) return;
   sparkles.update(dt);
   starFlights.update(dt);
   effectsCtx.clearRect(0, 0, STAGE.width, STAGE.height);
   sparkles.draw(effectsCtx);
   starFlights.draw(effectsCtx);
+  snowfall.draw(effectsCtx);
+  effectsDirty = live > 0;
 }
 
 const paceOnScreen = new URLSearchParams(window.location.search).get("clock") === "on";

@@ -924,6 +924,18 @@ body {
   }
 }
 
+[data-motion="calm"],
+[data-motion="calm"] *,
+[data-motion="calm"] *::before,
+[data-motion="calm"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+[data-motion="calm"] [data-kind="go"] .banner-text {
+  display: none;
+}
+
 #preflight,
 .overlay {
   position: absolute;
@@ -1382,4 +1394,651 @@ body {
 
 [data-kind="quiz"] .headline.answered {
   font-size: var(--title);
+}
+
+/* sky and winner effects */
+
+[data-mode="card"] #card {
+  z-index: 1;
+}
+
+.shout ~ .host-hint {
+  position: static;
+  align-self: flex-end;
+  margin-top: calc(var(--px) * -3);
+}
+
+#banner[data-kind="countdown"],
+#banner[data-kind="go"] {
+  justify-items: end;
+  padding-right: 6cqw;
+}
+
+#banner[data-kind="go"] {
+  padding-right: 3cqw;
+}
+
+#banner[data-kind="countdown"] .banner-text,
+#banner[data-kind="go"] .banner-text {
+  --ring: calc(var(--px) * 2);
+  --outline: var(--lead);
+  padding: 0;
+  min-width: 0;
+  background: none;
+  box-shadow: none;
+  isolation: isolate;
+  line-height: 0.8;
+  text-shadow:
+    var(--ring) 0 0 var(--outline),
+    calc(var(--ring) * -1) 0 0 var(--outline),
+    0 var(--ring) 0 var(--outline),
+    0 calc(var(--ring) * -1) 0 var(--outline),
+    var(--ring) var(--ring) 0 var(--outline),
+    calc(var(--ring) * -1) var(--ring) 0 var(--outline),
+    var(--ring) calc(var(--ring) * -1) 0 var(--outline),
+    calc(var(--ring) * -1) calc(var(--ring) * -1) 0 var(--outline);
+}
+
+#banner[data-kind="countdown"][data-tone="gold"] .banner-text {
+  color: var(--gold);
+  animation: none;
+}
+
+#banner[data-kind="countdown"][data-tone="blue"] .banner-text {
+  color: var(--blue);
+  animation: none;
+}
+
+#banner[data-kind="countdown"] .banner-text::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--px) * 30);
+  height: calc(var(--px) * 30);
+  margin: calc(var(--px) * -15) 0 0 calc(var(--px) * -15);
+  border: calc(var(--px) * 2) solid currentColor;
+  z-index: -1;
+  animation: count-ring 0.7s steps(6) both;
+}
+
+@keyframes count-ring {
+  from {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+#banner[data-kind="go"] .banner-text {
+  --outline: var(--light);
+  color: #7dff6a;
+  animation: go-lands 0.8s steps(2) both;
+}
+
+@keyframes go-lands {
+  from {
+    transform: scale(1.3);
+  }
+  60% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+#banner[data-kind="result"] .banner-text {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 6);
+  color: var(--lead);
+  background: var(--ribbon, var(--wall-light));
+  animation: ribbon-punch 0.3s steps(2) both;
+  box-shadow:
+    0 0 0 var(--px) var(--lead),
+    0 0 0 calc(var(--px) * 2) var(--light),
+    0 0 0 calc(var(--px) * 3) var(--lead);
+}
+
+#banner[data-kind="result"][data-tone="gold"] .banner-text {
+  --ribbon: var(--gold);
+  color: var(--lead);
+}
+
+#banner[data-kind="result"][data-tone="blue"] .banner-text {
+  --ribbon: var(--blue);
+  color: var(--lead);
+}
+
+#banner[data-kind="result"][data-tone="both"] .banner-text {
+  --ribbon: linear-gradient(90deg, var(--gold) 50%, var(--blue) 50%);
+  color: var(--lead);
+}
+
+#banner[data-kind="result"][data-tone="none"] .banner-text {
+  color: var(--ink);
+  background: var(--wall-light);
+  animation: none;
+}
+
+.ribbon-star {
+  width: calc(var(--px) * var(--w) * 2);
+  flex: none;
+}
+
+@keyframes ribbon-punch {
+  from {
+    transform: scale(1.3);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.title-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.letter {
+  display: inline-block;
+  animation: letter-drops 0.3s steps(3) both;
+  animation-delay: calc(0.3s + var(--i) * 40ms);
+}
+
+#card.settled .letter {
+  animation: none;
+}
+
+@keyframes letter-drops {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--px) * -10));
+  }
+}
+
+[data-kind="title"] .call-to-action {
+  position: relative;
+  overflow: hidden;
+}
+
+[data-kind="title"] .call-to-action::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.5) 40% 60%,
+    transparent 60%
+  );
+  animation: slab-shimmer 1.4s steps(1) infinite;
+}
+
+@keyframes slab-shimmer {
+  0% {
+    transform: translateX(-30%);
+  }
+  50% {
+    transform: translateX(30%);
+  }
+}
+
+[data-card="finale"] .earned-star {
+  animation: window-star-flash 1.2s steps(2) 1.6s 2 both;
+}
+
+@keyframes window-star-flash {
+  50% {
+    filter: brightness(2.2);
+  }
+}
+
+[data-motion="calm"] [data-kind="title"] .call-to-action::after {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-kind="title"] .call-to-action::after {
+    display: none;
+  }
+}
+
+/* ===== agent B: mood, lead frame, band reveal ===== */
+#card,
+#story-map {
+  box-shadow:
+    0 0 0 var(--px) var(--lead),
+    0 0 0 calc(var(--px) * 2) var(--mood, var(--stone)),
+    0 0 0 calc(var(--px) * 3) var(--lead),
+    0 0 0 calc(var(--px) * 4) var(--light);
+}
+
+#card,
+#story-map {
+  --jewel-color: var(--mood, var(--stone));
+  --jewel-image:
+    linear-gradient(var(--light), var(--light)),
+    linear-gradient(var(--jewel-color), var(--jewel-color)),
+    linear-gradient(var(--jewel-color), var(--jewel-color)),
+    linear-gradient(var(--lead), var(--lead)), linear-gradient(var(--lead), var(--lead));
+  --jewel-size:
+    calc(var(--px) * 1) calc(var(--px) * 1), calc(var(--px) * 3) calc(var(--px) * 5),
+    calc(var(--px) * 5) calc(var(--px) * 3), calc(var(--px) * 5) calc(var(--px) * 7),
+    calc(var(--px) * 7) calc(var(--px) * 5);
+  --jewel-tl:
+    left calc(var(--px) * 3) top calc(var(--px) * 3),
+    left calc(var(--px) * 2) top calc(var(--px) * 1),
+    left calc(var(--px) * 1) top calc(var(--px) * 2),
+    left calc(var(--px) * 1) top calc(var(--px) * 0),
+    left calc(var(--px) * 0) top calc(var(--px) * 1);
+  --jewel-tr:
+    right calc(var(--px) * 3) top calc(var(--px) * 3),
+    right calc(var(--px) * 2) top calc(var(--px) * 1),
+    right calc(var(--px) * 1) top calc(var(--px) * 2),
+    right calc(var(--px) * 1) top calc(var(--px) * 0),
+    right calc(var(--px) * 0) top calc(var(--px) * 1);
+  --jewel-bl:
+    left calc(var(--px) * 3) bottom calc(var(--px) * 3),
+    left calc(var(--px) * 2) bottom calc(var(--px) * 1),
+    left calc(var(--px) * 1) bottom calc(var(--px) * 2),
+    left calc(var(--px) * 1) bottom calc(var(--px) * 0),
+    left calc(var(--px) * 0) bottom calc(var(--px) * 1);
+  --jewel-br:
+    right calc(var(--px) * 3) bottom calc(var(--px) * 3),
+    right calc(var(--px) * 2) bottom calc(var(--px) * 1),
+    right calc(var(--px) * 1) bottom calc(var(--px) * 2),
+    right calc(var(--px) * 1) bottom calc(var(--px) * 0),
+    right calc(var(--px) * 0) bottom calc(var(--px) * 1);
+}
+
+#card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-image: var(--jewel-image), var(--jewel-image), var(--jewel-image), var(--jewel-image);
+  background-size: var(--jewel-size), var(--jewel-size), var(--jewel-size), var(--jewel-size);
+  background-position: var(--jewel-tl), var(--jewel-tr), var(--jewel-bl), var(--jewel-br);
+}
+
+.place {
+  color: var(--mood, var(--sand));
+}
+
+.scripture {
+  border-left-color: var(--mood, var(--amber));
+}
+
+[data-kind="title"] .headline {
+  text-shadow: calc(var(--px) * 2) calc(var(--px) * 2) 0 var(--mood, var(--amber));
+}
+
+#card > * {
+  animation: card-band-in 0.3s steps(10) both;
+}
+
+@keyframes card-band-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+.stop.current .medallion {
+  box-shadow:
+    0 0 0 var(--px) var(--mood, var(--gold)),
+    0 0 0 calc(var(--px) * 2) var(--lead);
+}
+
+.stop.current .stop-name {
+  background: var(--mood, var(--gold));
+}
+
+.stop.current::after {
+  border-top-color: var(--mood, var(--gold));
+}
+
+/* ===== agent B: how-to screens ===== */
+.how-to-intro {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 8);
+}
+
+.how-to-intro-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3cqh;
+}
+
+.hero-sprite {
+  flex: none;
+  width: min(calc(var(--px) * var(--w) * 4), calc(var(--px) * 62));
+  height: auto;
+}
+
+.step {
+  grid-template-columns: calc(var(--px) * 15) 1fr;
+}
+
+.step::before {
+  display: grid;
+  place-items: center;
+  width: calc(var(--px) * 15);
+  height: calc(var(--px) * 15);
+  padding: 0;
+  font-size: calc(var(--title) * 0.85);
+  line-height: 1;
+  color: var(--lead);
+  background: var(--mood, var(--sand));
+  box-shadow:
+    inset 0 0 0 var(--px) var(--lead),
+    inset 0 0 0 calc(var(--px) * 2) var(--light);
+  clip-path: polygon(
+    25% 0,
+    75% 0,
+    75% 12.5%,
+    87.5% 12.5%,
+    87.5% 25%,
+    100% 25%,
+    100% 75%,
+    87.5% 75%,
+    87.5% 87.5%,
+    75% 87.5%,
+    75% 100%,
+    25% 100%,
+    25% 87.5%,
+    12.5% 87.5%,
+    12.5% 75%,
+    0 75%,
+    0 25%,
+    12.5% 25%,
+    12.5% 12.5%,
+    25% 12.5%
+  );
+}
+
+.keycaps {
+  display: inline-flex;
+  gap: calc(var(--px) * 2);
+}
+
+.keycap {
+  display: grid;
+  place-items: center;
+  min-width: calc(var(--px) * 10);
+  padding: calc(var(--px) * 1.5) calc(var(--px) * 1);
+  line-height: 1;
+  color: var(--ink);
+  background: var(--lead);
+  border: var(--px) solid var(--player, currentColor);
+  box-shadow:
+    inset 0 calc(var(--px) * -1.5) 0 var(--wall-light),
+    0 var(--px) 0 var(--player, currentColor);
+}
+
+.ready .call-to-action {
+  animation: cta-flickers 1.6s steps(1) infinite;
+}
+
+@keyframes cta-flickers {
+  50% {
+    background: var(--light);
+  }
+}
+
+/* ===== agent B: path bar ===== */
+.beat-icon {
+  box-sizing: content-box;
+  width: calc(var(--px) * var(--w));
+  padding: max(0px, calc((13 - var(--h)) / 2 * var(--px)))
+    max(0px, calc((13 - var(--w)) / 2 * var(--px)));
+}
+
+.stop.lit:not(.current) .beat-icon {
+  box-shadow: 0 0 0 var(--px) var(--mood);
+}
+
+.stop.lit::before {
+  background: var(--stone) linear-gradient(var(--light), var(--light)) no-repeat left / 100% 100%;
+  animation: connector-fills 0.4s steps(6) both;
+}
+
+@keyframes connector-fills {
+  from {
+    background-size: 0% 100%;
+  }
+}
+
+/* ===== agent B: scoreboard ===== */
+.scoreboard-reveal {
+  --tone: var(--light);
+}
+
+#card:not(.settled) > .scoreboard-reveal {
+  animation: crown-lands 0.4s steps(4) var(--crown-delay, 0s) both;
+}
+
+@keyframes crown-lands {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+.scoreboard-game.gold {
+  --tone: var(--gold);
+}
+
+.scoreboard-game.blue {
+  --tone: var(--blue);
+}
+
+.scoreboard-game.both {
+  --tone: var(--light);
+}
+
+.scoreboard-medallion {
+  width: calc(var(--px) * 20);
+  animation: medallion-lands 0.6s steps(1) both;
+  animation-delay: calc(0.4s + var(--order) * 0.15s);
+}
+
+@keyframes medallion-lands {
+  0%,
+  100% {
+    background: var(--lead);
+  }
+  20%,
+  60% {
+    background: var(--tone);
+  }
+}
+
+.scoreboard-ring {
+  width: calc(var(--px) * 8);
+  height: calc(var(--px) * 8);
+  margin: calc(var(--px) * 6) 0;
+  border: calc(var(--px) * 1) dashed var(--stone);
+  border-radius: 50%;
+  opacity: 0.7;
+}
+
+.scoreboard-tug {
+  align-self: stretch;
+  display: flex;
+  height: calc(var(--px) * 5);
+  background: var(--wall-light);
+  box-shadow:
+    0 0 0 var(--px) var(--lead),
+    0 0 0 calc(var(--px) * 2) var(--stone);
+}
+
+.scoreboard-tug span {
+  flex-basis: 0;
+  min-width: 0;
+}
+
+.scoreboard-tug .gold {
+  background: var(--gold);
+}
+
+.scoreboard-tug .blue {
+  background: var(--blue);
+}
+
+.scoreboard-totals {
+  display: flex;
+  gap: calc(var(--px) * 24);
+  align-items: center;
+}
+
+.seat-total {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 4);
+}
+
+.seat-name {
+  font-size: var(--label);
+}
+
+.seat-star {
+  width: calc(var(--px) * var(--w) * 2);
+}
+
+.seat-count {
+  font-size: calc(var(--title) * 1.6);
+  line-height: 0.8;
+}
+
+/* ===== agent B: quiz and shout ===== */
+.verdict-icon {
+  width: calc(var(--px) * var(--w) * 2);
+}
+
+#card:not(.settled) > .verdict {
+  animation:
+    verdict-flashes 0.6s steps(1) both,
+    verdict-border 0.6s steps(1) both;
+}
+
+#card:not(.settled) > .verdict .verdict-icon {
+  animation: stamp-punches 0.4s steps(1) both;
+}
+
+@keyframes verdict-border {
+  0%,
+  50% {
+    box-shadow:
+      0 0 0 calc(var(--px) * 3) currentColor,
+      0 0 0 calc(var(--px) * 4) var(--lead);
+  }
+  25%,
+  75% {
+    box-shadow:
+      0 0 0 var(--px) var(--light),
+      0 0 0 calc(var(--px) * 2) var(--lead);
+  }
+}
+
+@keyframes stamp-punches {
+  0% {
+    transform: scale(1.7);
+  }
+  50% {
+    transform: scale(1.25);
+  }
+}
+
+.hands-up {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 3);
+}
+
+.hand-icon {
+  width: calc(var(--px) * var(--w) * 2);
+}
+
+.shout-filled {
+  background: linear-gradient(to right, var(--sand), var(--gold), var(--light)) no-repeat left /
+    calc(var(--segment) * 20) 100%;
+}
+
+.shouted .shout-filled {
+  background: var(--green);
+}
+
+.shout-row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 5);
+}
+
+.shout-waves {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 2);
+  color: var(--gold);
+}
+
+.wave {
+  width: calc(var(--px) * 5);
+  background:
+    linear-gradient(currentColor, currentColor) left top / 50% 25% no-repeat,
+    linear-gradient(currentColor, currentColor) right center / 50% 50% no-repeat,
+    linear-gradient(currentColor, currentColor) left bottom / 50% 25% no-repeat;
+}
+
+.wave:nth-child(1) {
+  height: calc(var(--px) * 8);
+  opacity: clamp(0.2, calc((var(--loudness, 0) - 0.1) * 10), 1);
+}
+
+.wave:nth-child(2) {
+  height: calc(var(--px) * 14);
+  opacity: clamp(0.2, calc((var(--loudness, 0) - 0.35) * 10), 1);
+}
+
+.wave:nth-child(3) {
+  height: calc(var(--px) * 20);
+  opacity: clamp(0.2, calc((var(--loudness, 0) - 0.6) * 10), 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #card > *,
+  .ready .call-to-action,
+  .stop.lit::before,
+  .scoreboard-medallion,
+  .scoreboard-reveal,
+  .verdict,
+  .verdict-icon {
+    animation: none !important;
+  }
+}
+
+#frame[data-motion="calm"] #card > *,
+#frame[data-motion="calm"] .ready .call-to-action,
+#frame[data-motion="calm"] .stop.lit::before,
+#frame[data-motion="calm"] .scoreboard-medallion,
+#frame[data-motion="calm"] .scoreboard-reveal,
+#frame[data-motion="calm"] .verdict,
+#frame[data-motion="calm"] .verdict-icon {
+  animation: none !important;
+}
+
+/* ===== agent B: path icon alignment ===== */
+.beat-icon {
+  margin-bottom: calc(var(--px) * (1 - max(0, var(--h) - 13)));
 }

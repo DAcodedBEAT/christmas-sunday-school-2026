@@ -11,6 +11,8 @@ export const beats = [
   {
     id: "zechariah",
     place: "Temple",
+    mood: "#e58a2a",
+    icon: "lamp",
     title: "Zechariah and Elizabeth",
     scene: "temple",
     narration:
@@ -29,6 +31,8 @@ export const beats = [
   {
     id: "gabriel",
     place: "Nazareth",
+    mood: "#7ab648",
+    icon: "spark",
     title: "An angel visits Mary",
     scene: "annunciation",
     narration:
@@ -52,6 +56,8 @@ export const beats = [
   {
     id: "visit",
     place: "Judea",
+    mood: "#7ab648",
+    icon: "markHeart",
     title: "Mary visits Elizabeth",
     scene: "visit",
     narration:
@@ -77,6 +83,8 @@ export const beats = [
   {
     id: "joseph",
     place: "Dream",
+    mood: "#a77de0",
+    icon: "moon",
     title: "Joseph's dream",
     scene: "dream",
     narration:
@@ -101,6 +109,8 @@ export const beats = [
   {
     id: "journey",
     place: "Road",
+    mood: "#dcbc78",
+    icon: "guideArrows",
     title: "The road to Bethlehem",
     scene: "road",
     narration:
@@ -124,6 +134,8 @@ export const beats = [
   {
     id: "birth",
     place: "Bethlehem",
+    mood: "#ffb703",
+    icon: "manger",
     title: "Jesus is born",
     scene: "nativity",
     narration:
@@ -147,6 +159,8 @@ export const beats = [
   {
     id: "shepherds",
     place: "Fields",
+    mood: "#5c7fe8",
+    icon: "sheep",
     title: "Shepherds and the angels",
     scene: "shepherds",
     narration:
@@ -178,6 +192,8 @@ export const beats = [
   {
     id: "temple",
     place: "Jerusalem",
+    mood: "#cf3a3f",
+    icon: "templeDove",
     title: "Simeon and Anna at the temple",
     scene: "temple",
     narration:
@@ -202,6 +218,8 @@ export const beats = [
   {
     id: "jerusalem",
     place: "City",
+    mood: "#cf3a3f",
+    icon: "town",
     title: "Wise men ask for the king",
     scene: "jerusalem",
     narration:
@@ -220,6 +238,8 @@ export const beats = [
   {
     id: "magi",
     place: "House",
+    mood: "#ffb703",
+    icon: "giftGold",
     title: "The wise men follow the star",
     scene: "magi",
     narration:
@@ -243,6 +263,8 @@ export const beats = [
   {
     id: "egypt",
     place: "Egypt",
+    mood: "#dcbc78",
+    icon: "templeBaby",
     title: "Escape to Egypt and home again",
     scene: "egypt",
     narration:

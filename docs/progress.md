@@ -394,3 +394,7 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 - Added an optional host window (`host.html`, `src/host-view.js`, `src/host-link.js`, `src/host-status.js`). The game window publishes its status twice a second over a BroadcastChannel and runs a fixed list of commands the host window sends. Verified with the game and host in two Chrome tabs: Next on the host moved the game to the first story card and the host showed its narration; unit tests cover command routing, ignored unknown and inherited names, and the status text.
 
 - Added the story map (peeks 7 seconds per stop), the winner's star flight, the room boost (Road, Leap, Tell report per-player progress), the comeback double star on Gifts on the road (the last competitive required game; Lamp and donkey is shared so it cannot be the one) and star-driven light motes. Verified in Chrome: map peek and fade, the "Double stars for Blue!" line with Gold four stars ahead. Not verified in a browser: the star flight, the room boost end to end, the double-star row on the scoreboard.
+
+## 2026-12-19: host script
+
+The host window now shows a read-aloud script per card: host patter, NIV passages copied verbatim from Bible Gateway (optional parts marked), a question for older kids, an action for little ones. Verified: tests (a test checks each story card's NIV line sits inside its reading), lint, format, fallow, and the host window in Chrome.

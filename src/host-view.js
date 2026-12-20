@@ -100,11 +100,28 @@ function controlsCard() {
   controls.replaceChildren(move, award, other);
 }
 
-function notesCard({ notes }) {
-  byId("notes").replaceChildren(
-    ...(notes.length ? [node("h2", "Say this")] : []),
-    ...notes.map((line) => node("p", line)),
+function readingNode({ reference, text, optional }) {
+  const made = node("blockquote", "", optional ? "reading optional" : "reading");
+  made.append(
+    node("p", text),
+    node("cite", optional ? `${reference} (skip if short on time)` : reference),
   );
+  return made;
+}
+
+function sectionNodes({ heading, lines = [], readings = [] }) {
+  return [
+    node("h2", heading),
+    ...lines.map((line) => node("p", line)),
+    ...readings.map(readingNode),
+  ];
+}
+
+function notesCard({ notes, script }) {
+  const onScreen = notes.length
+    ? [node("h2", "On the screen"), ...notes.map((line) => node("p", line))]
+    : [];
+  byId("notes").replaceChildren(...onScreen, ...script.flatMap(sectionNodes));
 }
 
 function jumpCard({ labels, stepIndex }) {

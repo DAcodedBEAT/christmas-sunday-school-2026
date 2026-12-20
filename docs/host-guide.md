@@ -333,3 +333,7 @@ On a bad day after a 9:15 start, the cards that are never dropped take more than
 - Joy-Con flicks are now detected as a sharp spike that stands out from steady shaking (`SWING_G_PER_SECOND` and `SWING_TIMES_THE_SHAKE_PEAK` in `src/input/motion.js`). Hard shaking used to fire flicks all the time. The values are modeled, not measured: check at rehearsal that shaking does not jump and a clear flick does. A controller button always counts as a flick.
 
 - Last resort: if even with every optional card dropped the remaining plan cannot finish before the end time (a very slow room), the game skips the next main game (the story card is still told) until it fits. The closing card and scoreboard are never skipped. You can also press 0 to skip a game yourself.
+
+## Host script (host window)
+
+The host window shows a script for each card: what to say, the NIV passage to read aloud (verbatim from Bible Gateway, shown in gold; grey passages can be skipped when short on time), a question for older kids and adults, and an action for the little ones. Edit the wording in `src/host-script.js`. The NIV passages must stay verbatim.

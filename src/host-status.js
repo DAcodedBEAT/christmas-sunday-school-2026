@@ -1,4 +1,5 @@
 import { pickerEntries } from "./debug.js";
+import { scriptFor } from "./host-script.js";
 
 function notesFor(step) {
   if (step.kind === "story") return [step.beat.narration];
@@ -15,6 +16,7 @@ export function hostStatus({ steps, now, pace, level, endByNote, controllers, mi
     phase: now.phase,
     nextLabel: labels[now.stepIndex + 1] ?? "",
     notes: notesFor(now.step),
+    script: scriptFor(now.step),
     stars: [0, 1].map((player) => now.starOwners.filter((owner) => owner === player).length),
     pace,
     level,

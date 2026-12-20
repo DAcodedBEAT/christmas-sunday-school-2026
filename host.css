@@ -136,3 +136,22 @@ button.armed {
 #notes p {
   color: var(--ink);
 }
+
+.reading {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-left: 4px solid var(--gold);
+  font-size: 22px;
+}
+
+.reading.optional {
+  border-left-color: var(--dim);
+  color: var(--dim);
+}
+
+.reading cite {
+  display: block;
+  font-size: 16px;
+  font-style: normal;
+  color: var(--dim);
+}

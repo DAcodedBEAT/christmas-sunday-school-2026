@@ -158,7 +158,7 @@ function tallyCard() {
     plus.addEventListener("click", bump(1));
     row.append(node("strong", `${name}: ${tally[team]}`, "points"), minus, plus);
   });
-  byId("tally").replaceChildren(node("h2", "Trivia points"), row);
+  byId("tally").replaceChildren(node("h2", "Optional trivia points"), row);
 }
 
 let latest = null;

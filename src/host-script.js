@@ -255,8 +255,8 @@ function roomSections({ roomLine, alsoInTheStory }) {
 function triviaSections(id) {
   const { questions, fun } = trivia[id];
   return [
-    { heading: "Trivia for the room (add points on the tally)", questions },
-    { heading: "Just for fun, no points", lines: [fun] },
+    { heading: "Optional trivia, only if you want it (add points on the tally)", questions },
+    { heading: "Optional: just for fun, no points", lines: [fun] },
   ];
 }
 

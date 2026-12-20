@@ -1,3 +1,5 @@
+import { trivia } from "./host-trivia.js";
+
 export const hostScript = {
   beats: {
     zechariah: {
@@ -250,11 +252,23 @@ function roomSections({ roomLine, alsoInTheStory }) {
   ];
 }
 
+function triviaSections(id) {
+  const { questions, fun } = trivia[id];
+  return [
+    { heading: "Trivia for the room (add points on the tally)", questions },
+    { heading: "Just for fun, no points", lines: [fun] },
+  ];
+}
+
 export function scriptFor(step) {
   const { beats, steps } = hostScript;
   if (step.kind === "story")
-    return [...beatSections(beats[step.beat.id]), ...roomSections(step.beat)];
-  if (step.kind === "finale") return beatSections(beats.finale);
+    return [
+      ...beatSections(beats[step.beat.id]),
+      ...triviaSections(step.beat.id),
+      ...roomSections(step.beat),
+    ];
+  if (step.kind === "finale") return [...beatSections(beats.finale), ...triviaSections("finale")];
   const lines = steps[step.kind];
   return lines ? [{ heading: "Say", lines }] : [];
 }

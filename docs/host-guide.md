@@ -337,3 +337,5 @@ On a bad day after a 9:15 start, the cards that are never dropped take more than
 ## Host script (host window)
 
 The host window shows a script for each card: what to say, the NIV passage to read aloud (verbatim from Bible Gateway, shown in gold; grey passages can be skipped when short on time), a question for older kids and adults, and an action for the little ones. Edit the wording in `src/host-script.js`. The NIV passages must stay verbatim.
+
+Each story card also has 2-3 trivia questions tagged Little ones, Older kids or Anyone (click one to reveal the answer), and one "just for fun" question with no points. The "Trivia points" tally on the host window (Gold and Blue, +1 and −1) is the host's own count. It never touches the game's stars and resets when the host window reloads. Questions live in `src/host-trivia.js`.

@@ -109,11 +109,19 @@ function readingNode({ reference, text, optional }) {
   return made;
 }
 
-function sectionNodes({ heading, lines = [], readings = [] }) {
+function questionNode({ forWho, question, answer, reference }) {
+  const made = document.createElement("details");
+  made.className = "trivia";
+  made.append(node("summary", `${forWho}: ${question}`), node("p", `${answer} (${reference})`));
+  return made;
+}
+
+function sectionNodes({ heading, lines = [], readings = [], questions = [] }) {
   return [
     node("h2", heading),
     ...lines.map((line) => node("p", line)),
     ...readings.map(readingNode),
+    ...questions.map(questionNode),
   ];
 }
 
@@ -131,6 +139,26 @@ function jumpCard({ labels, stepIndex }) {
   });
   byId("jump").replaceChildren(node("h2", "Jump to a card"), rows);
   byId("jump").classList.add("jump");
+}
+
+const tally = [0, 0];
+
+function tallyCard() {
+  const row = node("div", "", "row");
+  PLAYER_NAMES.forEach((name, team) => {
+    const bump = (by) => () => {
+      tally[team] = Math.max(0, tally[team] + by);
+      tallyCard();
+    };
+    const minus = node("button", "−1");
+    minus.type = "button";
+    minus.addEventListener("click", bump(-1));
+    const plus = node("button", `${name} +1`, name === "Gold" ? "gold" : "blue");
+    plus.type = "button";
+    plus.addEventListener("click", bump(1));
+    row.append(node("strong", `${name}: ${tally[team]}`, "points"), minus, plus);
+  });
+  byId("tally").replaceChildren(node("h2", "Trivia points"), row);
 }
 
 let latest = null;
@@ -154,7 +182,10 @@ function show(status) {
   heardAt = performance.now();
   latest = status;
   byId("offline").hidden = true;
-  if (cardShown === -1) controlsCard();
+  if (cardShown === -1) {
+    controlsCard();
+    tallyCard();
+  }
   renderLast();
 }
 

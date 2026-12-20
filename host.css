@@ -155,3 +155,24 @@ button.armed {
   font-style: normal;
   color: var(--dim);
 }
+
+.trivia {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  background: var(--wall);
+  border-radius: 8px;
+}
+
+.trivia summary {
+  cursor: pointer;
+}
+
+.trivia p {
+  margin: 8px 0 0;
+  color: var(--green);
+}
+
+.points {
+  font-size: 24px;
+  min-width: 140px;
+}

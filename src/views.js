@@ -293,14 +293,17 @@ function verdict(question) {
 }
 
 function quizCard({ question, number, total }, phase) {
-  const asking = [
-    element("p", "place", `In the Bible, or not?  ${number} of ${total}`),
-    element("h2", "headline", question.statement),
-  ];
+  const place = element("p", "place", `In the Bible, or not?  ${number} of ${total}`);
+  const statement = (className) => element("h2", className, question.statement);
   if (phase === "ask")
-    return [...asking, element("p", "prompt", "Hands up if it is in the Bible!")];
+    return [
+      place,
+      statement("headline"),
+      element("p", "prompt", "Hands up if it is in the Bible!"),
+    ];
   return [
-    ...asking,
+    place,
+    statement("headline answered"),
     verdict(question),
     element("p", "narration", question.explanation),
     element("p", "reference", question.reference),

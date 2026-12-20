@@ -258,8 +258,7 @@ To save time on the day:
 - Choose the pairs for all games before class, so each game starts with "Gold is ..., Blue is ...". Picking on the spot costs about 10 seconds a game.
 - Keep the welcome (with any opening song, collect and open prayer) to about 2 minutes 20 seconds and the closing (collect, open prayer, song, goodbye) to about 2 minutes 20 seconds. The cards are planned for that, not for a longer talk.
 
-- The clock is in the top-right corner. It starts when you leave the title screen.
-- Next to it is "be here by": the time you should have reached by the end of the current card. The clock turns amber when you are behind.
+- The projector shows no clock, so the room is not confused by it. Watch the time and pace in the host window. To show the old corner clock ("0:23 · be here by 4:10") on the projector for rehearsal, add `clock=on` to the address.
 - When you are late, the game drops the extra games first, then the bonus round, then quiz statements, then story-only cards, so the closing card still arrives inside 45 minutes. The scoreboard is never dropped. You can also skip the bonus round or any statement with 0. Skipping with 0 also drops any optional card after it that no longer fits.
 - Read the story cards. If you are very late, you may skip a story-only card with the skip key.
 

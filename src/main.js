@@ -363,8 +363,10 @@ function drawEffects(dt) {
   starFlights.draw(effectsCtx);
 }
 
+const paceOnScreen = new URLSearchParams(window.location.search).get("clock") === "on";
+
 function showPace() {
-  if (!paceClock.started()) return;
+  if (!paceOnScreen || !paceClock.started()) return;
   const { elapsedSeconds, plannedSeconds } = paceClock.pace();
   views.showClock(elapsedSeconds, plannedSeconds, levelInUse());
 }

@@ -1375,3 +1375,7 @@ body {
 [data-card="bonus"] .step {
   font-size: 4.8cqh;
 }
+
+[data-kind="quiz"] .headline.answered {
+  font-size: var(--title);
+}

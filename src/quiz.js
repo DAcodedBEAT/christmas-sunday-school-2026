@@ -7,7 +7,7 @@ export const questions = [
     reference: "Matthew 2:1, 11",
   },
   {
-    statement: "Angels told the shepherds the good news.",
+    statement: "An angel told the shepherds the good news.",
     inTheBible: true,
     explanation: "Yes! An angel brought the shepherds good news of great joy for all the people.",
     reference: "Luke 2:10",

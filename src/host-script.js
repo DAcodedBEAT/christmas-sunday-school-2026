@@ -220,11 +220,11 @@ export const hostScript = {
       "Teachers: read the Bible lines aloud (NIV). A teen or a parent can read a part too.",
     ],
     duel: [
-      "Pick two players now. Keep it fair: little ones against little ones, teens against teens, a teacher against a teen. Pair players on the same kind of controller if you can.",
-      "Read the how-to line from the screen, then press Space to start the countdown. Everyone count down together!",
+      "Call up your two players. Keep it fair: little ones against little ones, teens against teens, a teacher against a teen. Pair players on the same kind of controller if you can.",
+      "Press Space to show how to play, read it out, then press Space again to start the countdown. Everyone count down together!",
     ],
     bonus: [
-      "Whole room, no controllers. Stand at the far wall: you are Bethlehem. Everyone else lines up on the opposite wall.",
+      "Whole room, no controllers. Stand at the screen wall: you are Bethlehem. Everyone else lines up on the opposite wall.",
       "Press Space and the 55-second round starts at once, with no countdown.",
       "Dark and Tiptoe means creep toward you. The sky brightens, then FREEZE! with a chime means stop dead. Send anyone you see moving back to the start. Tiptoe in the dark, and no running.",
       "First one to touch you wins a cheer. No stars are scored. If nobody reaches you, everyone wins. Skip it if we are behind on time.",
@@ -238,7 +238,7 @@ export const hostScript = {
       "Let the screen do the counting. Gold and Blue are seats, not people: cheer for both colors and say that the whole room lit the story together.",
     ],
     finale: [
-      "Thank both players and everyone who cheered.",
+      "Thank everyone who played and cheered.",
       "Read the Bible line above, then the closing collect, then the open prayer, then sing.",
       "Tell the room: tell one person the good news this week.",
     ],

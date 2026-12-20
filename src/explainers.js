@@ -31,7 +31,7 @@ export const explainers = {
     reference: "Matthew 1:20, 24",
     whyThisGame: "Joseph listened and did what the angel said. Can you remember and do it too?",
     steps: [
-      "Watch the angel's three signs: lamp, heart, house.",
+      "Watch the angel's signs: lamp, heart, house.",
       {
         motion: "Repeat it: tilt left, flick for the middle, or tilt right.",
         buttons: "Repeat it: stick left, press a button, or stick right.",
@@ -161,7 +161,7 @@ export const explainers = {
     bestFor: "sharp eyes",
     fromTheStory:
       "Mary and Joseph brought the child to the temple. Simeon took him in his arms and praised God.",
-    reference: "Luke 2:22-28",
+    reference: "Luke 2:22-24, 28",
     whyThisGame: "Simeon watched and waited, and he knew the one he was waiting for.",
     steps: [
       "Watch the families at the temple gate.",
@@ -169,7 +169,7 @@ export const explainers = {
         motion: "Flick your Joy-Con only for the family with the baby and two doves.",
         buttons: "Press any button only for the family with the baby and two doves.",
         keys: "Press your key only for the family with the baby and two doves.",
-        mixed: "Flick or press W or I only for the family with the baby.",
+        mixed: "Flick or press W or I only for the baby and two doves.",
       },
       "Right ones in a row earn extra. A wrong press makes you wait.",
     ],

@@ -253,7 +253,7 @@ export const beats = [
     title: "The wise men follow the star",
     scene: "magi",
     narration:
-      "The star went ahead of the wise men and stopped over the place where the child was. They found him in a house, bowed down, and gave him gifts!",
+      "Wise men followed a star to find the new king. It went ahead of them and stopped over the place where the child was. They found him in a house, bowed down, and gave him gifts!",
     scripture: {
       text: "After they had heard the king, they went on their way, and the star they had seen when it rose went ahead of them until it stopped over the place where the child was. When they saw the star, they were overjoyed.",
       reference: "Matthew 2:9-10",
@@ -305,7 +305,7 @@ export const beats = [
 export const finale = {
   title: "Good News for All the People",
   narration:
-    "Angels sang, shepherds ran, wise men bowed. God sent Jesus to be our Savior. Merry Christmas!",
+    "Angels praised God, shepherds ran, wise men bowed. God sent Jesus to be our Savior. Merry Christmas!",
   scripture: {
     text: "But the angel said to them, “Do not be afraid. I bring you good news that will cause great joy for all the people. Today in the town of David a Savior has been born to you; he is the Messiah, the Lord.”",
     reference: "Luke 2:10-11",

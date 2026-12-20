@@ -34,7 +34,13 @@ import { createSoundtrack } from "./soundtrack.js";
 import { createStoryBackdrop } from "./stage3d/index.js";
 import { SOUNDS } from "./sound.js";
 import { PLAYER_COLORS, STAGE, drawLanes, drawPlayerLabels } from "./stage.js";
-import { deadlineFrom, endByNote, sessionLimitSeconds, usableDeadline } from "./deadline.js";
+import {
+  deadlineFrom,
+  endByNote,
+  sessionLimitSeconds,
+  sessionSecondsLeft,
+  usableDeadline,
+} from "./deadline.js";
 import { buildSteps, litBeats, skippingOptionalStepsToFinishOnTime } from "./steps.js";
 import { NIV_NOTICE, beats, finale, intro } from "./story.js";
 import { createViews } from "./views.js";
@@ -301,6 +307,7 @@ serveHostView({
       pace: paceClock.pace(),
       level: levelInUse(),
       endByNote: endByNote(window.location.search, endBy),
+      secondsLeft: sessionSecondsLeft(endBy, paceClock.secondsSinceSessionBegan()),
       controllers: { joyCons: joyCons.status(), gamepads: gamepads.status() },
       microphone: room.listening(),
       error: errorLog.last(),

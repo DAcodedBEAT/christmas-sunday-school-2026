@@ -52,6 +52,7 @@ test("status names the current card, the next card and what to say", () => {
     pace: { elapsedSeconds: 0, plannedSeconds: 0 },
     level: 0,
     endByNote: "",
+    secondsLeft: 1500,
     controllers: { joyCons: [], gamepads: [] },
     microphone: false,
     error: null,
@@ -60,4 +61,6 @@ test("status names the current card, the next card and what to say", () => {
   assert.equal(status.nextLabel, status.labels[2]);
   assert.deepEqual(status.notes, [beats[0].narration]);
   assert.deepEqual(status.stars, [2, 1]);
+  assert.equal(status.secondsLeft, 1500);
+  assert.deepEqual(Object.keys(status.reading), ["core", "all", "plannedSeconds"]);
 });

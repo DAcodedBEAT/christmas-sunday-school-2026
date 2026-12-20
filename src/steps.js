@@ -1,11 +1,11 @@
 const PLANNED_SECONDS = {
-  title: 120,
+  title: 140,
   story: 70,
   duel: 130,
   bonus: 130,
   quiz: 40,
   scoreboard: 30,
-  finale: 120,
+  finale: 140,
 };
 const STORY_ONLY_SECONDS = 50;
 const EXTRA_GAME_SECONDS = 100;

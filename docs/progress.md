@@ -398,3 +398,7 @@ Finished work only, newest last. Each entry says what was done and how it was ch
 ## 2026-12-19: host script
 
 The host window now shows a read-aloud script per card: host patter, NIV passages copied verbatim from Bible Gateway (optional parts marked), a question for older kids, an action for little ones. Verified: tests (a test checks each story card's NIV line sits inside its reading), lint, format, fallow, and the host window in Chrome.
+
+## 2026-12-19: host asides, clock and opening and closing moments
+
+The host window data now carries "By the way" notes and "Say it like" pronunciations for each card (`src/host-asides.js`), an optional opening song, collect and open prayer on the title card, and a closing collect, open prayer and song on the finale. Story steps report reading seconds (core and all) and the status carries the time left (`sessionSecondsLeft` in `src/deadline.js`). Title and closing are now planned at 140 s each, so the full plan is about 43.2 minutes and the never-dropped steps add up to 31.8 minutes. Verified: new tests for `sessionSecondsLeft`, asides coverage, the collect, reading seconds and the status fields; steps tests moved by the plan change; lint, format and fallow.

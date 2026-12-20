@@ -1,3 +1,4 @@
+import { asides, closingMoments, openingMoments } from "./host-asides.js";
 import { trivia } from "./host-trivia.js";
 
 export const hostScript = {
@@ -252,6 +253,16 @@ function roomSections({ roomLine, alsoInTheStory }) {
   ];
 }
 
+function asideSections(id) {
+  const { btw, say } = asides[id];
+  return [
+    ...(btw.length ? [{ heading: "By the way", lines: btw }] : []),
+    ...(say.length
+      ? [{ heading: "Say it like", lines: say.map(([word, sound]) => `${word}: ${sound}`) }]
+      : []),
+  ];
+}
+
 function triviaSections(id) {
   const { questions, fun } = trivia[id];
   return [
@@ -265,10 +276,31 @@ export function scriptFor(step) {
   if (step.kind === "story")
     return [
       ...beatSections(beats[step.beat.id]),
+      ...asideSections(step.beat.id),
       ...triviaSections(step.beat.id),
       ...roomSections(step.beat),
     ];
-  if (step.kind === "finale") return [...beatSections(beats.finale), ...triviaSections("finale")];
+  if (step.kind === "finale") {
+    return [...beatSections(beats.finale), ...triviaSections("finale"), ...closingMoments];
+  }
+  if (step.kind === "title") return [...openingMoments, { heading: "Say", lines: steps.title }];
   const lines = steps[step.kind];
   return lines ? [{ heading: "Say", lines }] : [];
+}
+
+const WORDS_PER_SECOND = 2;
+
+const wordsIn = (texts) => texts.join(" ").split(/\s+/).filter(Boolean).length;
+
+export function readingSeconds(step, plannedSeconds) {
+  if (step.kind !== "story" || !step.beat) return null;
+  const { setUp, readAloud } = hostScript.beats[step.beat.id];
+  const spoken = [setUp, step.beat.roomLine];
+  const core = [...spoken, ...readAloud.filter((part) => !part.optional).map((part) => part.text)];
+  const all = [...spoken, ...readAloud.map((part) => part.text)];
+  return {
+    core: Math.round(wordsIn(core) / WORDS_PER_SECOND),
+    all: Math.round(wordsIn(all) / WORDS_PER_SECOND),
+    plannedSeconds,
+  };
 }

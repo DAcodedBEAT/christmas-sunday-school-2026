@@ -36,7 +36,7 @@ Press P to open a one-screen check of every input: keyboard, Joy-Cons, other con
 
 ## Host window on the laptop (optional)
 
-With the game on the projector, open `http://localhost:8000/host.html` in a second Chrome window on the laptop screen. It shows the current and next card, the time against the plan, stars, controller and microphone status, and for story and quiz cards what to read or the answer. Buttons: Back, Next, Skip card, Gold wins, Blue wins, Both win, Replay round, Music on/off, Restart (asks twice), and a list to jump to any card. It talks to the game window through the browser, so both windows must be in the same Chrome profile on the same address (`localhost:8000`). The keys below still work in the game window. Closing the host window changes nothing in the game.
+With the game on the projector, open `http://localhost:8000/host.html` in a second Chrome window on the laptop screen. It shows a clock card with the current time and the time left (until the end-by time, or out of 45 minutes), the current and next card, the time against the plan, stars, controller and microphone status, and for story and quiz cards what to read or the answer. Buttons: Back, Next, Skip card, Gold wins, Blue wins, Both win, Replay round, Music on/off, Restart (asks twice), and a list to jump to any card. It talks to the game window through the browser, so both windows must be in the same Chrome profile on the same address (`localhost:8000`). The keys below still work in the game window. Closing the host window changes nothing in the game.
 
 ## New touches
 
@@ -236,11 +236,11 @@ All ten melodies are public domain and are played by the game itself; there are 
 
 The timings below have not been tried with a real group.
 
-The planned schedule on the pace clock is about 42.5 minutes with everything in it. The steps that are never dropped (title, eight story cards, eight games, scoreboard, closing) add up to 31.2 minutes:
+The planned schedule on the pace clock is about 43.2 minutes with everything in it. The steps that are never dropped (title, eight story cards, eight games, scoreboard, closing) add up to 31.8 minutes:
 
 | Part                          | Planned  | Realistic (modeled)                                               |
 | ----------------------------- | -------- | ----------------------------------------------------------------- |
-| Title and rules               | 2 min    | about 2 min of welcome and rules                                  |
+| Title and rules (140 s)       | 2.3 min  | about 2.3 min of welcome, rules and an optional song and prayer   |
 | Eight story cards (70 s each) | 9.3 min  | 52 to 65 s: reading at 2 words a second, then the room line       |
 | Three story-only cards (50 s) | 2.5 min  | 45 to 51 s, with the move line                                    |
 | Eight games (130 s each)      | 17.3 min | 106 to 127 s: picking players, the card, 3-2-1, play, the star    |
@@ -248,15 +248,15 @@ The planned schedule on the pace clock is about 42.5 minutes with everything in 
 | Two extra games (100 s each)  | 3.3 min  | about 90 s each                                                   |
 | Quiz (40 seconds a statement) | 3.3 min  | about 30 s: read, hands up, answer                                |
 | Scoreboard                    | 0.5 min  | about 26 s                                                        |
-| Closing (120 s)               | 2 min    | about 20 s of reading, then keep your closing words to 90 seconds |
-| Total                         | 42.5 min | about 37.5 min on a smooth day                                    |
+| Closing (140 s)               | 2.3 min  | about 20 s of reading, then closing words and prayer in 2 minutes |
+| Total                         | 43.2 min | about 38.2 min on a smooth day                                    |
 
 The realistic column is a model, not a measurement: reading time is the card's words at 2 a second, and game time is from running each game with test players. A real room usually runs slower. Allow a fifth more on an ordinary day and two fifths more on a bad day (late arrivals, a replay, a dispute, a stuck controller).
 
 To save time on the day:
 
 - Choose the pairs for all games before class, so each game starts with "Gold is ..., Blue is ...". Picking on the spot costs about 10 seconds a game.
-- Keep the welcome to about 2 minutes and the closing words (thanks, prayer, goodbye) to about 90 seconds. The closing card is planned for that, not for a longer talk.
+- Keep the welcome (with any opening song, collect and open prayer) to about 2 minutes 20 seconds and the closing (collect, open prayer, song, goodbye) to about 2 minutes 20 seconds. The cards are planned for that, not for a longer talk.
 
 - The clock is in the top-right corner. It starts when you leave the title screen.
 - Next to it is "be here by": the time you should have reached by the end of the current card. The clock turns amber when you are behind.
@@ -328,7 +328,7 @@ What to expect (modeled, with `?endby=9:50`, 90-second closing words):
 | 9:00  | ordinary                  | 9:45       | nothing                                                      |
 | 9:00  | bad                       | 9:47       | Go and tell and the quiz                                     |
 
-On a bad day after a 9:15 start, the cards that are never dropped take more than 35 minutes by themselves. The game cannot fix that. If the clock shows you 3 minutes or more behind by the shepherds, skip one main game with 0 (Lamp and donkey or Two doves save the most, about 2 minutes each). Without `endby` the limit is 45 minutes from the first card.
+With a 9:15 start and a 9:50 end, only about 32 minutes remain after the 3-minute safety margin, and the cards that are never dropped need 31.8 minutes. Keep the opening song and prayers short on a 9:15 start, or the extra games and the quiz are dropped automatically. On a bad day the cards that are never dropped take more than 35 minutes by themselves. The game cannot fix that. If the clock shows you 3 minutes or more behind by the shepherds, skip one main game with 0 (Lamp and donkey or Two doves save the most, about 2 minutes each). Without `endby` the limit is 45 minutes from the first card.
 
 - Joy-Con flicks are now detected as a sharp spike that stands out from steady shaking (`SWING_G_PER_SECOND` and `SWING_TIMES_THE_SHAKE_PEAK` in `src/input/motion.js`). Hard shaking used to fire flicks all the time. The values are modeled, not measured: check at rehearsal that shaking does not jump and a clear flick does. A controller button always counts as a flick.
 
@@ -338,4 +338,8 @@ On a bad day after a 9:15 start, the cards that are never dropped take more than
 
 The host window shows a script for each card: what to say, the NIV passage to read aloud (verbatim from Bible Gateway, shown in gold; grey passages can be skipped when short on time), a question for older kids and adults, and an action for the little ones. Edit the wording in `src/host-script.js`. The NIV passages must stay verbatim.
 
-Trivia is optional and up to the hosts: skip it freely, and it is not in the session timing. Each story card has 2-3 trivia questions tagged Little ones, Older kids or Anyone (click one to reveal the answer), and one "just for fun" question with no points. The "Trivia points" tally on the host window (Gold and Blue, +1 and −1) is the host's own count. It never touches the game's stars and resets when the host window reloads. Questions live in `src/host-trivia.js`.
+Each card also has "By the way" notes (background worth knowing) and "Say it like" pronunciations for hard names, from `src/host-asides.js`. Story cards show a reading-time line: seconds for the core reading and for everything including the grey parts, against the planned time. The title card has an optional opening song, collect and open prayer; the closing card has a closing collect, open prayer and song. The collect is our own wording, so swap in your church's.
+
+Trivia is optional and up to the hosts: skip it freely, and it is not in the session timing. Each story card has 2-3 trivia questions tagged Little ones, Older kids or Anyone (click one to reveal the answer), and one "just for fun" question with no points. The "Trivia points" tally on the host window (Gold and Blue, +1 and −1) is the host's own count. It never touches the game's stars. It is saved in the browser, and the Reset points button clears it. Questions live in `src/host-trivia.js`.
+
+Host-window keys: Space or Right arrow for next, Left arrow for back, G for a Gold point and B for a Blue point (hold Shift to remove one).

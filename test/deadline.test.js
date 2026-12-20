@@ -5,6 +5,7 @@ import {
   endByNote,
   secondsUntil,
   sessionLimitSeconds,
+  sessionSecondsLeft,
   usableDeadline,
 } from "../src/deadline.js";
 
@@ -47,4 +48,17 @@ test("the title card tells the host what the end-by time does", () => {
   );
   assert.match(endByNote("?endby=9:00", null, nineFifteen), /^Ignoring endby=9:00.*45 minutes/);
   assert.match(endByNote("?endby=soon", null, nineFifteen), /^Ignoring endby=soon/);
+});
+
+test("with a deadline, the time left is the time until it", () => {
+  const deadline = deadlineFrom("?endby=9:50", nineFifteen);
+  assert.equal(sessionSecondsLeft(deadline, 600, nineFifteen), 35 * 60);
+});
+
+test("with no deadline, the time left is unknown until the session starts", () => {
+  assert.equal(sessionSecondsLeft(null, 0, nineFifteen), null);
+});
+
+test("with no deadline, the time left counts down from 45 minutes", () => {
+  assert.equal(sessionSecondsLeft(null, 600, nineFifteen), 45 * 60 - 600);
 });

@@ -1,9 +1,15 @@
+import { keyAction, savedTally, timeLeft } from "./host-clock.js";
 import { HOST_CHANNEL, connectHostView } from "./host-link.js";
 
 const RESTART_CONFIRM_MILLISECONDS = 5000;
 const OFFLINE_AFTER_MILLISECONDS = 2500;
 const SECONDS_PER_MINUTE = 60;
 const LATE_BY_SECONDS = 60;
+const CLOCK_TICK_MILLISECONDS = 1000;
+const MILLISECONDS_PER_SECOND = 1000;
+const TALLY_KEY = "follow-the-story-trivia-tally";
+const KEYS_LEGEND =
+  "Keys: Space or \u2192 next, \u2190 back, G Gold +1, B Blue +1 (Shift removes one)";
 const PLAYER_NAMES = ["Gold", "Blue"];
 const ROOM_WORDS = { true: "Microphone on", false: "Microphone off" };
 
@@ -14,6 +20,7 @@ const remote = connectHostView({
 });
 let heardAt = 0;
 let restartArmedAt = 0;
+let resetArmedAt = 0;
 
 function node(tag, text = "", className = "") {
   const made = document.createElement(tag);
@@ -32,6 +39,30 @@ function button(text, className, command, argument) {
 function clock(seconds) {
   const whole = Math.max(0, Math.round(seconds));
   return `${Math.floor(whole / SECONDS_PER_MINUTE)}:${String(whole % SECONDS_PER_MINUTE).padStart(2, "0")}`;
+}
+
+function clockCard() {
+  const { text, low } = timeLeft(
+    latest?.secondsLeft ?? null,
+    (performance.now() - heardAt) / MILLISECONDS_PER_SECOND,
+  );
+  const time = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  byId("clock").replaceChildren(node("div", time), node("div", text, low ? "late" : ""));
+}
+
+function readingLine({ reading, pace }) {
+  if (!reading) return null;
+  const line = node(
+    "p",
+    `Reading: about ${clock(reading.core)} (${clock(reading.all)} with the grey parts). Card plan: ${clock(reading.plannedSeconds)}. `,
+  );
+  if (reading.core > reading.plannedSeconds) {
+    line.append(node("span", "Over the plan: skip the grey parts. ", "late"));
+  }
+  if (pace.elapsedSeconds - pace.plannedSeconds >= LATE_BY_SECONDS) {
+    line.append(node("span", "Behind: skip the trivia and the grey parts.", "late"));
+  }
+  return line;
 }
 
 function paceFacts({ pace, level, endByNote }) {
@@ -63,7 +94,7 @@ function whereCard(status) {
   const stars = node("p", `Stars: Gold ${status.stars[0]}, Blue ${status.stars[1]}`);
   const facts = node("div", "", "facts");
   [...paceFacts(status), ...inputFacts(status)].forEach((fact) => facts.append(node("span", fact)));
-  card.replaceChildren(heading, phase, stars, facts);
+  card.replaceChildren(heading, phase, ...[readingLine(status)].filter(Boolean), stars, facts);
   if (status.error) card.append(node("p", `Last error: ${status.error}`, "late"));
 }
 
@@ -97,7 +128,7 @@ function controlsCard() {
   );
   const other = node("div", "", "row");
   other.append(button("Music on/off", "", "toggleMusic"), restartButton());
-  controls.replaceChildren(move, award, other);
+  controls.replaceChildren(move, award, other, node("p", KEYS_LEGEND, "keys"));
 }
 
 function readingNode({ reference, text, optional }) {
@@ -141,24 +172,62 @@ function jumpCard({ labels, stepIndex }) {
   byId("jump").classList.add("jump");
 }
 
-const tally = [0, 0];
+function loadTally() {
+  try {
+    return savedTally(localStorage.getItem(TALLY_KEY), PLAYER_NAMES.length);
+  } catch {
+    return savedTally(null, PLAYER_NAMES.length);
+  }
+}
+
+function saveTally() {
+  try {
+    localStorage.setItem(TALLY_KEY, JSON.stringify(tally));
+  } catch {
+    return;
+  }
+}
+
+const tally = loadTally();
+
+function changeTally(team, by) {
+  tally[team] = Math.max(0, tally[team] + by);
+  saveTally();
+  tallyCard();
+}
+
+function resetButton() {
+  const armed = performance.now() - resetArmedAt < RESTART_CONFIRM_MILLISECONDS;
+  const made = node(
+    "button",
+    armed ? "Really reset? Press again" : "Reset points",
+    armed ? "danger armed" : "danger",
+  );
+  made.type = "button";
+  made.addEventListener("click", () => {
+    if (armed) {
+      tally.fill(0);
+      saveTally();
+    }
+    resetArmedAt = armed ? 0 : performance.now();
+    tallyCard();
+    if (resetArmedAt) setTimeout(tallyCard, RESTART_CONFIRM_MILLISECONDS);
+  });
+  return made;
+}
 
 function tallyCard() {
   const row = node("div", "", "row");
   PLAYER_NAMES.forEach((name, team) => {
-    const bump = (by) => () => {
-      tally[team] = Math.max(0, tally[team] + by);
-      tallyCard();
-    };
-    const minus = node("button", "−1");
+    const minus = node("button", "\u22121");
     minus.type = "button";
-    minus.addEventListener("click", bump(-1));
+    minus.addEventListener("click", () => changeTally(team, -1));
     const plus = node("button", `${name} +1`, name === "Gold" ? "gold" : "blue");
     plus.type = "button";
-    plus.addEventListener("click", bump(1));
+    plus.addEventListener("click", () => changeTally(team, 1));
     row.append(node("strong", `${name}: ${tally[team]}`, "points"), minus, plus);
   });
-  byId("tally").replaceChildren(node("h2", "Optional trivia points"), row);
+  byId("tally").replaceChildren(node("h2", "Optional trivia points"), row, resetButton());
 }
 
 let latest = null;
@@ -192,3 +261,20 @@ function show(status) {
 setInterval(() => {
   if (performance.now() - heardAt > OFFLINE_AFTER_MILLISECONDS) byId("offline").hidden = false;
 }, 1000);
+
+setInterval(clockCard, CLOCK_TICK_MILLISECONDS);
+clockCard();
+
+document.addEventListener("click", (event) => event.target.closest?.("button")?.blur());
+
+function runKeyAction({ command, team, change }) {
+  if (command) remote.send(command);
+  else changeTally(team, change);
+}
+
+document.addEventListener("keydown", (event) => {
+  const action = keyAction(event);
+  if (!action) return;
+  event.preventDefault();
+  runKeyAction(action);
+});

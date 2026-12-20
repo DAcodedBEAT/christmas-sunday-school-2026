@@ -40,3 +40,8 @@ export function endByNote(search, deadline, now = new Date()) {
     return `Ignoring endby=${asked}: not a time 10 or more minutes away. Planning ${minutes} minutes.`;
   return `Finishing by ${asked}: about ${Math.max(0, minutes)} minutes`;
 }
+
+export function sessionSecondsLeft(deadline, elapsedSeconds, now = new Date()) {
+  if (deadline) return secondsUntil(deadline, now);
+  return elapsedSeconds > 0 ? DEFAULT_SESSION_LIMIT_SECONDS - elapsedSeconds : null;
+}

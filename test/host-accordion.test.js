@@ -4,9 +4,9 @@ import { isOpenFor } from "../src/host-accordion.js";
 
 const story = ["Say", "Read aloud (NIV)", "The room says", "By the way"];
 
-test("telling opens Say and the reading", () => {
+test("telling opens only Say, with the reading one click away", () => {
   const open = story.filter((heading) => isOpenFor(heading, "telling", story));
-  assert.deepEqual(open, ["Say", "Read aloud (NIV)"]);
+  assert.deepEqual(open, ["Say"]);
 });
 
 test("the shout phase opens only the room line", () => {

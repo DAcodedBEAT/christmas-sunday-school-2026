@@ -125,13 +125,13 @@ function readingLine({ reading, pace }) {
   if (!reading) return null;
   const line = node(
     "p",
-    `Reading: about ${clock(reading.core)} (${clock(reading.all)} with the gray parts). Card plan: ${clock(reading.plannedSeconds)}. `,
+    `Reading: about ${clock(reading.core)} (${clock(reading.all)} with the optional parts). Card plan: ${clock(reading.plannedSeconds)}. `,
   );
   if (reading.skipGrey) {
-    line.append(node("span", "Over the plan: skip the gray parts. ", "late"));
+    line.append(node("span", "Over the plan: skip the optional parts. ", "late"));
   }
   if (paceVerdict(pace).state === "behind") {
-    line.append(node("span", "Behind: skip the trivia and the gray parts.", "late"));
+    line.append(node("span", "Behind: skip the trivia and the optional parts.", "late"));
   }
   return line;
 }
@@ -234,7 +234,7 @@ function controlsCard() {
     button("Next (Space)", "main", "advance"),
     button("Skip card", "", "skip"),
   );
-  const award = node("div", "", "row");
+  const award = node("div", "", "row award");
   award.append(
     button("Gold wins", "gold", "awardGold"),
     button("Blue wins", "blue", "awardBlue"),
@@ -302,9 +302,11 @@ function onScreenNodes({ notes, onScreenReading }) {
 
 function notesCard(status) {
   const { visible, more } = splitScript(status.script, status.onScreenReading);
+  const [first, ...rest] = visible;
   byId("notes").replaceChildren(
+    ...(first ? sectionNodes(first) : []),
     ...onScreenNodes(status),
-    ...visible.flatMap(sectionNodes),
+    ...rest.flatMap(sectionNodes),
     ...(more.length ? [moreToRead(more)] : []),
   );
 }
@@ -402,8 +404,16 @@ function showEndBy(status) {
   endByCard(status);
 }
 
+const STORY_PHASES = [null, "telling", "shout", "shouted", "ask", "reveal"];
+
+function showAwardRow(phase) {
+  const award = document.querySelector("#controls .award");
+  if (award) award.hidden = STORY_PHASES.includes(phase ?? null);
+}
+
 function renderLast() {
   if (!latest) return;
+  showAwardRow(latest.phase);
   setupCard(latest);
   whereCard(latest);
   showEndBy(latest);

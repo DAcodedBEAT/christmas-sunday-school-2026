@@ -13,7 +13,7 @@ test("the on-screen Bible text is not repeated, and long extras move into the cl
   const { visible, more } = splitScript(scriptFor(step), step.beat.scripture);
   const allReadings = [...visible, ...more].flatMap((section) => section.readings ?? []);
   assert.ok(!allReadings.some((part) => part.text === step.beat.scripture.text));
-  assert.ok(visible.every((section) => section.lines.length > 0));
+  assert.ok(visible.every((section) => section.lines?.length || section.readings.length));
   assert.ok(visible.some((section) => section.heading === "Do with the little ones"));
   assert.ok(more.some((section) => section.heading === "Also in the story, if there is time"));
 });

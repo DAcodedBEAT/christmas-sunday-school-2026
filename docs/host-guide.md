@@ -422,8 +422,8 @@ Add these to the end of the game address: `?sound=off` (silent), `?room=fake` (p
 - Under "When must we finish?" a red warning shows when no end time is set, with the "Class ends 9:50" button next to Set.
 - "Now" and "Next" show where you are, for example "screen 2 of 3".
 - The facts line shows the time, "on pace" or how far behind or ahead, the difficulty level, controllers and microphone.
-- Story cards show a reading time. "Over the plan: skip the gray parts" or "Behind: skip the trivia and the gray parts" tells you to cut.
-- Gray Bible passages can be skipped when short on time. Every Bible passage is NIV, copied exactly.
+- Story cards show a reading time. "Over the plan: skip the optional parts" or "Behind: skip the trivia and the optional parts" tells you to cut.
+- Optional Bible passages can be skipped when short on time. Every Bible passage is NIV, copied exactly.
 
 ---
 

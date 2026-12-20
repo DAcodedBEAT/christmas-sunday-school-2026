@@ -10,18 +10,24 @@ const MORE_TO_READ_HEADINGS = [
 const isMore = ({ heading, questions }) =>
   MORE_TO_READ_HEADINGS.includes(heading) || Boolean(questions);
 
+const readingsThat = (section, optional) =>
+  (section.readings ?? []).filter((part) => Boolean(part.optional) === optional);
+
 export function splitScript(script, onScreenReading) {
-  const trimmed = script.map((section) => ({
+  const shown = script.map((section) => ({
     ...section,
     readings: (section.readings ?? []).filter((part) => part.text !== onScreenReading?.text),
   }));
-  const more = trimmed.filter(isMore);
-  const extraReadings = trimmed
-    .filter((section) => !isMore(section) && section.readings.length)
-    .map(({ heading, readings }) => ({ heading, readings }));
-  const visible = trimmed.filter((section) => !isMore(section) && section.lines?.length);
-  return {
-    visible: visible.map((section) => ({ ...section, readings: [] })),
-    more: [...extraReadings, ...more],
-  };
+  const more = shown.filter(isMore);
+  const regular = shown.filter((section) => !isMore(section));
+  const visible = regular
+    .map((section) => ({ ...section, readings: readingsThat(section, false) }))
+    .filter((section) => section.lines?.length || section.readings.length);
+  const extraReadings = regular
+    .map(({ heading, ...section }) => ({
+      heading: `${heading}: optional parts`,
+      readings: readingsThat(section, true),
+    }))
+    .filter((section) => section.readings.length);
+  return { visible, more: [...extraReadings, ...more] };
 }

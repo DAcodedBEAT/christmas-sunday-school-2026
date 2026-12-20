@@ -1,10 +1,9 @@
 const SAY = "Say";
-const READ = "Read aloud (NIV)";
 const ROOM = "The room says";
 const TIP = "Tip";
 
 const OPEN_BY_PHASE = {
-  telling: [SAY, READ],
+  telling: [SAY],
   shout: [ROOM],
   shouted: [ROOM],
   howTo: [SAY, TIP],

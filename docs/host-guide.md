@@ -22,8 +22,8 @@ You do not need to remember all of it. The game moves on with one key, the host 
 1. Plug in the laptop. Connect the projector. Displays: Extended, not mirrored.
 2. In Chrome, open the game address. Drag that window to the projector. Press `=` for full screen.
 3. Press Cmd+N for a new Chrome window on the laptop. Open the game address plus `host.html` in it.
-4. In the host window, type 9:50 in "When must we finish?" and press Set.
-5. On the game window press P (pre-flight). Press T for a test chime. Check the microphone line says OK. Press P to close.
+4. In the host window, press the "Class ends 9:50" button under "When must we finish?" (or type the time and press Set). Until an end time is set, a red line there warns you.
+5. In the host window, open the collapsed "Setup and troubleshooting" panel (the line near the top, above the clock). Its status row should say the microphone is on. Click Test chime and listen. Then press Cmd+` and P on the game window for the full pre-flight, and P again to close it.
 6. Leave the title card up while people arrive. The session clock starts only when you move past the title.
 
 **Run sheet: class starts at 9:15** (end time 9:50 set; the game finishes about 9:46)
@@ -93,20 +93,20 @@ Do this once, the night before, on the Mac you will use. It takes about 30 minut
 - [ ] **D. Reduce motion off:** System Settings > Accessibility > Display > Reduce motion is OFF. When it is on, the game shows still pictures on purpose and can look broken.
 - [ ] **E. Open the game:** in Chrome, go to the game address. Drag that window onto the projector screen.
 - [ ] **F. Full screen:** with the game window in front, press `=`. If nothing happens, use Chrome's View > Enter Full Screen.
-- [ ] **G. Host window:** press Cmd+N for a new window (a window, not a tab). Open the game address plus `host.html`. Keep it on the laptop screen.
+- [ ] **G. Host window:** press Cmd+N for a new window (a window, not a tab). Open the game address plus `host.html`. Keep it on the laptop screen. Near the top is a collapsed panel called **Setup and troubleshooting**: click it to open it. It has the screen, sound, microphone and Joy-Con steps, with buttons, and a status row. The line above it says "Keys go to the game window. Good." or turns red when the keys are in the host window.
 - [ ] **H. One game only:** close every other tab or window with the game in it. The host window warns "Another game window is open" if it hears two.
 - [ ] **I. Reset points:** in the host window, click "Reset points" twice to clear old trivia points.
-- [ ] **J. Microphone:** when Chrome asks to use the microphone, click Allow. Chrome remembers this for the game address.
-- [ ] **K. Pre-flight:** in the game window press P. Each line says OK, CHECK, MISSING or NOT USED, with what to do. Press M to ask for the microphone, T for a test chime. Press P to close.
-- [ ] **L. Sound:** turn up the Mac's volume. The test chime and the music should be clear at the back of the room.
+- [ ] **J. Microphone:** in the Setup and troubleshooting panel click "Ask for the microphone", then click Allow in the game window when Chrome asks. Chrome remembers this for the game address.
+- [ ] **K. Pre-flight:** press Cmd+` to put the keys in the game window, then press P. Each line says OK, CHECK, MISSING or NOT USED, with what to do. Press M to ask for the microphone, T for a test chime. Press P to close. The status row in the Setup and troubleshooting panel shows the same facts in one line (full screen, music, microphone, each Joy-Con).
+- [ ] **L. Sound:** turn up the Mac's volume. Click "Test chime" in the Setup and troubleshooting panel, and check "Music: on" on the Music button. The chime and the music should be clear at the back of the room. If the status row says sound is off in the address, remove `sound=off` from the game window's address and reload.
 - [ ] **M. Shout test:** press Space on a story card until "Everyone say" shows. Say the line out loud. The meter should fill.
 - [ ] **N. Keyboard or Joy-Con:** decide now. **We recommend the keyboard.** Use Joy-Cons only if the Joy-Con rehearsal in `docs/rehearsal-joycon.md` passed on real controllers.
-- [ ] **O. Joy-Cons (only if chosen):** pair them, connect them with `-` and calibrate with `[` and `]` (see section 7).
+- [ ] **O. Joy-Cons (only if chosen):** pair them, connect them (the "Connect a Joy-Con" button in the Setup and troubleshooting panel, or `-` in the game window) and calibrate ("Hold level" then "Tilted right", or `[` then `]`). See section 7.
 - [ ] **P. Player keys:** check both players' keys work on a game card: Gold A W D, Blue J I L.
-- [ ] **Q. Host keys:** try Space, Left arrow, and the host window buttons Next, Back and Skip card.
+- [ ] **Q. Host keys:** try Space, Left arrow, and the host window buttons Next, Back and Skip card. After clicking a button, press Cmd+` and check the top line says the keys are back in the game window.
 - [ ] **R. Pick the pairs:** write down two names for each game (section 7 lists the games). Pair similar ages. Aim for every child to play at least once.
 - [ ] **S. Little ones:** set out jingle bells for the infant and the smallest children to shake during the room lines.
-- [ ] **T. Practice the end time:** type a time in "When must we finish?" and press Set. Try "No end time" too.
+- [ ] **T. Practice the end time:** type a time in "When must we finish?" and press Set. Try "No end time" too: a red line then warns that the game plans 47 minutes, and the "Class ends 9:50" button comes back. Set 9:50 again at the end.
 - [ ] **U. Practice a jump:** in the host window, click a card in "Jump to a card". Then jump back to Title.
 - [ ] **V. Restart:** click "Restart from the title" twice so tomorrow starts clean.
 - [ ] **W. Read the host window** for the title card and the first story. Get used to "READ THIS (on the screen)".
@@ -127,8 +127,8 @@ The lines below are only examples. Use your own words.
 ### Host A: the driver
 
 - Sits at the laptop. Keeps the keyboard on the game window and presses Space to move on.
-- Uses the host window to see the time, what is next and what to read. Clicks its buttons for Skip, Jump, the end time or awarding a game.
-- After clicking in the host window, presses **Cmd+`** (Command and the key under Esc) to send the keys back to the game window. Players' keys only work in the game window.
+- Uses the host window to see the time, what is next and what to read. Clicks its buttons for Skip, Jump, the end time or awarding a game. When something about sound, the microphone, full screen or a Joy-Con is wrong, opens the **Setup and troubleshooting** panel (collapsed, near the top of the host window).
+- After clicking in the host window, presses **Cmd+`** (Command and the key under Esc) to send the keys back to the game window. Players' keys only work in the game window. The line at the top of the host window turns red and says "Keys go to THIS window" when the keys are in the wrong place.
 - Never clicks the game window: a click there moves the game on.
 - Watches the host window for "behind" and the drop list, and tells Host B when to cut short.
 
@@ -185,7 +185,7 @@ The closing card shows a Bible line. Host B reads it, then the closing collect a
 
 ## 4. Keys and buttons
 
-**Which window gets the keys?** Whichever window you clicked last. Players' keys and the host keys work only in the game window. The host window's own keys work only there. To move the keys back to the game window without clicking it, press **Cmd+`**.
+**Which window gets the keys?** Whichever window you clicked last. Players' keys and the host keys work only in the game window. The host window's own keys work only there. To move the keys back to the game window without clicking it, press **Cmd+`**. The line near the top of the host window tells you: "Keys go to the game window. Good." or, in red, "Keys go to THIS window. Players' keys do nothing. Press Cmd+` now."
 
 **Do not click the game window.** A click moves the game on, like Space (except during the countdown, a game or the Statues round). Use the host window's buttons instead.
 
@@ -204,8 +204,8 @@ The closing card shows a Bible line. Host B reads it, then the closing collect a
 | \ (backslash)          | Music on or off.                                                              |
 | P                      | Pre-flight check. Inside it: M microphone, T test chime, B buzz controllers.  |
 | H                      | Help screen: every key and quick fixes.                                       |
-| - (minus)              | Connect one Joy-Con. Press once per Joy-Con.                                  |
-| [ then ]               | Calibrate Joy-Cons: `[` held level, `]` tilted right.                         |
+| - (minus)              | Connect Joy-Cons. Chrome lists only Joy-Cons. Press again if a seat is empty. |
+| [ then ]               | Calibrate Joy-Cons: `[` held level, `]` tilted right (ignored until tilted).  |
 | ` (backtick)           | Live readout of controllers and the room microphone. For testing.             |
 | Shift+V                | 3D story windows on or off.                                                   |
 | Shift+D                | Debug panel (last resort).                                                    |
@@ -221,19 +221,33 @@ The number keys need Shift during the countdown, a game or the Statues round. Th
 
 ### Host window (laptop)
 
-| Button or key                  | What it does                                                            |
-| ------------------------------ | ----------------------------------------------------------------------- |
-| Next (Space)                   | Same as Space in the game. Space or Right arrow in the host window too. |
-| Back                           | Back. Left arrow in the host window too.                                |
-| Skip card                      | Skip this card.                                                         |
-| Gold wins, Blue wins, Both win | Decide a game yourself (before its result shows).                       |
-| Replay round                   | Play this game again from its how-to card.                              |
-| Music on/off                   | Music on or off.                                                        |
-| Restart from the title         | Start over. Click twice. Stars and the clock reset.                     |
-| When must we finish?           | Type a time, press Set. −5 min, +5 min, No end time.                    |
-| Jump to a card                 | Click any card to go straight there.                                    |
-| Gold +1, Blue +1, −1           | Optional trivia points. G and B keys add, Shift+G and Shift+B remove.   |
-| Reset points                   | Clear the trivia points. Click twice.                                   |
+| Button or key                  | What it does                                                                                                                  |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Next (Space)                   | Same as Space in the game. Space or Right arrow in the host window too.                                                       |
+| Back                           | Back. Left arrow in the host window too.                                                                                      |
+| Skip card                      | Skip this card.                                                                                                               |
+| Gold wins, Blue wins, Both win | Decide a game yourself (before its result shows).                                                                             |
+| Replay round                   | Play this game again from its how-to card.                                                                                    |
+| Music: on / Music: off         | Music on or off. The label shows the current state.                                                                           |
+| Restart from the title         | Start over. Click twice. Stars and the clock reset.                                                                           |
+| When must we finish?           | Type a time, press Set. −5 min, +5 min, No end time. With no end time set, a "Class ends 9:50" button and a red warning show. |
+| Jump to a card                 | Click any card to go straight there.                                                                                          |
+| Gold +1, Blue +1, −1           | Optional trivia points. G and B keys add, Shift+G and Shift+B remove.                                                         |
+| Reset points                   | Clear the trivia points. Click twice.                                                                                         |
+| Setup and troubleshooting      | Collapsed panel near the top. Click its title to open it. See below.                                                          |
+
+**Setup and troubleshooting panel** (host window, collapsed until you click it). It starts with a status row, for example "Full screen off. Music on. Microphone on. Gold: keyboard (no Joy-Con). Blue: keyboard (no Joy-Con)". Then six steps with buttons:
+
+| Button                 | What it does                                                                                       |
+| ---------------------- | -------------------------------------------------------------------------------------------------- |
+| Test chime             | Plays the chime in the game window.                                                                |
+| Music: on / Music: off | Music on or off (same as the Music button).                                                        |
+| Ask for the microphone | Asks Chrome for the microphone. Then click Allow in the game window.                               |
+| Connect a Joy-Con      | Opens Chrome's Joy-Con list. Pick the Joy-Con, then it takes its seat in the game by itself.       |
+| Hold level             | Same as `[`: the Joy-Con is held sideways, flat and still.                                         |
+| Tilted right           | Same as `]`: the Joy-Con is tilted right like a steering wheel. Ignored until it is really tilted. |
+
+Full screen has no button, because Chrome allows it only from a key press in the game window: press Cmd+`and then`=`. The panel also lists the game window keys.
 
 The trivia points are your own count. They never change the game's stars.
 
@@ -269,26 +283,27 @@ The trivia points are your own count. They never change the game's stars.
 
 Stay calm and smile. The children will not notice most problems.
 
-| What you see                                     | What to do                                                                                                                                                    |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| No sound                                         | Check the Mac's volume. In the game window press P, then T for a test chime. Press backslash in case music is off.                                            |
-| The meter does not fill                          | Shout again, together. Then press Space. The game always moves on with Space.                                                                                 |
-| Microphone blocked or denied                     | Press P, then M, and click Allow. Or click the icon at the left of the address bar and allow the microphone.                                                  |
-| No internet                                      | Loudness still fills the meter. Only "hearing the words" needs internet. Do not reload the game without internet.                                             |
-| A Joy-Con disconnects mid-game                   | Use the award buttons to finish this game. Switch both players to the keyboard for the rest.                                                                  |
-| Players' keys do nothing                         | The host window has the keys. Press Cmd+` to bring the game window to the front. Or click the game window during the 3-2-1 countdown: clicks do nothing then. |
-| Someone pressed a wrong key                      | Back undoes a step. If a game ended early, click Replay round.                                                                                                |
-| A game is stuck, or "That game hit a problem"    | Click Replay round, an award button, or Skip card.                                                                                                            |
-| "So close!" with no winner                       | Click Replay round, or press Space to move on.                                                                                                                |
-| The screen looks frozen or odd                   | Press Shift+V (3D windows off). If still odd, press Cmd+Shift+R to reload, then use Jump to a card.                                                           |
-| Everything is still, nothing moves               | Reduce motion is on in the Mac's settings (checklist item D).                                                                                                 |
-| "Another game window is open"                    | Close every other tab with the game. After a reload this can show for a few seconds and go away by itself.                                                    |
-| The laptop went to sleep                         | Wake it. The game keeps the screen awake while it is in front. Check both windows. Use Jump to a card if needed.                                              |
-| The projector shows the host window              | Drag the windows to the right screens. Check Displays is Extended, not Mirror.                                                                                |
-| Lost your place after a reload                   | In the host window, click the right card under Jump to a card. Stars from before the reload are lost. The end time stays set.                                 |
-| A game was skipped by mistake                    | Click Back, or jump to that game.                                                                                                                             |
-| "Waiting for the game window" in the host window | Open the game in the same Chrome, at the same address. Wait a few seconds.                                                                                    |
-| The game will not load                           | Check the internet, then press Cmd+Shift+R. If there is no internet, use section 8.                                                                           |
+| What you see                                      | What to do                                                                                                                                                                                                                                            |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| No sound                                          | Check the Mac's volume. Open Setup and troubleshooting in the host window and click Test chime. Click Music if it says "Music: off". If the status row says sound is off in the address, remove `sound=off` and reload.                               |
+| The meter does not fill                           | Shout again, together. Then press Space. The game always moves on with Space.                                                                                                                                                                         |
+| Microphone blocked or denied                      | Setup and troubleshooting in the host window: click Ask for the microphone, then Allow in the game window. Or click the icon at the left of the address bar, then System Settings > Privacy & Security > Microphone > Chrome. Space works without it. |
+| No internet                                       | Loudness still fills the meter. Only "hearing the words" needs internet. Do not reload the game without internet.                                                                                                                                     |
+| A Joy-Con disconnects mid-game                    | Use the award buttons to finish this game. A Joy-Con that comes back on its own takes its seat again, but redo Hold level and Tilted right. A frozen Joy-Con counts as still. Otherwise play on the keyboard for the rest.                            |
+| A Joy-Con will not connect or is "NOT calibrated" | Open Setup and troubleshooting in the host window. Click Connect a Joy-Con (or press Cmd+`then`-`). Then Hold level and Tilted right. The status row should say "Joy-Con ready" for each seat.                                                        |
+| Players' keys do nothing                          | The red line at the top of the host window says the host window has the keys. Press Cmd+` to bring the game window to the front. Or click the game window during the 3-2-1 countdown: clicks do nothing then.                                         |
+| Someone pressed a wrong key                       | Back undoes a step. If a game ended early, click Replay round.                                                                                                                                                                                        |
+| A game is stuck, or "That game hit a problem"     | Click Replay round, an award button, or Skip card.                                                                                                                                                                                                    |
+| "So close!" with no winner                        | Click Replay round, or press Space to move on.                                                                                                                                                                                                        |
+| The screen looks frozen or odd                    | Press Shift+V (3D windows off). If still odd, press Cmd+Shift+R to reload, then use Jump to a card.                                                                                                                                                   |
+| Everything is still, nothing moves                | Reduce motion is on in the Mac's settings (checklist item D).                                                                                                                                                                                         |
+| "Another game window is open"                     | Close every other tab with the game. After a reload this can show for a few seconds and go away by itself.                                                                                                                                            |
+| The laptop went to sleep                          | Wake it. The game keeps the screen awake while it is in front. Check both windows. Use Jump to a card if needed.                                                                                                                                      |
+| The projector shows the host window               | Drag the windows to the right screens. Check Displays is Extended, not Mirror.                                                                                                                                                                        |
+| Lost your place after a reload                    | In the host window, click the right card under Jump to a card. Stars from before the reload are lost. The end time stays set. Joy-Cons that were allowed before sit down again by themselves, but they need Hold level and Tilted right again.        |
+| A game was skipped by mistake                     | Click Back, or jump to that game.                                                                                                                                                                                                                     |
+| "Waiting for the game window" in the host window  | Open the game in the same Chrome, at the same address. Wait a few seconds.                                                                                                                                                                            |
+| The game will not load                            | Check the internet, then press Cmd+Shift+R. If there is no internet, use section 8.                                                                                                                                                                   |
 
 **Internet.** The game loads from the internet. Once both windows are open, it keeps running if the internet drops. It does not save an offline copy, so a reload needs the internet. Without internet, everything works except hearing the words of the room line: the meter then fills on loudness alone.
 
@@ -383,11 +398,12 @@ Each part of the story has its own carol, played softly by the game (all public 
 The keyboard always works. Joy-Cons add shaking and tilting.
 
 1. Pair each Joy-Con with the Mac: hold the small sync button on its rail until the lights run, then choose it in System Settings > Bluetooth. One at a time.
-2. In the game window, press `-`. Chrome shows a list. Choose the Joy-Con and click Connect. The first is Gold, the second is Blue.
-3. Calibrate: both players hold their Joy-Con flat and still, press `[`. Both tilt right, press `]`.
-4. Press backtick to check the readout says "calibrated" for each player.
-5. If motion will not connect, players can still press the Joy-Con's buttons. Seats go to Joy-Cons in the order they are connected: the first connected is Gold. First to press is Gold only for gamepads, and only when no Joy-Con is connected.
+2. Click "Connect a Joy-Con" in the Setup and troubleshooting panel of the host window (or, in the game window, press `-`). Chrome shows a list of Joy-Cons only. Choose one and click Connect. The first is Gold, the second is Blue. If a seat is still empty, connect again. Joy-Cons that were allowed before take their seats by themselves when the game opens and when they reconnect.
+3. Calibrate: both players hold their Joy-Con flat and still, press Hold level (or `[`). Both tilt right like a steering wheel and hold, press Tilted right (or `]`). Tilted right is ignored until the Joy-Con is really tilted, so tilt it well past level.
+4. Check the status row in the panel says "Joy-Con ready" for each seat ("Joy-Con connected, NOT calibrated" means calibrate again). Or press backtick: the readout says "motion calibrated" for each player.
+5. If motion will not connect, players can still press the Joy-Con's buttons. Seats go to Joy-Cons in the order they are connected: the first connected is Gold. First to press is Gold only for gamepads, and only when no Joy-Con is connected. A Joy-Con that stops sending reports counts as held still.
 6. In pre-flight, press B: each controller should buzz.
+7. After a reload, calibration is lost: do steps 3 and 4 again.
 
 After the session, attach the Joy-Cons to the Switch to pair them with it again.
 
@@ -397,7 +413,9 @@ Add these to the end of the game address: `?sound=off` (silent), `?room=fake` (p
 
 ### The host window in more detail
 
+- The line at the very top says whether the keys are in the game window (see section 4). Below it is the collapsed Setup and troubleshooting panel.
 - The clock card shows the time now and the time left.
+- Under "When must we finish?" a red warning shows when no end time is set, with the "Class ends 9:50" button next to Set.
 - "Now" and "Next" show where you are, for example "screen 2 of 3".
 - The facts line shows the time, "on pace" or how far behind or ahead, the difficulty level, controllers and microphone.
 - Story cards show a reading time. "Over the plan: skip the grey parts" or "Behind: skip the trivia and the grey parts" tells you to cut.

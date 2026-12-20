@@ -4,12 +4,12 @@ A two-player Christmas party game for a Sunday school, played in the browser. Th
 
 ## Requirements
 
-- Chrome, for the game itself (WebHID Joy-Cons, speech and microphone need Chrome).
+- Chrome, for the game itself (WebHID Joy-Cons, speech and microphone need Chrome). Joy-Cons that Chrome already allowed take their seats again by themselves at startup and on reconnect.
 - Node and npm, for the dev tools only (server, tests, lint, format, dead-code check).
 
 ## Play it
 
-The game is published to GitHub Pages. Open the site address in Chrome for the projector, and the same address plus `host.html` in a second Chrome window for the hosts. See `docs/host-guide.md`.
+The game is published to GitHub Pages. Open the site address in Chrome for the projector, and the same address plus `host.html` in a second Chrome window for the hosts. See `docs/host-guide.md`. The host window has a collapsed "Setup and troubleshooting" panel (chime, music, microphone, Joy-Con connect and calibrate buttons, and a status row) and a line at the top that warns when the keys are in the wrong window.
 
 ## Run locally
 

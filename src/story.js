@@ -142,7 +142,7 @@ export const beats = [
     title: "Jesus is born",
     scene: "nativity",
     narration:
-      "In Bethlehem, the time came for the baby to be born. Mary had a baby boy, Jesus. She wrapped him in cloths and laid him in a manger, a box where animals eat, because there was no guest room for them.",
+      "In Bethlehem, Mary had a baby boy, Jesus. A manger is a box where animals eat. That was his bed, because there was no guest room.",
     scripture: {
       text: "While they were there, the time came for the baby to be born, and she gave birth to her firstborn, a son. She wrapped him in cloths and placed him in a manger, because there was no guest room available for them.",
       reference: "Luke 2:6-7",
@@ -232,7 +232,7 @@ export const beats = [
     title: "Wise men ask for the king",
     scene: "jerusalem",
     narration:
-      "Wise men came from the east to Jerusalem. They had seen a star rise. They asked where the new king was born. The priests said the prophet wrote about Bethlehem.",
+      "Wise men came from the east. They had seen a star rise. They asked where the new king was born. The prophet wrote: Bethlehem.",
     scripture: {
       reference: "Matthew 2:1-2",
       text: "After Jesus was born in Bethlehem in Judea, during the time of King Herod, Magi from the east came to Jerusalem and asked, “Where is the one who has been born king of the Jews? We saw his star when it rose and have come to worship him.”",
@@ -252,7 +252,7 @@ export const beats = [
     title: "The wise men follow the star",
     scene: "magi",
     narration:
-      "Wise men followed a star to find the new king. It went ahead of them and stopped over the place where the child was. They found him in a house, bowed down, and gave him gifts!",
+      "Wise men followed a star to find the new king. It stopped over the place where he was. They found him in a house, bowed down, and gave him gifts!",
     scripture: {
       text: "After they had heard the king, they went on their way, and the star they had seen when it rose went ahead of them until it stopped over the place where the child was. When they saw the star, they were overjoyed.",
       reference: "Matthew 2:9-10",

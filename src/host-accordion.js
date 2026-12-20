@@ -11,12 +11,15 @@ const OPEN_BY_PHASE = {
   countdown: [TIP],
   playing: [TIP],
   stuck: [SAY, TIP],
-  result: [SAY],
+  result: [],
   ask: [SAY],
   reveal: [SAY],
 };
 
 export function isOpenFor(heading, phase, headings) {
-  const wanted = OPEN_BY_PHASE[phase]?.filter((each) => headings.includes(each));
-  return wanted?.length ? wanted.includes(heading) : heading === headings[0];
+  const rule = OPEN_BY_PHASE[phase];
+  if (!rule) return true;
+  const wanted = rule.filter((each) => headings.includes(each));
+  if (!rule.length) return false;
+  return wanted.length ? wanted.includes(heading) : heading === headings[0];
 }

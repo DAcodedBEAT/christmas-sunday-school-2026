@@ -168,7 +168,7 @@ export const explainers = {
       {
         motion: "Flick your Joy-Con only for the family with the baby and two doves.",
         buttons: "Press any button only for the family with the baby and two doves.",
-        keys: "Press your key only for the family with the baby and two doves.",
+        keys: "Press W or I only for the baby and two doves.",
         mixed: "Flick or press W or I only for the baby and two doves.",
       },
       "Right ones in a row earn extra. A wrong press makes you wait.",

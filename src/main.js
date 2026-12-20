@@ -338,30 +338,31 @@ listenToHost({
   after: () => session.snapshot().stepIndex > 0 && room.start(),
 });
 
-serveHostView({
-  channel: new BroadcastChannel(HOST_CHANNEL),
-  commands: hostCommands,
-  status: () =>
-    hostStatus({
-      steps,
-      now: session.snapshot(),
-      pace: paceClock.pace(),
-      level: levelInUse(),
-      endByNote: endBy.note(),
-      secondsLeft: sessionSecondsLeft(endBy.deadline(), sessionSeconds()),
-      endBy: endBy.shownTime(),
-      sessionSeconds: sessionSeconds(),
-      limitSeconds: sessionLimitSeconds(endBy.deadline(), sessionSeconds()),
-      controllers: { joyCons: joyCons.status(), gamepads: gamepads.status() },
-      microphone: room.listening(),
-      error: errorLog.last(),
-      gameHasKeys: document.hasFocus(),
-      fullScreen: Boolean(document.fullscreenElement),
-      musicOn: !soundtrack.muted(),
-      soundOff: soundIsOff(),
-      webHid: Boolean(navigator.hid),
-    }),
-});
+if (globalThis.BroadcastChannel)
+  serveHostView({
+    channel: new BroadcastChannel(HOST_CHANNEL),
+    commands: hostCommands,
+    status: () =>
+      hostStatus({
+        steps,
+        now: session.snapshot(),
+        pace: paceClock.pace(),
+        level: levelInUse(),
+        endByNote: endBy.note(),
+        secondsLeft: sessionSecondsLeft(endBy.deadline(), sessionSeconds()),
+        endBy: endBy.shownTime(),
+        sessionSeconds: sessionSeconds(),
+        limitSeconds: sessionLimitSeconds(endBy.deadline(), sessionSeconds()),
+        controllers: { joyCons: joyCons.status(), gamepads: gamepads.status() },
+        microphone: room.listening(),
+        error: errorLog.last(),
+        gameHasKeys: document.hasFocus(),
+        fullScreen: Boolean(document.fullscreenElement),
+        musicOn: !soundtrack.muted(),
+        soundOff: soundIsOff(),
+        webHid: Boolean(navigator.hid),
+      }),
+  });
 
 function overlayOpen() {
   return preflight.isOpen() || help.isOpen() || debugPanel.isOpen();

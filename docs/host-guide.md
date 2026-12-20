@@ -143,7 +143,7 @@ The lines below are only examples. Use your own words.
 Host B welcomes everyone, explains the game and prays. Keep it to about 3 minutes.
 
 - "Merry Christmas! Today we follow the very first Christmas story, stop by stop."
-- "Two players at a time play a short game. Everyone else cheers. Lots of you get a turn, and everyone plays Statues."
+- "Two players at a time play a short game. Everyone else cheers. Lots of you get a turn, and if we have time, everyone plays Statues."
 - "When you see 'Everyone say', we all shout the line together. Little ones too!"
 
 The host window has an optional opening song, collect and prayer for this card. Then Host A presses Space.
@@ -161,7 +161,7 @@ If the meter does not fill, Host A presses Space. You are never stuck.
 
 1. **Pick two players.** "Gold is Sam, Blue is Mia!" Choose the pair before class. Pair similar ages. Both on the keyboard, or both on Joy-Cons: never one of each, because they play differently.
 2. **Screen 1:** the game's name, how hard it is, and "From the story". Host B reads the story line.
-3. **Screen 2:** three steps for how to play. Host B reads them. Most games also show "Everyone else: cheer them on!" (not the quiet ones: Stay calm, Rock the baby, Night watch).
+3. **Screen 2:** three steps for how to play. Host B reads them. Most games also show "Everyone else: cheer them on!" (not the quiet ones: Rock the baby, Night watch).
 4. **Countdown:** Host A presses Space. Host B leads "3, 2, 1, go!"
 5. **The game runs.** Cheer for both players. In quiet games, ask the room to whisper.
 6. **The result:** the winner gets a star. "Great job, both of you! Let's cheer!" Host A presses Space.
@@ -257,7 +257,7 @@ The trivia points are your own count. They never change the game's stars.
 
 **The room line and the action.** On each story card the screen shows "Everyone say" (a short line). Most cards also show "Everyone do" (an action, such as walking in place or bowing low). Do the action big, so the children copy you. Then: "Ready? All together!" A loud shout fills the meter. If the microphone hears the words, that counts too.
 
-**Cheering.** Before each game: "Everyone else, cheer them on!" Cheer for both players, not one side. In Stay calm, Rock the baby and Night watch, ask the room to be quiet or whisper instead. During some racing games, when the room's cheering fills a bar, the player who is behind gets a short "Room boost!".
+**Cheering.** Before each game: "Everyone else, cheer them on!" Cheer for both players, not one side. In Rock the baby and Night watch, ask the room to be quiet or whisper instead. In Stay calm the room may make silly faces to make the players laugh, but no touching and no loud shouting. During some racing games, when the room's cheering fills a bar, the player who is behind gets a short "Room boost!".
 
 **Little ones.** Give them jingle bells to shake during the room lines. Let them do every action. Pair them with each other, or with a teen in Lamp and donkey. Rock the baby is often won by younger players.
 

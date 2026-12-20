@@ -7,7 +7,8 @@ const MORE_TO_READ_HEADINGS = [
   "Optional: just for fun, no points",
 ];
 
-const isMore = ({ heading }) => MORE_TO_READ_HEADINGS.includes(heading);
+const isMore = ({ heading, questions }) =>
+  MORE_TO_READ_HEADINGS.includes(heading) || Boolean(questions);
 
 export function splitScript(script, onScreenReading) {
   const trimmed = script.map((section) => ({

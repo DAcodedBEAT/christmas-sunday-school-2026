@@ -52,7 +52,7 @@ export const beats = [
       name: "Stay calm",
       howTo: "Stay still for three rounds. The room will try to make you laugh, but no touching!",
       hostTip:
-        "On keyboards, watch the two players: if both are still at the end, hold Shift and press 1 (Gold) or 2 (Blue) for the steadiest.",
+        "On keyboards, watch the two players: if both are still at the end, use the Gold wins or Blue wins button for the steadiest.",
       settings: {},
     },
   },
@@ -160,6 +160,7 @@ export const beats = [
       name: "Rock the baby",
       howTo:
         "Rock in time with the glowing guide and hush the animals. Rough rocking wakes the baby!",
+      hostTip: "Room: sway and hum Away in a Manger very softly.",
       settings: {},
     },
   },
@@ -234,7 +235,7 @@ export const beats = [
     title: "Wise men ask for the king",
     scene: "jerusalem",
     narration:
-      "Wise men came from the east. They had seen a star rise. They asked where the new king was born. The prophet wrote: Bethlehem.",
+      "Wise men came from the east. They had seen a star rise. They asked where the new king was born. A prophet had written: Bethlehem.",
     scripture: {
       reference: "Matthew 2:1-2",
       text: "After Jesus was born in Bethlehem in Judea, during the time of King Herod, Magi from the east came to Jerusalem and asked, “Where is the one who has been born king of the Jews? We saw his star when it rose and have come to worship him.”",
@@ -281,7 +282,7 @@ export const beats = [
     title: "Escape to Egypt and home again",
     scene: "egypt",
     narration:
-      "God warned Joseph in a dream that the family was in danger. They traveled by night to Egypt. Later they came home and lived in Nazareth.",
+      "God warned Joseph in a dream that King Herod wanted to harm the child. They traveled by night to Egypt. Later they came home and lived in Nazareth.",
     scripture: {
       text: "So he got up, took the child and his mother during the night and left for Egypt, where he stayed until the death of Herod.",
       reference: "Matthew 2:14",

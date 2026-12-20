@@ -30,3 +30,12 @@ test("a card with nothing to hide has no closed section", () => {
   const { more } = splitScript([{ heading: "Say", lines: ["Hello"] }], null);
   assert.deepEqual(more, []);
 });
+
+test("trivia questions stay available under More to read", () => {
+  const { visible, more } = splitScript(
+    [{ heading: "Optional trivia", questions: [{ question: "Q" }] }],
+    null,
+  );
+  assert.deepEqual(visible, []);
+  assert.equal(more.length, 1);
+});

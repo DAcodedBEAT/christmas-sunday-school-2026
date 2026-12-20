@@ -27,7 +27,13 @@ test("a game opens its tip while playing, falling back to the first section", ()
   );
 });
 
-test("an unknown phase opens the first section", () => {
-  const open = story.filter((heading) => isOpenFor(heading, null, story));
-  assert.deepEqual(open, ["Say"]);
+test("a card with no phase shows everything", () => {
+  assert.equal(story.filter((heading) => isOpenFor(heading, null, story)).length, story.length);
+});
+
+test("the result of a game opens nothing, so old how-to text is out of the way", () => {
+  assert.deepEqual(
+    story.filter((heading) => isOpenFor(heading, "result", story)),
+    [],
+  );
 });

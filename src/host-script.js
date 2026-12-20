@@ -216,7 +216,7 @@ export const hostScript = {
   steps: {
     title: [
       "Welcome, everyone, and Merry Christmas! Today we play our way through the very first Christmas story.",
-      "Two players at a time. Everyone else cheers. Little ones, you can shout the room line! Lots of you get a turn, and everyone plays Statues!",
+      "Two players at a time. Everyone else cheers. Little ones, you can shout the room line! Lots of you get a turn, and if we have time, everyone plays Statues!",
       "The room wins together: every stop on the path lights up, one by one, all the way to the end.",
       "Teachers: read the Bible lines aloud (NIV). A teen or a parent can read a part too.",
     ],
@@ -332,7 +332,7 @@ export function scriptFor(step) {
       ...closingMoments,
     ];
   }
-  if (step.kind === "title") return [...openingMoments, { heading: "Say", lines: steps.title }];
+  if (step.kind === "title") return [{ heading: "Say", lines: steps.title }, ...openingMoments];
   const lines = steps[step.kind];
   const tip = step.game?.hostTip;
   return lines
@@ -349,9 +349,14 @@ export function readingSeconds(step, plannedSeconds) {
   if (step.kind !== "story" || !step.beat) return null;
   const { setUp, readAloud } = hostScript.beats[step.beat.id];
   const { narration, scripture, alsoInTheStory, moveLine, roomLine } = step.beat;
-  const spoken = [setUp, narration, scripture?.text, alsoInTheStory, moveLine, roomLine].filter(
-    Boolean,
-  );
+  const spoken = [
+    setUp,
+    narration,
+    scripture?.text,
+    alsoInTheStory?.text,
+    moveLine,
+    roomLine,
+  ].filter(Boolean);
   const core = spoken;
   const all = [...spoken, ...readAloud.filter((part) => part.optional).map((part) => part.text)];
   return {

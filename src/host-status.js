@@ -3,7 +3,8 @@ import { readingSeconds, scriptFor } from "./host-script.js";
 import { plannedSeconds, stepsDroppedFrom } from "./steps.js";
 import { finale } from "./story.js";
 
-function notesFor(step) {
+function notesFor(step, phase) {
+  if (step.kind === "quiz" && phase === "ask") return ["The answer shows after you press Next."];
   if (step.kind === "story") return [step.beat.narration];
   if (step.kind === "finale") return [finale.narration];
   if (step.kind !== "quiz") return [];
@@ -42,7 +43,7 @@ export function hostStatus({
     phase: now.phase,
     screen: now.pages > 1 ? `screen ${now.page + 1} of ${now.pages}` : "",
     nextLabel: labels[now.stepIndex + 1] ?? "",
-    notes: notesFor(now.step),
+    notes: notesFor(now.step, now.phase),
     onScreenReading: onScreenReadingFor(now.step),
     script: scriptFor(now.step),
     reading: readingSeconds(now.step, plannedSeconds(now.step)),

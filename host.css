@@ -45,7 +45,9 @@ body {
     align-items: start;
   }
 
-  #offline {
+  #offline,
+  #other-game,
+  #keys-warning {
     grid-column: 1 / -1;
   }
 
@@ -65,11 +67,28 @@ section,
   margin: 0;
 }
 
-#offline {
+#offline,
+#other-game {
   background: var(--ruby);
 }
 
+#keys-warning {
+  background: var(--card);
+  border-left: 4px solid var(--gold);
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 0;
+}
+
+#other-game {
+  border-radius: 12px;
+  padding: 16px;
+  margin: 0;
+  font-weight: 700;
+}
+
 #offline[hidden],
+#other-game[hidden],
 section:empty {
   display: none;
 }
@@ -195,6 +214,27 @@ button.armed {
   font-size: 16px;
   font-style: normal;
   color: var(--dim);
+}
+
+.more {
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  background: var(--wall);
+  border-radius: 8px;
+}
+
+.more summary {
+  cursor: pointer;
+  min-height: 32px;
+}
+
+h2.read-this {
+  color: var(--gold);
+}
+
+p.read-this {
+  font-size: 24px;
+  line-height: 1.5;
 }
 
 .trivia {

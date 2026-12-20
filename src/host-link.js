@@ -14,12 +14,20 @@ const HOST_COMMANDS = [
 ];
 const STATUS_EVERY_MILLISECONDS = 500;
 
-export function serveHostView({ channel, commands, status, every = setInterval }) {
-  const sendStatus = () => channel.postMessage({ type: "status", status: status() });
+const randomId = () => Math.random().toString(36).slice(2);
+
+export function serveHostView({
+  channel,
+  commands,
+  status,
+  every = setInterval,
+  gameId = randomId(),
+}) {
+  const sendStatus = () => channel.postMessage({ type: "status", id: gameId, status: status() });
   channel.onmessage = ({ data }) => {
     if (data?.type === "hello") return sendStatus();
     const known = data?.type === "command" && HOST_COMMANDS.includes(data.command);
-    if (!known || !Object.hasOwn(commands, data.command)) return;
+    if (!known || data.id !== gameId || !Object.hasOwn(commands, data.command)) return;
     commands[data.command](data.argument);
     sendStatus();
   };
@@ -27,10 +35,22 @@ export function serveHostView({ channel, commands, status, every = setInterval }
   return { sendStatus };
 }
 
-export function connectHostView({ channel, onStatus }) {
-  channel.onmessage = ({ data }) => data?.type === "status" && onStatus(data.status);
+export function connectHostView({ channel, onStatus, onOtherGame = () => {} }) {
+  let lockedId = null;
+  channel.onmessage = ({ data }) => {
+    if (data?.type !== "status") return;
+    lockedId ??= data.id;
+    if (data.id === lockedId) onStatus(data.status);
+    else onOtherGame();
+  };
   channel.postMessage({ type: "hello" });
   return {
-    send: (command, argument) => channel.postMessage({ type: "command", command, argument }),
+    unlock() {
+      lockedId = null;
+    },
+    send(command, argument) {
+      if (lockedId !== null)
+        channel.postMessage({ type: "command", id: lockedId, command, argument });
+    },
   };
 }

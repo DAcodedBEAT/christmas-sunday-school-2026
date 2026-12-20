@@ -58,7 +58,7 @@ const LIGHTS_END_MARGIN_SECONDS = 1.5;
 const WARNING_SECONDS = 0.6;
 const LIGHT_SECONDS = 3;
 const LIGHT_GAP_SECONDS = 1.5;
-const LIGHT_GRACE_SECONDS = 0.15;
+const LIGHT_GRACE_SECONDS = 0.3;
 
 const LANE_LEFT = LANE_SCENE.left;
 const LANE_RIGHT = LANE_SCENE_RIGHT;
@@ -111,7 +111,7 @@ const COUNT = { x: 110, offsetY: -25 };
 const BRING_HINT_SECONDS = 6;
 const BRING_HINT_LONGEST_SECONDS = 12;
 const CAUGHT_MESSAGE_SECONDS = 2;
-const BRING_WORDS = "Flick to hook";
+const BRING_WORDS = "Hook it!";
 const STILL_WORDS = "Be still";
 const CROOK_SHOW_SECONDS = 0.25;
 const CROOK = { height: 2 * PIXEL, rise: 55, color: PALETTE.brown };
@@ -285,7 +285,13 @@ function drawSky(ctx, top, phase) {
   const height = LANE_HALF_HEIGHT + GROUND_OFFSET;
   SKY_COLORS[phase].forEach((color, shade) => {
     for (let pane = shade; pane < SKY_PANES; pane += SKY_COLORS[phase].length) {
-      fillBlock(ctx, { x: LANE_LEFT + pane * width, y: top, width, height, color });
+      fillBlock(ctx, {
+        x: LANE_LEFT + pane * width,
+        y: top,
+        width,
+        height,
+        color,
+      });
     }
   });
   for (let pane = 1; pane < SKY_PANES; pane += 1) {
@@ -387,7 +393,12 @@ export function createWatch({
     if (lane.safe === 0) return;
     lane.safe -= 1;
     const side = lane.shepherdX < FOLD_X ? RIGHT : LEFT;
-    lane.field.push({ x: gateX(side), side, speed: LEAVING_SPEED, state: LOST });
+    lane.field.push({
+      x: gateX(side),
+      side,
+      speed: LEAVING_SPEED,
+      state: LOST,
+    });
   }
 
   function watchForMovement(lane, input, sky) {
@@ -543,7 +554,12 @@ export function createWatch({
       fillLeaded(ctx, { ...FOLD_POST, x, y: middle + FOLD_POST.top });
     }
     FOLD_RAIL_TOPS.forEach((top) => {
-      const rail = { x: left, y: middle + top, width: 2 * halfWidth, height: FOLD_RAIL_HEIGHT };
+      const rail = {
+        x: left,
+        y: middle + top,
+        width: 2 * halfWidth,
+        height: FOLD_RAIL_HEIGHT,
+      };
       fillLeaded(ctx, { ...rail, color: FOLD_POST.color });
     });
   }
@@ -590,7 +606,10 @@ export function createWatch({
     if (elapsed - lane.caughtAt < CAUGHT_MESSAGE_SECONDS)
       return { words: STILL_WORDS, color: WORD_COLORS.warning };
     if (sky.index >= 0) {
-      return { words: STILL_WORDS, color: sky.phase === LIGHT ? HINT_IN_LIGHT_COLOR : HINT_COLOR };
+      return {
+        words: STILL_WORDS,
+        color: sky.phase === LIGHT ? HINT_IN_LIGHT_COLOR : HINT_COLOR,
+      };
     }
     if (elapsed < lane.readyAt) return { words: MISSED_WORDS, color: WORD_COLORS.warning };
     if (stillLearningToBringBack(lane)) return { words: BRING_WORDS, color: HINT_COLOR };

@@ -66,3 +66,15 @@ test("reading time exists for story steps only and the core reading is no longer
     assert.equal(reading.plannedSeconds, 70);
   }
 });
+
+test("a game with a host tip shows it in the host script", () => {
+  const steps = buildSteps({ beats, questions });
+  const tipped = steps.filter((step) => step.game?.hostTip);
+  assert.ok(tipped.length >= 4);
+  for (const step of tipped) {
+    assert.ok(
+      scriptFor(step).some((section) => section.lines.includes(step.game.hostTip)),
+      step.game.name,
+    );
+  }
+});

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CHECK, MISSING, OK, preflightReport } from "../src/preflight.js";
+import { CHECK, MISSING, NOT_USED, OK, preflightReport } from "../src/preflight.js";
 
 const ALL_GOOD = {
   keysSeen: new Set(["KeyA", "KeyJ"]),
@@ -32,7 +32,7 @@ test("keyboard is OK only once both players pressed a key", () => {
 
 test("a joy-con row follows its status and never fails the verdict", () => {
   const facts = { ...ALL_GOOD, joyCons: ["none", "connected"] };
-  assert.equal(statusOf(facts, "joycon-gold"), MISSING);
+  assert.equal(statusOf(facts, "joycon-gold"), NOT_USED);
   assert.equal(statusOf(facts, "joycon-blue"), CHECK);
   assert.equal(statusOf(ALL_GOOD, "joycon-gold"), OK);
   assert.match(preflightReport(facts).rows[1].advice, /keyboard works instead/);
@@ -42,7 +42,7 @@ test("a joy-con row follows its status and never fails the verdict", () => {
 
 test("a controller row is OK once a controller joined", () => {
   const facts = { ...ALL_GOOD, gamepads: ["none", "connected"] };
-  assert.equal(statusOf(facts, "gamepad-gold"), MISSING);
+  assert.equal(statusOf(facts, "gamepad-gold"), NOT_USED);
   assert.equal(statusOf(facts, "gamepad-blue"), OK);
   assert.equal(verdictOf({ gamepads: ["none", "none"] }), "READY: all checked inputs work");
 });
@@ -120,7 +120,7 @@ test("optional rows are flagged and required rows are not", () => {
 
 test("rumble is missing with no controller, a check until B is pressed, then OK", () => {
   const noControllers = { joyCons: ["none", "none"], gamepads: ["none", "none"] };
-  assert.equal(statusOf({ ...ALL_GOOD, ...noControllers }, "rumble"), MISSING);
+  assert.equal(statusOf({ ...ALL_GOOD, ...noControllers }, "rumble"), NOT_USED);
   assert.equal(statusOf({ ...ALL_GOOD, rumbleTested: false }, "rumble"), CHECK);
   assert.equal(statusOf(ALL_GOOD, "rumble"), OK);
   assert.match(

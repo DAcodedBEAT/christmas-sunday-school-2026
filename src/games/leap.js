@@ -50,7 +50,7 @@ const STARS = [
   { x: 1180, y: -65 },
   { x: 1480, y: -95 },
 ];
-const SHAKE_WORDS = "Shake!";
+const SHAKE_WORDS = "Go go go!";
 const WAIT_WORDS = "Wait for the glow...";
 
 function newPlayer() {
@@ -142,7 +142,11 @@ export function createLeap({ seconds = 35 } = {}) {
   function drawBackdrop(ctx, center) {
     fillLaneBand(ctx, center, -LANE_SCENE.halfHeight, LANE_SCENE.halfHeight, PALETTE.night4);
     STARS.forEach((star) => drawSprite(ctx, "spark", star.x, center + star.y));
-    drawHillRange(ctx, { base: center + GROUND_TOP, shift: 0, color: PALETTE.green2 });
+    drawHillRange(ctx, {
+      base: center + GROUND_TOP,
+      shift: 0,
+      color: PALETTE.green2,
+    });
     fillLeadedLaneBand(ctx, center, GROUND_TOP, LANE_SCENE.halfHeight, PALETTE.sand);
     drawStandingSprite(ctx, "house", { ...HOUSE, feet: center + FEET });
     drawStandingSprite(ctx, "mary", { x: MARY_X, feet: center + FEET });

@@ -999,6 +999,11 @@ body {
   background: var(--gold);
 }
 
+.pf-status[data-status="NOT USED"] {
+  background: #5d5870;
+  color: var(--ink);
+}
+
 .pf-status[data-status="MISSING"] {
   background: var(--ruby);
   color: var(--ink);

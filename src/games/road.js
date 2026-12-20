@@ -31,7 +31,7 @@ import { easedEffort, rubberBand } from "./blend.js";
 
 const TOP_SPEED = 150;
 const CATCH_UP = { limit: 0.3, brake: 0.05, deadBand: 0, slope: 25 };
-const JUMP_SECONDS = 0.8;
+const JUMP_SECONDS = 1.1;
 const JUMP_RECOVERY_SECONDS = 0.4;
 const STUMBLE = { seconds: 0.6, setback: 50 };
 const TRAILING_STUMBLE = { seconds: 0.2, setback: 0 };
@@ -131,8 +131,8 @@ const JUMP_WORDS = "Jump!";
 const STUMBLE_WORDS = "Stumble!";
 const BOOST_WORDS = "Zoom!";
 const READY_WORDS = "Get ready...";
-const READY_DISTANCE = 480;
-const JUMP_CUE_DISTANCE = 240;
+const READY_DISTANCE = 300;
+const JUMP_CUE_DISTANCE = 110;
 const SPARKLES = [
   { behind: 30, height: 15, phase: 0 },
   { behind: 60, height: 40, phase: 2 },

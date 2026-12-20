@@ -68,9 +68,17 @@ test("on time, the bonus round and every quiz statement are kept", () => {
   assert.equal(skippingOptionalStepsToFinishOnTime(steps, firstQuiz, 30 * MINUTE), firstQuiz);
 });
 
-test("running late drops the bonus round before any quiz statement", () => {
-  assert.equal(skippingOptionalStepsToFinishOnTime(steps, bonusIndex, 42 * MINUTE), firstQuiz);
-  assert.equal(skippingOptionalStepsToFinishOnTime(steps, firstQuiz, 42 * MINUTE), firstQuiz);
+test("running late drops the quiz statements before the bonus round", () => {
+  const elapsed = 41 * MINUTE;
+  assert.equal(skippingOptionalStepsToFinishOnTime(steps, bonusIndex, elapsed), bonusIndex);
+  assert.equal(
+    skippingOptionalStepsToFinishOnTime(
+      steps,
+      firstQuiz,
+      elapsed + plannedSeconds(steps[bonusIndex]),
+    ),
+    scoreboardIndex,
+  );
 });
 
 test("running late keeps the quiz statement on screen and drops the later ones that no longer fit", () => {
@@ -81,15 +89,17 @@ test("running late keeps the quiz statement on screen and drops the later ones t
   );
 });
 
-test("running late keeps a story-only card longer than the bonus round and the quiz", () => {
+test("running late drops a story-only card before the bonus round", () => {
   const storyOnlyIndex = 3;
-  const roomForStoryOnlyCardAndRequiredSteps = 480;
-  const elapsed = 47 * MINUTE - roomForStoryOnlyCardAndRequiredSteps;
-  assert.equal(skippingOptionalStepsToFinishOnTime(steps, storyOnlyIndex, elapsed), storyOnlyIndex);
+  const roomForStoryOnlyCardBonusAndRequiredSteps = 610;
+  const fits = 47 * MINUTE - roomForStoryOnlyCardBonusAndRequiredSteps;
+  assert.equal(skippingOptionalStepsToFinishOnTime(steps, storyOnlyIndex, fits), storyOnlyIndex);
+  const late = fits + 30;
   assert.equal(
-    skippingOptionalStepsToFinishOnTime(steps, bonusIndex, elapsed + 250),
-    scoreboardIndex,
+    skippingOptionalStepsToFinishOnTime(steps, storyOnlyIndex, late),
+    storyOnlyIndex + 1,
   );
+  assert.equal(skippingOptionalStepsToFinishOnTime(steps, bonusIndex, late + 130), bonusIndex);
 });
 
 test("very late, the bonus round and the whole quiz go and the scoreboard comes next", () => {

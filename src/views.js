@@ -21,7 +21,7 @@ const HELD_CONTROLS = {
   buttons: { icons: ["controllerGold", "controllerBlue"], words: "Controller" },
 };
 const ROOM_LINE_CUE = "Everyone say";
-const SHOUT_PROMPTS = { shout: "Louder!", shouted: "We heard you!" };
+const SHOUT_PROMPTS = { shout: "All together!", shouted: "We heard you!" };
 const HOST_HINTS = { telling: "Space: cue the room", shout: "Space: move on" };
 const MICROPHONE_OFF_NOTICE =
   "Microphone is off. Press P then M and click Allow, or press Space to move on.";
@@ -31,7 +31,8 @@ const METER_SEGMENTS = 20;
 const MOVE_CUE = "Everyone do";
 const CHEER_LABEL = "Cheer!";
 const BOOST_CAPTION = "Room boost!";
-const CHEER_PROMPT = "Everyone else: cheer for your color!";
+const CHEER_PROMPT = "Everyone else: cheer them on!";
+const QUIET_GAMES = ["still", "cradle", "watch"];
 
 const TITLE_KICKER = "The Christmas story, to play together";
 const EARNED_STAR_SPRITES = ["goldStar", "blueStar"];
@@ -40,7 +41,7 @@ const TIE_IN_LABEL = "From the story";
 const HOW_TO_LABEL = "How to play";
 const EASIER_WORDS = "easier games";
 const HARDER_WORDS = "harder games";
-const SCOREBOARD_KICKER = "The whole night";
+const SCOREBOARD_KICKER = "The whole story";
 const START_ROUND_WORDS = "Press Space to start the round";
 const MEDALLION_FOR_TONE = {
   gold: "medallionGold",
@@ -54,11 +55,25 @@ const RIBBON_STARS = {
   both: ["goldStar", "blueStar"],
 };
 const SEAT_TONES = ["gold", "blue"];
-const TONE_FOR_LEADER = { 0: "gold", 1: "blue", [BOTH]: "both", [NONE]: "none" };
-const TONE_FOR_RESULT = { 0: "gold", 1: "blue", [BOTH]: "both", [NONE]: "none" };
+const TONE_FOR_LEADER = {
+  0: "gold",
+  1: "blue",
+  [BOTH]: "both",
+  [NONE]: "none",
+};
+const TONE_FOR_RESULT = {
+  0: "gold",
+  1: "blue",
+  [BOTH]: "both",
+  [NONE]: "none",
+};
 const VERDICTS = {
   says: { sprite: "check", className: "in-the-bible", words: "In the Bible" },
-  silent: { sprite: "question", className: "not-in-the-bible", words: "The Bible doesn't say" },
+  silent: {
+    sprite: "question",
+    className: "not-in-the-bible",
+    words: "The Bible doesn't say",
+  },
   differs: {
     sprite: "question",
     className: "not-in-the-bible",
@@ -150,13 +165,12 @@ function lettersOf(title) {
   return headline;
 }
 
-function titleCard({ intro, notice, roomListening, endByNote }) {
+function titleCard({ intro, notice, roomListening }) {
   return [
     element("p", "place", TITLE_KICKER),
     lettersOf(intro.title),
     element("p", "narration", intro.narration),
     element("p", "prompt call-to-action", "Press Space to begin"),
-    ...(endByNote ? [element("p", "host-hint", endByNote)] : []),
     ...(roomListening ? [] : [element("p", "microphone-notice", MICROPHONE_ASK_NOTICE)]),
     element("p", "notice", notice),
   ];
@@ -277,7 +291,9 @@ function howToPages({ game, explainerId, controlModes, ...rest }, phase) {
     numberedSteps(stepsFor(explainer, controlModes)),
     section("ready", [
       controlsHint(controlModes),
-      ...(stuck ? [] : [element("p", "host-hint", CHEER_PROMPT)]),
+      ...(stuck || QUIET_GAMES.includes(game.type)
+        ? []
+        : [element("p", "host-hint", CHEER_PROMPT)]),
       element(
         "p",
         "prompt call-to-action",
@@ -327,7 +343,11 @@ function verdict(question) {
 }
 
 function handsUpPrompt() {
-  const prompt = element("p", "prompt hands-up", "Hands up if it is in the Bible!");
+  const prompt = element(
+    "p",
+    "prompt hands-up",
+    "Hands up if it's in the Bible, arms crossed if not!",
+  );
   prompt.prepend(spriteElement(RAISED_HAND, "hand-icon"));
   return prompt;
 }
@@ -345,13 +365,12 @@ function quizCard({ question, number, total }, phase) {
   ];
 }
 
-function finaleCard({ finale, notice, starCount }) {
-  const stars = starCount === 1 ? "star" : "stars";
+function finaleCard({ finale, notice }) {
   return [
     element("h1", "headline", finale.title),
     element("p", "narration", finale.narration),
     scriptureQuote(finale.scripture),
-    element("p", "room-line", `Together you lit ${starCount} ${stars}.`),
+    element("p", "room-line", finale.roomLine),
     element("p", "notice", notice),
   ];
 }
@@ -437,9 +456,13 @@ function difficultyWords(level) {
   return level < 0 ? ` · ${EASIER_WORDS}` : ` · ${HARDER_WORDS}`;
 }
 
-function resultMessage(result) {
+function resultMessage(result, cooperative) {
   if (result === BOTH) return "You both win a star!";
-  if (result === NONE) return "So close! Press 9 to try again.";
+  if (result === NONE) {
+    return cooperative
+      ? "God kept them safe! Want another go? Press 9."
+      : "So close! Press 9 to try again.";
+  }
   return `${PLAYER_NAMES[result]} wins a star!`;
 }
 
@@ -454,9 +477,9 @@ const BANNER_FOR_PHASE = {
     tone: countdownShown % 2 ? "gold" : "blue",
   }),
   playing: () => ({ kind: "go", text: GO_WORDS }),
-  result: ({ result, problem }) => ({
+  result: ({ result, problem, step }) => ({
     kind: "result",
-    text: PROBLEM_MESSAGES[problem] ?? resultMessage(result),
+    text: PROBLEM_MESSAGES[problem] ?? resultMessage(result, step.game?.cooperative),
     tone: TONE_FOR_RESULT[result],
   }),
 };

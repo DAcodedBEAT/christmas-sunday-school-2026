@@ -55,7 +55,7 @@ const NO_TARGET = 0;
 
 const VERSE_LABEL_SECONDS = 2.5;
 const ROCK_HINT = { words: "Rock in time", until: 7 };
-const HUSH_WORDS = "Hush! Flick";
+const HUSH_WORDS = "Hush! Press now";
 const SWEET_DREAMS_WORDS = "Sweet dreams!";
 const SWELL = { least: 70, perRock: 12, most: 170, offsetY: -30 };
 const SWEET_DREAMS_MARK = { offsetY: -105, color: WORD_COLORS.praise };
@@ -73,7 +73,7 @@ const IN_STEP_HALO_RADIUS = 50;
 const SLEEP_METER = { offsetY: -100, height: 35 };
 const BEST_TICK = { width: 2 * PIXEL, rise: 10, color: PALETTE.light };
 const ANIMAL = { x: 1440, offsetY: 25, scale: 2 };
-const ALERT = { words: "Flick!", offsetY: -85, color: WORD_COLORS.warning };
+const ALERT = { words: "Hush!", offsetY: -85, color: WORD_COLORS.warning };
 const HUSHED_FORMS = { sheep: "sheepGrazing", donkey: "donkeyNodding" };
 const ANIMAL_ARRIVES = [
   { kind: "enter", from: "unfold" },

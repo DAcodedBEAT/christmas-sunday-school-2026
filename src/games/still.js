@@ -41,9 +41,9 @@ const MOVED_WORDS = "Moved!";
 const STEADY_WORDS = "Steady!";
 const ROUND_SENSITIVITY = [1, 1.6, 2.1];
 const ROUND_LABELS = [
-  "Round 1: hold very still",
-  "Round 2: even tinier moves count",
-  "Round 3: the tiniest moves count!",
+  "Round 1 of 3: freeze!",
+  "Round 2 of 3: freeze, even tinier moves count",
+  "Round 3 of 3: freeze, the tiniest moves count!",
 ];
 
 function excess(value, deadZone) {
@@ -170,7 +170,12 @@ export function createStill({
     drawHalo(ctx, VISITOR_X, VISITOR_Y, VISITOR_HALO_RADIUS);
     drawCast(
       ctx,
-      { sprite: visitor, x: VISITOR_X, feet: feetBelow(visitor, VISITOR_Y), motions: HOVERING },
+      {
+        sprite: visitor,
+        x: VISITOR_X,
+        feet: feetBelow(visitor, VISITOR_Y),
+        motions: HOVERING,
+      },
       elapsedSeconds(),
     );
   }

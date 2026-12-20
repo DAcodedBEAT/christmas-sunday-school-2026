@@ -1,6 +1,7 @@
 export const OK = "OK";
 export const CHECK = "CHECK";
 export const MISSING = "MISSING";
+export const NOT_USED = "NOT USED";
 
 const PLAYER_NAMES = ["Gold", "Blue"];
 export const PLAYER_KEY_PANES = [
@@ -53,14 +54,14 @@ function keyboardRow(keysSeen) {
   return row("keyboard", "Keyboard", status, advice);
 }
 
-const MOTION_STATUS = { calibrated: OK, connected: CHECK, none: MISSING };
+const MOTION_STATUS = { calibrated: OK, connected: CHECK, none: NOT_USED };
 
 function joyConRow(joyConState, player) {
   const status = MOTION_STATUS[joyConState];
   const advice = {
     [OK]: "Calibrated. Shake and tilt, and the bars should move.",
     [CHECK]: "Connected. Hold it level and press [, then tilt it right and press ].",
-    [MISSING]: "Press - to connect. The keyboard works instead.",
+    [NOT_USED]: "Press - to connect. The keyboard works instead.",
   }[status];
   return row(
     `joycon-${PLAYER_NAMES[player].toLowerCase()}`,
@@ -79,7 +80,7 @@ function gamepadRow(gamepadState, player) {
   return row(
     `gamepad-${PLAYER_NAMES[player].toLowerCase()}`,
     `Controller buttons: ${PLAYER_NAMES[player]}`,
-    joined ? OK : MISSING,
+    joined ? OK : NOT_USED,
     advice,
     true,
   );
@@ -88,7 +89,7 @@ function gamepadRow(gamepadState, player) {
 function rumbleRow({ joyCons, gamepads, rumbleTested }) {
   const seated = [...joyCons, ...gamepads].some((state) => state !== "none");
   const tested = rumbleTested ? OK : CHECK;
-  return row("rumble", "Rumble", seated ? tested : MISSING, RUMBLE_ADVICE, true);
+  return row("rumble", "Rumble", seated ? tested : NOT_USED, RUMBLE_ADVICE, true);
 }
 
 function microphoneRow(listening) {
@@ -128,7 +129,7 @@ function verdictOf(rows) {
   );
   if (firstProblem) return `NOT READY: ${firstProblem.label} needs attention`;
   const allWork = rows.every(
-    (each) => each.status === OK || (each.optional && each.status === MISSING),
+    (each) => each.status === OK || (each.optional && each.status === NOT_USED),
   );
   return allWork ? "READY: all checked inputs work" : "READY: the keyboard works";
 }

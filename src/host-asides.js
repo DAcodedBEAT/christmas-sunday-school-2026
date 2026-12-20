@@ -8,23 +8,31 @@ export const asides = {
       "Verse 2 is a side note about when the census happened. Fine to skip it if you are short on time.",
     ],
     say: [
+      ["Augustus", "aw-GUS-tus"],
       ["Quirinius", "kwih-RIN-ee-us"],
       ["Galilee", "GAL-ih-lee"],
       ["Judea", "joo-DEE-uh"],
     ],
   },
   birth: {
-    btw: ["The Bible says there was no guest room available. It never mentions an innkeeper."],
-    say: [],
+    btw: [
+      "The Bible says there was no guest room available. It never mentions an innkeeper.",
+      "Luke does not mention a stable, an ox or a donkey. The animals in the game are from Christmas tradition, not scripture.",
+    ],
+    say: [["manger", "MAYN-jer"]],
   },
   shepherds: {
-    btw: ["“Heavenly host” means a great company of angels."],
+    btw: [
+      "“Heavenly host” means a great company of angels.",
+      "The Bible says the shepherds were terrified. The light in our game is a game light, not the angels.",
+    ],
     say: [["Messiah", "meh-SIGH-uh"]],
   },
   temple: {
     btw: ["Gentiles are people who are not Jewish. Simeon says this light is for everyone."],
     say: [
       ["Simeon", "SIM-ee-un"],
+      ["Anna", "AN-uh"],
       ["Messiah", "meh-SIGH-uh"],
     ],
   },
@@ -40,7 +48,10 @@ export const asides = {
     ],
   },
   magi: {
-    btw: ["The wise men are the Magi in the NIV. They found the child in a house."],
+    btw: [
+      "The wise men are the Magi in the NIV. They found the child in a house.",
+      "The Bible does not mention camels or kings, and it does not say three wise men. It says three kinds of gifts.",
+    ],
     say: [
       ["Herod", "HAIR-ud"],
       ["frankincense", "FRANK-in-sense"],
@@ -48,7 +59,11 @@ export const asides = {
     ],
   },
   egypt: {
-    btw: [],
+    btw: [
+      "Herod was a king who did not want Jesus to be king. Keep it simple for little ones: a bad king.",
+      "Archelaus was Herod's son, who ruled Judea next. Joseph was afraid of him, so they went to Galilee instead.",
+      "The donkey and the lamp are our game's picture. The Bible does not mention them.",
+    ],
     say: [
       ["Herod", "HAIR-ud"],
       ["Archelaus", "ar-kuh-LAY-us"],
@@ -57,21 +72,25 @@ export const asides = {
     ],
   },
   zechariah: {
-    btw: [],
+    btw: ["Verse 15 mentions wine. Skip verses 14-17 with little ones."],
     say: [
       ["Zechariah", "zek-uh-RYE-uh"],
+      ["Elizabeth", "ih-LIZ-uh-beth"],
       ["Elijah", "ih-LYE-juh"],
     ],
   },
   gabriel: {
-    btw: [],
+    btw: [
+      'Virgin here means Mary was not yet married. Little ones just hear "a young woman named Mary".',
+      "While they play, the room may make silly faces and wiggle. No touching the players and no loud shouting.",
+    ],
     say: [
       ["Gabriel", "GAY-bree-ul"],
       ["Galilee", "GAL-ih-lee"],
     ],
   },
   visit: {
-    btw: [],
+    btw: ["Room: clap when the heart glows! Little ones can just shout: Joy!"],
     say: [
       ["Judea", "joo-DEE-uh"],
       ["Zechariah", "zek-uh-RYE-uh"],
@@ -93,18 +112,26 @@ export const openingMoments = [
     lines: [COLLECT],
   },
   {
-    heading: "Open prayer",
+    heading: "Then open prayer",
     lines: [
-      "Invite two or three people to pray out loud, or pray silently. Then say Amen together.",
+      "Invite two or three people to pray out loud, or pray silently. Then everyone says Amen.",
     ],
   },
 ];
 
 export const closingMoments = [
-  { heading: "Closing collect (our own wording, swap in your church's)", lines: [COLLECT] },
+  {
+    heading: "Closing collect (our own wording, swap in your church's)",
+    lines: [COLLECT],
+  },
   {
     heading: "Open prayer",
     lines: ["Invite thank-yous and requests, then pray together or in silence."],
   },
-  { heading: "Closing song", lines: ["The hosts pick one, or skip it if the clock says so."] },
+  {
+    heading: "Closing song",
+    lines: [
+      "Joy to the World is already playing softly. Sing it, or pick your own and skip it if the clock says so.",
+    ],
+  },
 ];

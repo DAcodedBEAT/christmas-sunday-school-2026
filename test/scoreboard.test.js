@@ -40,16 +40,16 @@ test("the seat with more stars leads, equal stars share, and no stars means no l
 test("a mixed night crowns the leading seat and counts the room's stars together", () => {
   const summary = scoreboardSummary(mixedNight);
   assert.deepEqual(summary.seatTotals, ["Gold 4 stars", "Blue 3 stars"]);
-  assert.equal(summary.crowning, "Gold takes the night!");
+  assert.equal(summary.crowning, "The gold side shone brightest!");
   assert.equal(summary.together, "Together you lit 7 stars and finished the whole story.");
 });
 
 test("a tie is shared and a single star is singular", () => {
   const summary = scoreboardSummary([0, 1, undefined]);
   assert.deepEqual(summary.seatTotals, ["Gold 1 star", "Blue 1 star"]);
-  assert.equal(summary.crowning, "Gold and Blue share the night!");
+  assert.equal(summary.crowning, "Both sides shone together!");
   assert.equal(summary.together, "Together you lit 2 stars and finished the whole story.");
-  assert.equal(scoreboardSummary([1]).crowning, "Blue takes the night!");
+  assert.equal(scoreboardSummary([1]).crowning, "The blue side shone brightest!");
 });
 
 test("with no games played the room still finished the whole story", () => {

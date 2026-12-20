@@ -132,21 +132,48 @@ export const TUNES = [
 ];
 
 export const MOMENT_TUNES = {
-  title: { tune: "o-come-all-ye-faithful", fits: "an invitation to come and see" },
-  zechariah: { tune: "o-come-o-come-emmanuel", fits: "waiting for the promised one" },
+  title: {
+    tune: "o-come-all-ye-faithful",
+    fits: "an invitation to come and see",
+  },
+  zechariah: {
+    tune: "o-come-o-come-emmanuel",
+    fits: "waiting for the promised one",
+  },
   visit: { tune: "joy-to-the-world", fits: "Mary sings for joy" },
   jerusalem: { tune: "we-three-kings", fits: "the wise men look for the king" },
-  gabriel: { tune: "o-come-o-come-emmanuel", fits: "the promised child is announced" },
-  joseph: { tune: "o-come-o-come-emmanuel", fits: "the dream names him Immanuel" },
-  journey: { tune: "o-little-town-of-bethlehem", fits: "the road to Bethlehem" },
+  gabriel: {
+    tune: "o-come-o-come-emmanuel",
+    fits: "the promised child is announced",
+  },
+  joseph: {
+    tune: "o-come-o-come-emmanuel",
+    fits: "the dream names him Immanuel",
+  },
+  journey: {
+    tune: "o-little-town-of-bethlehem",
+    fits: "the road to Bethlehem",
+  },
   birth: { tune: "away-in-a-manger", fits: "the baby laid in a manger" },
-  shepherds: { tune: "angels-we-have-heard-on-high", fits: "angels sing to the shepherds" },
+  shepherds: {
+    tune: "angels-we-have-heard-on-high",
+    fits: "angels sing to the shepherds",
+  },
   temple: { tune: "silent-night", fits: "a quiet moment of wonder" },
   magi: { tune: "we-three-kings", fits: "the wise men follow the star" },
-  egypt: { tune: "god-rest-ye-merry-gentlemen", fits: "kept safe on the night escape" },
-  quiz: { tune: "hark-the-herald-angels-sing", fits: "the angels' news retold" },
-  scoreboard: { tune: "joy-to-the-world", fits: "the whole room celebrates together" },
-  finale: { tune: "joy-to-the-world", fits: "joy that the Saviour has come" },
+  egypt: {
+    tune: "god-rest-ye-merry-gentlemen",
+    fits: "kept safe on the night escape",
+  },
+  quiz: {
+    tune: "hark-the-herald-angels-sing",
+    fits: "the angels' news retold",
+  },
+  scoreboard: {
+    tune: "joy-to-the-world",
+    fits: "the whole room celebrates together",
+  },
+  finale: { tune: "joy-to-the-world", fits: "joy that the Savior has come" },
 };
 
 export function tuneById(id) {

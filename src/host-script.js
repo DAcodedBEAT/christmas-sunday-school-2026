@@ -5,7 +5,7 @@ export const hostScript = {
   beats: {
     zechariah: {
       setUp:
-        "Our story starts before Jesus is born, with a quiet man named Zechariah, a priest. Today he gets a visit from an angel.",
+        "Our story starts before Jesus is born, with a priest named Zechariah, serving in the temple. Today he gets a visit from an angel.",
       askTheBigKids:
         "Zechariah was scared. What do you think the angel said first? (Listen for: do not be afraid.)",
       forTheLittleOnes:
@@ -61,7 +61,8 @@ export const hostScript = {
       ],
     },
     joseph: {
-      setUp: "Joseph is engaged to Mary and is worried. God speaks to him in a dream.",
+      setUp:
+        "Joseph is engaged to Mary. She is expecting a baby, and Joseph is not sure what to do. God sends an angel to him in a dream.",
       askTheBigKids:
         "Joseph listened to God and then did what the angel said. When is it hard to do the right thing right away?",
       forTheLittleOnes:
@@ -81,8 +82,17 @@ export const hostScript = {
       forTheLittleOnes: "Walk in place like Mary and Joseph. Left, right, left, right. Long road!",
       readAloud: [
         {
-          reference: "Luke 2:1-5",
-          text: "In those days Caesar Augustus issued a decree that a census should be taken of the entire Roman world. (This was the first census that took place while Quirinius was governor of Syria.) And everyone went to their own town to register. So Joseph also went up from the town of Nazareth in Galilee to Judea, to Bethlehem the town of David, because he belonged to the house and line of David. He went there to register with Mary, who was pledged to be married to him and was expecting a child.",
+          reference: "Luke 2:1",
+          text: "In those days Caesar Augustus issued a decree that a census should be taken of the entire Roman world.",
+        },
+        {
+          reference: "Luke 2:2",
+          optional: true,
+          text: "(This was the first census that took place while Quirinius was governor of Syria.)",
+        },
+        {
+          reference: "Luke 2:3-5",
+          text: "And everyone went to their own town to register. So Joseph also went up from the town of Nazareth in Galilee to Judea, to Bethlehem the town of David, because he belonged to the house and line of David. He went there to register with Mary, who was pledged to be married to him and was expecting a child.",
         },
       ],
     },
@@ -91,7 +101,8 @@ export const hostScript = {
         "They are in Bethlehem, and the time has come. This is the moment the whole story has been heading toward.",
       askTheBigKids:
         "There was no guest room available for them. Why might God choose a manger for a king?",
-      forTheLittleOnes: "Hold your arms like you are holding a baby. Whisper: Jesus is born.",
+      forTheLittleOnes:
+        "Hold your arms like you are holding a baby. Now whisper it again: Jesus is born.",
       readAloud: [
         {
           reference: "Luke 2:6-7",
@@ -120,7 +131,7 @@ export const hostScript = {
     },
     temple: {
       setUp:
-        "Mary and Joseph bring the baby to the temple in Jerusalem. A man named Simeon has been waiting for this day.",
+        "Mary and Joseph bring the baby to the temple in Jerusalem. A man named Simeon has been waiting for this day, and so has a woman named Anna.",
       askTheBigKids:
         "Simeon waited a very long time and trusted God. What are you waiting for that takes patience?",
       forTheLittleOnes: "Hold out your arms like Simeon holding the baby. Say: thank you, God!",
@@ -132,7 +143,6 @@ export const hostScript = {
         {
           reference: "Luke 2:29-32",
           text: "“Sovereign Lord, as you have promised, you may now dismiss your servant in peace. For my eyes have seen your salvation, which you have prepared in the sight of all nations: a light for revelation to the Gentiles, and the glory of your people Israel.”",
-          optional: true,
         },
       ],
     },
@@ -171,7 +181,8 @@ export const hostScript = {
         "God warns Joseph again in a dream, and the family goes to Egypt for a while. Later they come back and settle in Nazareth, where Jesus grows up.",
       askTheBigKids:
         "Again Joseph listens to God and gets up and goes. What does that teach us about trusting God when things change?",
-      forTheLittleOnes: "Whisper-walk like the family at night, then wave goodbye to Egypt.",
+      forTheLittleOnes:
+        "Whisper-walk like the family at night. Then turn around: they went home to Nazareth!",
       readAloud: [
         {
           reference: "Matthew 2:14-15",
@@ -192,7 +203,7 @@ export const hostScript = {
       readAloud: [
         {
           reference: "Luke 2:10-11",
-          text: "But the angel said to them, “Do not be afraid. I bring you good news that will cause great joy for all the people. Today in the town of David a Savior has been born to you; he is the Messiah, the Lord.",
+          text: "But the angel said to them, “Do not be afraid. I bring you good news that will cause great joy for all the people. Today in the town of David a Savior has been born to you; he is the Messiah, the Lord.”",
         },
         {
           reference: "Luke 2:14",
@@ -204,22 +215,32 @@ export const hostScript = {
   steps: {
     title: [
       "Welcome, everyone, and Merry Christmas! Today we play our way through the very first Christmas story.",
-      "Two players at a time. Everyone else cheers and reads along. Everyone gets a turn.",
-      "The room wins together: every stop on the path lights up. The star in the sky has watched the whole story, so let's follow it.",
+      "Two players at a time. Everyone else cheers. Little ones, you can shout the room line! Everyone gets a turn.",
+      "The room wins together: every stop on the path lights up, one by one, all the way to the end.",
       "Teachers: read the Bible lines aloud (NIV). A teen or a parent can read a part too.",
     ],
     duel: [
-      "Pick two players now. Keep it fair: little ones against little ones, teens against teens, a teacher against a teen.",
+      "Pick two players now. Keep it fair: little ones against little ones, teens against teens, a teacher against a teen. Pair players on the same kind of controller if you can.",
       "Read the how-to line from the screen, then press Space to start the countdown. Everyone count down together!",
     ],
-    bonus: ["Bonus round. Everyone plays at once. Skip it if we are behind on time."],
+    bonus: [
+      "Whole room, no controllers. Stand at the far wall: you are Bethlehem. Everyone else lines up on the opposite wall.",
+      "Press Space and the 55-second round starts at once, with no countdown.",
+      "Dark and Tiptoe means creep toward you. The sky brightens, then FREEZE! with a chime means stop dead. Send anyone you see moving back to the start. Tiptoe in the dark, and no running.",
+      "First one to touch you wins a cheer. No stars are scored. If nobody reaches you, everyone wins. Skip it if we are behind on time.",
+    ],
     quiz: [
       "Hands up: in the Bible, or not in the Bible? The Bible gives the answer, and the answer is sometimes a fun surprise.",
-      "Read the statement, count to three, vote, then press Next to reveal.",
+      "Read the statement aloud, because little ones cannot read. Count to three. Hands up for in the Bible, arms crossed for not. Press Next to reveal. No points, just for fun.",
     ],
     scoreboard: [
       "Look at all the stars! Every one of you helped light this story.",
-      "Read out the star totals. Remind everyone that the whole room is a team.",
+      "Let the screen do the counting. Gold and Blue are seats, not people: cheer for both colors and say that the whole room lit the story together.",
+    ],
+    finale: [
+      "Thank both players and everyone who cheered.",
+      "Read the Bible line above, then the closing collect, then the open prayer, then sing.",
+      "Tell the room: tell one person the good news this week.",
     ],
   },
 };
@@ -257,7 +278,12 @@ function asideSections(id) {
   return [
     ...(btw.length ? [{ heading: "By the way", lines: btw }] : []),
     ...(say.length
-      ? [{ heading: "Say it like", lines: say.map(([word, sound]) => `${word}: ${sound}`) }]
+      ? [
+          {
+            heading: "Say it like",
+            lines: say.map(([word, sound]) => `${word}: ${sound}`),
+          },
+        ]
       : []),
   ];
 }
@@ -265,7 +291,10 @@ function asideSections(id) {
 function triviaSections(id) {
   const { questions, fun } = trivia[id];
   return [
-    { heading: "Optional trivia, only if you want it (add points on the tally)", questions },
+    {
+      heading: "Optional trivia, only if you want it (add points on the tally)",
+      questions,
+    },
     { heading: "Optional: just for fun, no points", lines: [fun] },
   ];
 }
@@ -280,11 +309,19 @@ export function scriptFor(step) {
       ...roomSections(step.beat),
     ];
   if (step.kind === "finale") {
-    return [...beatSections(beats.finale), ...triviaSections("finale"), ...closingMoments];
+    return [
+      ...beatSections(beats.finale),
+      ...triviaSections("finale"),
+      { heading: "Say", lines: steps.finale },
+      ...closingMoments,
+    ];
   }
   if (step.kind === "title") return [...openingMoments, { heading: "Say", lines: steps.title }];
   const lines = steps[step.kind];
-  return lines ? [{ heading: "Say", lines }] : [];
+  const tip = step.game?.hostTip;
+  return lines
+    ? [{ heading: "Say", lines }, ...(tip ? [{ heading: "Tip", lines: [tip] }] : [])]
+    : [];
 }
 
 const WORDS_PER_SECOND = 2;

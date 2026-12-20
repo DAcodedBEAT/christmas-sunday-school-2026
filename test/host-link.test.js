@@ -29,6 +29,59 @@ test("host view sends commands the game runs, and the game answers with status",
   assert.deepEqual(seen, [{ ok: true }, { ok: true }, { ok: true }]);
 });
 
+test("a second game window is warned about and never obeys the host window's commands", () => {
+  const ran = [];
+  const hostHeard = [];
+  const warned = [];
+  const listeners = { host: null, games: [] };
+  const toGames = { postMessage: (data) => listeners.games.forEach((game) => game({ data })) };
+  const toHost = { postMessage: (data) => listeners.host?.({ data }) };
+  const gameChannel = (name) => ({
+    postMessage: toHost.postMessage,
+    set onmessage(handler) {
+      listeners.games.push(handler);
+    },
+    name,
+  });
+  ["first", "second"].forEach((id) =>
+    serveHostView({
+      channel: gameChannel(id),
+      commands: { advance: () => ran.push(id) },
+      status: () => ({ id }),
+      every: () => {},
+      gameId: id,
+    }),
+  );
+  const hostChannel = {
+    postMessage: toGames.postMessage,
+    set onmessage(handler) {
+      listeners.host = handler;
+    },
+  };
+  const link = connectHostView({
+    channel: hostChannel,
+    onStatus: (status) => hostHeard.push(status.id),
+    onOtherGame: () => warned.push(true),
+  });
+  link.send("advance");
+  assert.deepEqual(ran, ["first"]);
+  assert.ok(hostHeard.every((id) => id === "first"));
+  assert.ok(warned.length >= 1);
+});
+
+test("the host window sends nothing before it has heard a game", () => {
+  const sent = [];
+  const link = connectHostView({
+    channel: { postMessage: (data) => sent.push(data) },
+    onStatus: () => {},
+  });
+  link.send("advance");
+  assert.deepEqual(
+    sent.map((message) => message.type),
+    ["hello"],
+  );
+});
+
 test("unknown commands and inherited names are ignored", () => {
   const { game, remote } = pairedChannels();
   const ran = [];
@@ -63,6 +116,7 @@ test("status names the current card, the next card and what to say", () => {
   assert.equal(status.labels.length, steps.length);
   assert.equal(status.nextLabel, status.labels[2]);
   assert.deepEqual(status.notes, [beats[0].narration]);
+  assert.deepEqual(status.onScreenReading, beats[0].scripture);
   assert.deepEqual(status.stars, [2, 1]);
   assert.equal(status.secondsLeft, 1500);
   assert.equal(status.endBy, "9:50");

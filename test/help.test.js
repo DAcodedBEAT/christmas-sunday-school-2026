@@ -127,3 +127,15 @@ test("browser shortcuts with Cmd, Ctrl or Alt never count as overlay or host key
   assert.equal(withBrowserModifier({ shiftKey: true }), false);
   assert.equal(withBrowserModifier({}), false);
 });
+
+test("number-row host keys are ignored mid-game unless Shift is held", () => {
+  const keys = ["Digit1", "Digit2", "Digit3", "Digit9", "Digit0"];
+  ["countdown", "playing", "round"].forEach((phase) => {
+    keys.forEach((code) => {
+      assert.equal(hostActionFor(code, { debugOpen: false, phase }), null, `${code} ${phase}`);
+      assert.ok(hostActionFor(code, { debugOpen: false, phase, shiftKey: true }), code);
+    });
+  });
+  keys.forEach((code) => assert.ok(hostActionFor(code, { debugOpen: false, phase: "result" })));
+  assert.equal(hostActionFor("Space", { debugOpen: false, phase: "playing" }), "advance");
+});

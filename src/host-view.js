@@ -1,4 +1,6 @@
 import { keyAction, savedTally, shiftedClockTime, timeLeft } from "./host-clock.js";
+import { endByVerdict } from "./deadline.js";
+import { splitScript } from "./host-notes.js";
 import { HOST_CHANNEL, connectHostView } from "./host-link.js";
 
 const RESTART_CONFIRM_MILLISECONDS = 5000;
@@ -13,14 +15,21 @@ const KEYS_LEGEND =
   "Keys: Space or \u2192 next, \u2190 back, G Gold +1, B Blue +1 (Shift removes one)";
 const END_NUDGE_MINUTES = 5;
 const PLAYER_NAMES = ["Gold", "Blue"];
+const PAST_TIME_WARNING = "Ignored: that time has passed";
 const ROOM_WORDS = { true: "Microphone on", false: "Microphone off" };
 
 const byId = (id) => document.getElementById(id);
 const remote = connectHostView({
   channel: new BroadcastChannel(HOST_CHANNEL),
   onStatus: show,
+  onOtherGame: () => {
+    otherGameAt = performance.now();
+    byId("other-game").hidden = false;
+  },
 });
 let heardAt = 0;
+let otherGameAt = -Infinity;
+let endByRefused = false;
 let restartArmedAt = -Infinity;
 let resetArmedAt = -Infinity;
 
@@ -58,6 +67,19 @@ function endByLabel() {
   return label;
 }
 
+function endByNudges(endBy) {
+  if (!endBy) return [];
+  const nudges = [-END_NUDGE_MINUTES, END_NUDGE_MINUTES].map((minutes) =>
+    button(
+      `${minutes > 0 ? "+" : "\u2212"}${END_NUDGE_MINUTES} min`,
+      "",
+      "setEndBy",
+      shiftedClockTime(endBy, minutes),
+    ),
+  );
+  return [...nudges, button("No end time", "", "setEndBy", "")];
+}
+
 function endByCard({ endBy, dropping }) {
   const row = node("div", "", "row");
   const input = document.createElement("input");
@@ -65,8 +87,11 @@ function endByCard({ endBy, dropping }) {
   input.id = "end-by-time";
   input.value = endBy ? endBy.padStart(5, "0") : "";
   const send = () => {
-    if (input.value) remote.send("setEndBy", input.value);
+    const verdict = endByVerdict(input.value);
+    if (verdict === "set") remote.send("setEndBy", input.value);
+    endByRefused = verdict === "refused";
     input.blur();
+    if (endByRefused) endByCard({ endBy, dropping });
   };
   input.addEventListener("keydown", (event) => {
     if (event.key !== "Enter") return;
@@ -77,23 +102,16 @@ function endByCard({ endBy, dropping }) {
   set.type = "button";
   set.addEventListener("click", send);
   row.append(endByLabel(), input, set);
-  if (endBy) {
-    [-END_NUDGE_MINUTES, END_NUDGE_MINUTES].forEach((minutes) =>
-      row.append(
-        button(
-          `${minutes > 0 ? "+" : "\u2212"}${END_NUDGE_MINUTES} min`,
-          "",
-          "setEndBy",
-          shiftedClockTime(endBy, minutes),
-        ),
-      ),
-    );
-    row.append(button("No end time", "", "setEndBy", ""));
-  }
+  row.append(...endByNudges(endBy));
   const outlook = dropping.length
     ? `If you move on now, the game will drop: ${dropping.join(", ")}.`
     : "Everything left in the plan fits.";
-  byId("endby").replaceChildren(node("h2", "When must we finish?"), row, node("p", outlook));
+  byId("endby").replaceChildren(
+    node("h2", "When must we finish?"),
+    row,
+    node("p", endByRefused ? PAST_TIME_WARNING : "", "late"),
+    node("p", outlook),
+  );
 }
 
 function readingLine({ reading, pace }) {
@@ -180,7 +198,7 @@ function controlsCard() {
 function readingNode({ reference, text, optional }) {
   const made = node("blockquote", "", optional ? "reading optional" : "reading");
   made.append(
-    node("p", text),
+    ...(text ? [node("p", text)] : []),
     node("cite", optional ? `${reference} (skip if short on time)` : reference),
   );
   return made;
@@ -202,11 +220,30 @@ function sectionNodes({ heading, lines = [], readings = [], questions = [] }) {
   ];
 }
 
-function notesCard({ notes, script }) {
-  const onScreen = notes.length
-    ? [node("h2", "On the screen"), ...notes.map((line) => node("p", line))]
-    : [];
-  byId("notes").replaceChildren(...onScreen, ...script.flatMap(sectionNodes));
+function moreToRead(sections) {
+  const made = document.createElement("details");
+  made.className = "more";
+  made.append(node("summary", "More to read if you have time"), ...sections.flatMap(sectionNodes));
+  return made;
+}
+
+function onScreenNodes({ notes, onScreenReading }) {
+  const reading = onScreenReading ? [readingNode(onScreenReading)] : [];
+  if (!notes.length && !reading.length) return [];
+  return [
+    node("h2", "READ THIS (on the screen)", "read-this"),
+    ...notes.map((line) => node("p", line, "read-this")),
+    ...reading,
+  ];
+}
+
+function notesCard(status) {
+  const { visible, more } = splitScript(status.script, status.onScreenReading);
+  byId("notes").replaceChildren(
+    ...onScreenNodes(status),
+    ...visible.flatMap(sectionNodes),
+    ...(more.length ? [moreToRead(more)] : []),
+  );
 }
 
 function jumpCard({ labels, stepIndex }) {
@@ -318,7 +355,12 @@ function show(status) {
 }
 
 setInterval(() => {
-  if (performance.now() - heardAt > OFFLINE_AFTER_MILLISECONDS) byId("offline").hidden = false;
+  const now = performance.now();
+  if (now - heardAt > OFFLINE_AFTER_MILLISECONDS) {
+    byId("offline").hidden = false;
+    remote.unlock();
+  }
+  byId("other-game").hidden = now - otherGameAt > OFFLINE_AFTER_MILLISECONDS;
 }, 1000);
 
 setInterval(clockCard, CLOCK_TICK_MILLISECONDS);

@@ -2,7 +2,12 @@ const LITTLE = "Little ones";
 const OLDER = "Older kids";
 const ANYONE = "Anyone";
 
-const q = (forWho, question, answer, reference) => ({ forWho, question, answer, reference });
+const q = (forWho, question, answer, reference) => ({
+  forWho,
+  question,
+  answer,
+  reference,
+});
 
 export const trivia = {
   zechariah: {
@@ -25,7 +30,7 @@ export const trivia = {
       q(
         LITTLE,
         "What did Elizabeth's baby do when Mary said hello?",
-        "He leaped for joy.",
+        "The baby leaped for joy.",
         "Luke 1:41, 44",
       ),
       q(OLDER, "Which region did Mary hurry to?", "The hill country of Judea.", "Luke 1:39"),
@@ -72,6 +77,7 @@ export const trivia = {
         "There was no guest room available.",
         "Luke 2:7",
       ),
+      q(OLDER, "What did Mary wrap the baby in?", "Cloths (swaddling clothes).", "Luke 2:7"),
     ],
     fun: "A manger is a feeding box for animals. What would you have used as a bed?",
   },
@@ -97,6 +103,12 @@ export const trivia = {
     questions: [
       q(ANYONE, "Who was waiting to see the Messiah?", "Simeon.", "Luke 2:25-26"),
       q(LITTLE, "What did Simeon do when he held the baby?", "He praised God.", "Luke 2:28"),
+      q(
+        OLDER,
+        "Which prophet spoke about the child to everyone at the temple?",
+        "Anna.",
+        "Luke 2:36-38",
+      ),
     ],
     fun: "What is something you have waited a long time for?",
   },

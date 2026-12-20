@@ -21,7 +21,7 @@ test("the clock starts only after the title and can be reset", () => {
   state.ms = 31000;
   assert.deepEqual(pace.pace(), {
     elapsedSeconds: 30,
-    plannedSeconds: plannedSecondsAfterTitle(steps, 1),
+    plannedSeconds: plannedSecondsAfterTitle(steps, 0),
   });
   assert.equal(pace.secondsSinceSessionBegan(), plannedSeconds(steps[0]) + 30);
   pace.reset();
@@ -64,5 +64,13 @@ test("skipping, going back, jumping and dropped cards never change how hard the 
   assert.equal(pace.automaticLevel(), levelBefore);
   pace.reset();
   pace.startAfterTitle();
-  assert.equal(pace.pace().plannedSeconds, plannedSecondsAfterTitle(session, 6));
+  assert.equal(pace.pace().plannedSeconds, plannedSecondsAfterTitle(session, 5));
+});
+
+test("being exactly on time reads as zero behind", () => {
+  const { pace, state } = clockAt(2);
+  pace.startAfterTitle();
+  state.ms = 70_000;
+  const { elapsedSeconds, plannedSeconds: planned } = pace.pace();
+  assert.equal(elapsedSeconds, planned);
 });

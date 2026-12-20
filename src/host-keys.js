@@ -23,8 +23,12 @@ export const SHIFTED_HOST_KEYS = { KeyV: "toggleWindowDepth" };
 export const DEBUG_PANEL_KEYS = ["ArrowUp", "ArrowDown", "Enter"];
 const PHASES_A_CLICK_LEAVES_ALONE = ["countdown", "playing", "round"];
 
-export function hostActionFor(code, { debugOpen, shiftKey = false }) {
+const NUMBER_ROW_KEYS = ["Digit1", "Digit2", "Digit3", "Digit9", "Digit0"];
+
+export function hostActionFor(code, { debugOpen, shiftKey = false, phase = null }) {
   if (debugOpen && DEBUG_PANEL_KEYS.includes(code)) return null;
+  if (!shiftKey && NUMBER_ROW_KEYS.includes(code) && PHASES_A_CLICK_LEAVES_ALONE.includes(phase))
+    return null;
   const shifted = shiftKey ? SHIFTED_HOST_KEYS[code] : null;
   return shifted ?? HOST_KEYS[code] ?? null;
 }
@@ -45,7 +49,8 @@ export function listenToHost({ target, frame, actions, debugOpen, overlayOpen, p
   target.addEventListener("keydown", (event) => {
     if (withBrowserModifier(event)) return;
     const { code, shiftKey } = event;
-    const action = actions[hostActionFor(code, { debugOpen: debugOpen(), shiftKey })];
+    const action =
+      actions[hostActionFor(code, { debugOpen: debugOpen(), shiftKey, phase: phase() })];
     if (!action || event.repeat || event.defaultPrevented) return;
     event.preventDefault();
     run(action);

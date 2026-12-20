@@ -5,7 +5,9 @@ import {
   deadlineAt,
   deadlineFrom,
   endByNote,
+  endByVerdict,
   secondsUntil,
+  settableDeadline,
   sessionLimitSeconds,
   sessionSecondsLeft,
   usableDeadline,
@@ -96,4 +98,50 @@ test("a host can set an end time only minutes away, but not one already past or 
   assert.equal(endBy.shownTime(), "9:20");
   endBy.set("9:16");
   assert.equal(endBy.shownTime(), "9:20");
+});
+
+function fakeStorage() {
+  const data = new Map();
+  return {
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => data.set(key, value),
+  };
+}
+
+test("an end time the host set survives a reload, and so does clearing it", () => {
+  const storage = fakeStorage();
+  const first = createEndBy("?endby=9:50", () => nineFifteen, storage);
+  first.set("9:45");
+  assert.equal(createEndBy("?endby=9:50", () => nineFifteen, storage).shownTime(), "9:45");
+  first.clear();
+  assert.equal(createEndBy("?endby=9:50", () => nineFifteen, storage).shownTime(), null);
+});
+
+test("with nothing saved the address decides, and broken storage does no harm", () => {
+  assert.equal(createEndBy("?endby=9:50", () => nineFifteen, fakeStorage()).shownTime(), "9:50");
+  const broken = {
+    getItem: () => {
+      throw new Error("blocked");
+    },
+    setItem: () => {
+      throw new Error("blocked");
+    },
+  };
+  const endBy = createEndBy("?endby=9:50", () => nineFifteen, broken);
+  endBy.set("9:40");
+  assert.equal(endBy.shownTime(), "9:40");
+});
+
+test("only a time at least 2 minutes away can be set", () => {
+  assert.equal(settableDeadline("9:10", nineFifteen), null);
+  assert.equal(settableDeadline("9:16", nineFifteen), null);
+  assert.equal(settableDeadline("soon", nineFifteen), null);
+  assert.equal(settableDeadline("9:20", nineFifteen).getMinutes(), 20);
+});
+
+test("the host box tells a good time from an empty box and one that has passed", () => {
+  assert.equal(endByVerdict("", nineFifteen), "empty");
+  assert.equal(endByVerdict("9:00", nineFifteen), "refused");
+  assert.equal(endByVerdict("9:16", nineFifteen), "refused");
+  assert.equal(endByVerdict("9:50", nineFifteen), "set");
 });

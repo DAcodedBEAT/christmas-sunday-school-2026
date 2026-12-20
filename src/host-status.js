@@ -1,12 +1,19 @@
 import { pickerEntries } from "./debug.js";
 import { readingSeconds, scriptFor } from "./host-script.js";
 import { plannedSeconds, stepsDroppedFrom } from "./steps.js";
+import { finale } from "./story.js";
 
 function notesFor(step) {
   if (step.kind === "story") return [step.beat.narration];
+  if (step.kind === "finale") return [finale.narration];
   if (step.kind !== "quiz") return [];
   const { inTheBible, explanation, reference } = step.question;
   return [`Answer: ${inTheBible ? "in the Bible" : "not in the Bible"}.`, explanation, reference];
+}
+
+function onScreenReadingFor(step) {
+  if (step.kind === "story") return step.beat.scripture;
+  return step.kind === "finale" ? finale.scripture : null;
 }
 
 export function hostStatus({
@@ -31,6 +38,7 @@ export function hostStatus({
     screen: now.pages > 1 ? `screen ${now.page + 1} of ${now.pages}` : "",
     nextLabel: labels[now.stepIndex + 1] ?? "",
     notes: notesFor(now.step),
+    onScreenReading: onScreenReadingFor(now.step),
     script: scriptFor(now.step),
     reading: readingSeconds(now.step, plannedSeconds(now.step)),
     secondsLeft,

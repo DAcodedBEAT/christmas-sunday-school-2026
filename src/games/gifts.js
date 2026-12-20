@@ -54,8 +54,8 @@ const CLEAR_ROAD_BEFORE_HOUSE = 500;
 const BUMP_LIFT_SECONDS = 0.25;
 const QUICK_SCOOP_WINDOW = 0.7;
 const QUICK_PICK_UP_SECONDS = 0.6;
-const BRACE_WINDOW = 0.35;
-const BRACE_LOCK_SECONDS = 1;
+const BRACE_WINDOW = 0.5;
+const BRACE_LOCK_SECONDS = 0.5;
 const STEADY_FOR_BOOST = 3;
 const BOOST_SECONDS = 3;
 const BOOST_SPEED = 1.3;
@@ -112,7 +112,12 @@ const GIFT_IDS = ["giftGold", "giftFrankincense", "giftMyrrh"];
 const GIFT_OVERLAP = PIXEL;
 const TOP_GIFT_SHIFT = 90;
 const FALLEN_GIFT_REACH = 190;
-const CAMEL_GAIT = { kind: "walk", clock: "strides", stepSeconds: 90, stride: 0 };
+const CAMEL_GAIT = {
+  kind: "walk",
+  clock: "strides",
+  stepSeconds: 90,
+  stride: 0,
+};
 const CAMEL_BUMP = {
   kind: "hop",
   clock: "sinceBump",
@@ -121,7 +126,10 @@ const CAMEL_BUMP = {
   windUp: 0,
 };
 const CAMEL_STARTLE = { kind: "shiver", clock: "phase", seconds: FALL_SECONDS };
-const ROCK_SHAPE = { base: { width: 60, height: 20 }, cap: { width: 30, height: 10 } };
+const ROCK_SHAPE = {
+  base: { width: 60, height: 20 },
+  cap: { width: 30, height: 10 },
+};
 const ROCK_UNDER_FOOT = 35;
 const ROAD_MARK_TOP = 100;
 
@@ -210,7 +218,10 @@ function newCaravan() {
 }
 
 function scaledSize(canvas, scale) {
-  return { width: canvas.width * PIXEL * scale, height: canvas.height * PIXEL * scale };
+  return {
+    width: canvas.width * PIXEL * scale,
+    height: canvas.height * PIXEL * scale,
+  };
 }
 
 function giftHeight(id) {
@@ -319,21 +330,33 @@ function stackTop(caravan) {
 }
 
 function looseGiftSpot(caravan) {
-  const ground = { x: CAMEL_X + STACK_OFFSET_X + caravan.fallSide * FALLEN_GIFT_REACH, feet: FEET };
+  const ground = {
+    x: CAMEL_X + STACK_OFFSET_X + caravan.fallSide * FALLEN_GIFT_REACH,
+    feet: FEET,
+  };
   const top = { x: CAMEL_X + STACK_OFFSET_X, feet: stackTop(caravan) };
   if (caravan.phase === STOOPING) {
     const share = Math.min(caravan.phaseSeconds / caravan.pickUpSeconds, 1);
-    return { x: lerp(ground.x, top.x, share), feet: lerp(ground.feet, top.feet, share) };
+    return {
+      x: lerp(ground.x, top.x, share),
+      feet: lerp(ground.feet, top.feet, share),
+    };
   }
   const share = Math.min(caravan.phaseSeconds / FALL_SECONDS, 1);
   const edge = { x: top.x + caravan.fallSide * TOP_GIFT_SHIFT, feet: top.feet };
-  return { x: lerp(edge.x, ground.x, share), feet: lerp(edge.feet, ground.feet, share) };
+  return {
+    x: lerp(edge.x, ground.x, share),
+    feet: lerp(edge.feet, ground.feet, share),
+  };
 }
 
 function drawLooseGift(ctx, center, caravan) {
   if (caravan.phase !== FALLEN && caravan.phase !== STOOPING) return;
   const spot = looseGiftSpot(caravan);
-  drawStandingSprite(ctx, GIFT_IDS.at(-1), { x: spot.x, feet: center + spot.feet });
+  drawStandingSprite(ctx, GIFT_IDS.at(-1), {
+    x: spot.x,
+    feet: center + spot.feet,
+  });
 }
 
 function drawSparkles(ctx, center, caravan) {
@@ -371,7 +394,12 @@ function drawGauge(ctx, center, caravan, player) {
   ctx.fillRect(snap(GAUGE.left + GAUGE.width - dangerWidth), top, snap(dangerWidth), GAUGE.height);
   const middle = GAUGE.left + GAUGE.width / 2;
   const x = middle + (caravan.lean / LEAN_LIMIT) * (GAUGE.width / 2) - GAUGE.marker / 2;
-  const marker = { x, y: top - PIXEL, width: GAUGE.marker, height: GAUGE.height + 2 * PIXEL };
+  const marker = {
+    x,
+    y: top - PIXEL,
+    width: GAUGE.marker,
+    height: GAUGE.height + 2 * PIXEL,
+  };
   fillPanel(ctx, { ...marker, color: PLAYER_COLORS[player] });
 }
 
@@ -595,7 +623,11 @@ export function createGifts({
     if (houseLeft(caravan) > LANE_SCENE_RIGHT) return;
     if (caravan.phase === ARRIVED)
       drawHalo(ctx, middle, center + HOUSE_FEET - HOUSE_HALO_HEIGHT, HOUSE_HALO_RADIUS);
-    drawStandingSprite(ctx, "house", { x: middle, feet: center + HOUSE_FEET, scale: HOUSE_SCALE });
+    drawStandingSprite(ctx, "house", {
+      x: middle,
+      feet: center + HOUSE_FEET,
+      scale: HOUSE_SCALE,
+    });
     if (caravan.phase !== ARRIVED) return;
     GIFT_IDS.forEach((id, index) => {
       const x = middle + (index - 1) * DOOR_GIFT_SPACING;
@@ -652,7 +684,10 @@ export function createGifts({
       return { words: TOO_SOON_WORDS, color: WORD_COLORS.warning };
     }
     if (leanWarning(caravan) !== 0) {
-      return { words: LEAN_WARNING_WORDS[leanWarning(caravan)], color: WORD_COLORS.warning };
+      return {
+        words: LEAN_WARNING_WORDS[leanWarning(caravan)],
+        color: WORD_COLORS.warning,
+      };
     }
     if (boosting(caravan)) return { words: BOOST_WORDS };
     const words = headline(caravan);

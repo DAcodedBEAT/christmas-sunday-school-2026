@@ -38,9 +38,9 @@ export function gamesToShow(games, optionalGames = [], beatResults = []) {
 }
 
 const CROWNING_FOR_LEADER = {
-  0: "Gold takes the night!",
-  1: "Blue takes the night!",
-  [BOTH]: "Gold and Blue share the night!",
+  0: "The gold side shone brightest!",
+  1: "The blue side shone brightest!",
+  [BOTH]: "Both sides shone together!",
   [NONE]: "The stars are waiting for next time!",
 };
 

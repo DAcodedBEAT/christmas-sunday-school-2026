@@ -50,22 +50,61 @@ export function sessionSecondsLeft(deadline, elapsedSeconds, now = new Date()) {
   return elapsedSeconds > 0 ? DEFAULT_SESSION_LIMIT_SECONDS - elapsedSeconds : null;
 }
 
-export function createEndBy(search, now = () => new Date()) {
-  let asked = new URLSearchParams(search).get(END_BY_PARAM);
+export function settableDeadline(text, now = new Date()) {
+  const next = deadlineAt(text, now);
+  return next && secondsUntil(next, now) >= SHORTEST_SETTABLE_SECONDS ? next : null;
+}
+
+export function endByVerdict(text, now = new Date()) {
+  if (!text) return "empty";
+  return settableDeadline(text, now) ? "set" : "refused";
+}
+
+const END_BY_STORAGE_KEY = "follow-the-story-end-by";
+
+function sessionStore() {
+  try {
+    return globalThis.sessionStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function remembered(storage) {
+  try {
+    return storage?.getItem(END_BY_STORAGE_KEY) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function remember(storage, text) {
+  try {
+    storage?.setItem(END_BY_STORAGE_KEY, text ?? "");
+  } catch {
+    return;
+  }
+}
+
+export function createEndBy(search, now = () => new Date(), storage = sessionStore()) {
+  const saved = remembered(storage);
+  let asked = saved === null ? new URLSearchParams(search).get(END_BY_PARAM) : saved || null;
   let deadline = usableDeadline(deadlineAt(asked, now()), now());
   return {
     deadline: () => deadline,
     shownTime: () => (deadline ? asked : null),
     note: () => endByNote(asked, deadline, now()),
     set(text) {
-      const next = deadlineAt(text, now());
-      if (!next || secondsUntil(next, now()) < SHORTEST_SETTABLE_SECONDS) return;
+      const next = settableDeadline(text, now());
+      if (!next) return;
       asked = text;
       deadline = next;
+      remember(storage, text);
     },
     clear() {
       asked = null;
       deadline = null;
+      remember(storage, "");
     },
   };
 }

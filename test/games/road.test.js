@@ -72,7 +72,7 @@ function play(game, scripts, limit = game.longestSeconds + 1, onFrame = () => {}
 
 test("a player who walks and jumps beats one who only walks", () => {
   const game = road();
-  play(game, [walkAndKeepJumping(), walk()]);
+  play(game, [walkJumpingInTime(game), walk()]);
   assert.equal(game.winner(), 0);
 });
 

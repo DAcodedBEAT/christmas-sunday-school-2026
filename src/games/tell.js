@@ -36,6 +36,7 @@ const DOOR_REACH = 90;
 const TRAILING_DOOR_REACH = 140;
 const MISSED_WORDS_SECONDS = 1;
 const LIT_WORDS_SECONDS = 0.8;
+const WASTED_PRESS_LOCK_SECONDS = 0.9;
 
 const STREET_TOP = 75;
 const FEET = 105;
@@ -74,6 +75,7 @@ export function createTell({ seconds = 35, doorCount = 8 } = {}) {
       reach: DOOR_REACH,
       sinceMiss: Infinity,
       sinceLit: Infinity,
+      lockedFor: 0,
     };
   }
 
@@ -102,7 +104,10 @@ export function createTell({ seconds = 35, doorCount = 8 } = {}) {
     runner.reach = reach;
     runner.sinceMiss += dt;
     runner.sinceLit += dt;
-    if (input.swing && atDoor(runner)) lightWindow(runner, player);
+    runner.lockedFor = Math.max(0, runner.lockedFor - dt);
+    const pressed = input.swing && runner.lockedFor === 0;
+    if (input.swing && !atDoor(runner)) runner.lockedFor = WASTED_PRESS_LOCK_SECONDS;
+    if (pressed && atDoor(runner)) lightWindow(runner, player);
     else if (gapToDoor(runner) < -runner.reach) passDoor(runner, player);
   }
 
@@ -129,7 +134,11 @@ export function createTell({ seconds = 35, doorCount = 8 } = {}) {
     STARS.forEach((star) => drawSprite(ctx, "spark", star.x, center + star.y));
     let x = LANE_SCENE.left - wrapped(distance * SKYLINE.parallax, SKYLINE.spacing);
     for (; x < LANE_SCENE_RIGHT + SKYLINE.spacing; x += SKYLINE.spacing) {
-      drawStandingSprite(ctx, "town", { x, feet: center + STREET_TOP, scale: SKYLINE.scale });
+      drawStandingSprite(ctx, "town", {
+        x,
+        feet: center + STREET_TOP,
+        scale: SKYLINE.scale,
+      });
     }
   }
 

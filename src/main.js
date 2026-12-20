@@ -262,7 +262,6 @@ function showCardOrPlayField(now) {
     page: now.page,
     controlModes: controlModes(),
     roomListening: room.listening(),
-    endByNote: endBy.note(),
   });
 }
 
@@ -472,8 +471,24 @@ function showDebug(inputs, heard) {
   debugPanel.update({ ...live, autoLevel: paceClock.automaticLevel() });
 }
 
+let screenLock = null;
+function keepScreenAwake() {
+  if (document.hidden || screenLock || !navigator.wakeLock) return;
+  navigator.wakeLock
+    .request("screen")
+    .then((lock) => {
+      screenLock = lock;
+      lock.addEventListener("release", () => {
+        screenLock = null;
+      });
+    })
+    .catch(() => {});
+}
+
 listenForPageErrors(window, errorLog);
 document.addEventListener("visibilitychange", holdSpeechWhileAway);
+document.addEventListener("visibilitychange", keepScreenAwake);
+keepScreenAwake();
 window.addEventListener("pagehide", room.release);
 room.start();
 render();

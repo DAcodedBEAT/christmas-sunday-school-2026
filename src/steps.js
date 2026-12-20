@@ -37,7 +37,7 @@ export function plannedSecondsAfterTitle(steps, stepIndex) {
 
 const SESSION_LIMIT_SECONDS = 47 * 60;
 
-const KEPT_LONGEST_WHEN_LATE = ["extra", "bonus", "quiz", "storyOnly", "droppableGame"];
+const KEPT_LONGEST_WHEN_LATE = ["extra", "droppableGame", "quiz", "storyOnly", "bonus"];
 
 function dropRank(step) {
   if (!isOptional(step)) return Infinity;
@@ -92,7 +92,13 @@ export function stepsDroppedFrom(steps, stepIndex, elapsedSeconds, limitSeconds)
 }
 
 function stepsOfBeat(beat, beatIndex) {
-  const duel = (game, explainerId) => ({ kind: "duel", beat, beatIndex, game, explainerId });
+  const duel = (game, explainerId) => ({
+    kind: "duel",
+    beat,
+    beatIndex,
+    game,
+    explainerId,
+  });
   return [
     { kind: "story", beat, beatIndex },
     ...(beat.game ? [duel(beat.game, beat.id)] : []),

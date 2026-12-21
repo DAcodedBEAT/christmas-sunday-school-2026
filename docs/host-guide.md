@@ -223,6 +223,8 @@ The closing card shows a Bible line. Host B reads it, then the closing collect a
 | [ then ]               | Calibrate Joy-Cons: `[` held level, `]` tilted right (ignored until tilted).  |
 | ` (backtick)           | Live readout of controllers and the room microphone. For testing.             |
 | Shift+V                | 3D story windows on or off.                                                   |
+| Shift+B                | Buzz Gold's controller, then Blue's, to see which is which.                   |
+| Shift+S                | Swap Gold and Blue Joy-Cons, then buzz each. Joy-Cons only.                   |
 | Shift+D                | Debug panel (last resort).                                                    |
 
 The number keys need Shift during the countdown, a game or the Statues round. That stops a player's stray finger on 1, 2, 3, 9 or 0 from ending the game.

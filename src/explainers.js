@@ -5,6 +5,7 @@ export const WHOLE_ROOM_WORDS = "Whole room, no controllers";
 export const explainers = {
   gabriel: {
     sprite: "angel",
+    demo: ["still"],
     difficulty: 1,
     bestFor: "anyone, a good first game",
     fromTheStory:
@@ -24,6 +25,7 @@ export const explainers = {
   },
   joseph: {
     sprite: "josephAsleep",
+    demo: ["tilt", "flick"],
     difficulty: 2,
     bestFor: "a good memory",
     fromTheStory:
@@ -43,6 +45,7 @@ export const explainers = {
   },
   journey: {
     sprite: "travelers",
+    demo: ["shake", "flick"],
     difficulty: 2,
     bestFor: "lots of energy",
     fromTheStory:
@@ -67,6 +70,7 @@ export const explainers = {
   },
   birth: {
     sprite: "manger",
+    demo: ["tilt", "flick"],
     difficulty: 3,
     bestFor: "a steady hand; younger players often win",
     fromTheStory: "Mary wrapped her baby in cloths and laid him in a manger.",
@@ -90,6 +94,7 @@ export const explainers = {
   },
   shepherds: {
     sprite: "shepherd",
+    demo: ["tilt", "flick", "still"],
     difficulty: 2,
     bestFor: "quick feet and calm hands",
     fromTheStory:
@@ -109,6 +114,7 @@ export const explainers = {
   },
   magi: {
     sprite: "camel",
+    demo: ["tilt", "flick"],
     difficulty: 3,
     bestFor: "a steady hand and good balance",
     fromTheStory:
@@ -133,6 +139,7 @@ export const explainers = {
   },
   egypt: {
     sprite: "donkey",
+    demo: ["shake", "tilt"],
     difficulty: 2,
     bestFor: "two players who work well together",
     fromTheStory:
@@ -157,6 +164,7 @@ export const explainers = {
   },
   temple: {
     sprite: "templeSimeon",
+    demo: ["flick"],
     difficulty: 2,
     bestFor: "sharp eyes",
     fromTheStory:
@@ -176,6 +184,7 @@ export const explainers = {
   },
   leap: {
     sprite: "mary",
+    demo: ["shake", "flick"],
     difficulty: 1,
     bestFor: "anyone with joy to share",
     fromTheStory: "When Elizabeth heard Mary's greeting, the baby leaped inside her for joy.",
@@ -199,6 +208,7 @@ export const explainers = {
   },
   tell: {
     sprite: "town",
+    demo: ["shake", "flick"],
     difficulty: 2,
     bestFor: "quick feet and good timing",
     fromTheStory:

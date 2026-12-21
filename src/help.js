@@ -17,8 +17,8 @@ export const HOST_KEY_GROUPS = [
   { name: "3D windows", keys: "Shift+V on or off", codes: ["KeyV"] },
   {
     name: "Joy-Con",
-    keys: "- connect, [ ] calibrate",
-    codes: ["Minus", "BracketLeft", "BracketRight"],
+    keys: "- connect, [ ] calibrate, Shift+B buzz each, Shift+S swap Gold and Blue",
+    codes: ["Minus", "BracketLeft", "BracketRight", "KeyB", "KeyS"],
   },
   {
     name: "Check",

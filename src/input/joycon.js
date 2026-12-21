@@ -113,6 +113,7 @@ export function createJoyConInput({ importer = importLibrary } = {}) {
     reconnectGranted,
     rumble: createRumblePlayer(sendPulse),
     read: () => slots.map((slot) => slot?.read() ?? IDLE_INPUT),
+    swap: () => ([slots[0], slots[1]] = [slots[1], slots[0]]),
     settle: () => connectedSlots().forEach((slot) => slot.settle()),
     captureLevel: () => connectedSlots().forEach((slot) => slot.captureLevel()),
     captureTiltedRight: () => connectedSlots().forEach((slot) => slot.captureTiltedRight()),

@@ -63,5 +63,7 @@ export function createFeel({
     if (COUNTDOWN_CUES.includes(cue)) rumble(null, "tick");
   }
 
-  return { feelGame, feelCountdown };
+  const feelHit = (player) => rumble(player, "big");
+
+  return { feelGame, feelCountdown, feelHit };
 }

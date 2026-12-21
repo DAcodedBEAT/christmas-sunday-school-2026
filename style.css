@@ -2047,3 +2047,270 @@ body {
 .beat-icon {
   margin-bottom: calc(var(--px) * (1 - max(0, var(--h) - 13)));
 }
+
+/* ===== how-to demo: controller and game preview ===== */
+.how-to-play {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 8);
+}
+
+.how-to-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2cqh;
+}
+
+.demo {
+  position: relative;
+  flex: none;
+  width: calc(var(--px) * 62);
+  align-self: stretch;
+  min-height: calc(var(--px) * 70);
+  background: var(--lead);
+  box-shadow: inset 0 0 0 var(--px) var(--stone);
+}
+
+.demo-frame {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  padding: calc(var(--px) * 3);
+  opacity: 0;
+  animation: demo-slot-1 var(--slot) steps(1) infinite;
+  animation-delay: calc(var(--i) * var(--slot));
+}
+
+.demo-frame.slots-1 {
+  opacity: 1;
+  animation: none;
+}
+.demo-frame.slots-2 {
+  animation-name: demo-slot-2;
+  animation-duration: calc(var(--slot) * 2);
+}
+.demo-frame.slots-3 {
+  animation-name: demo-slot-3;
+  animation-duration: calc(var(--slot) * 3);
+}
+
+@keyframes demo-slot-2 {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes demo-slot-3 {
+  0% {
+    opacity: 1;
+  }
+  33.4% {
+    opacity: 0;
+  }
+}
+
+.demo-scene {
+  display: grid;
+  place-items: center;
+  flex: 1;
+}
+
+.demo-preview {
+  width: calc(var(--px) * var(--w) * 2);
+  max-width: 70%;
+  height: auto;
+  animation: var(--move, none) calc(var(--slot) / 3) steps(4) infinite;
+}
+
+.demo-hands {
+  display: flex;
+  gap: calc(var(--px) * 5);
+}
+
+.demo-hand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--px) * 1.5);
+  color: var(--player);
+  font-family: var(--display);
+  font-size: calc(var(--label) * 0.8);
+}
+
+.demo-control {
+  width: calc(var(--px) * var(--w) * 2);
+  height: auto;
+  animation: var(--move, none) calc(var(--slot) / 3) steps(4) infinite;
+}
+
+.demo-caption {
+  font-family: var(--display);
+  font-size: var(--label);
+  color: var(--sand);
+  text-transform: uppercase;
+}
+
+[data-action="tilt"] {
+  --move: demo-tilt;
+}
+[data-action="shake"] {
+  --move: demo-shake;
+}
+[data-action="flick"] {
+  --move: demo-flick;
+}
+[data-action="still"] {
+  --move: none;
+}
+
+@keyframes demo-tilt {
+  0%,
+  100% {
+    transform: rotate(-22deg);
+  }
+  50% {
+    transform: rotate(22deg);
+  }
+}
+@keyframes demo-shake {
+  0%,
+  100% {
+    transform: translateX(-6%);
+  }
+  50% {
+    transform: translateX(6%);
+  }
+}
+@keyframes demo-flick {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-25%) rotate(-10deg);
+  }
+}
+
+/* keys and the stick: no tilting a keyboard, so light the keys that matter */
+.demo-keys .keycap {
+  animation: none;
+  opacity: 0.45;
+}
+[data-action="tilt"] .demo-keys .keycap:nth-child(odd),
+[data-action="shake"] .demo-keys .keycap:nth-child(odd),
+[data-action="flick"] .demo-keys .keycap:nth-child(2) {
+  animation: demo-press calc(var(--slot) / 3) steps(1) infinite;
+}
+[data-action="tilt"] .demo-keys .keycap:nth-child(3),
+[data-action="shake"] .demo-keys .keycap:nth-child(3) {
+  animation-delay: calc(var(--slot) / 6);
+}
+[data-action="tilt"] .demo-keys .keycap:nth-child(1),
+[data-action="shake"] .demo-keys .keycap:nth-child(1) {
+  animation-delay: 0s;
+}
+
+@keyframes demo-press {
+  0% {
+    opacity: 1;
+    transform: translateY(calc(var(--px) * 1.5));
+  }
+  50% {
+    opacity: 0.45;
+    transform: none;
+  }
+}
+
+.demo-hands {
+  flex-direction: column;
+  gap: calc(var(--px) * 2);
+}
+
+.demo-hand {
+  flex-direction: row;
+  gap: calc(var(--px) * 3);
+}
+
+.demo-keys .keycap {
+  min-width: calc(var(--px) * 8);
+}
+
+.demo-name {
+  order: -1;
+  min-width: calc(var(--px) * 10);
+}
+
+/* ===== how-to idle replay ===== */
+/* Re-render on advance restarts these; scale/opacity only, so calm and reduced-motion (animation: none !important) just leave the normal look. */
+.how-to-play .demo {
+  transform-origin: center;
+  animation: idle-grow 0.6s ease-out 20s forwards;
+}
+
+.how-to-play .how-to-left > :first-child {
+  animation: idle-dim 0.6s ease-out 20s forwards;
+}
+
+.how-to-play .ready .call-to-action {
+  animation:
+    cta-flickers 1.6s steps(1) infinite,
+    idle-pulse 0.8s ease-in-out 20s 4;
+}
+
+@keyframes idle-grow {
+  to {
+    scale: 1.15;
+  }
+}
+
+@keyframes idle-dim {
+  to {
+    opacity: 0.55;
+  }
+}
+
+@keyframes idle-pulse {
+  50% {
+    scale: 1.08;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .how-to-play .demo,
+  .how-to-play .how-to-left > :first-child,
+  .how-to-play .ready .call-to-action {
+    animation: none !important;
+  }
+}
+
+#frame[data-motion="calm"] .how-to-play .demo,
+#frame[data-motion="calm"] .how-to-play .how-to-left > :first-child,
+#frame[data-motion="calm"] .how-to-play .ready .call-to-action {
+  animation: none !important;
+}
+
+/* ===== how-to live input check ===== */
+.demo-hand.live {
+  color: var(--lead);
+  background: var(--player);
+  box-shadow: 0 0 0 calc(var(--px) * 1.5) var(--player);
+}
+
+.demo-hand.live .demo-name::after {
+  content: " ✓";
+}
+
+.demo-tip {
+  font-family: var(--display);
+  font-size: calc(var(--label) * 0.7);
+  color: var(--muted);
+  text-align: center;
+}

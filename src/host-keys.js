@@ -18,7 +18,11 @@ export const HOST_KEYS = {
   Backslash: "toggleMusic",
 };
 
-export const SHIFTED_HOST_KEYS = { KeyV: "toggleWindowDepth" };
+export const SHIFTED_HOST_KEYS = {
+  KeyV: "toggleWindowDepth",
+  KeyB: "identifyControllers",
+  KeyS: "swapPlayers",
+};
 
 export const DEBUG_PANEL_KEYS = ["ArrowUp", "ArrowDown", "Enter"];
 const PHASES_A_CLICK_LEAVES_ALONE = ["countdown", "playing", "round"];

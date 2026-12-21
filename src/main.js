@@ -6,6 +6,7 @@ import { createGame } from "./games/index.js";
 import { createStatues } from "./games/statues.js";
 import { combineInputs } from "./input/combine.js";
 import { createFeel } from "./feel.js";
+import { createInputCheck } from "./demo-view.js";
 import { createGamepadInput } from "./input/gamepad.js";
 import { createJoyConInput } from "./input/joycon.js";
 import { createKeyboardInput } from "./input/keyboard.js";
@@ -246,6 +247,27 @@ function onSessionCue(cue) {
 }
 
 const HOW_TO_PHASES = ["howTo", "stuck"];
+const inputCheck = createInputCheck();
+const BUZZ_GAP_MILLISECONDS = 800;
+
+function identifyControllers() {
+  [0, 1].forEach((player) =>
+    setTimeout(() => {
+      inputCheck.flash(player);
+      feel.feelHit(player);
+    }, player * BUZZ_GAP_MILLISECONDS),
+  );
+}
+
+function swapPlayers() {
+  joyCons.swap();
+  render();
+  identifyControllers();
+}
+
+function checkInputsOnHowTo(inputs) {
+  if (HOW_TO_PHASES.includes(session.snapshot().phase)) inputCheck.update(inputs, feel.feelHit);
+}
 
 function controlModes() {
   return playerControlModes({ joyCons: joyCons.status(), gamepads: gamepads.status() });
@@ -331,6 +353,8 @@ listenToHost({
     connectJoyCon: joyCons.connect,
     toggleReadout: views.toggleInputReadout,
     toggleWindowDepth: backdrop.toggle,
+    identifyControllers,
+    swapPlayers,
   },
   debugOpen: debugPanel.isOpen,
   overlayOpen,
@@ -468,6 +492,7 @@ function runFrame(now) {
   attempt(() => views.showRoomVolume(session.snapshot().shout));
   attempt(() => views.showShoutWait(session.snapshot().shoutWaitedLong));
   attempt(() => views.showCheer(session.snapshot()));
+  attempt(() => checkInputsOnHowTo(inputs));
   attempt(() => showReadout(inputs, heard));
   attempt(() => preflight.update(inputs, heard, session.snapshot().shout));
   attempt(() => backdrop.draw(dt, now));

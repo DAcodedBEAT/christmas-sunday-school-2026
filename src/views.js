@@ -1,4 +1,5 @@
 import { stepsFor } from "./controls.js";
+import { demoPanel } from "./demo-view.js";
 import { spriteElement } from "./art/raster.js";
 import { DIFFICULTY_NAMES, WHOLE_ROOM_WORDS, explainers } from "./explainers.js";
 import { trailingSeat } from "./comeback.js";
@@ -272,17 +273,22 @@ function howToPages({ game, explainerId, controlModes, ...rest }, phase) {
   const intro = [introWithHero(explainer, [title, ...comebackNote(rest), storyTieIn(explainer)])];
   const play = [
     ...(stuck ? [element("p", "narration", REMINDER_WORDS)] : []),
-    numberedSteps(stepsFor(explainer, controlModes)),
-    section("ready", [
-      controlsHint(controlModes),
-      ...(stuck || QUIET_GAMES.includes(game.type)
-        ? []
-        : [element("p", "host-hint", CHEER_PROMPT)]),
-      element(
-        "p",
-        "prompt call-to-action",
-        stuck ? RESUME_WORDS : "Press Space when both players are ready",
-      ),
+    section("how-to-play", [
+      section("how-to-left", [
+        numberedSteps(stepsFor(explainer, controlModes)),
+        section("ready", [
+          controlsHint(controlModes),
+          ...(stuck || QUIET_GAMES.includes(game.type)
+            ? []
+            : [element("p", "host-hint", CHEER_PROMPT)]),
+          element(
+            "p",
+            "prompt call-to-action",
+            stuck ? RESUME_WORDS : "Press Space when both players are ready",
+          ),
+        ]),
+      ]),
+      ...demoPanel(explainer, controlModes),
     ]),
   ];
   return stuck ? [play] : [intro, play];
